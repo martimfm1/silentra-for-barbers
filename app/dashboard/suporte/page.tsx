@@ -122,8 +122,8 @@ function statusTone(status: SupportStatus) {
   if (status === 'closed' || status === 'closed_unresolved')
     return 'border-border bg-muted text-muted-foreground';
   if (status === 'waiting_customer')
-    return 'border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-300';
-  return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300';
+    return 'border-white/10 bg-[#202020] text-zinc-300 dark:text-zinc-200';
+  return 'border-[var(--border-subtle)] bg-[#202020] text-emerald-600 dark:text-emerald-300';
 }
 
 export default function SupportPage() {
@@ -390,7 +390,7 @@ export default function SupportPage() {
         setSelectedTicketId(ticket.id);
         setError(null);
       }}
-      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-[#292929]/50 ${selectedTicketId === ticket.id ? 'bg-accent/60' : ''}`}
+      className={`block w-full border-b border-border/70 p-4 text-left transition hover:bg-[#292929]/50 ${selectedTicketId === ticket.id ? 'bg-[#202020]' : ''}`}
     >
       <p className="break-words text-sm font-semibold">{ticket.subject}</p>
       <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-muted-foreground">
@@ -398,12 +398,12 @@ export default function SupportPage() {
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span
-          className={`rounded-full border px-2 py-1 text-[10px] font-medium ${statusTone(ticket.status)}`}
+          className={`rounded-full border px-2 py-1 text-xs font-medium ${statusTone(ticket.status)}`}
         >
           {statusLabel(ticket.status, pt)}
         </span>
         <time
-          className="ml-auto text-[10px] text-muted-foreground"
+          className="ml-auto text-xs text-muted-foreground"
           dateTime={ticket.last_message_at || ticket.created_at}
         >
           {formatDate(ticket.last_message_at || ticket.created_at, locale)}
@@ -413,14 +413,11 @@ export default function SupportPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-7">
+    <div className="">
+      <div className="space-y-7">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              {pt ? 'Apoio ao membro' : 'Member support'}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="silentra-page-title">
               {pt ? 'Tickets de suporte' : 'Support tickets'}
             </h1>
             <p className="mt-3 text-muted-foreground">
@@ -429,12 +426,12 @@ export default function SupportPage() {
                 : 'Create a ticket for each issue. The Silentra team will review it and accept the request before opening the chat.'}
             </p>
           </div>
-          <div className="flex gap-2 self-start sm:self-auto">
+          <div className="flex shrink-0 gap-2 self-start whitespace-nowrap sm:self-auto">
             <button
               type="button"
               onClick={() => void refresh()}
               disabled={loading}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-[#191919] px-4 text-sm font-medium transition hover:bg-accent disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-[#191919] px-4 text-sm font-medium transition hover:bg-accent disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -453,7 +450,7 @@ export default function SupportPage() {
               }
               type="button"
               onClick={() => setCreateTicketOpen((value) => !value)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               {createTicketOpen ? (
                 <X className="size-5" aria-hidden="true" />
@@ -471,7 +468,7 @@ export default function SupportPage() {
           </div>
         </header>
 
-        <section className="rounded-2xl border border-border bg-card px-4 py-3 sm:px-5">
+        <section className="silentra-panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
@@ -487,7 +484,7 @@ export default function SupportPage() {
               </p>
             </div>
             <span
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${canCreateTicket ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300' : 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${canCreateTicket ? 'border-[var(--border-subtle)] bg-[#202020] text-emerald-700 dark:text-emerald-300' : 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}
             >
               {canCreateTicket
                 ? pt
@@ -508,11 +505,8 @@ export default function SupportPage() {
         </section>
 
         {createTicketOpen ? (
-          <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <section className="silentra-panel">
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <FilePlus2 className="size-5" />
-              </div>
               <div>
                 <h2 className="font-semibold">
                   {pt ? 'Criar um ticket' : 'Create a ticket'}
@@ -539,7 +533,7 @@ export default function SupportPage() {
                     setTicketCategory(event.target.value as FeedbackCategory)
                   }
                   disabled={creating}
-                  className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
                   <option value="problem">
                     {pt ? 'Reportar um problema' : 'Report a problem'}
@@ -583,9 +577,9 @@ export default function SupportPage() {
                   required
                   minLength={3}
                   disabled={creating}
-                  className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 />
-                <p className="mt-1 text-right text-[11px] text-muted-foreground">
+                <p className="mt-1 text-right text-xs text-muted-foreground">
                   {subjectDraft.trim().length}/100
                 </p>
               </div>
@@ -610,9 +604,9 @@ export default function SupportPage() {
                   rows={4}
                   required
                   disabled={creating}
-                  className="w-full resize-y rounded-xl border border-border bg-background px-3 py-3 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  className="w-full resize-y rounded-md border border-border bg-background px-3 py-3 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 />
-                <p className="mt-1 text-right text-[11px] text-muted-foreground">
+                <p className="mt-1 text-right text-xs text-muted-foreground">
                   {descriptionDraft.trim().length}/4000
                 </p>
               </div>
@@ -640,7 +634,7 @@ export default function SupportPage() {
                     subjectDraft.trim().length > 100 ||
                     descriptionDraft.trim().length < 10
                   }
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Ticket className="size-4" />{' '}
                   {creating
@@ -657,7 +651,7 @@ export default function SupportPage() {
         ) : null}
 
         {error ? (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          <div className="flex items-start justify-between gap-3 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             <p>{error}</p>
             <button
               type="button"
@@ -669,8 +663,8 @@ export default function SupportPage() {
           </div>
         ) : null}
 
-        <section className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
-          <aside className="overflow-hidden rounded-2xl border border-border bg-card">
+        <section className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)_260px]">
+          <aside className="silentra-panel silentra-panel-flush">
             <div className="flex items-center justify-between border-b border-border px-4 py-4">
               <div>
                 <h2 className="font-semibold">
@@ -692,7 +686,7 @@ export default function SupportPage() {
                 <div>
                   {activeTickets.length ? (
                     <section>
-                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground">
                         {pt ? 'Tickets ativos' : 'Active tickets'} ·{' '}
                         {activeTickets.length}/{maxOpenTickets}
                       </div>
@@ -701,7 +695,7 @@ export default function SupportPage() {
                   ) : null}
                   {ticketHistory.length ? (
                     <section>
-                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground">
                         {pt ? 'Histórico' : 'History'} · {ticketHistory.length}
                       </div>
                       {ticketHistory.map(renderTicketButton)}
@@ -722,7 +716,7 @@ export default function SupportPage() {
                   <button
                     type="button"
                     onClick={() => setCreateTicketOpen(true)}
-                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-accent"
                   >
                     <Plus className="size-4" />{' '}
                     {pt ? 'Criar ticket' : 'Create ticket'}
@@ -732,7 +726,7 @@ export default function SupportPage() {
             </div>
           </aside>
 
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="silentra-panel silentra-panel-flush min-w-0">
             {selectedTicket ? (
               <>
                 <div className="border-b border-border px-4 py-4 sm:px-5">
@@ -740,7 +734,7 @@ export default function SupportPage() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 text-primary">
                         <Headset className="size-4" />
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+                        <span className="text-xs font-semibold ">
                           {pt ? 'Ticket de suporte' : 'Support ticket'}
                         </span>
                       </div>
@@ -753,13 +747,13 @@ export default function SupportPage() {
                       </p>
                     </div>
                     <span
-                      className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${statusTone(selectedTicket.status)}`}
+                      className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(selectedTicket.status)}`}
                     >
                       {statusLabel(selectedTicket.status, pt)}
                     </span>
                   </div>
-                  <div className="mt-4 rounded-xl border border-border bg-muted/30 p-3 sm:p-4">
-                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <div className="silentra-tile mt-4">
+                    <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
                       {pt ? 'Descrição do problema' : 'Issue description'}
                     </p>
                     <p className="whitespace-pre-wrap break-words text-sm leading-6">
@@ -770,7 +764,7 @@ export default function SupportPage() {
 
                 {selectedTicket.status === 'pending' ? (
                   <div className="flex min-h-[260px] flex-col items-center justify-center px-6 py-10 text-center">
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-300">
+                    <div className="mt-0.5 shrink-0 text-amber-600">
                       <Clock3 className="size-6" />
                     </div>
                     <h3 className="mt-4 font-semibold">
@@ -781,7 +775,7 @@ export default function SupportPage() {
                         ? 'A equipa Silentra vai analisar o pedido. O chat e o envio de mensagens serão disponibilizados assim que o ticket for aceite.'
                         : 'The Silentra team will review your request. Chat and messages will become available as soon as the ticket is accepted.'}
                     </p>
-                    <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
+                    <span className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground">
                       <LockKeyhole className="size-3.5" />{' '}
                       {pt
                         ? 'Chat ainda não disponível'
@@ -806,7 +800,7 @@ export default function SupportPage() {
                                   {message.body}
                                 </p>
                                 <div
-                                  className={`mt-2 flex items-center justify-end gap-1.5 text-[10px] ${ownMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}
+                                  className={`mt-2 flex items-center justify-end gap-1.5 text-xs ${ownMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}
                                 >
                                   <span>
                                     {ownMessage
@@ -885,10 +879,10 @@ export default function SupportPage() {
                           maxLength={4000}
                           rows={3}
                           disabled={sending}
-                          className="w-full resize-y rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                          className="w-full resize-y rounded-md border border-border bg-background px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                         />
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="text-[11px] leading-5 text-muted-foreground">
+                          <p className="text-xs leading-5 text-muted-foreground">
                             {pt
                               ? 'Recebes um email quando a equipa enviar uma nova mensagem.'
                               : 'You will receive an email when the team sends a new message.'}
@@ -909,7 +903,7 @@ export default function SupportPage() {
                               !draft.trim() ||
                               draft.trim().length > 4000
                             }
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {sending
                               ? pt
@@ -928,9 +922,6 @@ export default function SupportPage() {
               </>
             ) : (
               <div className="flex min-h-[420px] flex-col items-center justify-center px-6 py-12 text-center">
-                <div className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                  <MessageCircle className="size-6" />
-                </div>
                 <h2 className="mt-4 font-semibold">
                   {pt ? 'Seleciona um ticket' : 'Select a ticket'}
                 </h2>
@@ -943,8 +934,8 @@ export default function SupportPage() {
             )}
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-5">
+          <aside className="grid content-start gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
+            <div className="silentra-panel">
               <div className="flex items-center gap-2 text-primary">
                 <ShieldCheck className="size-5" />
                 <h2 className="font-semibold">
@@ -1008,7 +999,7 @@ export default function SupportPage() {
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="silentra-panel">
               <div className="flex items-center gap-2">
                 <Clock3 className="size-5 text-muted-foreground" />
                 <h2 className="font-semibold">

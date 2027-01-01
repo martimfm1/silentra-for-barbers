@@ -12,7 +12,7 @@ type Props = ComponentProps<typeof AppointmentActions> & {
 
 const statusRail: Record<Appointment['status'], string> = {
   pending: 'bg-amber-400',
-  scheduled: 'bg-sky-400',
+  scheduled: 'bg-zinc-300',
   completed: 'bg-emerald-400',
   cancelled: 'bg-rose-400',
 };
@@ -36,7 +36,10 @@ export function AppointmentMobileCard({
       ? appointment.appointment_service_items
           .slice()
           .sort((a, b) => a.position - b.position)
-          .map((item) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`)
+          .map(
+            (item) =>
+              `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`,
+          )
           .join(' + ')
       : appointment.services?.name) || (isEnglish ? 'Service' : 'Serviço');
   const professional =
@@ -89,7 +92,7 @@ export function AppointmentMobileCard({
             </h3>
             <StatusBadge status={appointment.status} />
             {appointment.payment_status === 'awaiting_review' ? (
-              <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold text-amber-200">
+              <span className="text-xs font-semibold text-amber-200">
                 {isEnglish ? 'MB WAY review' : 'MB WAY por validar'}
               </span>
             ) : null}
@@ -105,11 +108,11 @@ export function AppointmentMobileCard({
           )}
         </div>
 
-        <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#202020] px-3 py-2 text-right">
+        <div className="shrink-0 rounded-md border border-white/[0.08] bg-[#202020] px-3 py-2 text-right">
           <p className="text-lg font-semibold tabular-nums leading-none text-zinc-100">
             {time}
           </p>
-          <p className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-zinc-500">
+          <p className="mt-1.5 flex items-center justify-end gap-1 text-xs text-zinc-500">
             <CalendarDays className="size-3" aria-hidden="true" />
             {dateLabel}
           </p>
@@ -117,16 +120,16 @@ export function AppointmentMobileCard({
       </div>
 
       <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
-        <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
+        <div className="silentra-tile min-w-0">
+          <span className="text-xs font-semibold text-zinc-600">
             {isEnglish ? 'Service' : 'Serviço'}
           </span>
           <p className="mt-1 truncate text-sm font-medium text-zinc-200">
             {service}
           </p>
         </div>
-        <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#202020] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
+        <div className="silentra-tile min-w-0">
+          <span className="text-xs font-semibold text-zinc-600">
             {isEnglish ? 'Barber' : 'Barbeiro'}
           </span>
           <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-sm font-medium text-zinc-200">
@@ -140,7 +143,7 @@ export function AppointmentMobileCard({
       </div>
 
       {appointment.locations?.name ? (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-zinc-400">
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-400">
           <span aria-hidden="true">⌖</span>
           <span className="truncate">
             {appointment.locations.name}

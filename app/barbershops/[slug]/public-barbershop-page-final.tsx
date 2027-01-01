@@ -4,27 +4,16 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Star } from 'lucide-react';
 import {
-  Accessibility,
-  Armchair,
-  ArrowLeft,
-  Baby,
-  Calendar,
-  Car,
-  CheckCircle2,
-  Coffee,
-  CreditCard,
-  Dog,
-  DoorOpen,
-  GlassWater,
-  MapPin,
-  Phone,
-  Star,
-  Toilet,
-  Wifi,
-  Wind,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+  LightPanel,
+  RuledSection,
+  publicDark,
+  publicH2,
+  publicLink,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { useLanguage } from '@/context/LanguageContext';
 import type { BarbershopAmenities } from '@/lib/barbershops/amenities';
 import type { BarbershopPublicDetails } from './services/public-barbershop.service';
@@ -52,7 +41,22 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(
 
 type PublicData = BarbershopPublicDetails & { amenities?: BarbershopAmenities };
 
-type AmenityItem = { label: string; Icon: typeof Wifi };
+const DAY_LABELS: Record<WeekdayKey, { pt: string; en: string }> = {
+  monday: { pt: 'Segunda-feira', en: 'Monday' },
+  tuesday: { pt: 'Terça-feira', en: 'Tuesday' },
+  wednesday: { pt: 'Quarta-feira', en: 'Wednesday' },
+  thursday: { pt: 'Quinta-feira', en: 'Thursday' },
+  friday: { pt: 'Sexta-feira', en: 'Friday' },
+  saturday: { pt: 'Sábado', en: 'Saturday' },
+  sunday: { pt: 'Domingo', en: 'Sunday' },
+};
+
+function formatPrice(value: number | string, locale: string) {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(Number(value) || 0);
+}
 
 function storageUrl(
   bucket: 'avatar' | 'banner',
@@ -76,38 +80,28 @@ function formatTime(value?: string | null) {
   return value ? value.slice(0, 5) : '--:--';
 }
 
-function amenityItems(amenities: BarbershopAmenities): AmenityItem[] {
-  return [
-    amenities.wifi && { label: 'Wi-Fi', Icon: Wifi },
-    amenities.wheelchair_accessible && {
-      label: 'Acesso para cadeira de rodas',
-      Icon: Accessibility,
-    },
-    amenities.accessible_entrance && {
-      label: 'Entrada acessível',
-      Icon: DoorOpen,
-    },
-    amenities.accessible_toilet && {
-      label: 'WC acessível',
-      Icon: Accessibility,
-    },
-    amenities.kids_friendly && { label: 'Adequado para crianças', Icon: Baby },
-    amenities.waiting_area && { label: 'Área de espera', Icon: Armchair },
-    amenities.restroom && { label: 'Casa de banho', Icon: Toilet },
-    amenities.air_conditioning && { label: 'Ar condicionado', Icon: Wind },
-    amenities.card_payments && {
-      label: 'Pagamento por cartão',
-      Icon: CreditCard,
-    },
-    amenities.walk_ins && { label: 'Atendimento sem marcação', Icon: Calendar },
-    amenities.coffee && { label: 'Café', Icon: Coffee },
-    amenities.water && { label: 'Água', Icon: GlassWater },
-    amenities.pet_friendly && { label: 'Pet friendly', Icon: Dog },
-    amenities.appointment_required && {
-      label: 'Agendamento obrigatório',
-      Icon: Calendar,
-    },
-  ].filter(Boolean) as AmenityItem[];
+function amenityItems(amenities: BarbershopAmenities): string[] {
+  const items: Array<string | false> = [
+    amenities.wifi && 'Wi-Fi',
+    amenities.wheelchair_accessible && 'Acesso para cadeira de rodas',
+    amenities.accessible_entrance && 'Entrada acessível',
+    amenities.accessible_toilet && 'WC acessível',
+    amenities.kids_friendly && 'Adequado para crianças',
+    amenities.waiting_area && 'Área de espera',
+    amenities.restroom && 'Casa de banho',
+    amenities.air_conditioning && 'Ar condicionado',
+    amenities.card_payments && 'Pagamento por cartão',
+    amenities.walk_ins && 'Atendimento sem marcação',
+    amenities.coffee && 'Café',
+    amenities.water && 'Água',
+    amenities.pet_friendly && 'Aceita animais',
+    amenities.appointment_required && 'Agendamento obrigatório',
+    amenities.parking === 'free' && 'Estacionamento gratuito',
+    amenities.parking !== 'none' &&
+      amenities.parking !== 'free' &&
+      'Estacionamento pago',
+  ];
+  return items.filter((item): item is string => Boolean(item));
 }
 
 export default function BarbershopPublicPageFinal({
@@ -174,384 +168,301 @@ export default function BarbershopPublicPageFinal({
     tags: shop.tags || [],
   };
 
+  const openBooking = (serviceId: string | null = null) => {
+    setActiveBookingOffer(null);
+    setActiveBookingProfessionalId(null);
+    setSelectedServiceId(serviceId);
+    setBookingOpen(true);
+  };
+  const isEnglish = locale === 'en';
+  const weekly = normalizeWeeklySchedule(shop.weekly_schedule, shop);
+  const address = [shop.address, shop.city].filter(Boolean).join(', ');
+
   return (
-    <main className="silentra-page-shell pb-24 text-foreground">
-      <section className="relative h-64 overflow-hidden border-b border-white/[0.08] sm:h-80">
-        <Image
-          src={displayedBannerUrl}
-          alt={`Banner da ${shop.name}`}
-          fill
-          priority
-          sizes="100vw"
-          onError={() => setBannerImageError(true)}
-          className="object-cover opacity-45"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-transparent"
-          aria-hidden="true"
-        />
+    <main className="min-h-dvh overflow-x-clip bg-[var(--bg-canvas)] pb-28 text-[var(--text-primary)] antialiased sm:pb-20">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 lg:px-8">
         <Link
           href="/barbershops"
-          className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#151515] px-3.5 text-sm font-medium text-zinc-200  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className={`${publicLink} inline-flex min-h-11 items-center`}
         >
-          <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
+          Voltar às barbearias
         </Link>
-      </section>
-
-      <div className="silentra-page-content pt-0!">
-        <section className="relative -mt-16 sm:-mt-24">
-          <div className="silentra-surface-raised rounded-3xl bg-[#191919] p-4 sm:p-6">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex min-w-0 items-end gap-4">
-                <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#191919] bg-[#202020] shadow-none sm:size-32">
-                  <Image
-                    src={displayedAvatarUrl}
-                    alt={`Logótipo de ${shop.name}`}
-                    fill
-                    sizes="128px"
-                    onError={() => setAvatarImageError(true)}
-                    className="object-cover"
-                  />
-                </div>
-                <div className="min-w-0 pb-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="font-heading text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-                      {shop.name}
-                    </h1>
-                    {shop.city && (
-                      <span className="rounded-full border border-white/10 bg-[#202020] px-3 py-1 text-xs text-zinc-300">
-                        {shop.city}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-400 sm:text-sm">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Star
-                        className="size-4 fill-amber-300 text-amber-300"
-                        aria-hidden="true"
-                      />{' '}
-                      {rating.toFixed(1)} ({shop.reviewsCount})
-                    </span>
-                    {shop.address && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="size-4" aria-hidden="true" />{' '}
-                        {shop.address}
-                      </span>
-                    )}
-                    {shop.phone && (
-                      <a
-                        href={`tel:${shop.phone}`}
-                        className="inline-flex items-center gap-1.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                      >
-                        <Phone className="size-4" aria-hidden="true" />{' '}
-                        {shop.phone}
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {shop.landing_page_url && (
-                  <Link
-                    href={shop.landing_page_url}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    Ver website
-                  </Link>
-                )}
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setActiveBookingOffer(null);
-                    setActiveBookingProfessionalId(null);
-                    setSelectedServiceId(null);
-                    setBookingOpen(true);
-                  }}
-                  className="min-h-11 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] focus-visible:ring-2 focus-visible:ring-emerald-400"
-                >
-                  <Calendar className="mr-2 size-4" aria-hidden="true" />
-                  Agendar horário
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="silentra-section-block mt-6 rounded-3xl bg-[#191919] p-4 sm:p-5"
-          aria-label={
-            locale === 'en'
-              ? 'Weekly opening hours'
-              : 'Horário semanal da barbearia'
-          }
-        >
-          <div className="mb-4">
-            <h2 className="text-sm font-semibold text-zinc-100">
-              {locale === 'en' ? 'Weekly opening hours' : 'Horário semanal'}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-zinc-400">
-              {locale === 'en'
-                ? 'These are the default hours. Individual barbers may have different schedules.'
-                : 'Este é o horário geral. Cada barbeiro pode ter um horário individual diferente.'}
-            </p>
-          </div>
-          <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {WEEKDAY_KEYS.map((dayKey) => {
-              const weekly = normalizeWeeklySchedule(
-                shop.weekly_schedule,
-                shop,
-              );
-              const day = weekly[dayKey];
-              const labels: Record<WeekdayKey, { pt: string; en: string }> = {
-                monday: { pt: 'Segunda-feira', en: 'Monday' },
-                tuesday: { pt: 'Terça-feira', en: 'Tuesday' },
-                wednesday: { pt: 'Quarta-feira', en: 'Wednesday' },
-                thursday: { pt: 'Quinta-feira', en: 'Thursday' },
-                friday: { pt: 'Sexta-feira', en: 'Friday' },
-                saturday: { pt: 'Sábado', en: 'Saturday' },
-                sunday: { pt: 'Domingo', en: 'Sunday' },
-              };
-              return (
-                <div
-                  key={dayKey}
-                  className="min-w-0 rounded-xl border border-white/[.07] bg-[#202020] px-3 py-3"
-                >
-                  <p className="text-xs font-semibold text-zinc-200">
-                    {labels[dayKey][locale === 'en' ? 'en' : 'pt']}
-                  </p>
-                  <p
-                    className={`mt-1 text-sm font-semibold ${day.day_off ? 'text-amber-200' : 'text-zinc-100'}`}
-                  >
-                    {day.day_off
-                      ? locale === 'en'
-                        ? 'Day off'
-                        : 'Folga'
-                      : day.work_intervals
-                          .map(
-                            (item) =>
-                              `${formatTime(item.start)}–${formatTime(item.end)}`,
-                          )
-                          .join(' · ')}
-                  </p>
-                  {day.break_intervals.length > 0 && (
-                    <p className="mt-1 text-[11px] leading-4 text-zinc-400">
-                      {locale === 'en' ? 'Breaks: ' : 'Pausas: '}
-                      {day.break_intervals
-                        .map(
-                          (item) =>
-                            `${formatTime(item.start)}–${formatTime(item.end)}`,
-                        )
-                        .join(', ')}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {amenities && (
-          <section
-            className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
-            aria-labelledby="amenities-heading"
+        {shop.landing_page_url && (
+          <Link
+            href={shop.landing_page_url}
+            className={`${publicLink} inline-flex min-h-11 items-center`}
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="silentra-eyebrow">Estabelecimento</p>
-                <h2
-                  id="amenities-heading"
-                  className="silentra-page-title !text-2xl sm:!text-3xl"
-                >
-                  Comodidades e acessibilidade
-                </h2>
-                <p className="silentra-page-description !mt-2 !text-sm">
-                  Informação útil antes da tua visita.
-                </p>
-              </div>
-              {amenities.parking !== 'none' && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#202020] px-3 py-1.5 text-xs text-zinc-300">
-                  <Car className="size-4" aria-hidden="true" />
-                  {amenities.parking === 'free'
-                    ? 'Estacionamento gratuito'
-                    : 'Estacionamento pago'}
-                </span>
-              )}
-            </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {amenityItems(amenities).map(({ label, Icon }) => (
-                <span
-                  key={label}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200"
-                >
-                  <Icon
-                    className="size-4 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  {label}
-                </span>
-              ))}
-              {!amenityItems(amenities).length &&
-                amenities.parking === 'none' && (
-                  <p className="text-sm text-zinc-400">
-                    A barbearia ainda não indicou comodidades.
-                  </p>
-                )}
-            </div>
-          </section>
-        )}
-
-        <section
-          className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
-          aria-labelledby="services-heading"
-        >
-          <p className="silentra-eyebrow">Serviços</p>
-          <h2
-            id="services-heading"
-            className="silentra-page-title !text-2xl sm:!text-3xl"
-          >
-            Escolhe o que queres marcar
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {shop.services.map((service) => (
-              <article
-                key={service.id}
-                className="rounded-2xl border border-white/[0.08] bg-[#202020] p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-zinc-100">
-                      {service.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {service.duration} min
-                    </p>
-                  </div>
-                  <span className="font-semibold">
-                    €{Number(service.price).toFixed(2)}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setActiveBookingOffer(null);
-                    setActiveBookingProfessionalId(null);
-                    setSelectedServiceId(service.id);
-                    setBookingOpen(true);
-                  }}
-                  className="mt-4 min-h-10 w-full rounded-xl border border-white/10 bg-[#202020] text-xs font-semibold text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
-                >
-                  Agendar este serviço
-                </Button>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section
-          className="silentra-section-block mt-4 rounded-3xl bg-[#191919] p-5 sm:p-6"
-          aria-labelledby="reviews-heading"
-        >
-          <p className="silentra-eyebrow">Confiança</p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2
-                id="reviews-heading"
-                className="silentra-page-title !text-2xl sm:!text-3xl"
-              >
-                Avaliações
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-zinc-400">
-                As avaliações ajudam outros clientes a conhecer a experiência
-                nesta barbearia.
-              </p>
-            </div>
-            <Link
-              href={`/barbershops/${encodeURIComponent(shop.slug)}/review`}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              <Star className="size-4 text-amber-300" aria-hidden="true" />
-              Deixar avaliação
-            </Link>
-          </div>
-          <p className="mt-3 text-xs leading-5 text-zinc-400">
-            Só podes avaliar através da ligação segura enviada por email após um
-            atendimento concluído. Não precisas de criar conta.
-          </p>
-          <div className="mt-5 grid gap-3">
-            {shop.reviews.length ? (
-              shop.reviews.map((review) => (
-                <article
-                  key={review.id}
-                  className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <strong className="text-sm">{review.client_name}</strong>
-                    <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-                      <Star
-                        className="size-3.5 fill-amber-300 text-amber-300"
-                        aria-hidden="true"
-                      />
-                      {review.rating}/5
-                    </span>
-                  </div>
-                  {review.comment && (
-                    <p className="mt-2 text-sm leading-6 text-zinc-400">
-                      {review.comment}
-                    </p>
-                  )}
-                </article>
-              ))
-            ) : (
-              <p className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4 text-sm text-zinc-400">
-                Ainda não existem avaliações para esta barbearia.
-              </p>
-            )}
-          </div>
-        </section>
-
-        {loyaltyEnabled && (
-          <section className="mt-4 rounded-3xl border border-emerald-400/15 bg-emerald-400/[0.03] p-5 sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-emerald-400/10 p-2 text-emerald-300">
-                  <CheckCircle2 className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                    Fidelização
-                  </p>
-                  <h2 className="mt-1 text-lg font-semibold">
-                    Volta. Acumula. Ganha.
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    Ganha pontos nas tuas visitas e troca-os por recompensas.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href={`/barbershops/${encodeURIComponent(shop.slug)}/loyalty`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-300 px-4 text-xs font-bold text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              >
-                Ver fidelização
-              </Link>
-            </div>
-          </section>
+            Ver website
+          </Link>
         )}
       </div>
 
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mt-4 h-56 overflow-hidden rounded-3xl bg-[#191919] sm:h-80 lg:h-[26rem]">
+          <Image
+            src={displayedBannerUrl}
+            alt={`Banner da ${shop.name}`}
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            onError={() => setBannerImageError(true)}
+            className="object-cover"
+          />
+        </div>
+
+        <header className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="min-w-0">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-[#202020] sm:size-24">
+                <Image
+                  src={displayedAvatarUrl}
+                  alt={`Logótipo de ${shop.name}`}
+                  fill
+                  sizes="96px"
+                  onError={() => setAvatarImageError(true)}
+                  className="object-cover"
+                />
+              </div>
+              <h1 className="min-w-0 text-balance text-[clamp(2rem,6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.055em] [overflow-wrap:anywhere]">
+                {shop.name}
+              </h1>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-base text-[var(--text-secondary)]">
+              {address && <span>{address}</span>}
+              {shop.phone && (
+                <a
+                  href={`tel:${shop.phone}`}
+                  className={`${publicLink} inline-flex min-h-11 items-center`}
+                >
+                  {shop.phone}
+                </a>
+              )}
+              {shop.reviewsCount > 0 && (
+                <a
+                  href="#avaliacoes"
+                  className={`${publicLink} inline-flex min-h-11 items-center gap-1.5`}
+                >
+                  <Star className="size-4 fill-current" aria-hidden="true" />
+                  {rating.toFixed(1)} ({shop.reviewsCount})
+                </a>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => openBooking()}
+            className={`${publicPrimary} hidden min-h-14 px-7 sm:inline-flex lg:mb-1`}
+          >
+            Agendar horário
+          </button>
+        </header>
+
+        <LightPanel className="mt-10 sm:mt-14">
+          <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <h2 id="services-heading" className={publicH2}>
+              Serviços e preços
+            </h2>
+            {shop.services.length ? (
+              <ul className="-my-5 divide-y divide-[#D4D4D4]">
+                {shop.services.map((service) => (
+                  <li
+                    key={service.id}
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-5 sm:grid-cols-[1fr_auto_auto]"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-semibold tracking-[-0.03em]">
+                        {service.name}
+                      </h3>
+                      <p className="mt-0.5 text-base text-[#5C5C5C]">
+                        {service.duration} min
+                      </p>
+                    </div>
+                    <p className="text-2xl font-semibold tabular-nums tracking-[-0.04em]">
+                      {formatPrice(service.price, locale)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => openBooking(service.id)}
+                      aria-label={`Agendar este serviço: ${service.name}`}
+                      className={`${publicDark} col-span-2 sm:col-span-1`}
+                    >
+                      Agendar
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-base text-[#5C5C5C]">
+                Esta barbearia ainda não publicou serviços.
+              </p>
+            )}
+          </div>
+        </LightPanel>
+
+        <div className="mt-12 sm:mt-20">
+          <RuledSection
+            title={isEnglish ? 'Weekly opening hours' : 'Horário semanal'}
+            intro={
+              isEnglish
+                ? 'These are the default hours. Individual barbers may have different schedules.'
+                : 'Este é o horário geral. Cada barbeiro pode ter um horário individual diferente.'
+            }
+            className="border-t-0 !pt-0"
+          >
+            <dl
+              className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
+              aria-label={
+                isEnglish
+                  ? 'Weekly opening hours'
+                  : 'Horário semanal da barbearia'
+              }
+            >
+              {WEEKDAY_KEYS.map((dayKey) => {
+                const day = weekly[dayKey];
+                return (
+                  <div
+                    key={dayKey}
+                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
+                  >
+                    <dt className="text-base text-[var(--text-secondary)]">
+                      {DAY_LABELS[dayKey][isEnglish ? 'en' : 'pt']}
+                    </dt>
+                    <dd className="text-right">
+                      <span
+                        className={`text-lg font-semibold tabular-nums tracking-[-0.02em] ${day.day_off ? 'text-[var(--text-secondary)]' : ''}`}
+                      >
+                        {day.day_off
+                          ? isEnglish
+                            ? 'Day off'
+                            : 'Folga'
+                          : day.work_intervals
+                              .map(
+                                (item) =>
+                                  `${formatTime(item.start)}–${formatTime(item.end)}`,
+                              )
+                              .join(' e ')}
+                      </span>
+                      {day.break_intervals.length > 0 && (
+                        <span className="block text-sm text-[var(--text-secondary)]">
+                          {isEnglish ? 'Breaks: ' : 'Pausas: '}
+                          {day.break_intervals
+                            .map(
+                              (item) =>
+                                `${formatTime(item.start)}–${formatTime(item.end)}`,
+                            )
+                            .join(', ')}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </RuledSection>
+
+          {amenities && (
+            <RuledSection
+              title="Comodidades e acessibilidade"
+              intro="Informação útil antes da tua visita."
+            >
+              {amenityItems(amenities).length ? (
+                <ul className="grid gap-x-10 sm:grid-cols-2">
+                  {amenityItems(amenities).map((label) => (
+                    <li
+                      key={label}
+                      className="border-b border-[var(--border-subtle)] py-4 text-lg font-medium tracking-[-0.02em]"
+                    >
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-base text-[var(--text-secondary)]">
+                  A barbearia ainda não indicou comodidades.
+                </p>
+              )}
+            </RuledSection>
+          )}
+
+          <RuledSection
+            id="avaliacoes"
+            title="Avaliações"
+            intro="Só quem já foi atendido pode avaliar, através da ligação segura enviada por email. Não é preciso criar conta."
+          >
+            {shop.reviews.length ? (
+              <ul className="-mt-6 divide-y divide-[var(--border-subtle)]">
+                {shop.reviews.map((review) => (
+                  <li key={review.id} className="py-6">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <strong className="text-lg font-semibold tracking-[-0.02em]">
+                        {review.client_name}
+                      </strong>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-base font-medium tabular-nums">
+                        <Star
+                          className="size-4 fill-current"
+                          aria-hidden="true"
+                        />
+                        {review.rating}/5
+                      </span>
+                    </div>
+                    {review.comment && (
+                      <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+                        {review.comment}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-base text-[var(--text-secondary)]">
+                Ainda não existem avaliações para esta barbearia.
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                href={`/barbershops/${encodeURIComponent(shop.slug)}/review`}
+                className={publicOutline}
+              >
+                Deixar avaliação
+              </Link>
+              {shop.reviews.length > 0 && (
+                <Link
+                  href={`/barbershops/${encodeURIComponent(shop.slug)}/reviews`}
+                  className={`${publicLink} inline-flex min-h-11 items-center`}
+                >
+                  Ver todas as avaliações
+                </Link>
+              )}
+            </div>
+          </RuledSection>
+
+          {loyaltyEnabled && (
+            <RuledSection title="Fidelização">
+              <p className="max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
+                Ganha pontos nas tuas visitas e troca-os por recompensas.
+              </p>
+              <Link
+                href={`/barbershops/${encodeURIComponent(shop.slug)}/loyalty`}
+                className={`${publicOutline} mt-6`}
+              >
+                Ver fidelização
+              </Link>
+            </RuledSection>
+          )}
+        </div>
+      </div>
+
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101010] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
-        <Button
+        <button
           type="button"
           onClick={() => {
             setSelectedServiceId(null);
             setBookingOpen(true);
           }}
-          className="min-h-12 w-full rounded-xl bg-emerald-300 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-950/20 hover:bg-emerald-200"
+          className={`${publicPrimary} w-full`}
         >
-          <Calendar className="mr-2 size-4" aria-hidden="true" />
           Agendar horário
-        </Button>
+        </button>
       </div>
 
       <BookingDrawer

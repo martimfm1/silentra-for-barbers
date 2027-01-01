@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import { CalendarClock, Clock3, Wrench, X } from 'lucide-react';
+import { CalendarClock, Clock3, X } from 'lucide-react';
 
 type Notice = {
   title: string;
@@ -166,25 +166,22 @@ export function PlatformMaintenanceBanner() {
       role="status"
       aria-live="polite"
       aria-label="Aviso de manutenção programada"
-      className="sticky top-0 z-[2147483647] border-b border-emerald-400/15 bg-[#111816] px-4 py-3 text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.18)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+      className="sticky top-0 z-[2147483647] border-b border-emerald-400/15 bg-[#191919] px-4 py-3 text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.18)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
     >
       <div className="mx-auto flex max-w-7xl items-start gap-3 sm:gap-4">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/10 text-emerald-300">
-          <Wrench className="size-4" aria-hidden="true" />
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <p className="text-sm font-semibold tracking-tight text-white">
               {notice.title}
             </p>
-            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+            <span className="text-xs font-semibold text-emerald-300">
               {notice.scheduled ? 'Agendada' : 'Em curso'}
             </span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
             {notice.message}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-zinc-400">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock
                 className="size-3.5 text-emerald-300"

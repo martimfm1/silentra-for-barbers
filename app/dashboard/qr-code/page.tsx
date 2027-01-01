@@ -194,7 +194,7 @@ function WalkInCheckInQrCard() {
             <span
               className={
                 config?.enabled
-                  ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+                  ? 'rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 py-1 text-xs text-emerald-300'
                   : 'rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-400'
               }
             >
@@ -206,7 +206,7 @@ function WalkInCheckInQrCard() {
               ? 'Print this code and place it at reception. The queue is available in the team agenda.'
               : 'Imprime este código e coloca-o na receção. A fila fica disponível na agenda da equipa.'}
           </p>
-          <div className="max-w-sm space-y-2 rounded-xl border border-white/10 bg-[#191919] p-3">
+          <div className="silentra-tile max-w-sm space-y-2">
             <label
               htmlFor="walk-in-wait-adjustment"
               className="text-sm font-medium text-zinc-200"
@@ -525,13 +525,13 @@ export default function QrCodePage() {
   };
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="space-y-6">
         <ManagementPageHeader
           icon={QrCode}
           eyebrow={t('qrCodePage.kicker')}
           title={t('qrCodePage.title')}
           description={t('qrCodePage.description')}
-          accentClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          accentClassName="border-[var(--border-subtle)] bg-[#202020] text-emerald-400"
         />
         {loading ? (
           <div className="grid gap-6 lg:grid-cols-2" aria-busy="true">
@@ -540,7 +540,7 @@ export default function QrCodePage() {
           </div>
         ) : loadError ? (
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               <div role="alert" className="flex flex-col items-center gap-2">
                 <AlertTriangle
                   className="size-7 text-amber-200"
@@ -607,7 +607,7 @@ export default function QrCodePage() {
                     <label htmlFor="qr-slug">
                       {t('qrCodePage.publicSlug')}
                     </label>
-                    <div className="flex min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#202020] focus-within:border-emerald-400/30">
+                    <div className="flex min-w-0 overflow-hidden rounded-md border border-white/10 bg-[#202020] focus-within:border-emerald-400/30">
                       <span className="hidden shrink-0 items-center border-r border-white/10 px-3 text-xs text-zinc-400 sm:inline-flex">
                         barbers.silentra.me/barbershops/
                       </span>
@@ -650,7 +650,7 @@ export default function QrCodePage() {
                     </div>
                   </div>
                   {!canCustomize ? (
-                    <p className="rounded-xl border border-white/10 bg-[#191919] px-3 py-2.5 text-xs leading-5 text-zinc-400">
+                    <p className="rounded-md border border-white/10 bg-[#191919] px-3 py-2.5 text-xs leading-5 text-zinc-400">
                       {t('qrCodePage.proFeatureHint')}
                     </p>
                   ) : null}

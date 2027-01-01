@@ -24,23 +24,13 @@ import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { DashboardHomeSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { StatusBadge } from '@/app/state/_components/shared/StatusBadge';
 import {
   Users,
   Scissors,
   Briefcase,
-  CalendarDays,
   Clock,
-  ChevronRight,
-  Crown,
   CalendarPlus,
   Gift,
   QrCode,
@@ -578,12 +568,6 @@ export default function DashboardPage() {
     1,
     ...dynamicChartData.map((point) => point.bookings),
   );
-  const bookingAxisTicks = [
-    maxBookings,
-    Math.round(maxBookings * (2 / 3)),
-    Math.round(maxBookings / 3),
-    0,
-  ];
 
   const metrics = useMemo(() => {
     const totalRevenue = appointments
@@ -607,7 +591,12 @@ export default function DashboardPage() {
       (service) => service.is_active !== false,
     ).length;
     const valuesMap: Record<MetricKey, string> = {
-      revenue: `${totalRevenue.toFixed(2)} €`,
+      revenue: new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+        style: 'currency',
+        currency: 'EUR',
+        useGrouping: 'always',
+        maximumFractionDigits: Number.isInteger(totalRevenue) ? 0 : 2,
+      } as Intl.NumberFormatOptions).format(totalRevenue),
       appointments: String(activeBookingsCount),
       clients: String(clients.length),
       services: String(activeServicesCount),
@@ -931,20 +920,11 @@ export default function DashboardPage() {
     }
   }, [publicSlugForGrowth, t]);
 
-  const iconVariants = {
-    emerald: 'bg-emerald-500/20 text-emerald-400',
-    blue: 'bg-blue-500/20 text-blue-400',
-    amber: 'bg-amber-500/20 text-amber-400',
-    purple: 'bg-purple-500/20 text-purple-400',
-    default: 'bg-[#202020] text-zinc-300',
-  } as const;
-  const cardHoverVariants = {
-    emerald: 'hover:border-emerald-500/40 hover:bg-emerald-500/10',
-    blue: 'hover:border-blue-500/40 hover:bg-blue-500/10',
-    amber: 'hover:border-amber-500/40 hover:bg-amber-500/10',
-    purple: 'hover:border-purple-500/40 hover:bg-purple-500/10',
-    default: 'hover:border-zinc-500/40 hover:bg-zinc-500/10',
-  } as const;
+  const nextAppointmentDate = nextAppointment
+    ? new Date(nextAppointment.date_hour)
+    : null;
+  const nextAppointmentIsToday =
+    nextAppointmentDate?.toDateString() === new Date().toDateString();
   const quickActionCatalog = [
     {
       id: 'new-booking',
@@ -1030,7 +1010,7 @@ export default function DashboardPage() {
   return (
     <TooltipProvider>
       <div
-        className="relative min-h-screen w-full min-w-0 overflow-x-clip pb-5 pt-16 text-foreground"
+        className="relative w-full min-w-0 overflow-x-clip pb-5 text-foreground"
         style={
           {
             '--dashboard-accent': customization.config.accentColor,
@@ -1040,24 +1020,21 @@ export default function DashboardPage() {
         {barbershopId ? (
           <DashboardClosingReports barbershopId={barbershopId} />
         ) : null}
-        <div className="relative mx-auto w-full min-w-0 px-3 pb-5 pt-4 sm:px-5 sm:pt-8 md:px-8 md:pb-12">
+        <div className="relative mx-auto w-full min-w-0 pb-5 pt-4 sm:pt-8 md:px-4 md:pb-12">
           <section
-            className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+            className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between"
             aria-labelledby="dashboard-greeting"
           >
-            <div>
-              <h1
-                id="dashboard-greeting"
-                className="mt-1 font-heading text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl"
-              >
+            <div className="min-w-0">
+              <h1 id="dashboard-greeting" className="silentra-page-title">
                 {new Date().getHours() < 12
                   ? t('dashboard.goodMorning')
                   : new Date().getHours() < 20
                     ? t('dashboard.goodAfternoon')
                     : t('dashboard.goodEvening')}
-                {userName ? `, ${userName}` : ''} 👋
+                {userName ? `, ${userName}` : ''}
               </h1>
-              <p className="mt-1 text-sm capitalize text-zinc-400">
+              <p className="silentra-page-description first-letter:uppercase">
                 {new Date().toLocaleDateString(
                   locale === 'en' ? 'en-GB' : 'pt-PT',
                   {
@@ -1068,25 +1045,13 @@ export default function DashboardPage() {
                 )}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/dashboard/billing"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#191919] px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
-              >
-                <Crown
-                  className="size-4"
-                  style={{ color: 'var(--dashboard-accent)' }}
-                  aria-hidden="true"
-                />
-                {t('dashboard.currentPlan')} {PLAN_NAMES[plan]}
-                <ChevronRight
-                  className="size-4 text-zinc-400"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
+            <Link
+              href="/dashboard/billing"
+              className="inline-flex min-h-11 items-center self-start rounded-sm text-sm font-medium text-zinc-200 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-[var(--dashboard-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)] sm:self-auto"
+            >
+              {t('dashboard.currentPlan')} {PLAN_NAMES[plan]}
+            </Link>
           </section>
-          <ChangelogDiscovery />
 
           {dashboardLoadError && (
             <section
@@ -1109,7 +1074,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => void fetchInitialData()}
                 disabled={loadingInitial}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#292929] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#292929] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-[#292929] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t('common.retry')}
               </button>
@@ -1122,20 +1087,14 @@ export default function DashboardPage() {
             nextSetupStep &&
             !setupDismissed && (
               <section
-                className="mb-6 overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#191919] p-5 sm:p-6"
+                className="mb-8 border-y border-white/10 py-6"
                 aria-labelledby="setup-title"
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                      <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500/15">
-                        {setupCompleted + 1}
-                      </span>
-                      {t('dashboard.setupTitle')}
-                    </div>
                     <h2
                       id="setup-title"
-                      className="mt-3 text-xl font-semibold tracking-tight text-zinc-50"
+                      className="text-2xl font-semibold tracking-[-0.03em] text-zinc-50"
                     >
                       {t('dashboard.setupSubtitle')}
                     </h2>
@@ -1166,7 +1125,7 @@ export default function DashboardPage() {
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                     <Link
                       href={nextSetupStep.href}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 py-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-5 py-3 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
                     >
                       {nextSetupStep.label}
                       <ArrowRight className="size-4" aria-hidden="true" />
@@ -1182,7 +1141,7 @@ export default function DashboardPage() {
                         setSetupDismissed(true);
                         toast.success(t('dashboard.setupDismissSuccess'));
                       }}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       <CheckCircle2 className="size-4" aria-hidden="true" />
                       {t('dashboard.setupDismissAction')}
@@ -1192,190 +1151,135 @@ export default function DashboardPage() {
               </section>
             )}
 
-          {plan === 'enterprise' && (
-            <section
-              className="mb-6 flex flex-col gap-4 rounded-2xl border border-emerald-400/20 bg-[#191919] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-              aria-labelledby="enterprise-onboarding-recommendation"
-            >
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-                  <MapPin className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                    {t('dashboard.enterpriseSetupEyebrow')}
-                  </p>
-                  <h2
-                    id="enterprise-onboarding-recommendation"
-                    className="mt-1 text-base font-semibold text-zinc-100"
-                  >
-                    {enterpriseOnboardingComplete
-                      ? t('dashboard.enterpriseSetupCompleteTitle')
-                      : t('dashboard.enterpriseSetupTitle')}
-                  </h2>
-                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
-                    {enterpriseOnboardingComplete
-                      ? t('dashboard.enterpriseSetupCompleteDescription')
-                      : t('dashboard.enterpriseSetupDescription')}
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/dashboard/enterprise/onboarding"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          {customization.config.sections.nextAppointment &&
+            nextAppointment &&
+            nextAppointmentDate &&
+            !loadingInitial &&
+            hasLoadedAppointments && (
+              <section
+                className="mb-8 rounded-3xl bg-[#F5F5F5] p-6 text-[#101010] sm:mb-10 sm:p-8"
+                aria-labelledby="next-appointment-title"
               >
-                {enterpriseOnboardingComplete
-                  ? t('dashboard.enterpriseSetupManage')
-                  : t('dashboard.enterpriseSetupAction')}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </section>
-          )}
-
-          {growthRecommendations.length > 0 && (
-            <section
-              className="mb-6 rounded-2xl border border-white/10 bg-[#202020] p-4 sm:p-5"
-              aria-labelledby="growth-recommendations-title"
-            >
-              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                    {t('dashboard.growthEyebrow')}
-                  </p>
-                  <h2
-                    id="growth-recommendations-title"
-                    className="mt-1 text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
-                  >
-                    {t('dashboard.growthPanelTitle')}
-                  </h2>
-                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400 sm:text-sm">
-                    {t('dashboard.growthPanelDescription', {
-                      count: growthRecommendations.length,
-                    })}
-                  </p>
-                </div>
-                <span className="text-xs font-medium text-zinc-400">
-                  {growthRecommendations.length}{' '}
-                  {t('dashboard.growthOpportunities')}
-                </span>
-              </div>
-
-              <div className="grid gap-3 md:grid-cols-2">
-                {growthRecommendations.map((recommendation) => {
-                  const Icon = recommendation.icon;
-                  const isSaving = savingGrowthKey === recommendation.key;
-                  return (
-                    <article
-                      key={recommendation.key}
-                      className="flex min-w-0 flex-col justify-between rounded-xl border border-white/[0.08] bg-[#191919] p-4 transition-colors hover:border-white/15"
-                    >
-                      <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#202020] text-zinc-300">
-                          <Icon className="size-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-semibold leading-5 text-zinc-100">
-                            {recommendation.title}
-                          </h3>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
-                            {recommendation.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        {recommendation.isShare ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => void handleCopyPublicPageLink()}
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#36E6A0] px-3 py-2 text-xs font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                            >
-                              {recommendation.action}
-                            </button>
-                            <Link
-                              href={recommendation.href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              {t('dashboard.growthShareOpen')}
-                            </Link>
-                          </div>
-                        ) : (
-                          <Link
-                            href={recommendation.href}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#202020] px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                          >
-                            {recommendation.action}
-                            <ArrowRight className="size-4" aria-hidden="true" />
-                          </Link>
+                <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-end sm:gap-8">
+                    <div>
+                      <p className="text-sm font-medium text-[#5C5C5C]">
+                        {t('dashboard.nextAppointment')}
+                        {nextAppointmentIsToday
+                          ? ''
+                          : `, ${nextAppointmentDate.toLocaleDateString(
+                              locale === 'en' ? 'en-GB' : 'pt-PT',
+                              {
+                                weekday: 'long',
+                                day: 'numeric',
+                                month: 'long',
+                              },
+                            )}`}
+                      </p>
+                      <time
+                        dateTime={nextAppointmentDate.toISOString()}
+                        className="mt-2 block text-6xl font-semibold leading-none tracking-[-0.055em] tabular-nums sm:text-7xl"
+                      >
+                        {nextAppointmentDate.toLocaleTimeString(
+                          locale === 'en' ? 'en-GB' : 'pt-PT',
+                          { hour: '2-digit', minute: '2-digit' },
                         )}
+                      </time>
+                    </div>
+                    <div className="min-w-0 sm:pb-1">
+                      <h2
+                        id="next-appointment-title"
+                        className="text-xl font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-2xl"
+                      >
+                        {nextAppointment.users?.name_complete ||
+                          nextAppointment.manual_name ||
+                          t('dashboard.client')}
+                      </h2>
+                      <p className="mt-1 text-base text-[#5C5C5C] [overflow-wrap:anywhere]">
+                        {(nextAppointment.appointment_service_items?.length
+                          ? nextAppointment.appointment_service_items
+                              .slice()
+                              .sort((a, b) => a.position - b.position)
+                              .map((item) => item.service_name)
+                              .join(' + ')
+                          : nextAppointment.services?.name) ||
+                          t('dashboard.service')}
+                        {', '}
+                        {nextAppointment.professionals?.name ||
+                          t('dashboard.noBarberAssigned')}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/dashboard/agenda"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#101010] px-5 text-sm font-semibold text-[#F5F5F5] transition-colors hover:bg-[#2A2A2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5]"
+                  >
+                    {t('dashboard.viewAgenda')}
+                  </Link>
+                </div>
+              </section>
+            )}
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleCompleteGrowthRecommendation(
-                              recommendation.key,
-                            )
-                          }
-                          disabled={isSaving || savingGrowthKey !== null}
-                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-[#292929] hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
-                          aria-label={t('dashboard.growthCompleteAction')}
-                        >
-                          <CheckCircle2 className="size-4" aria-hidden="true" />
-                          {isSaving
-                            ? t('dashboard.growthCompleting')
-                            : t('dashboard.growthCompleteAction')}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          )}
+          {customization.config.sections.metrics &&
+            visibleMetrics.length > 0 &&
+            (loadingInitial || hasLoadedDashboardData) && (
+              <section
+                className="mb-8 sm:mb-10"
+                aria-labelledby="business-overview"
+              >
+                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2
+                    id="business-overview"
+                    className="text-xl font-semibold tracking-[-0.03em] text-zinc-50"
+                  >
+                    {t('dashboard.businessSummary')}
+                  </h2>
+                  <Link
+                    href="/dashboard/analytics"
+                    className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-zinc-200 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-[var(--dashboard-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dashboard-accent)]"
+                  >
+                    {t('dashboard.viewAnalytics')}
+                  </Link>
+                </div>
+                <dl className="silentra-stats">
+                  {visibleMetrics.map((metric) => (
+                    <div key={metric.key} className="silentra-stat">
+                      <dt className="silentra-stat-label">{metric.label}</dt>
+                      <dd className="silentra-stat-value">
+                        {loadingInitial ? (
+                          <Skeleton className="h-9 w-24 bg-[#292929]" />
+                        ) : (
+                          metric.value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
 
           {customization.config.sections.quickActions && (
-            <section aria-label={t('dashboard.quickActions')} className="pb-5">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 className="font-heading text-sm font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                  {t('dashboard.whatToDo')}
-                </h2>
-                <Link
-                  href="/dashboard/agenda"
-                  className="text-xs font-medium text-zinc-400 transition hover:text-zinc-200"
-                >
-                  {t('dashboard.openAgenda')} <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 md:gap-4">
+            <section
+              aria-label={t('dashboard.quickActions')}
+              className="mb-10 sm:mb-12"
+            >
+              <h2 className="mb-4 text-xl font-semibold tracking-[-0.03em] text-zinc-50">
+                {t('dashboard.whatToDo')}
+              </h2>
+              <div className="flex flex-wrap gap-2">
                 {quickActions.map((action) => {
                   const Icon = action.icon;
-                  const cardContent = (
+                  const className =
+                    'inline-flex min-h-11 items-center gap-2.5 rounded-[var(--silentra-radius-control)] border border-white/15 px-4 text-sm font-medium text-zinc-100 transition-colors duration-150 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none';
+                  const content = (
                     <>
-                      <span
-                        className={cn(
-                          'flex size-11 shrink-0 items-center justify-center rounded-full border',
-                          iconVariants.default,
-                        )}
-                        style={{
-                          backgroundColor:
-                            'color-mix(in srgb, var(--dashboard-accent) 18%, transparent)',
-                          color: 'var(--dashboard-accent)',
-                          borderColor:
-                            'color-mix(in srgb, var(--dashboard-accent) 34%, transparent)',
-                        }}
-                      >
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-heading text-sm font-semibold tracking-tight text-zinc-50">
-                        {action.label}
-                      </span>
+                      <Icon
+                        className="size-4 shrink-0 text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      {action.label}
                     </>
                   );
-                  const className =
-                    'group flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 text-left transition-colors duration-150 hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] motion-reduce:transition-none md:p-4';
                   return action.id === 'new-booking' ? (
                     <button
                       key={action.id}
@@ -1387,7 +1291,7 @@ export default function DashboardPage() {
                       }
                       className={className}
                     >
-                      {cardContent}
+                      {content}
                     </button>
                   ) : (
                     <Link
@@ -1395,417 +1299,337 @@ export default function DashboardPage() {
                       href={action.href}
                       className={className}
                     >
-                      {cardContent}
+                      {content}
                     </Link>
                   );
                 })}
-              </div>{' '}
+              </div>
             </section>
           )}
 
-          {customization.config.sections.nextAppointment &&
-            nextAppointment &&
-            !loadingInitial &&
-            hasLoadedAppointments && (
-              <section
-                className="mb-5 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
-                aria-labelledby="next-appointment-title"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
-                      <span className="text-sm font-bold">
-                        {new Date(nextAppointment.date_hour).toLocaleTimeString(
-                          locale === 'en' ? 'en-GB' : 'pt-PT',
-                          { hour: '2-digit', minute: '2-digit' },
-                        )}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-400">
-                        {t('dashboard.nextAppointment')}
-                      </p>
-                      <h2
-                        id="next-appointment-title"
-                        className="mt-1 truncate text-base font-semibold text-zinc-50"
-                      >
-                        {nextAppointment.users?.name_complete ||
-                          nextAppointment.manual_name ||
-                          t('dashboard.client')}
-                      </h2>
-                      <p className="mt-1 truncate text-sm text-zinc-400">
-                        {(nextAppointment.appointment_service_items?.length
-                          ? nextAppointment.appointment_service_items
-                              .slice()
-                              .sort((a, b) => a.position - b.position)
-                              .map((item) => item.service_name)
-                              .join(' + ')
-                          : nextAppointment.services?.name) ||
-                          t('dashboard.service')}{' '}
-                        ·{' '}
-                        {nextAppointment.professionals?.name ||
-                          t('dashboard.noBarberAssigned')}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/dashboard/agenda"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-[#292929]"
-                  >
-                    {t('dashboard.viewAgenda')}{' '}
-                    <ChevronRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </section>
-            )}
-
-          {customization.config.sections.metrics &&
-            visibleMetrics.length > 0 &&
-            (loadingInitial || hasLoadedDashboardData) && (
-              <section className="pt-1" aria-labelledby="business-overview">
-                <div className="mb-3 flex items-center justify-between">
-                  <h2
-                    id="business-overview"
-                    className="font-heading text-sm font-semibold uppercase tracking-[0.18em] text-zinc-400"
-                  >
-                    {t('dashboard.businessSummary')}
-                  </h2>
-                  {!loadingInitial && hasLoadedDashboardData && (
-                    <span className="text-xs text-zinc-400">
-                      {services.length} {t('dashboard.services')} ·{' '}
-                      {professionals.length} {t('dashboard.professionals')}
-                    </span>
-                  )}
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {loadingInitial
-                    ? [...Array(visibleMetrics.length)].map((_, i) => (
-                        <Card
-                          key={i}
-                          className="border border-white/10 bg-[#202020]"
-                        >
-                          <CardHeader className="flex flex-row items-center justify-between p-4 space-y-0">
-                            <div className="space-y-2">
-                              <Skeleton className="h-3 w-24 bg-[#292929]" />
-                              <Skeleton className="h-7 w-16 bg-[#292929]" />
-                            </div>
-                            <Skeleton className="size-10 rounded-full bg-[#292929]" />
-                          </CardHeader>
-                        </Card>
-                      ))
-                    : visibleMetrics.map((metric) => (
-                        <Link
-                          key={metric.key}
-                          href="/dashboard/analytics"
-                          className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                        >
-                          <Card
-                            className={cn(
-                              'cursor-pointer border border-white/10 bg-[#202020] transition-colors duration-200',
-                              cardHoverVariants[metric.variant],
-                            )}
-                          >
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4">
-                              <div className="min-w-0 space-y-1">
-                                <CardDescription className="truncate text-xs font-medium text-zinc-400">
-                                  {metric.label}
-                                </CardDescription>
-                                <CardTitle className="truncate text-3xl font-bold tracking-tight tabular-nums text-zinc-50">
-                                  {metric.value}
-                                </CardTitle>
-                              </div>
-                              <span
-                                className={cn(
-                                  'flex size-10 shrink-0 items-center justify-center rounded-full',
-                                  iconVariants.default,
-                                )}
-                                style={{
-                                  backgroundColor:
-                                    'color-mix(in srgb, var(--dashboard-accent) 18%, transparent)',
-                                  color: 'var(--dashboard-accent)',
-                                }}
-                              >
-                                <metric.icon
-                                  className="relative -translate-y-px size-5"
-                                  aria-hidden="true"
-                                />
-                              </span>
-                            </CardHeader>
-                          </Card>
-                        </Link>
-                      ))}
-                </div>
-              </section>
-            )}
-
           {(customization.config.sections.activityChart ||
             customization.config.sections.upcomingAppointments) && (
-            <section className="grid gap-3 pt-5 md:gap-4 lg:grid-cols-[1fr_360px]">
+            <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
               {customization.config.sections.activityChart && (
-                <Card className="border border-white/10 bg-[#191919]">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-lg font-medium text-zinc-100">
-                          {t('dashboard.weeklyActivity')}
-                        </CardTitle>
-                      </div>
-                      <Link
-                        href="/dashboard/analytics"
-                        className="text-xs font-medium text-zinc-400 hover:text-zinc-200"
-                      >
-                        {t('dashboard.viewAnalytics')}
-                      </Link>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="h-[310px] min-w-0 w-full pt-4">
-                    {!loadingInitial && !hasLoadedAppointments ? (
-                      <div
-                        className="flex h-full min-h-[240px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#202020] px-4 text-center text-sm text-zinc-400"
-                        role="alert"
-                      >
+                <section
+                  className="min-w-0"
+                  aria-labelledby="weekly-activity-title"
+                >
+                  <h2
+                    id="weekly-activity-title"
+                    className="border-b border-white/10 pb-4 text-xl font-semibold tracking-[-0.03em] text-zinc-50"
+                  >
+                    {t('dashboard.weeklyActivity')}
+                  </h2>
+                  {!loadingInitial && !hasLoadedAppointments ? (
+                    <p className="py-10 text-base text-zinc-400" role="alert">
+                      {locale === 'en'
+                        ? 'Appointment data could not be confirmed.'
+                        : 'Não foi possível confirmar os dados das marcações.'}
+                    </p>
+                  ) : !loadingInitial && !hasChartActivity ? (
+                    <div className="py-10">
+                      <p className="text-base font-medium text-zinc-100">
+                        {t('dashboard.noBookingsToChart')}
+                      </p>
+                      <p className="mt-1 max-w-md text-sm leading-6 text-zinc-400">
                         {locale === 'en'
-                          ? 'Appointment data could not be confirmed.'
-                          : 'Não foi possível confirmar os dados das marcações.'}
-                      </div>
-                    ) : !loadingInitial && !hasChartActivity ? (
-                      <div className="flex h-full min-h-[240px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#202020] px-4 text-center">
-                        <CalendarDays
-                          className="size-6 text-zinc-400"
-                          aria-hidden="true"
-                        />
-                        <p className="mt-3 text-sm font-medium text-zinc-200">
-                          {t('dashboard.noBookingsToChart')}
-                        </p>
-                        <p className="mt-1 max-w-sm text-xs leading-5 text-zinc-400">
-                          {locale === 'en'
-                            ? 'Bookings and completed service revenue will appear here when the barbershop has appointments.'
-                            : 'As marcações e a receita dos serviços concluídos aparecerão aqui quando existirem marcações.'}
-                        </p>
-                      </div>
-                    ) : (
+                          ? 'Bookings and completed service revenue will appear here when the barbershop has appointments.'
+                          : 'As marcações e a receita dos serviços concluídos aparecerão aqui quando existirem marcações.'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div
+                      className="pt-6"
+                      role="group"
+                      aria-label={
+                        locale === 'en'
+                          ? 'Weekly booking activity by weekday. Detailed daily values follow the chart.'
+                          : 'Atividade semanal de marcações por dia da semana. Os valores diários detalhados seguem o gráfico.'
+                      }
+                    >
                       <div
-                        className="flex h-full min-h-[250px] min-w-0 flex-col"
-                        role="group"
-                        aria-label={
-                          locale === 'en'
-                            ? 'Weekly booking activity by weekday. Detailed daily values follow the chart.'
-                            : 'Atividade semanal de marcações por dia da semana. Os valores diários detalhados seguem o gráfico.'
-                        }
+                        className="grid h-64 grid-cols-7 gap-2 sm:gap-4"
+                        aria-hidden="true"
                       >
-                        <div
-                          className="relative flex min-h-0 flex-1 gap-3"
-                          aria-hidden="true"
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="flex w-8 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-zinc-400"
-                          >
-                            {bookingAxisTicks.map((tick, index) => (
-                              <span key={index}>
-                                {index > 0 &&
-                                tick === bookingAxisTicks[index - 1]
-                                  ? ''
-                                  : tick}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="relative min-w-0 flex-1">
+                        {dynamicChartData.map((point) => {
+                          const barHeight =
+                            point.bookings > 0
+                              ? Math.max(
+                                  4,
+                                  (point.bookings / maxBookings) * 100,
+                                )
+                              : 1;
+                          const revenueLabel = point.revenue
+                            .toFixed(2)
+                            .replace('.', locale === 'en' ? '.' : ',');
+                          return (
                             <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+                              key={point.day}
+                              className="flex min-w-0 flex-col"
+                              title={
+                                locale === 'en'
+                                  ? `${point.day}: ${point.bookings} bookings, ${revenueLabel} € completed revenue`
+                                  : `${point.day}: ${point.bookings} marcações, ${revenueLabel} € de faturação concluída`
+                              }
                             >
-                              {[0, 1, 2, 3].map((line) => (
+                              <div className="flex min-h-0 flex-1 flex-col items-center justify-end gap-2">
+                                <span className="text-sm font-medium tabular-nums text-zinc-200">
+                                  {point.bookings}
+                                </span>
                                 <div
-                                  key={line}
-                                  className="border-t border-dashed border-white/[0.08]"
-                                />
-                              ))}
-                            </div>
-                            <div className="relative grid h-full min-w-0 grid-cols-7 gap-1 sm:gap-3">
-                              {dynamicChartData.map((point) => {
-                                const barHeight =
-                                  point.bookings > 0
-                                    ? Math.max(
-                                        6,
-                                        (point.bookings / maxBookings) * 100,
-                                      )
-                                    : 2;
-                                const revenueLabel = point.revenue
-                                  .toFixed(2)
-                                  .replace('.', locale === 'en' ? '.' : ',');
-                                return (
-                                  <div
-                                    key={point.day}
-                                    className="flex min-w-0 flex-col items-center justify-end gap-2"
-                                  >
-                                    <div className="flex h-full w-full flex-col items-center justify-end gap-1.5">
-                                      <span className="text-[10px] font-medium tabular-nums text-zinc-300">
-                                        {point.bookings}
-                                      </span>
-                                      <div
-                                        title={
-                                          locale === 'en'
-                                            ? `${point.day}: ${point.bookings} bookings · ${revenueLabel} € completed revenue`
-                                            : `${point.day}: ${point.bookings} marcações · ${revenueLabel} € de faturação concluída`
-                                        }
-                                        aria-label={
-                                          locale === 'en'
-                                            ? `${point.day}: ${point.bookings} bookings, ${revenueLabel} euros completed revenue`
-                                            : `${point.day}: ${point.bookings} marcações, ${revenueLabel} euros de faturação concluída`
-                                        }
-                                        className="w-full max-w-10 rounded-t-md transition-[height,filter] hover:brightness-125"
-                                        style={{
+                                  className={cn(
+                                    'w-full max-w-12 rounded-t-[4px]',
+                                    point.bookings === 0 && 'bg-[#3F3F3F]',
+                                  )}
+                                  style={{
+                                    height: `${barHeight * 0.85}%`,
+                                    ...(point.bookings > 0
+                                      ? {
                                           backgroundColor:
                                             'var(--dashboard-accent)',
-                                          boxShadow:
-                                            '0 0 18px color-mix(in srgb, var(--dashboard-accent) 20%, transparent)',
-                                          height: `${barHeight}%`,
-                                          minHeight:
-                                            point.bookings > 0 ? '8px' : '2px',
-                                        }}
-                                      />
-                                    </div>
-                                    <span className="w-full truncate text-center text-[10px] text-zinc-400 sm:text-xs">
-                                      {point.day}
-                                    </span>
-                                  </div>
-                                );
-                              })}
+                                        }
+                                      : {}),
+                                  }}
+                                />
+                              </div>
+                              <span className="truncate border-t border-white/15 pt-2 text-center text-xs text-zinc-400 sm:text-sm">
+                                {point.day}
+                              </span>
                             </div>
-                          </div>
-                        </div>
-                        <ul className="sr-only">
-                          {dynamicChartData.map((point) => (
-                            <li key={point.day}>
-                              {locale === 'en'
-                                ? `${point.day}: ${point.bookings} bookings, ${point.revenue.toFixed(2)} euros completed revenue.`
-                                : `${point.day}: ${point.bookings} marcações, ${point.revenue.toFixed(2).replace('.', ',')} euros de faturação concluída.`}
-                            </li>
-                          ))}
-                        </ul>
+                          );
+                        })}
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
+                      <ul className="sr-only">
+                        {dynamicChartData.map((point) => (
+                          <li key={point.day}>
+                            {locale === 'en'
+                              ? `${point.day}: ${point.bookings} bookings, ${point.revenue.toFixed(2)} euros completed revenue.`
+                              : `${point.day}: ${point.bookings} marcações, ${point.revenue.toFixed(2).replace('.', ',')} euros de faturação concluída.`}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
               )}
 
               {customization.config.sections.upcomingAppointments && (
-                <Card className="border border-white/10 bg-[#191919]">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="flex items-center gap-2 text-lg font-medium text-zinc-100">
-                      <CalendarDays
-                        className="size-4 text-emerald-400"
-                        aria-hidden="true"
-                      />
-                      {t('dashboard.upcomingAppointments')}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-2">
-                    {loadingInitial ? (
-                      <div className="space-y-3">
-                        {[...Array(3)].map((_, i) => (
-                          <Skeleton
-                            key={i}
-                            className="h-16 w-full bg-[#292929]"
-                          />
-                        ))}
-                      </div>
-                    ) : !hasLoadedAppointments ? (
-                      <div
-                        className="rounded-2xl border border-dashed border-white/10 bg-[#202020] px-4 py-8 text-center text-sm text-zinc-400"
-                        role="alert"
-                      >
-                        {locale === 'en'
-                          ? 'Appointment data could not be confirmed.'
-                          : 'Não foi possível confirmar os dados das marcações.'}
-                      </div>
-                    ) : upcomingAppointments.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-white/10 bg-[#202020] px-4 py-8 text-center">
-                        <CheckCircle2
-                          className="mx-auto size-6 text-zinc-400"
-                          aria-hidden="true"
+                <section
+                  className="min-w-0"
+                  aria-labelledby="upcoming-appointments-title"
+                >
+                  <h2
+                    id="upcoming-appointments-title"
+                    className="border-b border-white/10 pb-4 text-xl font-semibold tracking-[-0.03em] text-zinc-50"
+                  >
+                    {t('dashboard.upcomingAppointments')}
+                  </h2>
+                  {loadingInitial ? (
+                    <div className="space-y-3 pt-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Skeleton
+                          key={i}
+                          className="h-14 w-full bg-[#292929]"
                         />
-                        <p className="mt-3 text-sm font-medium text-zinc-300">
-                          {t('dashboard.allQuiet')}
-                        </p>
-                        <p className="mt-1 text-xs text-zinc-400">
-                          {t('dashboard.upcomingAppointmentsEmpty')}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {upcomingAppointments.map((appointment) => {
-                          const clientNotes =
-                            appointment.users?.style_notes?.trim();
+                      ))}
+                    </div>
+                  ) : !hasLoadedAppointments ? (
+                    <p className="py-10 text-base text-zinc-400" role="alert">
+                      {locale === 'en'
+                        ? 'Appointment data could not be confirmed.'
+                        : 'Não foi possível confirmar os dados das marcações.'}
+                    </p>
+                  ) : upcomingAppointments.length === 0 ? (
+                    <div className="py-10">
+                      <p className="text-base font-medium text-zinc-100">
+                        {t('dashboard.allQuiet')}
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-zinc-400">
+                        {t('dashboard.upcomingAppointmentsEmpty')}
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-white/10">
+                      {upcomingAppointments.map((appointment) => {
+                        const clientNotes =
+                          appointment.users?.style_notes?.trim();
+                        const date = new Date(appointment.date_hour);
 
-                          return (
+                        return (
+                          <li key={appointment.id}>
                             <Link
-                              key={appointment.id}
                               href="/dashboard/agenda"
-                              className="group flex min-w-0 items-start gap-3 rounded-xl border border-white/10 bg-[#191919] p-3 transition-colors hover:border-white/20 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
+                              className="group grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-x-4 rounded-md py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                             >
-                              <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-white/10 bg-[#202020]">
-                                <span className="text-xs font-semibold text-zinc-200">
-                                  {new Date(
-                                    appointment.date_hour,
-                                  ).toLocaleTimeString(
+                              <div>
+                                <span className="block text-xl font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+                                  {date.toLocaleTimeString(
                                     locale === 'en' ? 'en-GB' : 'pt-PT',
                                     { hour: '2-digit', minute: '2-digit' },
                                   )}
                                 </span>
-                                <span className="text-[10px] text-zinc-400">
-                                  {new Date(
-                                    appointment.date_hour,
-                                  ).toLocaleDateString(
+                                <span className="text-sm tabular-nums text-zinc-400">
+                                  {date.toLocaleDateString(
                                     locale === 'en' ? 'en-GB' : 'pt-PT',
                                     { day: '2-digit', month: '2-digit' },
                                   )}
                                 </span>
                               </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                  <p className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-200">
+                              <div className="min-w-0">
+                                <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+                                  <p className="min-w-0 truncate text-base font-medium text-zinc-100 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-[#6F6F6F]">
                                     {appointment.users?.name_complete ||
                                       appointment.manual_name ||
                                       t('dashboard.client')}
                                   </p>
                                   <StatusBadge status={appointment.status} />
                                 </div>
-                                <p className="mt-1 truncate text-xs text-zinc-400">
+                                <p className="truncate text-sm leading-6 text-zinc-400">
                                   {appointment.services?.name ||
                                     t('dashboard.service')}
-                                </p>
-                                <p className="mt-1 truncate text-xs text-zinc-400">
-                                  {t(
-                                    'dashboard.upcomingAppointmentProfessional',
-                                  )}
-                                  :{' '}
+                                  {', '}
                                   {appointment.professionals?.name ||
                                     t('dashboard.noBarberAssigned')}
                                 </p>
                                 {clientNotes ? (
-                                  <div className="mt-2 rounded-xl border border-white/8 bg-[#202020] px-3 py-2">
-                                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                                  <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-300">
+                                    <span className="text-zinc-500">
                                       {t('dashboard.upcomingAppointmentNotes')}
-                                    </p>
-                                    <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-xs leading-5 text-zinc-300">
-                                      {clientNotes}
-                                    </p>
-                                  </div>
+                                      :{' '}
+                                    </span>
+                                    {clientNotes}
+                                  </p>
                                 ) : null}
                               </div>
-                              <ChevronRight className="mt-3 size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-300" />
                             </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
               )}
+            </div>
+          )}
+
+          {growthRecommendations.length > 0 && (
+            <section
+              className="mt-12 sm:mt-16"
+              aria-labelledby="growth-recommendations-title"
+            >
+              <h2
+                id="growth-recommendations-title"
+                className="text-xl font-semibold tracking-[-0.03em] text-zinc-50"
+              >
+                {t('dashboard.growthPanelTitle')}
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
+                {t('dashboard.growthPanelDescription', {
+                  count: growthRecommendations.length,
+                })}
+              </p>
+
+              <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                {growthRecommendations.map((recommendation) => {
+                  const isSaving = savingGrowthKey === recommendation.key;
+                  return (
+                    <li
+                      key={recommendation.key}
+                      className="flex min-w-0 flex-col gap-4 py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10"
+                    >
+                      <div className="min-w-0 max-w-2xl">
+                        <h3 className="text-base font-medium text-zinc-100">
+                          {recommendation.title}
+                        </h3>
+                        <p className="mt-1 text-sm leading-6 text-zinc-400">
+                          {recommendation.description}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        {recommendation.isShare ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyPublicPageLink()}
+                              className="inline-flex min-h-11 items-center justify-center rounded-[var(--silentra-radius-control)] border border-white/15 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                            >
+                              {recommendation.action}
+                            </button>
+                            <Link
+                              href={recommendation.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-11 items-center justify-center rounded-[var(--silentra-radius-control)] border border-white/15 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                            >
+                              {t('dashboard.growthShareOpen')}
+                            </Link>
+                          </>
+                        ) : (
+                          <Link
+                            href={recommendation.href}
+                            className="inline-flex min-h-11 items-center justify-center rounded-[var(--silentra-radius-control)] border border-white/15 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                          >
+                            {recommendation.action}
+                          </Link>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCompleteGrowthRecommendation(
+                              recommendation.key,
+                            )
+                          }
+                          disabled={isSaving || savingGrowthKey !== null}
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+                          aria-label={t('dashboard.growthCompleteAction')}
+                        >
+                          {isSaving
+                            ? t('dashboard.growthCompleting')
+                            : t('dashboard.growthCompleteAction')}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           )}
+
+          {plan === 'enterprise' && (
+            <section
+              className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
+              aria-labelledby="enterprise-onboarding-recommendation"
+            >
+              <div className="min-w-0">
+                <h2
+                  id="enterprise-onboarding-recommendation"
+                  className="text-base font-medium text-zinc-100"
+                >
+                  {enterpriseOnboardingComplete
+                    ? t('dashboard.enterpriseSetupCompleteTitle')
+                    : t('dashboard.enterpriseSetupTitle')}
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
+                  {enterpriseOnboardingComplete
+                    ? t('dashboard.enterpriseSetupCompleteDescription')
+                    : t('dashboard.enterpriseSetupDescription')}
+                </p>
+              </div>
+              <Link
+                href="/dashboard/enterprise/onboarding"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-white/15 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              >
+                {enterpriseOnboardingComplete
+                  ? t('dashboard.enterpriseSetupManage')
+                  : t('dashboard.enterpriseSetupAction')}
+              </Link>
+            </section>
+          )}
+
+          <ChangelogDiscovery />
         </div>
       </div>
     </TooltipProvider>

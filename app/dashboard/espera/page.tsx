@@ -1,5 +1,6 @@
 'use client';
 
+import { StatItem } from '@/components/ui/stat-item';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -7,7 +8,6 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  Lock,
   Mail,
   Phone,
   RefreshCw,
@@ -244,14 +244,8 @@ export default function WaitlistPage() {
       <div className="silentra-page-shell dashboard-page">
         <div className="silentra-page-grid" aria-hidden="true" />
         <div className="relative z-10 mx-auto flex min-h-[65vh] w-full max-w-3xl items-center justify-center px-3 py-10 sm:px-5">
-          <section className="w-full rounded-3xl border border-white/10 bg-[#191919] p-7 text-center shadow-none  sm:p-10">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-400/10 text-violet-200">
-              <Lock className="size-6" aria-hidden="true" />
-            </div>
-            <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-              {en ? 'Enterprise feature' : 'Funcionalidade Enterprise'}
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+          <section className="silentra-panel w-full text-center">
+            <h1 className="silentra-page-title">
               {en ? 'Waitlist' : 'Lista de espera'}
             </h1>
             <div className="mt-4 flex justify-center">
@@ -264,7 +258,7 @@ export default function WaitlistPage() {
             </p>
             <Link
               href="/dashboard/billing"
-              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {en ? 'Explore Enterprise' : 'Conhecer o Enterprise'}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -278,13 +272,10 @@ export default function WaitlistPage() {
   return (
     <div className="silentra-page-shell dashboard-page">
       <div className="silentra-page-grid" aria-hidden="true" />
-      <div className="relative z-10 mx-auto w-full max-w-[100rem] px-3 py-5 sm:px-5 sm:py-8 lg:px-8 lg:py-10">
-        <header className="mb-5 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+      <div className="w-full">
+        <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="silentra-eyebrow mb-1">
-              {en ? 'CUSTOMER RETENTION' : 'RETENÇÃO DE CLIENTES'}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-zinc-50 sm:text-3xl">
+            <h1 className="silentra-page-title">
               {en ? 'Waitlist' : 'Lista de espera'}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -294,14 +285,6 @@ export default function WaitlistPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] px-4 py-2.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-200/70">
-                {en ? 'Active requests' : 'Pedidos ativos'}
-              </p>
-              <p className="mt-0.5 text-xl font-semibold tabular-nums text-emerald-100">
-                {hasLoadedEntries ? activeCount : '—'}
-              </p>
-            </div>
             <Button
               type="button"
               variant="outline"
@@ -320,8 +303,12 @@ export default function WaitlistPage() {
         </header>
 
         {metrics && (
-          <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="silentra-stats mb-10">
             {[
+              [
+                en ? 'Active requests' : 'Pedidos ativos',
+                hasLoadedEntries ? String(activeCount) : '—',
+              ],
               [en ? 'Requests' : 'Pedidos', String(metrics.total)],
               [en ? 'Bookings' : 'Conversões', String(metrics.booked)],
               [en ? 'Conversion' : 'Conversão', `${metrics.conversionRate}%`],
@@ -332,21 +319,11 @@ export default function WaitlistPage() {
                   : `${Math.floor(metrics.averageWaitMinutes / 60)}h ${metrics.averageWaitMinutes % 60}m`,
               ],
             ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-xl border border-white/[0.07] bg-[#191919] px-4 py-3"
-              >
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
-                  {label}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
-                  {value}
-                </p>
-              </div>
+              <StatItem key={label} label={label} value={value} />
             ))}
           </div>
         )}
-        <section className="rounded-2xl border border-white/[0.075] bg-[#202020] p-3  sm:p-4">
+        <section className="silentra-panel">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {locations.length > 1 && (
               <label className="min-w-0 lg:w-56">
@@ -358,7 +335,7 @@ export default function WaitlistPage() {
                   onChange={(event) =>
                     setSelectedLocationId(event.target.value)
                   }
-                  className="min-h-11 w-full rounded-xl border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-400/30"
                 >
                   <option value="">
                     {en ? 'All locations' : 'Todas as localizações'}
@@ -387,7 +364,7 @@ export default function WaitlistPage() {
                     ? 'Search by customer, email or phone'
                     : 'Pesquisar por cliente, email ou telefone'
                 }
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-[#191919] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-emerald-400/30"
+                className="min-h-11 w-full rounded-md border border-white/10 bg-[#191919] pl-9 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-emerald-400/30"
               />
             </label>
             <div
@@ -406,7 +383,7 @@ export default function WaitlistPage() {
                   type="button"
                   aria-pressed={statusFilter === value}
                   onClick={() => setStatusFilter(value)}
-                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020] hover:text-zinc-300'}`}
+                  className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${statusFilter === value ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : 'border-white/10 bg-[#202020] text-zinc-400 hover:bg-[#202020] hover:text-zinc-300'}`}
                 >
                   {label}
                 </button>
@@ -417,7 +394,7 @@ export default function WaitlistPage() {
           {loadError && (
             <div
               role="alert"
-              className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="mt-4 flex flex-col gap-3 rounded-md border border-amber-300/20 bg-amber-300/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-zinc-100">{loadError}</p>
@@ -457,10 +434,7 @@ export default function WaitlistPage() {
               ))}
             </div>
           ) : !hasLoadedEntries ? null : visibleEntries.length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center px-5 py-10 text-center">
-              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
-                <Clock3 className="size-5" aria-hidden="true" />
-              </div>
+            <div className="flex min-h-64 flex-col items-start px-5 py-10 text-left">
               <h2 className="mt-4 text-base font-semibold text-zinc-100">
                 {search || statusFilter !== 'active'
                   ? en
@@ -479,10 +453,7 @@ export default function WaitlistPage() {
           ) : (
             <div className="mt-3 space-y-3">
               {visibleEntries.map((entry) => (
-                <article
-                  key={entry.id}
-                  className="rounded-2xl border border-white/10 bg-[#191919] p-4 sm:p-5"
-                >
+                <article key={entry.id} className="silentra-panel">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -490,7 +461,7 @@ export default function WaitlistPage() {
                           {entry.customer_name}
                         </h2>
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                         >
                           {statusLabel(entry.status)}
                         </span>
@@ -539,7 +510,7 @@ export default function WaitlistPage() {
                       {entry.status === 'offered' &&
                         entry.offered_date &&
                         entry.offered_time && (
-                          <p className="mt-3 rounded-xl border border-emerald-300/15 bg-emerald-300/[0.045] px-3 py-2.5 text-xs leading-5 text-emerald-100">
+                          <p className="mt-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3 py-2.5 text-xs leading-5 text-emerald-100">
                             <span className="font-semibold">
                               {en ? 'Proposed opening:' : 'Vaga proposta:'}
                             </span>{' '}

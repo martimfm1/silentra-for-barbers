@@ -94,7 +94,7 @@ assert.ok(
   checkoutSuccessPage.includes("subscriptionBody.checkoutStatus === 'expired'") &&
     checkoutSuccessPage.includes("redirectToCheckoutError('confirmation_pending')") &&
     checkoutSuccessPage.includes("params.get('legacy') === 'plan-change'") &&
-    checkoutSuccessPage.includes('SILENTRA'),
+    checkoutSuccessPage.includes('AccountShell'),
   'The success page must require a verified session (or an explicitly finalized legacy plan change), route pending sessions to error, and retain Silentra branding.',
 );
 assert.ok(
@@ -162,7 +162,7 @@ assert.match(billingHub, /\/api\/stripe\/customer-portal/);
 assert.ok(
   billingPage.includes('/checkout/success?session_id=') &&
     billingPage.includes('/checkout/error?reason=confirmation_pending') &&
-    billingPage.includes("body.success === true && body.stripeSubscriptionId"),
+    /body\.success === true\s*&&\s*body\.stripeSubscriptionId/.test(billingPage),
   'Billing return redirects must verify the Stripe result before showing success.',
 );
 assert.ok(

@@ -246,25 +246,17 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="relative isolate overflow-hidden rounded-[1.5rem] border border-primary/20 bg-gradient-to-br from-primary/[0.16] via-card/75 to-emerald-500/[0.055] p-4 shadow-[0_22px_70px_-46px_rgba(16,185,129,0.5)] backdrop-blur-xl sm:rounded-[1.75rem] sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-primary/[0.14] blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[-5rem] left-1/3 size-48 rounded-full bg-cyan-400/[0.08] blur-3xl"
-        />
+      <section className="relative isolate overflow-hidden rounded-[1.5rem] border border-[var(--border-subtle)] bg-[#191919] p-4 sm:rounded-[1.75rem] sm:p-6">
         <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/35 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-background/35 px-3 py-1.5 text-xs font-semibold text-primary ">
               <PeriodIcon type={report.period_type} className="size-3.5" />
               {periodName(report.period_type, locale)}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
               {periodRange(report, locale)}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground/80">
+            <p className="mt-1 text-xs text-muted-foreground/80">
               {copy(
                 locale,
                 'Resumo do período fechado',
@@ -273,7 +265,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
             </p>
           </div>
           <div className="min-w-0 sm:text-right">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground sm:justify-end">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:justify-end">
               <CircleDollarSign className="size-3.5 text-primary" />
               {copy(locale, 'Faturação registada', 'Recorded revenue')}
             </p>
@@ -285,7 +277,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                 className={
                   'mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ' +
                   (change >= 0
-                    ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                    ? 'border-[#F5F5F5] bg-[#202020] text-emerald-600 dark:text-emerald-300'
                     : 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300')
                 }
               >
@@ -313,24 +305,20 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
         {cards.map(([label, value, detail, Icon]) => (
           <div
             key={label}
-            className="group relative min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card/55 p-3.5 shadow-[0_14px_44px_-34px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-card/75 sm:p-4"
+            className="group relative min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card/55 p-3.5 shadow-[0_14px_44px_-34px_rgba(0,0,0,0.65)] transition-all duration-200 hover:border-primary/25 hover:bg-card/75 sm:p-4"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-5 -top-7 size-20 rounded-full bg-primary/[0.07] blur-2xl transition-opacity group-hover:opacity-100"
-            />
             <div className="relative flex items-center gap-2">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-gradient-to-br from-primary/15 to-transparent text-primary">
+              <span className="mt-0.5 shrink-0 text-zinc-400">
                 <Icon className="size-4" aria-hidden="true" />
               </span>
-              <span className="min-w-0 truncate text-[11px] font-medium leading-4 text-muted-foreground sm:text-xs">
+              <span className="min-w-0 truncate text-xs font-medium leading-4 text-muted-foreground sm:text-xs">
                 {label}
               </span>
             </div>
             <p className="relative mt-3 break-words text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
               {value}
             </p>
-            <p className="relative mt-1 min-h-8 text-[10px] leading-4 text-muted-foreground sm:text-[11px]">
+            <p className="relative mt-1 min-h-8 text-xs leading-4 text-muted-foreground sm:text-xs">
               {detail}
             </p>
           </div>
@@ -338,16 +326,13 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <section className="rounded-2xl border border-border/60 bg-card/50 p-4 shadow-[0_16px_48px_-36px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-5">
+        <section className="silentra-panel">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-gradient-to-br from-primary/15 to-transparent text-primary">
-              <CircleDollarSign className="size-4" aria-hidden="true" />
-            </span>
             <div>
               <p className="text-sm font-semibold">
                 {copy(locale, 'Origem da faturação', 'Revenue sources')}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {copy(
                   locale,
                   'De onde veio a receita',
@@ -383,7 +368,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                 </strong>
               </div>
             ) : null}
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/15 bg-gradient-to-r from-primary/[0.10] to-transparent px-3.5 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[#191919] px-3.5 py-3">
               <strong className="text-sm">
                 {copy(locale, 'Total', 'Total')}
               </strong>
@@ -394,11 +379,8 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border/60 bg-card/50 p-4 shadow-[0_16px_48px_-36px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-5">
+        <section className="silentra-panel">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl border border-violet-500/15 bg-gradient-to-br from-violet-500/15 to-transparent text-violet-500">
-              <Users className="size-4" aria-hidden="true" />
-            </span>
             <div>
               <p className="text-sm font-semibold">
                 {copy(
@@ -407,7 +389,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                   'Retention and services',
                 )}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {copy(
                   locale,
                   'Sinais sobre os teus clientes',
@@ -470,14 +452,14 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
 
       <section className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-xl border border-amber-500/15 bg-gradient-to-br from-amber-500/15 to-transparent text-amber-500">
+          <span className="mt-0.5 shrink-0 text-amber-500">
             <Lightbulb className="size-4" aria-hidden="true" />
           </span>
           <div>
             <p className="text-sm font-semibold">
               {copy(locale, 'O que podes melhorar', 'Opportunities to improve')}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {copy(
                 locale,
                 'Sugestões com base nos resultados',
@@ -489,12 +471,9 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
         {recommendations.length ? (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {recommendations.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-border/60 bg-card/45 p-3.5 backdrop-blur-xl sm:p-4"
-              >
+              <div key={item.title} className="silentra-panel">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/[0.10] text-primary">
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-primary">
                     <Sparkles className="size-3.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -508,7 +487,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-border/70 bg-card/35 p-4 text-xs leading-5 text-muted-foreground backdrop-blur-xl">
+          <p className="silentra-empty text-xs leading-5 text-muted-foreground">
             {copy(
               locale,
               'Continua a registar marcações para receberes recomendações mais úteis.',
@@ -518,7 +497,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
         )}
       </section>
 
-      <p className="rounded-xl border border-border/50 bg-muted/20 px-3.5 py-2.5 text-[10px] leading-4 text-muted-foreground">
+      <p className="rounded-md border border-border/50 bg-muted/20 px-3.5 py-2.5 text-xs leading-4 text-muted-foreground">
         {copy(
           locale,
           'A faturação inclui serviços e extras de marcações concluídas. No Enterprise inclui também vendas POS. Não representa lucro líquido.',
@@ -625,16 +604,9 @@ export function DashboardClosingReports({
   const index = reports.findIndex((report) => report.id === selectedId);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto rounded-[1.75rem] border border-border/70 bg-background/85 p-0 shadow-[0_32px_110px_-45px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:rounded-[2rem]">
-        <DialogHeader className="relative isolate overflow-hidden border-b border-border/60 bg-gradient-to-br from-primary/[0.15] via-card/80 to-card/45 px-5 py-5 text-left sm:px-7 sm:py-6">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-primary/[0.15] blur-3xl"
-          />
+      <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto rounded-[1.75rem] border border-border/70 bg-background/85 p-0 shadow-[0_32px_110px_-45px_rgba(0,0,0,0.8)] sm:rounded-[2rem]">
+        <DialogHeader className="relative isolate overflow-hidden border-b border-border/60 bg-[#191919] px-5 py-5 text-left sm:px-7 sm:py-6">
           <div className="relative flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/20 to-transparent text-primary shadow-sm">
-              <Sparkles className="size-5" aria-hidden="true" />
-            </span>
             <div className="min-w-0">
               <DialogTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
                 {copy(
@@ -672,9 +644,9 @@ export function DashboardClosingReports({
                   onClick={() => setSelectedId(report.id)}
                   aria-pressed={report.id === selectedId}
                   className={
-                    'inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' +
+                    'inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' +
                     (report.id === selectedId
-                      ? 'border-primary/40 bg-gradient-to-r from-primary to-emerald-500 text-primary-foreground shadow-lg shadow-primary/20'
+                      ? 'border-[#F5F5F5] bg-[#191919] text-primary-foreground shadow-lg shadow-primary/20'
                       : 'border-border/70 bg-card/45 text-muted-foreground hover:border-primary/25 hover:bg-primary/[0.06] hover:text-foreground')
                   }
                 >
@@ -693,14 +665,14 @@ export function DashboardClosingReports({
           ) : null}
         </div>
 
-        <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border/60 bg-background/80 px-4 py-3 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border/60 bg-background/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
             <p className="text-xs font-semibold tabular-nums">
               {copy(locale, 'Resumo', 'Summary')} {index + 1} / {reports.length}
             </p>
             <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-400 transition-[width]"
+                className="h-full rounded-full bg-[#191919] transition-[width]"
                 style={{ width: ((index + 1) / reports.length) * 100 + '%' }}
               />
             </div>
@@ -712,7 +684,7 @@ export function DashboardClosingReports({
               type="button"
               disabled={index <= 0 || completing}
               onClick={() => setSelectedId(reports[index - 1]?.id ?? null)}
-              className="min-h-10 rounded-xl border-border/70 bg-card/45"
+              className="min-h-10 rounded-md border-border/70 bg-card/45"
             >
               {copy(locale, 'Anterior', 'Previous')}
             </Button>
@@ -722,7 +694,7 @@ export function DashboardClosingReports({
               type="button"
               disabled={index < 0 || index >= reports.length - 1 || completing}
               onClick={() => setSelectedId(reports[index + 1]?.id ?? null)}
-              className="min-h-10 rounded-xl border-border/70 bg-card/45"
+              className="min-h-10 rounded-md border-border/70 bg-card/45"
             >
               {copy(locale, 'Seguinte', 'Next')}
             </Button>
@@ -731,7 +703,7 @@ export function DashboardClosingReports({
               type="button"
               disabled={completing}
               onClick={() => void completeReports()}
-              className="col-span-2 min-h-10 rounded-xl bg-gradient-to-r from-primary to-emerald-500 font-semibold text-primary-foreground shadow-lg shadow-primary/20 sm:col-span-1"
+              className="col-span-2 min-h-10 rounded-md bg-primary font-semibold text-primary-foreground hover:bg-[#9AF2C7] sm:col-span-1"
             >
               <CheckCircle2 className="mr-1.5 size-4" aria-hidden="true" />
               {completing
@@ -796,19 +768,12 @@ export function PeriodReportsHistory() {
   };
 
   return (
-    <section className="relative isolate space-y-4 overflow-hidden rounded-[1.75rem] border border-border/60 bg-card/35 p-4 shadow-[0_20px_70px_-48px_rgba(0,0,0,0.7)] backdrop-blur-2xl sm:rounded-[2rem] sm:p-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-primary/[0.10] blur-3xl"
-      />
+    <section className="silentra-panel relative isolate space-y-4">
       <div className="relative z-10">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/20 to-transparent text-primary">
-              <CalendarRange className="size-4.5" aria-hidden="true" />
-            </span>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+              <p className="text-xs font-semibold text-primary">
                 {copy(locale, 'Fechos automáticos', 'Automatic summaries')}
               </p>
               <h2 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">
@@ -824,7 +789,7 @@ export function PeriodReportsHistory() {
             </div>
           </div>
           {!loading && !error && reports.length > 0 ? (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border/60 bg-background/45 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <BarChart3 className="size-3.5 text-primary" />
               {reports.length}{' '}
               {copy(locale, 'resumos guardados', 'saved summaries')}
@@ -847,10 +812,7 @@ export function PeriodReportsHistory() {
             )}
           </div>
         ) : reports.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-border/70 bg-background/25 px-5 py-8 text-center">
-            <span className="flex size-11 items-center justify-center rounded-2xl border border-primary/15 bg-primary/[0.08] text-primary">
-              <CalendarDays className="size-5" aria-hidden="true" />
-            </span>
+          <div className="silentra-empty mt-4">
             <p className="mt-3 text-sm font-semibold">
               {copy(locale, 'Ainda não existem resumos', 'No summaries yet')}
             </p>
@@ -869,29 +831,22 @@ export function PeriodReportsHistory() {
                 key={report.id}
                 type="button"
                 onClick={() => onSelect(report)}
-                className="group relative min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-card/85 via-card/55 to-primary/[0.045] p-4 text-left shadow-[0_16px_50px_-38px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_24px_70px_-40px_rgba(16,185,129,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group relative min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-[#191919] p-4 text-left shadow-[0_16px_50px_-38px_rgba(0,0,0,0.65)] transition-all duration-200 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-primary/[0.10] blur-2xl transition-opacity group-hover:opacity-100"
-                />
                 <div className="relative z-10">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/[0.10] text-primary">
-                        <PeriodIcon type={report.period_type} />
-                      </span>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold">
                           {periodName(report.period_type, locale)}
                         </p>
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
                           {periodRange(report, locale)}
                         </p>
                       </div>
                     </div>
                     {!report.viewed_at ? (
-                      <span className="shrink-0 rounded-full border border-primary/20 bg-primary/[0.10] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-primary">
+                      <span className="shrink-0 text-xs font-semibold text-primary">
                         {copy(locale, 'Novo', 'New')}
                       </span>
                     ) : null}
@@ -899,7 +854,7 @@ export function PeriodReportsHistory() {
                   <p className="mt-5 break-words text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-[1.75rem]">
                     {money(report.data.revenue, locale)}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {report.data.completedAppointments}{' '}
                     {copy(locale, 'concluídas', 'completed')} ·{' '}
                     {report.data.newClients}{' '}
@@ -926,7 +881,7 @@ export function PeriodReportsHistory() {
               variant="outline"
               size="sm"
               onClick={() => setVisibleCount((count) => count + 12)}
-              className="min-h-10 rounded-xl border-border/70 bg-background/45 px-4 backdrop-blur-md"
+              className="min-h-10 rounded-md border-border/70 bg-background/45 px-4"
             >
               {copy(locale, 'Mostrar mais resumos', 'Show more summaries')}
               <ChevronRight className="ml-1 size-4" />
@@ -941,19 +896,9 @@ export function PeriodReportsHistory() {
           if (!value) setSelected(null);
         }}
       >
-        <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto rounded-[1.75rem] border border-border/70 bg-background/85 p-0 shadow-[0_32px_110px_-45px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:rounded-[2rem]">
-          <DialogHeader className="relative isolate overflow-hidden border-b border-border/60 bg-gradient-to-br from-primary/[0.15] via-card/80 to-card/45 px-5 py-5 text-left sm:px-7 sm:py-6">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-primary/[0.15] blur-3xl"
-            />
+        <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto rounded-[1.75rem] border border-border/70 bg-background/85 p-0 shadow-[0_32px_110px_-45px_rgba(0,0,0,0.8)] sm:rounded-[2rem]">
+          <DialogHeader className="relative isolate overflow-hidden border-b border-border/60 bg-[#191919] px-5 py-5 text-left sm:px-7 sm:py-6">
             <div className="relative flex items-start gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/20 to-transparent text-primary shadow-sm">
-                <PeriodIcon
-                  type={selected?.period_type ?? 'day'}
-                  className="size-5"
-                />
-              </span>
               <div className="min-w-0">
                 <DialogTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
                   {selected

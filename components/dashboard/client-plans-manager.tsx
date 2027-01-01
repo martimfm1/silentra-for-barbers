@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   BadgeCheck,
   CalendarClock,
-  CreditCard,
   PauseCircle,
   PlayCircle,
   Plus,
@@ -283,11 +282,10 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
       <Card className="border-white/10 bg-white/[0.03]">
         <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
           <CardTitle className="flex min-w-0 items-center gap-2 text-base">
-            <CreditCard className="size-5 shrink-0 text-blue-400" />
             <span>{t('clientsPage.plansTitle')}</span>
           </CardTitle>
           {activePlan ? (
-            <span className="shrink-0 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+            <span className="shrink-0 text-xs font-medium text-emerald-300">
               {t('clientsPage.planActive')}
             </span>
           ) : null}
@@ -302,7 +300,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
               <div className="w-full space-y-3" aria-busy="true">
                 <Skeleton className="h-5 w-40" />
                 <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-10 w-2/3 rounded-xl" />
+                <Skeleton className="h-10 w-2/3 rounded-md" />
               </div>
             </div>
           ) : activePlan ? (
@@ -324,7 +322,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-black/10 p-3">
+              <div className="silentra-tile">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-zinc-200">
                     {t('clientsPage.planUsage')}
@@ -342,7 +340,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                   aria-valuenow={Math.min(used, quota)}
                 >
                   <div
-                    className="h-full rounded-full bg-blue-400 transition-[width]"
+                    className="h-full rounded-full bg-zinc-300 transition-[width]"
                     style={{ width: `${usagePercent}%` }}
                   />
                 </div>
@@ -379,14 +377,14 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-black/10 p-3">
+              <div className="silentra-tile">
                 <div className="flex items-center gap-2">
                   <Wallet className="size-4 text-zinc-400" />
                   <p className="text-sm font-medium text-zinc-200">
                     {t('clientsPage.planPayment')}
                   </p>
                   <span
-                    className={`ml-auto rounded-full px-2 py-1 text-[11px] font-medium ${isPaid ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
+                    className={`ml-auto rounded-full px-2 py-1 text-xs font-medium ${isPaid ? 'bg-[#202020] text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
                   >
                     {isPaid
                       ? t('clientsPage.planPaid')
@@ -410,7 +408,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                       onChange={(event) =>
                         setPaymentMethod(event.target.value as PaymentMethod)
                       }
-                      className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-200 outline-none focus:border-blue-500/50"
+                      className="min-h-10 min-w-0 flex-1 rounded-md border border-white/10 bg-zinc-900 px-3 text-sm text-zinc-200 outline-none focus:border-emerald-500/50"
                     >
                       <option value="mbway">MB WAY</option>
                       <option value="cash">{t('clientsPage.planCash')}</option>
@@ -514,7 +512,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
               ) : null}
             </>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/10 p-4 text-center">
+            <div className="silentra-empty">
               <CalendarClock className="mx-auto size-7 text-zinc-500" />
               <p className="mt-2 text-sm font-medium text-zinc-200">
                 {t('clientsPage.planEmptyTitle')}
@@ -693,7 +691,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
               <p className="text-xs text-zinc-500">
                 {t('clientsPage.planServicesHint')}
               </p>
-              <div className="grid max-h-40 gap-2 overflow-y-auto rounded-xl border border-white/10 p-3 sm:grid-cols-2">
+              <div className="grid max-h-40 gap-2 overflow-y-auto rounded-md border border-white/10 p-3 sm:grid-cols-2">
                 {services.length ? (
                   services.map((service) => {
                     const checked = form.service_ids.includes(service.id);
@@ -715,7 +713,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                                   ),
                             }))
                           }
-                          className="size-4 rounded border-white/20 bg-zinc-900 accent-blue-500"
+                          className="size-4 rounded border-white/20 bg-zinc-900 accent-emerald-500"
                         />
                         <span>{service.name}</span>
                       </label>

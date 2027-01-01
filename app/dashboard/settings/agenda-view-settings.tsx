@@ -119,7 +119,7 @@ export function AgendaViewSettings({
           variant="outline"
           aria-pressed={view === 'lines'}
           onClick={() => onChange('lines')}
-          className={`h-11 min-w-0 gap-2 border-white/10 px-3 text-xs sm:text-sm ${view === 'lines' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+          className={`h-11 min-w-0 gap-2 border-white/10 px-3 text-xs sm:text-sm ${view === 'lines' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200 hover:bg-emerald-400/15' : 'bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
         >
           <List className="size-4 shrink-0" aria-hidden="true" />
           <span>{isEnglish ? 'List' : 'Em linha'}</span>
@@ -129,7 +129,7 @@ export function AgendaViewSettings({
           variant="outline"
           aria-pressed={view === 'calendar'}
           onClick={() => onChange('calendar')}
-          className={`h-11 min-w-0 gap-2 border-white/10 px-3 text-xs sm:text-sm ${view === 'calendar' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+          className={`h-11 min-w-0 gap-2 border-white/10 px-3 text-xs sm:text-sm ${view === 'calendar' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200 hover:bg-emerald-400/15' : 'bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
         >
           <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
           <span>{isEnglish ? 'Calendar' : 'Calendário'}</span>
@@ -154,7 +154,7 @@ export function AgendaViewSettings({
               variant="outline"
               aria-pressed={detailMode === 'simple'}
               onClick={() => onDetailModeChange('simple')}
-              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'simple' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'simple' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
             >
               {isEnglish ? 'Simple' : 'Simples'}
             </Button>
@@ -163,12 +163,12 @@ export function AgendaViewSettings({
               variant="outline"
               aria-pressed={detailMode === 'complete'}
               onClick={() => onDetailModeChange('complete')}
-              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'complete' ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
+              className={`min-h-11 min-w-0 px-3 text-xs sm:text-sm ${detailMode === 'complete' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200 hover:bg-emerald-400/15' : 'border-white/10 bg-white/[.03] text-zinc-300 hover:bg-white/[.07]'}`}
             >
               {isEnglish ? 'Complete' : 'Completa'}
             </Button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-zinc-400">
+          <p className="mt-2 text-xs leading-5 text-zinc-400">
             {isEnglish
               ? 'Simple shows only upcoming bookings for the selected day. Complete keeps the full overview.'
               : 'A vista simples mostra apenas as próximas marcações do dia. A completa mantém toda a informação atual.'}

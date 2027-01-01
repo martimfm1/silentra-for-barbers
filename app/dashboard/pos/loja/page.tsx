@@ -16,12 +16,11 @@ import {
   Plus,
   RefreshCcw,
   Search,
-  ShoppingBag,
   Truck,
 } from 'lucide-react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
@@ -644,11 +643,11 @@ export default function POSStorePage() {
 
   if (!allowed) {
     return (
-      <div className="min-h-screen bg-[#101010] px-4 py-16 text-zinc-100">
+      <div className="text-zinc-100">
         <Card>
-          <CardContent className="py-16 text-center">
+          <CardContent className="py-16 text-left">
             <Package className="mx-auto size-8 text-emerald-400" />
-            <h1 className="mt-4 text-2xl font-semibold">
+            <h1 className="silentra-page-title">
               {localizedText(
                 activeLocale,
                 'Loja Enterprise',
@@ -674,8 +673,8 @@ export default function POSStorePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#101010] px-4 py-8 text-zinc-100 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-7">
+    <div className="text-zinc-100">
+      <div className="space-y-7">
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
@@ -686,14 +685,8 @@ export default function POSStorePage() {
               {localizedText(activeLocale, 'Voltar ao POS', 'Back to POS')}
             </Link>
             <div className="mt-5 flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-                <ShoppingBag className="size-5" />
-              </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-                  POS · Loja
-                </p>
-                <h1 className="text-3xl font-semibold tracking-tight">
+                <h1 className="silentra-page-title">
                   {localizedText(
                     activeLocale,
                     'Centro de vendas',
@@ -719,7 +712,7 @@ export default function POSStorePage() {
                   onChange={(event) =>
                     setSelectedLocationId(event.target.value)
                   }
-                  className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {localizedText(
@@ -747,7 +740,7 @@ export default function POSStorePage() {
           </div>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-3">
+        <section className="silentra-stats">
           {[
             {
               label: localizedText(
@@ -789,14 +782,9 @@ export default function POSStorePage() {
               ),
             },
           ].map((metric) => (
-            <Card
-              key={metric.label}
-              className="border-white/10 bg-[#191919]"
-            >
+            <Card key={metric.label} className="border-white/10 bg-[#191919]">
               <CardContent className="p-5">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-400">
-                  {metric.label}
-                </p>
+                <p className="text-xs text-zinc-400">{metric.label}</p>
                 <p className="mt-2 text-2xl font-semibold text-white">
                   {metric.value}
                 </p>
@@ -851,7 +839,7 @@ export default function POSStorePage() {
               <button
                 type="button"
                 onClick={() => setShowInactive((value) => !value)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm text-zinc-400 hover:bg-[#202020]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 px-3 text-sm text-zinc-400 hover:bg-[#202020]"
               >
                 {showInactive ? (
                   <EyeOff className="size-4" />
@@ -873,7 +861,7 @@ export default function POSStorePage() {
             </div>
             {filteredProducts.length === 0 ? (
               <Card>
-                <CardContent className="py-16 text-center">
+                <CardContent className="py-16 text-left">
                   <Boxes className="mx-auto size-8 text-zinc-400" />
                   <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(
@@ -906,7 +894,7 @@ export default function POSStorePage() {
                       )}
                       <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                         {item.marketplace_visible && item.active ? (
-                          <span className="rounded-full bg-emerald-400/15 px-2 py-1 text-[10px] font-semibold text-emerald-300">
+                          <span className="text-xs font-semibold text-emerald-300">
                             {localizedText(
                               activeLocale,
                               'Publicado',
@@ -914,12 +902,12 @@ export default function POSStorePage() {
                             )}
                           </span>
                         ) : (
-                          <span className="rounded-full bg-black/50 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+                          <span className="text-xs font-semibold text-zinc-400">
                             {localizedText(activeLocale, 'Oculto', 'Hidden')}
                           </span>
                         )}
                         {item.marketplace_featured && (
-                          <span className="rounded-full bg-amber-300/15 px-2 py-1 text-[10px] font-semibold text-amber-200">
+                          <span className="text-xs font-semibold text-amber-200">
                             {localizedText(
                               activeLocale,
                               'Destaque',
@@ -928,14 +916,14 @@ export default function POSStorePage() {
                           </span>
                         )}
                       </div>
-                      <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-[#101010]/80 px-2.5 py-1 text-[10px] text-zinc-300 ">
+                      <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-[#101010]/80 px-2.5 py-1 text-xs text-zinc-300 ">
                         {item.stock_quantity}{' '}
                         {localizedText(activeLocale, 'em stock', 'in stock')}
                       </div>
                     </div>
                     <CardContent className="space-y-4 p-4">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                        <p className="text-xs text-zinc-400">
                           {item.category ||
                             localizedText(activeLocale, 'Produto', 'Product')}
                         </p>
@@ -957,7 +945,7 @@ export default function POSStorePage() {
                             {money(item.unit_price, activeLocale)}
                           </p>
                           {item.compare_at_price != null && (
-                            <p className="text-[11px] text-zinc-400 line-through">
+                            <p className="text-xs text-zinc-400 line-through">
                               {money(item.compare_at_price, activeLocale)}
                             </p>
                           )}
@@ -1007,7 +995,7 @@ export default function POSStorePage() {
           <section className="space-y-4">
             {orders.length === 0 ? (
               <Card>
-                <CardContent className="py-16 text-center">
+                <CardContent className="py-16 text-left">
                   <Package className="mx-auto size-8 text-zinc-400" />
                   <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(
@@ -1023,15 +1011,12 @@ export default function POSStorePage() {
                 const next = nextStatus(order.status);
                 const busy = orderBusy === order.id;
                 return (
-                  <Card
-                    key={order.id}
-                    className="border-white/10 bg-[#191919]"
-                  >
+                  <Card key={order.id} className="border-white/10 bg-[#191919]">
                     <CardContent className="p-5 sm:p-6">
                       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
+                            <span className="text-xs font-semibold text-emerald-300">
                               {statusLabel(order.status, activeLocale)}
                             </span>
                             <span className="font-mono text-xs text-zinc-400">
@@ -1095,7 +1080,7 @@ export default function POSStorePage() {
                           {order.marketplace_order_items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between rounded-xl border border-white/10 bg-[#202020] p-3"
+                              className="silentra-tile flex items-center justify-between"
                             >
                               <div>
                                 <p className="text-sm font-medium">
@@ -1112,7 +1097,7 @@ export default function POSStorePage() {
                             </div>
                           ))}
                         </div>
-                        <div className="rounded-xl border border-white/10 bg-[#202020] p-4 lg:min-w-44">
+                        <div className="silentra-tile lg:min-w-44">
                           <p className="text-xs text-zinc-400">
                             {localizedText(activeLocale, 'Total', 'Total')}
                           </p>
@@ -1136,7 +1121,7 @@ export default function POSStorePage() {
                         </div>
                       </div>
                       {order.notes && (
-                        <div className="mt-3 rounded-xl border border-white/10 bg-[#202020] p-3 text-xs text-zinc-400">
+                        <div className="silentra-tile mt-3 text-xs text-zinc-400">
                           <strong className="text-zinc-200">
                             {localizedText(activeLocale, 'Nota:', 'Note:')}
                           </strong>{' '}
@@ -1146,7 +1131,7 @@ export default function POSStorePage() {
                       {order.marketplace_order_events &&
                         order.marketplace_order_events.length > 0 && (
                           <div className="mt-5 border-t border-white/10 pt-4">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                            <p className="text-xs font-semibold text-zinc-400">
                               {localizedText(
                                 activeLocale,
                                 'Histórico',
@@ -1201,7 +1186,7 @@ export default function POSStorePage() {
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-400">
+                  <p className="text-xs font-semibold text-zinc-400">
                     {editing
                       ? localizedText(
                           activeLocale,
@@ -1227,7 +1212,7 @@ export default function POSStorePage() {
                 <button
                   type="button"
                   onClick={() => !saving && setProductOpen(false)}
-                  className="rounded-xl px-3 py-2 text-zinc-400 hover:bg-[#202020] hover:text-white"
+                  className="rounded-md px-3 py-2 text-zinc-400 hover:bg-[#202020] hover:text-white"
                 >
                   {localizedText(activeLocale, 'Fechar', 'Close')}
                 </button>
@@ -1252,7 +1237,7 @@ export default function POSStorePage() {
                         })
                       }
                       disabled={Boolean(editing?.location_id)}
-                      className="min-h-11 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-white disabled:opacity-70"
+                      className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white disabled:opacity-70"
                     >
                       <option value="">
                         {localizedText(
@@ -1299,7 +1284,7 @@ export default function POSStorePage() {
                     onChange={(e) =>
                       setProduct({ ...product, description: e.target.value })
                     }
-                    className="min-h-24 rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
+                    className="min-h-24 rounded-md border border-white/10 bg-[#202020] p-3 text-sm text-white outline-none focus:border-emerald-400/40"
                   />
                 </label>
                 <label className="grid gap-1.5">

@@ -21,7 +21,7 @@ export function AddClientFromAppointmentButton({
     return (
       <span
         className={cn(
-          'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-500/15 bg-emerald-500/5 px-3 text-xs font-medium text-emerald-300',
+          'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[#202020] px-3 text-xs font-medium text-emerald-300',
           className,
         )}
         role="status"

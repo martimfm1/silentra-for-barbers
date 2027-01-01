@@ -60,7 +60,9 @@ export function AppointmentActions({
 
   return (
     <div
-      className={compact ? 'flex flex-wrap justify-end gap-2' : 'space-y-2 pt-1'}
+      className={
+        compact ? 'flex flex-wrap justify-end gap-2' : 'space-y-2 pt-1'
+      }
       onClick={(event) => event.stopPropagation()}
     >
       {onDetails && (
@@ -78,7 +80,7 @@ export function AppointmentActions({
         <Button
           variant="ghost"
           onClick={() => confirmBooking(appointment.id)}
-          className={`${buttonSize} border border-blue-500/20 bg-blue-500/10 text-xs font-medium text-blue-400 hover:bg-blue-500/20`}
+          className={`${buttonSize} border border-white/10 bg-[#202020] text-xs font-medium text-zinc-300 hover:bg-[#292929]`}
         >
           <Check className="mr-1.5 size-4" aria-hidden="true" />
           {appointment.payment_status === 'awaiting_review'
@@ -138,14 +140,14 @@ export function AppointmentActions({
               }
               className={
                 compact
-                  ? 'h-11 w-11 rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
+                  ? 'h-11 w-11 rounded-md border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
                   : 'min-h-[44px] min-w-[44px] rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20'
               }
             >
               <CalendarX2 className="size-4" aria-hidden="true" />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="w-[92vw] max-w-[420px] rounded-xl border-white/10 bg-[#191919]">
+          <AlertDialogContent className="w-[92vw] max-w-[420px] rounded-md border-white/10 bg-[#191919]">
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {appointment.payment_status === 'awaiting_review'

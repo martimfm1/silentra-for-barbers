@@ -6,8 +6,6 @@ import {
   Map,
   LayoutGrid,
   X,
-  MapPin,
-  Star,
   Loader2,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -21,6 +19,14 @@ import { useLanguage } from '@/context/LanguageContext';
 
 const DATE_PILLS: MarketplaceDateFilter[] = ['Today', 'Tomorrow'];
 const FILTER_PILLS: MarketplaceSortFilter[] = ['All', 'Near Me', 'Top Rated'];
+
+/** Segmented control on the light panel: the chosen option turns dark. */
+const segment = (active: boolean) =>
+  `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] disabled:opacity-60 ${
+    active
+      ? 'bg-[#101010] text-[#F5F5F5]'
+      : 'text-[#5C5C5C] hover:bg-[#E4E4E4] hover:text-[#101010]'
+  }`;
 
 export function MobileSearchFilterBar({
   query,
@@ -79,88 +85,41 @@ export function MobileSearchFilterBar({
     }
     setActiveFilter(pill);
   };
-  const filterLabel =
-    activeFilter === 'Near Me'
-      ? userLocation
-        ? t('directory.nearYou')
-        : t('directory.nearMe')
-      : activeFilter === 'Top Rated'
-        ? t('directory.topRated')
-        : t('directory.all');
   const isCustomDate = /^\d{4}-\d{2}-\d{2}$/.test(activeDate);
 
   return (
     <div
       role="search"
       aria-label={t('directory.searchShops')}
-      className="w-full min-w-0 rounded-2xl border border-white/[0.08] bg-[#191919] p-2.5 shadow-none "
+      className="min-w-0"
     >
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <div className="relative flex min-w-0 items-center min-h-12 rounded-xl border border-white/[0.08] bg-[#202020] px-3 focus-within:border-emerald-400/35 focus-within:ring-2 focus-within:ring-emerald-400/15">
-          <Search
-            className="size-4 shrink-0 text-zinc-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            inputMode="search"
-            enterKeyHint="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder={t('directory.searchShop')}
-            aria-label={t('directory.searchShop')}
-            className="ml-2 min-w-0 flex-1 bg-transparent py-2.5 text-[16px] text-zinc-100 outline-none placeholder:text-zinc-400"
-          />
-          {searchTerm ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              aria-label={t('directory.clearSearch')}
-            >
-              <X className="size-4" />
-            </button>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((value) => !value)}
-          aria-expanded={filtersOpen}
-          aria-controls="mobile-marketplace-filters"
-          aria-label={t('directory.openFilters')}
-          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${filtersOpen ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-300'}`}
-        >
-          <SlidersHorizontal className="size-5" />
-        </button>
+      <div className="flex min-h-14 min-w-0 flex-1 items-center rounded-[var(--silentra-radius-control)] border border-[#B8B8B8] bg-white px-4 focus-within:border-[#101010] focus-within:ring-2 focus-within:ring-[#101010]">
+        <Search className="size-5 shrink-0 text-[#5C5C5C]" aria-hidden="true" />
+        <input
+          type="search"
+          inputMode="search"
+          enterKeyHint="search"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder={t('directory.searchShop')}
+          aria-label={t('directory.searchShop')}
+          className="ml-3 w-full min-w-0 flex-1 bg-transparent py-3 text-base text-[#101010] outline-none placeholder:text-[#5C5C5C] [&::-webkit-search-cancel-button]:hidden"
+        />
+        {searchTerm ? (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[#5C5C5C] outline-none hover:text-[#101010] focus-visible:ring-2 focus-visible:ring-[#101010]"
+            aria-label={t('directory.clearSearch')}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
+      <div className="mt-3 flex min-w-0 items-center gap-1">
         <div
-          className="grid grid-cols-2 gap-1 rounded-xl bg-[#151515] p-1"
-          role="group"
-          aria-label={t('directory.resultsView')}
-        >
-          <button
-            type="button"
-            onClick={() => setView('grid')}
-            aria-pressed={view === 'grid'}
-            className={`inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition active:scale-[0.98] ${view === 'grid' ? 'bg-[#36E6A0] text-[#101010]' : 'text-zinc-400'}`}
-          >
-            <LayoutGrid className="size-3.5" />
-            {t('directory.list')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setView('map')}
-            aria-pressed={view === 'map'}
-            className={`inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition active:scale-[0.98] ${view === 'map' ? 'bg-[#36E6A0] text-[#101010]' : 'text-zinc-400'}`}
-          >
-            <Map className="size-3.5" />
-            {t('directory.map')}
-          </button>
-        </div>
-        <div
-          className="grid grid-cols-2 gap-1 rounded-xl bg-[#151515] p-1"
+          className="flex items-center gap-1"
           role="group"
           aria-label={t('directory.availability')}
         >
@@ -170,7 +129,7 @@ export function MobileSearchFilterBar({
               type="button"
               onClick={() => setActiveDate(pill)}
               aria-pressed={activeDate === pill}
-              className={`min-h-9 min-w-0 rounded-lg px-2 text-[11px] font-semibold transition active:scale-[0.98] ${activeDate === pill ? 'bg-emerald-400/10 text-emerald-200' : 'text-zinc-400'}`}
+              className={segment(activeDate === pill)}
             >
               {pill === 'Today'
                 ? t('directory.today')
@@ -178,64 +137,55 @@ export function MobileSearchFilterBar({
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="mt-2.5 flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#191919] px-3 py-2">
-        <span className="min-w-0 truncate text-[11px] font-medium text-zinc-400">
-          {t('directory.filterPrefix')}{' '}
-          <span className="text-zinc-200">{filterLabel}</span>
-        </span>
-        {userLocation ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-emerald-300">
-            <MapPin className="size-3" />
-            {t('directory.activeLocation')}
-          </span>
-        ) : null}
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((value) => !value)}
+          aria-expanded={filtersOpen}
+          aria-controls="mobile-marketplace-filters"
+          aria-label={t('directory.openFilters')}
+          className={`${segment(filtersOpen)} ml-auto !px-3`}
+        >
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          {t('directory.filters')}
+        </button>
       </div>
 
       {filtersOpen ? (
         <div
           id="mobile-marketplace-filters"
-          className="mt-2 grid gap-2 rounded-xl border border-white/10 bg-[#151515] p-2"
+          className="mt-3 grid gap-3 border-t border-[#D4D4D4] pt-3"
         >
-          <div className="grid grid-cols-3 gap-1.5">
+          <div
+            className="-ml-1 flex flex-wrap gap-1"
+            role="group"
+            aria-label={t('directory.filters')}
+          >
             {FILTER_PILLS.map((pill) => (
               <button
                 key={pill}
                 type="button"
                 onClick={() => handleFilterClick(pill)}
-                disabled={pill === 'Near Me' && isLocating}
                 aria-pressed={activeFilter === pill}
-                className={`min-h-10 min-w-0 rounded-lg border px-1.5 text-[10px] font-semibold transition active:scale-[0.98] disabled:opacity-60 ${activeFilter === pill ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
+                disabled={pill === 'Near Me' && isLocating}
+                className={segment(activeFilter === pill)}
               >
-                <span className="inline-flex min-w-0 items-center justify-center gap-1 truncate">
-                  {pill === 'Near Me' ? (
-                    isLocating ? (
-                      <Loader2 className="size-3 shrink-0 animate-spin" />
-                    ) : (
-                      <MapPin className="size-3 shrink-0" />
-                    )
-                  ) : pill === 'Top Rated' ? (
-                    <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />
-                  ) : null}
-                  {pill === 'All'
-                    ? t('directory.all')
-                    : pill === 'Near Me'
-                      ? t('directory.nearMe')
-                      : t('directory.topRated')}
-                </span>
+                {pill === 'Near Me' && isLocating ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                {pill === 'All'
+                  ? t('directory.all')
+                  : pill === 'Near Me'
+                    ? userLocation
+                      ? t('directory.nearYou')
+                      : t('directory.nearMe')
+                    : t('directory.topRated')}
               </button>
             ))}
           </div>
-          <label
-            className="text-[10px] font-medium text-zinc-400"
-            htmlFor="mobile-marketplace-date"
-          >
-            {t('directory.day')}
-          </label>
           <input
             id="mobile-marketplace-date"
             type="date"
+            aria-label={t('directory.day')}
             min={new Date().toISOString().slice(0, 10)}
             value={isCustomDate ? activeDate : ''}
             onChange={(event) =>
@@ -243,10 +193,37 @@ export function MobileSearchFilterBar({
                 (event.target.value || 'Today') as MarketplaceDateFilter,
               )
             }
-            className="min-h-10 w-full rounded-lg border border-white/10 bg-zinc-950 px-2.5 text-sm text-zinc-200 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className={`min-h-11 w-full rounded-[var(--silentra-radius-control)] border bg-white px-3 text-sm font-medium text-[#101010] outline-none [color-scheme:light] focus-visible:ring-2 focus-visible:ring-[#101010] ${isCustomDate ? 'border-[#101010]' : 'border-[#B8B8B8]'}`}
           />
         </div>
       ) : null}
+
+      <div className="mt-3 border-t border-[#D4D4D4] pt-3">
+        <div
+          className="grid grid-cols-2 gap-1"
+          role="group"
+          aria-label={t('directory.resultsView')}
+        >
+          <button
+            type="button"
+            onClick={() => setView('grid')}
+            aria-pressed={view === 'grid'}
+            className={segment(view === 'grid')}
+          >
+            <LayoutGrid className="size-4" aria-hidden="true" />
+            {t('directory.list')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('map')}
+            aria-pressed={view === 'map'}
+            className={segment(view === 'map')}
+          >
+            <Map className="size-4" aria-hidden="true" />
+            {t('directory.map')}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

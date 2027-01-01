@@ -53,7 +53,7 @@ export function CheckoutDialog({
 
       <DialogContent className="max-w-md rounded-3xl border border-white/10 bg-zinc-900/95 p-6 backdrop-blur-2xl sm:max-w-lg">
         <DialogHeader>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-emerald-400">
+          <div className="flex items-center gap-2 text-xs text-zinc-400">
             <ShieldCheck className="size-4" />
             Pagamento Seguro
           </div>

@@ -256,7 +256,7 @@ assert.match(page, /!size-4 !min-w-4 !max-w-4/);
 assert.match(page, /<span className="min-w-0 flex-1">/);
 assert.match(
   page,
-  /grid gap-1 border-t border-white\/\[0\.07\] p-3 sm:grid-cols-2/,
+  /grid gap-x-8 pb-3 sm:grid-cols-2/,
 );
 
 assert.match(toaster, /visibleToasts=\{3\}/);

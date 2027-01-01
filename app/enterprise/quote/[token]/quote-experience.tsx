@@ -241,7 +241,7 @@ export function EnterpriseQuoteExperience({
 
   if (loading)
     return (
-      <main className="min-h-screen bg-zinc-950 p-6 text-zinc-300">
+      <main className="min-h-screen bg-[#101010] p-6 text-zinc-300">
         <div className="mx-auto mt-24 max-w-3xl animate-pulse space-y-4">
           <div className="h-8 w-56 rounded bg-white/10" />
           <div className="h-64 rounded-3xl bg-white/5" />
@@ -250,12 +250,12 @@ export function EnterpriseQuoteExperience({
     );
   if (error && !quote)
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 p-6 text-center text-white">
-        <div>
-          <h1 className="text-xl font-semibold">
+      <main className="flex min-h-screen items-center bg-[#101010] p-6 text-[#F5F5F5]">
+        <div className="mx-auto w-full max-w-7xl">
+          <h1 className="text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">
             {en ? 'Proposal unavailable' : 'Proposta indisponível'}
           </h1>
-          <p role="alert" className="mt-2 text-sm text-zinc-400">
+          <p role="alert" className="mt-4 text-lg text-[#A3A3A3]">
             {error}
           </p>
         </div>
@@ -264,46 +264,36 @@ export function EnterpriseQuoteExperience({
   if (!quote || !pricing) return null;
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_45%),#090b0a] px-4 py-8 text-white sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-4xl">
+    <main className="min-h-screen bg-[#101010] px-4 py-8 text-[#F5F5F5] sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-5xl">
         <header className="mb-8 flex items-center justify-between">
           <div>
-            <p className="font-semibold tracking-wide">SILENTRA</p>
-            <p className="text-[10px] uppercase tracking-[.25em] text-zinc-500">
-              for barbers
+            <p className="font-semibold tracking-[-0.02em]">
+              Silentra for Barbers
             </p>
           </div>
-          <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">
-            #{quote.quoteNumber}
-          </span>
+          <span className="text-sm text-zinc-400">#{quote.quoteNumber}</span>
         </header>
-        <section className="rounded-3xl border border-white/10 bg-zinc-950/75 p-5 shadow-2xl sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-300">
-            {en
-              ? 'Enterprise commercial proposal'
-              : 'Proposta comercial Enterprise'}
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">
+        <section>
+          <h1 className="mt-12 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">
             {quote.organizationName}
           </h1>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-4 text-lg text-[#A3A3A3]">
             {en ? 'Prepared for' : 'Preparada para'} {quote.recipientName} ·{' '}
             {en ? 'Version' : 'Versão'} {quote.version.version_number}
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4">
-              <p className="text-xs text-zinc-500">
+          <div className="silentra-stats mt-10">
+            <div className="silentra-stat">
+              <p className="silentra-stat-label">
                 {en ? 'Valid until' : 'Válida até'}
               </p>
-              <p className="mt-1 text-sm font-medium">
-                {date(quote.validUntil)}
-              </p>
+              <p className="silentra-stat-value">{date(quote.validUntil)}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4">
-              <p className="text-xs text-zinc-500">
+            <div className="silentra-stat">
+              <p className="silentra-stat-label">
                 {en ? 'Billing interval' : 'Periodicidade'}
               </p>
-              <p className="mt-1 text-sm font-medium">
+              <p className="silentra-stat-value">
                 {quote.version.interval === 'year'
                   ? en
                     ? 'Annual'
@@ -313,11 +303,11 @@ export function EnterpriseQuoteExperience({
                     : 'Mensal'}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4">
-              <p className="text-xs text-zinc-500">
+            <div className="silentra-stat">
+              <p className="silentra-stat-label">
                 {en ? 'Contract duration' : 'Duração contratual'}
               </p>
-              <p className="mt-1 text-sm font-medium">
+              <p className="silentra-stat-value">
                 {quote.contractDurationMonths
                   ? String(quote.contractDurationMonths) +
                     (en ? ' months' : ' meses')
@@ -327,14 +317,14 @@ export function EnterpriseQuoteExperience({
               </p>
             </div>
           </div>
-          <h2 className="mt-8 text-lg font-semibold">
+          <h2 className="mt-14 text-2xl font-semibold tracking-[-0.035em]">
             {en ? 'Component comparison' : 'Comparação de componentes'}
           </h2>
-          <div className="mt-3 divide-y divide-white/[.07] rounded-2xl border border-white/10">
+          <div className="mt-3 divide-y divide-white/[.08] border-y border-white/10">
             {pricing.lines.map((line, index) => (
               <div
                 key={line.name + index}
-                className="flex flex-wrap items-start justify-between gap-4 p-4"
+                className="flex flex-wrap items-start justify-between gap-4 py-4"
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{line.name}</p>
@@ -368,45 +358,45 @@ export function EnterpriseQuoteExperience({
               </div>
             ))}
           </div>
-          <div className="mt-5 space-y-2 rounded-2xl bg-white/[.03] p-4 text-sm">
-            <div className="flex justify-between text-zinc-400">
+          <div className="mt-10 space-y-3 rounded-3xl bg-[#F5F5F5] p-6 text-base text-[#101010] sm:p-8">
+            <div className="flex justify-between text-[#5C5C5C]">
               <span>Subtotal</span>
               <span>{money(pricing.subtotalCents)}</span>
             </div>
-            <div className="flex justify-between text-emerald-300">
+            <div className="flex justify-between text-[#101010]">
               <span>{en ? 'Applied discounts' : 'Descontos aplicados'}</span>
               <span>−{money(pricing.discountCents)}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-[#5C5C5C]">
               <span>{en ? 'Taxes' : 'Impostos'}</span>
               <span>{money(pricing.taxCents)}</span>
             </div>
-            <div className="my-2 border-t border-white/10" />
-            <div className="flex justify-between text-base font-semibold">
+            <div className="my-2 border-t border-[#D4D4D4]" />
+            <div className="flex justify-between items-baseline text-2xl font-semibold tracking-[-0.035em]">
               <span>{en ? 'Total due now' : 'Total a pagar agora'}</span>
               <span className="tabular-nums">
                 {money(pricing.billedNowCents)}
               </span>
             </div>
-            <div className="flex justify-between text-xs text-zinc-500">
+            <div className="flex justify-between text-sm text-[#5C5C5C]">
               <span>{en ? 'Monthly equivalent' : 'Equivalente mensal'}</span>
               <span>{money(pricing.equivalentMonthlyCents)}</span>
             </div>
-            <div className="flex justify-between text-xs text-zinc-500">
+            <div className="flex justify-between text-sm text-[#5C5C5C]">
               <span>
                 {en ? 'Annual recurring value' : 'Valor anual recorrente'}
               </span>
               <span>{money(pricing.annualRecurringCents)}</span>
             </div>
             {pricing.oneTimeCents > 0 && (
-              <div className="flex justify-between text-xs text-zinc-500">
+              <div className="flex justify-between text-sm text-[#5C5C5C]">
                 <span>{en ? 'One-time services' : 'Serviços pontuais'}</span>
                 <span>{money(pricing.oneTimeCents)}</span>
               </div>
             )}
           </div>
           {(quote.terms || quote.version.conditions) && (
-            <div className="mt-7 rounded-2xl border border-white/10 p-4">
+            <div className="mt-10 border-t border-white/10 pt-6">
               <h2 className="font-semibold">
                 {en ? 'Commercial terms' : 'Condições comerciais'}
               </h2>
@@ -417,7 +407,7 @@ export function EnterpriseQuoteExperience({
           )}
           {closed ? (
             <div
-              className="mt-7 rounded-2xl border border-white/10 bg-white/[.03] p-4 text-sm text-zinc-300"
+              className="silentra-panel mt-7 text-sm text-zinc-300"
               role="status"
             >
               {quote.status === 'accepted'
@@ -435,27 +425,27 @@ export function EnterpriseQuoteExperience({
                 {en ? 'Your response' : 'A tua resposta'}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-xs text-zinc-400">
+                <label className="text-sm text-zinc-400">
                   {en ? 'Name' : 'Nome'}
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={160}
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                    className="mt-2 min-h-12 w-full rounded-md border border-white/20 bg-[#191919] px-4 py-3 text-base text-white outline-none focus:border-primary"
                   />
                 </label>
-                <label className="text-xs text-zinc-400">
+                <label className="text-sm text-zinc-400">
                   {en ? 'Proposal email' : 'Email associado à proposta'}
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     maxLength={254}
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                    className="mt-2 min-h-12 w-full rounded-md border border-white/20 bg-[#191919] px-4 py-3 text-base text-white outline-none focus:border-primary"
                   />
                 </label>
               </div>
-              <label className="block text-xs text-zinc-400">
+              <label className="block text-sm text-zinc-400">
                 {en
                   ? 'Message / requested changes'
                   : 'Mensagem / alterações pretendidas'}
@@ -464,10 +454,10 @@ export function EnterpriseQuoteExperience({
                   onChange={(e) => setMessage(e.target.value)}
                   rows={3}
                   maxLength={3000}
-                  className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-emerald-300/50"
+                  className="mt-2 w-full resize-y rounded-md border border-white/20 bg-[#191919] px-4 py-3 text-base text-white outline-none focus:border-primary"
                 />
               </label>
-              <label className="flex items-start gap-3 text-xs leading-5 text-zinc-400">
+              <label className="flex items-start gap-3 text-sm leading-6 text-zinc-300">
                 <input
                   type="checkbox"
                   checked={consent}
@@ -482,7 +472,7 @@ export function EnterpriseQuoteExperience({
                 <button
                   disabled={busy || !consent || !name.trim() || !email.trim()}
                   onClick={() => void submit('accept')}
-                  className="rounded-xl bg-emerald-300 px-4 py-3 text-sm font-semibold text-zinc-950 disabled:opacity-40"
+                  className="rounded-md bg-primary px-4 py-3 text-sm font-semibold text-[#101010] disabled:opacity-40"
                 >
                   {en ? 'Accept proposal' : 'Aceitar proposta'}
                 </button>
@@ -494,14 +484,14 @@ export function EnterpriseQuoteExperience({
                     message.trim().length < 5
                   }
                   onClick={() => void submit('request_changes')}
-                  className="rounded-xl border border-white/10 px-4 py-3 text-sm text-zinc-200 disabled:opacity-40"
+                  className="rounded-md border border-white/10 px-4 py-3 text-sm text-zinc-200 disabled:opacity-40"
                 >
                   {en ? 'Request changes' : 'Solicitar alterações'}
                 </button>
                 <button
                   disabled={busy || !name.trim() || !email.trim()}
                   onClick={() => void submit('reject')}
-                  className="rounded-xl border border-rose-300/20 px-4 py-3 text-sm text-rose-200 disabled:opacity-40"
+                  className="rounded-md border border-rose-300/20 px-4 py-3 text-sm text-rose-200 disabled:opacity-40"
                 >
                   {en ? 'Reject proposal' : 'Rejeitar proposta'}
                 </button>
@@ -512,21 +502,18 @@ export function EnterpriseQuoteExperience({
             <p
               role="status"
               aria-live="polite"
-              className="mt-5 rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-3 text-sm text-emerald-200"
+              className="mt-6 border-l-2 border-primary pl-4 text-base"
             >
               {result}
             </p>
           )}
           {error && (
-            <p
-              role="alert"
-              className="mt-5 rounded-xl border border-rose-300/20 bg-rose-300/10 p-3 text-sm text-rose-200"
-            >
+            <p role="alert" className="mt-6 text-base text-rose-300">
               {error}
             </p>
           )}
         </section>
-        <footer className="mt-6 text-center text-xs text-zinc-600">
+        <footer className="mt-16 border-t border-white/10 pt-5 text-sm text-[#A3A3A3]">
           {en
             ? 'Confidential commercial proposal'
             : 'Proposta comercial confidencial'}{' '}

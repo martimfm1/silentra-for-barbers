@@ -25,7 +25,7 @@ export function SettingsPageHeader({
       {backHref ? (
         <Link
           href={backHref}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
         >
           <ArrowLeft aria-hidden="true" className="size-3.5" />
           {backLabel}
@@ -33,9 +33,7 @@ export function SettingsPageHeader({
       ) : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-            {title}
-          </h1>
+          <h1 className="silentra-page-title">{title}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
             {description}
           </p>
@@ -66,7 +64,7 @@ export function SettingsSection({
   return (
     <section
       className={cn(
-        'min-w-0 overflow-hidden rounded-xl border border-white/[.09] bg-[#191919]',
+        'min-w-0 overflow-hidden rounded-md border border-white/[.09] bg-[#191919]',
         className,
       )}
     >
@@ -96,7 +94,7 @@ export function SettingsEmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#151515] px-5 py-7 text-center">
+    <div className="silentra-empty">
       <p className="text-sm font-medium text-zinc-200">{title}</p>
       <p className="mt-1 max-w-md text-xs leading-5 text-zinc-400">
         {description}
@@ -116,7 +114,7 @@ export function SettingsToggleRow({
   control: ReactNode;
 }) {
   return (
-    <div className="flex min-h-16 min-w-0 items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#202020] p-3 sm:p-4">
+    <div className="silentra-tile flex min-h-16 min-w-0 items-center justify-between gap-4">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-zinc-100">{title}</p>
         <p className="mt-1 text-xs leading-5 text-zinc-400">{description}</p>

@@ -3,16 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import {
-  Fingerprint,
-  KeyRound,
-  Pencil,
-  Plus,
-  Save,
-  ShieldCheck,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { KeyRound, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -233,13 +224,10 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
     <section
       id="settings-auth-passkeys"
       data-testid="passkey-settings"
-      className="space-y-4 rounded-xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.07] via-white/[0.025] to-transparent p-4 sm:p-5"
+      className="silentra-tile space-y-4"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-            <Fingerprint className="size-5" aria-hidden="true" />
-          </span>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-zinc-100">{t.title}</h3>
             <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -251,7 +239,7 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
           type="button"
           onClick={() => void addPasskey()}
           disabled={status !== 'ready' || busy !== null}
-          className="min-h-10 w-full shrink-0 rounded-xl sm:w-auto"
+          className="min-h-10 w-full shrink-0 rounded-md sm:w-auto"
         >
           {busy === 'add' ? (
             <Spinner className="mr-2 size-4" />
@@ -278,7 +266,7 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
       ) : status === 'error' ? (
         <p className="text-xs text-zinc-400">{t.loadError}</p>
       ) : passkeys.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/10 bg-black/10 px-4 py-5 text-center">
+        <div className="silentra-empty">
           <KeyRound
             className="mx-auto size-5 text-zinc-500"
             aria-hidden="true"
@@ -291,12 +279,9 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
           {passkeys.map((passkey) => (
             <li
               key={passkey.id}
-              className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/[0.08] bg-black/10 p-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex min-w-0 flex-col gap-3 rounded-md border border-white/[0.08] bg-black/10 p-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex min-w-0 items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-zinc-300">
-                  <ShieldCheck className="size-4" />
-                </span>
                 <div className="min-w-0 flex-1">
                   {editingId === passkey.id ? (
                     <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
@@ -334,7 +319,7 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
                       {passkey.friendly_name || t.defaultName}
                     </p>
                   )}
-                  <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                  <p className="mt-1 text-xs leading-5 text-zinc-500">
                     {t.created}:{' '}
                     {new Date(passkey.created_at).toLocaleDateString(
                       locale === 'pt' ? 'pt-PT' : 'en-US',
@@ -382,7 +367,7 @@ export function PasskeySettings({ locale }: { locale: Locale }) {
           ))}
         </ul>
       )}
-      <p className="text-[11px] leading-5 text-zinc-500">{t.securityNote}</p>
+      <p className="text-xs leading-5 text-zinc-500">{t.securityNote}</p>
     </section>
   );
 }

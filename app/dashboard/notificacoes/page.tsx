@@ -11,10 +11,8 @@ import {
   Check,
   CheckCheck,
   CreditCard,
-  MessageSquareText,
   RefreshCw,
   Star,
-  Settings2,
   Wallet,
   RotateCcw,
   Ban,
@@ -61,7 +59,8 @@ function notificationCopy(
       },
       'appointment.payment_reported': {
         title: 'Pagamento MB WAY comunicado',
-        description: 'Um cliente comunicou que efetuou o pagamento. Verifica a receção na conta MB WAY.',
+        description:
+          'Um cliente comunicou que efetuou o pagamento. Verifica a receção na conta MB WAY.',
         action: 'Validar pagamento',
       },
       'appointment.cancelled': {
@@ -145,7 +144,8 @@ function notificationCopy(
       },
       'appointment.payment_reported': {
         title: 'MB WAY payment reported',
-        description: 'A customer reported making the payment. Check that the funds reached the MB WAY account.',
+        description:
+          'A customer reported making the payment. Check that the funds reached the MB WAY account.',
         action: 'Review payment',
       },
       'appointment.cancelled': {
@@ -201,7 +201,8 @@ function notificationCopy(
       },
       'special_hour.requested': {
         title: 'Special-hour request',
-        description: 'A customer requested an appointment outside regular hours.',
+        description:
+          'A customer requested an appointment outside regular hours.',
         action: 'View requests',
       },
       'special_hour.updated': {
@@ -240,18 +241,18 @@ function notificationCopy(
           ? '/dashboard/horarios-especiais'
           : notification.type === 'subscription.updated'
             ? '/dashboard/billing'
-          : notification.type === 'review.received'
-            ? '/dashboard/reviews'
-            : notification.type === 'payment.received' ||
-                notification.type === 'payment.refunded' ||
-                notification.type === 'payment.voided'
-              ? '/dashboard/pos'
-              : notification.type === 'payment.updated' &&
-                  notification.entity_id
-                ? `/dashboard/agenda?appointment=${notification.entity_id}`
-                : notification.entity_id
+            : notification.type === 'review.received'
+              ? '/dashboard/reviews'
+              : notification.type === 'payment.received' ||
+                  notification.type === 'payment.refunded' ||
+                  notification.type === 'payment.voided'
+                ? '/dashboard/pos'
+                : notification.type === 'payment.updated' &&
+                    notification.entity_id
                   ? `/dashboard/agenda?appointment=${notification.entity_id}`
-                  : '/dashboard/agenda';
+                  : notification.entity_id
+                    ? `/dashboard/agenda?appointment=${notification.entity_id}`
+                    : '/dashboard/agenda';
 
   return { ...text, href };
 }
@@ -327,7 +328,6 @@ export default function NotificationsPage() {
   const copy =
     language === 'en'
       ? {
-          eyebrow: 'INBOX',
           title: 'Notifications',
           description: 'Important activity from your barbershop, in one place.',
           all: 'All',
@@ -342,7 +342,6 @@ export default function NotificationsPage() {
           readLabel: 'Read',
         }
       : {
-          eyebrow: 'CENTRO DE NOTIFICAÇÕES',
           title: 'Notificações',
           description: 'A atividade importante da tua barbearia, num só lugar.',
           all: 'Todas',
@@ -364,29 +363,17 @@ export default function NotificationsPage() {
     }).format(new Date(value));
 
   return (
-    <section className="mx-auto w-full max-w-4xl space-y-6 px-1 sm:px-2">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="w-full max-w-4xl space-y-8">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-            {copy.eyebrow}
-          </p>
-          <div className="mt-2 flex items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-              <Bell className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                {copy.title}
-              </h1>
-              <p className="mt-1 text-sm text-zinc-400">{copy.description}</p>
-            </div>
-          </div>
+          <h1 className="silentra-page-title">{copy.title}</h1>
+          <p className="silentra-page-description">{copy.description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-300 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-300 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             {copy.refresh}
@@ -395,7 +382,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={() => void markAllAsRead()}
             disabled={unreadCount === 0}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-medium text-zinc-100 transition hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <CheckCheck className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.markAll}</span>
@@ -406,12 +393,9 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      <details className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#191919]">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
+      <details className="group border-y border-white/10">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-              <Settings2 className="size-4" />
-            </span>
             <span className="min-w-0">
               <span className="block font-medium">
                 {language === 'pt'
@@ -429,7 +413,7 @@ export default function NotificationsPage() {
             ⌄
           </span>
         </summary>
-        <div className="grid gap-1 border-t border-white/[0.07] p-3 sm:grid-cols-2">
+        <div className="grid gap-x-8 pb-3 sm:grid-cols-2">
           {(
             [
               [
@@ -489,7 +473,7 @@ export default function NotificationsPage() {
           ).map(([key, title, description]) => (
             <label
               key={key}
-              className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-[#202020]"
+              className="notification-preference-option flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-md py-3"
             >
               <input
                 type="checkbox"
@@ -515,23 +499,23 @@ export default function NotificationsPage() {
         </div>
       </details>
 
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#191919] p-1">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10">
+        <div className="inline-flex gap-6">
           {(['all', 'unread'] as const).map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={`min-h-11 rounded-lg px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+              className={`-mb-px min-h-11 border-b-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 filter === value
-                  ? 'bg-[#292929] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'border-primary text-white'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
               }`}
             >
               {value === 'all' ? copy.all : copy.unread}
               {value === 'unread' && unreadCount > 0 ? (
-                <span className="ml-2 rounded-full bg-emerald-400/15 px-1.5 py-0.5 text-[10px] text-emerald-200">
+                <span className="ml-2 tabular-nums text-zinc-400">
                   {unreadCount}
                 </span>
               ) : null}
@@ -544,63 +528,56 @@ export default function NotificationsPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] px-5 py-12 text-center text-sm text-zinc-400">
+        <div className="silentra-panel text-center text-sm text-zinc-400">
           {copy.loading}
         </div>
       ) : visibleNotifications.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-[#191919] px-5 py-14 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-white/10 bg-[#202020] text-zinc-400">
-            <MessageSquareText className="size-5" aria-hidden="true" />
-          </span>
+        <div className="py-14">
           <p className="mt-4 text-sm font-medium text-zinc-200">
             {filter === 'unread' ? copy.emptyUnread : copy.empty}
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#191919]">
+        <div className="!mt-0 divide-y divide-white/10 border-b border-white/10">
           {visibleNotifications.map((notification) => {
             const item = notificationCopy(notification, language);
             const unread = !notification.read_at;
             return (
               <article
                 key={notification.id}
-                className={`relative flex min-w-0 gap-3 border-b border-white/[0.06] p-4 last:border-b-0 sm:gap-4 sm:p-5 ${
-                  unread ? 'bg-emerald-400/[0.035]' : ''
-                }`}
+                className="flex min-w-0 gap-4 py-5"
               >
                 <span
-                  className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border ${
-                    unread
-                      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                      : 'border-white/[0.08] bg-[#202020] text-zinc-400'
-                  }`}
-                >
-                  <NotificationIcon notification={notification} />
-                </span>
+                  className={`mt-2 size-2 shrink-0 rounded-full ${unread ? 'bg-primary' : 'bg-transparent'}`}
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-zinc-100">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h2
+                      className={`text-base font-medium ${unread ? 'text-zinc-50' : 'text-zinc-400'}`}
+                    >
                       {item.title}
+                      {unread ? (
+                        <span className="sr-only"> ({copy.unreadLabel})</span>
+                      ) : null}
                     </h2>
-                    {unread ? (
-                      <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                        {copy.unreadLabel}
-                      </span>
-                    ) : null}
+                    <time
+                      dateTime={notification.created_at}
+                      className="text-sm tabular-nums text-zinc-400"
+                    >
+                      {formatDate(notification.created_at)}
+                    </time>
                   </div>
                   <p className="mt-1 text-sm leading-6 text-zinc-400">
                     {item.description}
                   </p>
-                  <p className="mt-2 text-xs text-zinc-400">
-                    {formatDate(notification.created_at)}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-5">
                     <Link
                       href={item.href}
                       onClick={() => {
                         if (unread) void markAsRead(notification.id);
                       }}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 bg-[#202020] px-3 text-xs font-medium text-zinc-200 transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-zinc-100 underline decoration-[#6F6F6F] underline-offset-4 transition hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                     >
                       {item.action}
                     </Link>
@@ -608,7 +585,7 @@ export default function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => void markAsRead(notification.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-zinc-400 transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
                         <Check className="size-3.5" aria-hidden="true" />
                         {language === 'pt'
@@ -618,12 +595,6 @@ export default function NotificationsPage() {
                     ) : null}
                   </div>
                 </div>
-                {unread ? (
-                  <span
-                    className="mt-2 size-2 shrink-0 rounded-full bg-emerald-400"
-                    aria-label={copy.unreadLabel}
-                  />
-                ) : null}
               </article>
             );
           })}
@@ -635,7 +606,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 transition hover:bg-[#292929] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm text-zinc-300 transition hover:bg-[#292929] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <RefreshCw
               className={`size-4 ${loadingMore ? 'animate-spin' : ''}`}

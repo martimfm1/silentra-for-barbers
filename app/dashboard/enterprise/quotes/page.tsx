@@ -528,13 +528,10 @@ export default function EnterpriseQuotesPage() {
     }
   };
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 pb-20 sm:p-6">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-400">
-            Silentra for Barbers · Enterprise
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">
+          <h1 className="silentra-page-title">
             {label('Propostas comerciais', 'Commercial quotes')}
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
@@ -556,13 +553,13 @@ export default function EnterpriseQuotesPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200"
+          className="rounded-md border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200"
         >
           {error}
         </div>
       )}
       {shareUrl && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4">
+        <div className="silentra-panel flex flex-wrap items-center gap-3">
           <ShieldCheck className="h-5 w-5 text-emerald-300" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-emerald-100">
@@ -596,7 +593,7 @@ export default function EnterpriseQuotesPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={createQuote} className="space-y-5">
-              <div className="rounded-xl border border-white/10 bg-[#202020] p-3 text-sm text-zinc-300">
+              <div className="silentra-tile text-sm text-zinc-300">
                 {label(
                   'Organização selecionada automaticamente pela sessão atual.',
                   'Organization selected from the current authenticated session.',
@@ -699,7 +696,7 @@ export default function EnterpriseQuotesPage() {
                     {extraComponents.map((c) => (
                       <div
                         key={c.id}
-                        className="grid grid-cols-[1fr_90px_110px] items-center gap-2 rounded-xl border border-white/10 p-3"
+                        className="grid grid-cols-[1fr_90px_110px] items-center gap-2 rounded-md border border-white/10 p-3"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm text-zinc-200">
@@ -896,7 +893,7 @@ export default function EnterpriseQuotesPage() {
         </div>
       </div>
       {history && (
-        <Card className="border-emerald-300/15 bg-[#191919]">
+        <Card className="border-[var(--border-subtle)] bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-white">
               <span>Histórico · #{history.quote.id.slice(0, 8)}</span>
@@ -963,7 +960,7 @@ export default function EnterpriseQuotesPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="h-24 animate-pulse rounded-xl bg-[#202020]" />
+            <div className="h-24 animate-pulse rounded-md bg-[#202020]" />
           ) : quotes.length === 0 ? (
             <p className="text-sm text-zinc-400">
               {label('Ainda não existem propostas.', 'No quotes yet.')}
@@ -973,7 +970,7 @@ export default function EnterpriseQuotesPage() {
               {quotes.map((q) => (
                 <div
                   key={q.id}
-                  className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-md border border-white/10 p-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-white">
@@ -983,9 +980,7 @@ export default function EnterpriseQuotesPage() {
                       {q.recipient_email} · {date(q.valid_until)}
                     </p>
                   </div>
-                  <span className="rounded-full border border-white/10 px-2 py-1 text-xs text-zinc-300">
-                    {q.status}
-                  </span>
+                  <span className="text-xs text-zinc-300">{q.status}</span>
                   {(q.enterprise_quote_approvals ?? []).some(
                     (a) => a.status === 'pending',
                   ) && (

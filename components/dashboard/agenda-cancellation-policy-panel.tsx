@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarX2, Check, Clock3 } from 'lucide-react';
+import { Check, Clock3 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -72,7 +72,6 @@ export function AgendaCancellationPolicyPanel() {
     <Card className="border border-white/10 bg-[#191919] text-zinc-50">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarX2 className="size-4 text-amber-300" />
           {english ? 'Cancellation policy' : 'Política de cancelamento'}
         </CardTitle>
         <p className="text-sm leading-5 text-zinc-400">
@@ -93,11 +92,11 @@ export function AgendaCancellationPolicyPanel() {
               value={hours}
               disabled={loading || saving}
               onChange={(event) => setHours(Number(event.target.value))}
-              className="min-h-12 rounded-xl border-white/10 bg-[#202020] text-lg tabular-nums"
+              className="min-h-12 rounded-md border-white/10 bg-[#202020] text-lg tabular-nums"
               aria-invalid={invalid}
             />
           </label>
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 py-3 text-sm">
+          <div className="silentra-tile flex items-center gap-2 text-sm">
             <Clock3 className="size-4 text-zinc-400" />
             <span className="font-medium">
               {hours === 0

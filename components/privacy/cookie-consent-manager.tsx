@@ -204,7 +204,7 @@ export function CookieConsentManager() {
         <aside
           aria-label={t.bannerTitle}
           aria-live="polite"
-          className="fixed inset-x-2 bottom-2 z-[120] mx-auto max-w-3xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] shadow-2xl shadow-black/50 sm:inset-x-5 sm:bottom-5 sm:p-6"
+          className="fixed inset-x-2 bottom-2 z-[120] mx-auto max-w-3xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] shadow-2xl sm:inset-x-5 sm:bottom-5 sm:p-6"
         >
           <h2 className="text-lg font-semibold tracking-[-0.03em] sm:text-xl">
             {t.bannerTitle}
@@ -266,7 +266,7 @@ export function CookieConsentManager() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cookie-preferences-title"
-            className="max-h-[min(90dvh,760px)] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#F5F5F5] p-5 [color-scheme:light] text-[#101010] shadow-2xl shadow-black/60 outline-none sm:p-8"
+            className="max-h-[min(90dvh,760px)] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#F5F5F5] p-5 [color-scheme:light] text-[#101010] shadow-2xl outline-none sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

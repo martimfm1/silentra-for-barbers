@@ -18,9 +18,7 @@ export default function BillingPage() {
 
     if (checkout === 'return') {
       if (!sessionId) {
-        window.location.replace(
-          '/checkout/error?reason=confirmation_pending',
-        );
+        window.location.replace('/checkout/error?reason=confirmation_pending');
         return;
       }
 
@@ -61,7 +59,11 @@ export default function BillingPage() {
       })
         .then(async (response) => {
           const body = await response.json().catch(() => ({}));
-          if (response.ok && body.success === true && body.stripeSubscriptionId) {
+          if (
+            response.ok &&
+            body.success === true &&
+            body.stripeSubscriptionId
+          ) {
             window.location.replace('/checkout/success?legacy=plan-change');
             return;
           }
@@ -82,18 +84,18 @@ export default function BillingPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mx-auto max-w-7xl space-y-7">
+      <div className="space-y-7">
         <ManagementPageHeader
           icon={CreditCard}
           eyebrow={t('billingPage.section')}
           title={t('billingPage.title')}
           description={t('billingPage.description')}
-          accentClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          accentClassName="border-[var(--border-subtle)] bg-[#202020] text-emerald-400"
           actions={
             <Button
               asChild
               variant="outline"
-              className="min-h-11 w-full border-white/10 bg-[#202020] text-zinc-100 hover:bg-[#242424] sm:w-auto"
+              className="min-h-11 w-full border-white/10 bg-[#202020] text-zinc-100 hover:bg-[#222222] sm:w-auto"
             >
               <Link href="/dashboard/settings">
                 {t('billingPage.settings')}
@@ -105,10 +107,10 @@ export default function BillingPage() {
           className="grid gap-3 sm:grid-cols-2"
           aria-label={t('billingPage.billingLabel')}
         >
-          <div className="border border-white/10 bg-[#191919] px-4 py-4">
+          <div className="silentra-tile">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <ReceiptText
-                className="size-4 text-emerald-400"
+                className="size-4 text-zinc-400"
                 aria-hidden="true"
               />{' '}
               {t('billingPage.receipts')}
@@ -117,10 +119,10 @@ export default function BillingPage() {
               {t('billingPage.receiptsDescription')}
             </p>
           </div>
-          <div className="border border-white/10 bg-[#191919] px-4 py-4">
+          <div className="silentra-tile">
             <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
               <CreditCard
-                className="size-4 text-emerald-400"
+                className="size-4 text-zinc-400"
                 aria-hidden="true"
               />{' '}
               {t('billingPage.simpleManagement')}

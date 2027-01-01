@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ExternalLink,
   Globe2,
   Loader2,
@@ -69,7 +68,7 @@ const STATUSES: { value: WebsiteStatus; label: string }[] = [
   { value: 'rejected', label: 'Encerrado' },
 ];
 const inputClass =
-  'min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-400/40';
+  'min-h-11 w-full min-w-0 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)]';
 
 function toEditable(item: WebsiteRequest): EditableRequest {
   return {
@@ -253,25 +252,11 @@ export default function CustomWebsitesAdmin() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-8 text-zinc-100 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-w-0">
+      <div className="space-y-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link
-              href="/silentra-admin"
-              className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-white"
-            >
-              <ArrowLeft className="size-4" />
-              Administração
-            </Link>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-              Gestão interna
-            </p>
-            <h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold tracking-tight">
-              <Globe2 className="size-7 text-emerald-300" />
-              Sites personalizados
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
+            <p className="max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
               Gere pedidos de sites personalizados, contacto com o cliente,
               estado do projeto e publicação no caminho público
               /nome-da-barbearia.
@@ -281,22 +266,19 @@ export default function CustomWebsitesAdmin() {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-4 text-sm font-medium hover:bg-[#292929] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-medium hover:bg-[#202020] disabled:opacity-50"
           >
             <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
           </button>
         </header>
 
-        <section className="space-y-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.035] p-5 sm:p-6">
+        <section className="silentra-panel space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
-              Acesso e condições comerciais
-            </p>
-            <h2 className="mt-2 text-xl font-semibold text-white">
+            <h2 className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
               Autorizar sites para Free e Pro
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
               Depois de confirmares a aquisição, concede aqui o acesso para Free
               e Pro sem alterar a subscrição. Free: criação 150 € + 6,99 €/mês.
               Pro: criação 150 € + 4,99 €/mês. Enterprise: ativação única de 50
@@ -304,7 +286,7 @@ export default function CustomWebsitesAdmin() {
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.7fr)]">
-            <label className="grid gap-1.5 text-xs text-zinc-400">
+            <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
               ID da barbearia
               <input
                 value={grantShopId}
@@ -313,7 +295,7 @@ export default function CustomWebsitesAdmin() {
                 className={inputClass}
               />
             </label>
-            <label className="grid gap-1.5 text-xs text-zinc-400">
+            <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
               Plano atual
               <select
                 value={grantPlan}
@@ -326,7 +308,7 @@ export default function CustomWebsitesAdmin() {
                 <option value="pro">Pro</option>
               </select>
             </label>
-            <label className="grid gap-1.5 text-xs text-zinc-400">
+            <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
               Mensalidade (€)
               <input
                 type="number"
@@ -339,7 +321,7 @@ export default function CustomWebsitesAdmin() {
               />
             </label>
           </div>
-          <label className="grid gap-1.5 text-xs text-zinc-400">
+          <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
             Motivo / confirmação da aquisição
             <textarea
               value={grantReason}
@@ -355,7 +337,7 @@ export default function CustomWebsitesAdmin() {
             type="button"
             onClick={() => void saveGrant(true)}
             disabled={grantBusy || loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85 disabled:opacity-50"
           >
             {grantBusy ? (
               <Loader2 className="size-4 animate-spin" />
@@ -365,31 +347,31 @@ export default function CustomWebsitesAdmin() {
             Conceder acesso
           </button>
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Permissões registadas (
               {grants.filter((grant) => grant.active).length} ativas)
             </h3>
             {grants.length === 0 ? (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-[var(--text-secondary)]">
                 Ainda não existem permissões concedidas.
               </p>
             ) : (
               grants.map((grant) => (
                 <div
                   key={grant.barbershop_id}
-                  className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#101010] p-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="silentra-tile flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-zinc-100">
+                    <p className="font-medium text-[var(--text-primary)]">
                       {grant.shop?.name ?? 'Barbearia sem nome'}{' '}
-                      <span className="text-xs text-zinc-400">
+                      <span className="text-sm text-[var(--text-secondary)]">
                         · {grant.plan_at_grant.toUpperCase()}
                       </span>
                     </p>
-                    <p className="mt-1 break-all text-xs text-zinc-400">
+                    <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                       {grant.barbershop_id}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       Criação:{' '}
                       {grant.setup_fee_eur.toLocaleString('pt-PT', {
                         style: 'currency',
@@ -402,14 +384,16 @@ export default function CustomWebsitesAdmin() {
                       })}{' '}
                       · {grant.active ? 'Ativa' : 'Revogada'}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">{grant.reason}</p>
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                      {grant.reason}
+                    </p>
                   </div>
                   {grant.active && (
                     <button
                       type="button"
                       onClick={() => void saveGrant(false, grant)}
                       disabled={grantBusy}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-red-400/20 px-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm text-[#FDA4A4] hover:bg-[#202020] disabled:opacity-50"
                     >
                       Revogar acesso
                     </button>
@@ -420,13 +404,15 @@ export default function CustomWebsitesAdmin() {
           </div>
         </section>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-xs text-zinc-400">Total de pedidos</p>
+        <div className="silentra-stats">
+          <div className="silentra-panel">
+            <p className="text-sm text-[var(--text-secondary)]">
+              Total de pedidos
+            </p>
             <p className="mt-2 text-2xl font-semibold">{items.length}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-xs text-zinc-400">Em aberto</p>
+          <div className="silentra-panel">
+            <p className="text-sm text-[var(--text-secondary)]">Em aberto</p>
             <p className="mt-2 text-2xl font-semibold">
               {
                 items.filter((item) =>
@@ -437,8 +423,8 @@ export default function CustomWebsitesAdmin() {
               }
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-            <p className="text-xs text-zinc-400">Publicados</p>
+          <div className="silentra-panel">
+            <p className="text-sm text-[var(--text-secondary)]">Publicados</p>
             <p className="mt-2 text-2xl font-semibold">
               {items.filter((item) => item.status === 'published').length}
             </p>
@@ -446,14 +432,14 @@ export default function CustomWebsitesAdmin() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-56 items-center justify-center text-sm text-zinc-400">
+          <div className="flex min-h-56 items-center justify-center text-sm text-[var(--text-secondary)]">
             <Loader2 className="mr-2 size-5 animate-spin" />A carregar pedidos…
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
-            <Globe2 className="mx-auto size-8 text-zinc-400" />
+          <div className="silentra-empty">
+            <Globe2 className="mx-auto size-8 text-[var(--text-secondary)]" />
             <h2 className="mt-4 font-semibold">Ainda não existem pedidos</h2>
-            <p className="mt-2 text-sm text-zinc-400">
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
               Quando um cliente autorizado pedir um site, o projeto aparece
               aqui.
             </p>
@@ -465,27 +451,27 @@ export default function CustomWebsitesAdmin() {
               return (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#191919]"
+                  className="silentra-panel silentra-panel-flush"
                 >
-                  <div className="flex flex-col gap-3 border-b border-white/10 p-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] p-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <h2 className="text-lg font-semibold text-white">
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)]">
                         {item.shop_name}
                       </h2>
-                      <p className="mt-1 break-all text-xs text-zinc-400">
+                      <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                         Pedido {item.id} ·{' '}
                         {new Date(item.created_at).toLocaleString('pt-PT')}
                       </p>
-                      <p className="mt-2 text-sm text-zinc-400">
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
                         URL pretendido:{' '}
-                        <span className="text-zinc-200">
+                        <span className="text-[var(--text-primary)]">
                           /site/{item.desired_slug}
                         </span>
                       </p>
                     </div>
                     <a
                       href={`mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(`Site personalizado — ${item.shop_name}`)}`}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-sm hover:bg-[#202020]"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm hover:bg-[#202020]"
                     >
                       <Mail className="size-4" />
                       {item.contact_email}
@@ -493,29 +479,29 @@ export default function CustomWebsitesAdmin() {
                   </div>
                   <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <section className="min-w-0 space-y-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                      <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
                         Brief do cliente
                       </h3>
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-zinc-300">
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[var(--text-primary)]">
                         {item.brief}
                       </p>
-                      <div className="rounded-xl border border-white/8 bg-[#101010] p-3 text-xs text-zinc-400">
+                      <div className="silentra-tile text-sm text-[var(--text-secondary)]">
                         Barbearia ID:{' '}
-                        <span className="break-all text-zinc-400">
+                        <span className="break-all text-[var(--text-secondary)]">
                           {item.barbershop_id}
                         </span>
                         <br />
                         Booking atual:{' '}
-                        <span className="text-zinc-400">
+                        <span className="text-[var(--text-secondary)]">
                           /barbershops/{item.booking_slug}
                         </span>
                       </div>
                     </section>
                     <section className="min-w-0 space-y-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                      <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
                         Estado e publicação
                       </h3>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Estado do projeto
                         <select
                           value={edit.status}
@@ -535,7 +521,7 @@ export default function CustomWebsitesAdmin() {
                           ))}
                         </select>
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Caminho público (sem /)
                         <input
                           value={edit.publicSlug}
@@ -546,7 +532,7 @@ export default function CustomWebsitesAdmin() {
                           className={inputClass}
                         />
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Título do site
                         <input
                           value={edit.siteTitle}
@@ -557,7 +543,7 @@ export default function CustomWebsitesAdmin() {
                           className={inputClass}
                         />
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Descrição / subtítulo
                         <textarea
                           value={edit.siteDescription}
@@ -573,7 +559,7 @@ export default function CustomWebsitesAdmin() {
                           className={inputClass}
                         />
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Imagem principal (URL HTTPS)
                         <input
                           value={edit.heroImageUrl}
@@ -584,7 +570,7 @@ export default function CustomWebsitesAdmin() {
                           className={inputClass}
                         />
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Texto do botão principal
                         <input
                           value={edit.primaryCtaLabel}
@@ -599,7 +585,7 @@ export default function CustomWebsitesAdmin() {
                           className={inputClass}
                         />
                       </label>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">
                         Notas internas
                         <textarea
                           value={edit.adminNotes}
@@ -616,12 +602,12 @@ export default function CustomWebsitesAdmin() {
                           <Link
                             href={`/site/${encodeURIComponent(item.public_slug)}`}
                             target="_blank"
-                            className="inline-flex min-h-11 items-center gap-2 text-sm text-emerald-300 hover:text-emerald-200"
+                            className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--text-primary)] hover:text-[var(--text-primary)]"
                           >
                             Ver site <ExternalLink className="size-4" />
                           </Link>
                         ) : (
-                          <span className="text-xs leading-5 text-zinc-400">
+                          <span className="text-sm leading-5 text-[var(--text-secondary)]">
                             Para publicar, define o caminho, título e descrição.
                           </span>
                         )}
@@ -629,7 +615,7 @@ export default function CustomWebsitesAdmin() {
                           type="button"
                           onClick={() => void save(item)}
                           disabled={savingId !== null}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-200 disabled:opacity-50"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85 disabled:opacity-50"
                         >
                           {savingId === item.id ? (
                             <Loader2 className="size-4 animate-spin" />
@@ -647,6 +633,6 @@ export default function CustomWebsitesAdmin() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

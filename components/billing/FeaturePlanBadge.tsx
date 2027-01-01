@@ -49,9 +49,9 @@ export function FeaturePlanBadge({
       aria-label={accessibleLabel}
       data-plan-badge={minimumPlan}
       className={cn(
-        'inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none tracking-normal normal-case',
+        'inline-flex min-h-6 w-fit shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold leading-none tracking-normal normal-case',
         isEnterprise
-          ? 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300'
+          ? 'border-white/10 bg-[#202020] text-zinc-300 dark:text-zinc-200'
           : 'border-emerald-600/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
         className,
       )}

@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import {
-  Award,
-  CalendarClock,
   Check,
   Clock3,
   Heart,
@@ -259,7 +257,7 @@ export function CustomerHubPanel() {
   if (loading)
     return (
       <div
-        className="flex min-h-32 items-center justify-center gap-2 text-sm text-zinc-400"
+        className="flex min-h-32 items-center justify-center gap-2 text-sm text-[var(--text-secondary)]"
         role="status"
       >
         <Loader2 className="size-4 animate-spin" />
@@ -269,29 +267,23 @@ export function CustomerHubPanel() {
 
   return (
     <section className="space-y-4" aria-labelledby="customer-hub-title">
-      <div className="overflow-hidden rounded-3xl border border-emerald-300/15 bg-[#191919] p-4 sm:p-6">
+      <div className="silentra-panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200">
-              <Sparkles className="size-3.5" /> SILENTRA CUSTOMER HUB
-            </p>
             <h2
               id="customer-hub-title"
-              className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl"
+              className="mt-2 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl"
             >
               {copy.title}
             </h2>
-            <p className="mt-1 max-w-xl text-xs leading-5 text-zinc-400">
+            <p className="mt-1 max-w-xl text-sm leading-5 text-[var(--text-secondary)]">
               {copy.subtitle}
             </p>
           </div>
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/15 bg-emerald-200/[0.07] text-emerald-200">
-            <Award className="size-5" />
-          </span>
         </div>
 
         {data.stats.completedVisits === 0 ? (
-          <p className="mt-5 rounded-2xl border border-white/[0.07] bg-[#151515] p-4 text-sm text-zinc-300">
+          <p className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[#191919] p-4 text-sm text-[var(--text-primary)]">
             {copy.empty}
           </p>
         ) : (
@@ -323,10 +315,10 @@ export function CustomerHubPanel() {
               />
             </div>
             {data.stats.favoriteService ? (
-              <p className="mt-3 flex items-center gap-2 text-xs text-zinc-400">
-                <Scissors className="size-3.5 text-emerald-200" />
+              <p className="mt-3 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                <Scissors className="size-3.5 text-[var(--text-primary)]" />
                 {copy.service}:{' '}
-                <span className="font-medium text-zinc-200">
+                <span className="font-medium text-[var(--text-primary)]">
                   {data.stats.favoriteService}
                 </span>
               </p>
@@ -336,12 +328,12 @@ export function CustomerHubPanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Heart className="size-4 text-emerald-200" />
+        <div className="silentra-panel">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <Heart className="size-4 text-[var(--text-primary)]" />
             {copy.favorite}
           </div>
-          <p className="mt-1 text-xs leading-5 text-zinc-400">
+          <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
             {copy.favoriteHint}
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -349,7 +341,7 @@ export function CustomerHubPanel() {
               aria-label={copy.favorite}
               value={favoriteId}
               onChange={(event) => setFavoriteId(event.target.value)}
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
+              className="min-h-11 min-w-0 flex-1 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]"
             >
               <option value="">{copy.noFavorite}</option>
               {data.professionals.map((professional) => (
@@ -373,7 +365,7 @@ export function CustomerHubPanel() {
                 busy !== null ||
                 favoriteId === (data.profile?.favorite_professional_id ?? '')
               }
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-200 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {busy === 'favorite' ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -384,9 +376,9 @@ export function CustomerHubPanel() {
             </button>
           </div>
         </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Trophy className="size-4 text-emerald-200" />
+        <div className="silentra-panel">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <Trophy className="size-4 text-[var(--text-primary)]" />
             {en ? 'Milestones' : 'Conquistas'}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -394,27 +386,29 @@ export function CustomerHubPanel() {
               <div
                 key={milestone.id}
                 className={
-                  'rounded-xl border p-3 ' +
+                  'rounded-[var(--silentra-radius-control)] border p-3 ' +
                   (milestone.unlocked
-                    ? 'border-emerald-200/20 bg-emerald-200/[0.055]'
-                    : 'border-white/[0.06] bg-[#151515]')
+                    ? 'border-[var(--border-subtle)] bg-[#202020]'
+                    : 'border-[var(--border-subtle)] bg-[#191919]')
                 }
               >
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-100">
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
                   {milestone.unlocked ? (
-                    <Check className="size-3.5 text-emerald-200" />
+                    <Check className="size-3.5 text-[var(--text-primary)]" />
                   ) : (
-                    <Star className="size-3.5 text-zinc-400" />
+                    <Star className="size-3.5 text-[var(--text-secondary)]" />
                   )}
                   {milestone.title}
                 </div>
-                <p className="mt-1 text-[10px] leading-4 text-zinc-400">
+                <p className="mt-1 text-sm leading-4 text-[var(--text-secondary)]">
                   {milestone.description}
                 </p>
                 <p
                   className={
-                    'mt-2 text-[9px] font-semibold uppercase tracking-wider ' +
-                    (milestone.unlocked ? 'text-emerald-200' : 'text-zinc-400')
+                    'mt-2 text-sm font-semibold ' +
+                    (milestone.unlocked
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)]')
                   }
                 >
                   {milestone.unlocked ? copy.unlocked : copy.locked}
@@ -426,27 +420,24 @@ export function CustomerHubPanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
+        <div className="silentra-panel">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Star className="size-4 text-emerald-200" />
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <Star className="size-4 text-[var(--text-primary)]" />
               {copy.reviewHistory}
             </h3>
-            <span className="text-[10px] tabular-nums text-zinc-400">
+            <span className="text-sm tabular-nums text-[var(--text-secondary)]">
               {data.reviews.length}
             </span>
           </div>
           {data.reviews.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
+            <p className="silentra-empty mt-3 text-sm leading-5 text-[var(--text-secondary)]">
               {copy.noReviews}
             </p>
           ) : (
             <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
               {data.reviews.map((review) => (
-                <article
-                  key={review.id}
-                  className="rounded-xl border border-white/[0.06] bg-[#151515] p-3"
-                >
+                <article key={review.id} className="silentra-tile">
                   <div className="flex items-center justify-between gap-2">
                     <div
                       className="flex items-center gap-1"
@@ -462,18 +453,18 @@ export function CustomerHubPanel() {
                           className={
                             'size-3 ' +
                             (index < review.rating
-                              ? 'fill-emerald-200 text-emerald-200'
-                              : 'text-zinc-400')
+                              ? 'fill-[#36E6A0] text-[var(--text-primary)]'
+                              : 'text-[var(--text-secondary)]')
                           }
                         />
                       ))}
                     </div>
-                    <time className="text-[10px] text-zinc-400">
+                    <time className="text-sm text-[var(--text-secondary)]">
                       {formatDate(review.created_at)}
                     </time>
                   </div>
                   {review.professional_id ? (
-                    <p className="mt-2 text-[10px] text-emerald-200/80">
+                    <p className="mt-2 text-sm text-[var(--text-primary)]">
                       {en ? 'Barber: ' : 'Barbeiro: '}
                       {data.professionals.find(
                         (professional) =>
@@ -482,11 +473,11 @@ export function CustomerHubPanel() {
                     </p>
                   ) : null}
                   {review.comment ? (
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-zinc-300">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-5 text-[var(--text-primary)]">
                       {review.comment}
                     </p>
                   ) : (
-                    <p className="mt-2 text-xs text-zinc-400">
+                    <p className="mt-2 text-sm text-[var(--text-secondary)]">
                       {en ? 'Rating only' : 'Avaliação sem comentário'}
                     </p>
                   )}
@@ -496,35 +487,31 @@ export function CustomerHubPanel() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4">
+        <div className="silentra-panel">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <CalendarClock className="size-4 text-emerald-200" />
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               {copy.waitlist}
             </h3>
-            <span className="text-[10px] tabular-nums text-zinc-400">
+            <span className="text-sm tabular-nums text-[var(--text-secondary)]">
               {activeWaitlist.length} {en ? 'active' : 'ativas'}
             </span>
           </div>
           {activeWaitlist.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
+            <p className="silentra-empty mt-3 text-sm leading-5 text-[var(--text-secondary)]">
               {copy.noWaitlist}
             </p>
           ) : (
             <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
               {activeWaitlist.map((entry) => (
-                <article
-                  key={entry.id}
-                  className="rounded-xl border border-white/[0.06] bg-[#151515] p-3"
-                >
+                <article key={entry.id} className="silentra-tile">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-zinc-100">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                         {entry.services?.name ?? (en ? 'Service' : 'Serviço')} ·{' '}
                         {entry.barbershops?.name ??
                           (en ? 'Barbershop' : 'Barbearia')}
                       </p>
-                      <p className="mt-1 text-[11px] text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         {entry.status === 'offered' && entry.offered_date
                           ? formatDate(entry.offered_date)
                           : formatDate(entry.preferred_date)}
@@ -538,12 +525,12 @@ export function CustomerHubPanel() {
                           : ''}
                       </p>
                       {entry.professionals?.name ? (
-                        <p className="mt-1 text-[10px] text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           {entry.professionals.name}
                         </p>
                       ) : null}
                     </div>
-                    <span className="shrink-0 rounded-full border border-amber-200/15 bg-amber-200/[0.06] px-2 py-1 text-[9px] font-semibold text-amber-100">
+                    <span className="shrink-0 text-sm font-semibold text-[#FCD58A]">
                       {statusLabel(entry.status)}
                     </span>
                   </div>
@@ -551,7 +538,7 @@ export function CustomerHubPanel() {
                     type="button"
                     onClick={() => void leaveWaitlist(entry.id)}
                     disabled={busy !== null}
-                    className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-[10px] font-semibold text-zinc-300 transition hover:border-rose-300/20 hover:bg-rose-300/[0.05] hover:text-rose-100 disabled:opacity-45"
+                    className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-subtle)] hover:bg-[#202020] hover:text-[#FDA4A4] disabled:opacity-45"
                   >
                     {busy === entry.id ? (
                       <Loader2 className="size-3 animate-spin" />
@@ -567,7 +554,7 @@ export function CustomerHubPanel() {
         </div>
       </div>
       <CustomerInspirationBoard en={en} />
-      <p className="flex items-center gap-2 px-1 text-[10px] leading-5 text-zinc-400">
+      <p className="flex items-center gap-2 px-1 text-sm leading-5 text-[var(--text-secondary)]">
         <Clock3 className="size-3.5 shrink-0" />
         {en
           ? 'Your statistics are calculated from completed appointments associated with your verified account.'
@@ -587,14 +574,14 @@ function Stat({
   label: string;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#151515] p-3">
-      <div className="flex items-center gap-1.5 text-emerald-200">
+    <div className="silentra-tile min-w-0">
+      <div className="flex items-center gap-1.5 text-[var(--text-primary)]">
         {icon}
-        <span className="truncate text-[10px] font-medium text-zinc-400">
+        <span className="truncate text-sm font-medium text-[var(--text-secondary)]">
           {label}
         </span>
       </div>
-      <p className="mt-2 truncate text-lg font-semibold tabular-nums text-white">
+      <p className="mt-2 truncate text-lg font-semibold tabular-nums text-[var(--text-primary)]">
         {value}
       </p>
     </div>
@@ -714,23 +701,22 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
 
   return (
     <section
-      className="rounded-2xl border border-white/[0.07] bg-[#191919] p-4"
+      className="silentra-panel"
       aria-labelledby="customer-inspiration-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
             id="customer-inspiration-title"
-            className="flex items-center gap-2 text-sm font-semibold text-white"
+            className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
           >
-            <Sparkles className="size-4 text-emerald-200" />
             {copy.title}
           </h3>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+          <p className="mt-1 max-w-2xl text-sm leading-5 text-[var(--text-secondary)]">
             {copy.description}
           </p>
         </div>
-        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] tabular-nums text-zinc-400">
+        <span className="text-sm tabular-nums text-[var(--text-secondary)]">
           {photos.length}/30
         </span>
       </div>
@@ -741,11 +727,11 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           maxLength={80}
           placeholder={copy.caption}
           aria-label={copy.caption}
-          className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#202020] px-3 text-xs text-zinc-100 outline-none focus:border-emerald-300/50"
+          className="min-h-11 min-w-0 flex-1 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)]"
         />
         <label
           className={
-            'inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-200 px-4 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-100 ' +
+            'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] ' +
             (uploading || photos.length >= 30
               ? 'pointer-events-none opacity-50'
               : '')
@@ -770,17 +756,17 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           />
         </label>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-400">{copy.size}</p>
+      <p className="mt-2 text-sm text-[var(--text-secondary)]">{copy.size}</p>
       {loading ? (
         <div
-          className="mt-4 flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-400"
+          className="mt-4 flex min-h-20 items-center justify-center gap-2 text-sm text-[var(--text-secondary)]"
           role="status"
         >
           <Loader2 className="size-3.5 animate-spin" />
           {en ? 'Loading inspirations…' : 'A carregar inspirações…'}
         </div>
       ) : photos.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-xs leading-5 text-zinc-400">
+        <p className="silentra-empty mt-4 text-sm leading-5 text-[var(--text-secondary)]">
           {copy.empty}
         </p>
       ) : (
@@ -788,7 +774,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
           {photos.map((photo) => (
             <article
               key={photo.id}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#151515]"
+              className="group relative overflow-hidden rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919]"
             >
               <div className="relative aspect-[4/5]">
                 <Image
@@ -803,8 +789,8 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
                   className="object-cover"
                 />
               </div>
-              <div className="flex min-h-10 items-center justify-between gap-1 px-2">
-                <p className="min-w-0 truncate text-[10px] text-zinc-300">
+              <div className="flex min-h-11 items-center justify-between gap-1 px-2">
+                <p className="min-w-0 truncate text-sm text-[var(--text-primary)]">
                   {photo.displayName || (en ? 'Inspiration' : 'Inspiração')}
                 </p>
                 <button
@@ -813,7 +799,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
                   disabled={deleting !== null}
                   aria-label={copy.remove}
                   title={copy.remove}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-rose-300/10 hover:text-rose-200 disabled:opacity-40"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[#FDA4A4] disabled:opacity-40"
                 >
                   {deleting === photo.id ? (
                     <Loader2 className="size-3 animate-spin" />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Globe2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
 import { createClient } from '@/lib/supabase/client';
@@ -116,12 +116,9 @@ export function BarbershopVisibilitySetting() {
   };
 
   return (
-    <section className="mb-6 rounded-2xl border border-white/10 bg-black/40 p-5 backdrop-blur-md">
+    <section className="silentra-panel mb-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
-            <Globe2 className="size-5" aria-hidden="true" />
-          </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">
@@ -160,7 +157,7 @@ export function BarbershopVisibilitySetting() {
         </div>
       </div>
 
-      <div className="mt-4 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-xs text-zinc-500">
+      <div className="silentra-tile mt-4 text-xs text-zinc-500">
         {!canHideFromDirectory
           ? english
             ? 'On Free, your barbershop always appears in the directory. Upgrade to Pro to hide it; your direct link will remain available.'

@@ -197,7 +197,9 @@ export function DashboardTabMotionEnhancer() {
     const scan = () => {
       const elements = [
         ...Array.from(
-          document.querySelectorAll<HTMLElement>('[role="tablist"]'),
+          document.querySelectorAll<HTMLElement>(
+            '[role="tablist"]:not([data-dashboard-tab-motion="native"])',
+          ),
         ),
         ...Array.from(document.querySelectorAll<HTMLElement>(sidebarSelector)),
       ];

@@ -6,7 +6,7 @@ import {
   useStripe,
   useElements,
 } from '@stripe/react-stripe-js';
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 
 interface PaymentFormProps {
   onSuccess: () => void;
@@ -58,9 +58,6 @@ export function PaymentForm({ onSuccess, onCancel }: PaymentFormProps) {
   if (isSuccess) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
-          <CheckCircle2 className="size-8 animate-bounce" />
-        </div>
         <h3 className="mt-4 text-xl font-semibold text-zinc-50">
           Pagamento Confirmado!
         </h3>
@@ -102,7 +99,7 @@ export function PaymentForm({ onSuccess, onCancel }: PaymentFormProps) {
           }
           type="submit"
           disabled={!stripe || !elements || isLoading}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-xs font-medium text-zinc-950 transition-all hover:bg-emerald-400 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-medium text-[#101010] transition-all hover:bg-primary/85 disabled:opacity-50"
         >
           {isLoading ? (
             <>

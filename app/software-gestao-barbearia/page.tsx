@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BarChart3,
-  CalendarDays,
-  Check,
-  Gift,
-  Mail,
-  Scissors,
-  UsersRound,
-} from 'lucide-react';
 import { SiteNavbar } from '@/components/site-navbar';
+import {
+  LightPanel,
+  PublicHero,
+  QuestionList,
+  RuledSection,
+  publicH2,
+  publicLink,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 
 const SITE_URL = 'https://barbers.silentra.me';
@@ -249,15 +250,6 @@ const content = {
   },
 } as const;
 
-const featureIcons = [
-  CalendarDays,
-  UsersRound,
-  Scissors,
-  Mail,
-  Gift,
-  BarChart3,
-];
-
 export default async function BarbershopManagementSoftwarePage() {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const locale = (await cookies()).get('locale')?.value === 'en' ? 'en' : 'pt';
@@ -328,188 +320,93 @@ export default async function BarbershopManagementSoftwarePage() {
         }}
       />
       <SiteNavbar />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-10 lg:p-14">
-          
-          <div className="max-w-4xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-200">
-              <Scissors className="size-3.5" aria-hidden="true" />
-              {copy.eyebrow}
-            </span>
-            <h1 className="mt-6 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-              {copy.title}
-            </h1>
-            <p className="mt-6 max-w-3xl text-base leading-7 text-zinc-300 sm:text-lg sm:leading-8">
-              {copy.intro}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <TrackedMarketingLink
-                href="/registo"
-                ctaId="software_seo_start_free_hero"
-                ctaLocation="software_seo_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 text-sm font-semibold text-zinc-950 transition hover:-translate-y-0.5 hover:bg-emerald-200"
-              >
-                {copy.primaryCta} <ArrowRight className="size-4" />
-              </TrackedMarketingLink>
-              <Link
-                href="/plans"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#202020] px-5 text-sm font-semibold text-white transition hover:bg-[#292929]"
-              >
-                {copy.secondaryCta}
-              </Link>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-400">
-              {copy.reassurance.map((item) => (
-                <span key={item} className="inline-flex items-center gap-2">
-                  <Check
-                    className="size-3.5 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  {item}
-                </span>
-              ))}
-            </div>
+      <main className={publicMain}>
+        <PublicHero title={copy.title} intro={copy.intro}>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <TrackedMarketingLink
+              href="/registo"
+              ctaId="software_seo_start_free_hero"
+              ctaLocation="software_seo_hero"
+              className={publicPrimary}
+            >
+              {copy.primaryCta}
+            </TrackedMarketingLink>
+            <Link href="/plans" className={publicOutline}>
+              {copy.secondaryCta}
+            </Link>
           </div>
-        </section>
+          <p className="mt-6 text-base text-[var(--text-secondary)]">
+            {locale === 'pt'
+              ? 'Plano gratuito, sem cartão. Os teus clientes reservam sem criar conta.'
+              : 'Free plan, no card. Your customers book without an account.'}
+          </p>
+        </PublicHero>
 
-        <section className="py-16 sm:py-20">
+        <section className="mt-20 lg:mt-32">
           <div className="max-w-3xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-              {copy.sectionEyebrow}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.sectionTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">
+            <h2 className={publicH2}>{copy.sectionTitle}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-[var(--text-secondary)]">
               {copy.sectionIntro}
             </p>
           </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.features.map(([title, description], index) => {
-              const Icon = featureIcons[index];
-              return (
-                <article
-                  key={title}
-                  className="rounded-2xl border border-white/10 bg-[#191919] p-5 transition hover:border-emerald-300/25 hover:bg-[#202020] sm:p-6"
-                >
-                  <span className="flex size-10 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 text-base font-semibold text-white">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">
-                    {description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="grid gap-8 rounded-[2rem] border border-white/10 bg-[#191919] p-6 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-10">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-              {copy.workflowEyebrow}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em]">
-              {copy.workflowTitle}
-            </h2>
-          </div>
-          <div className="grid gap-4">
-            {copy.workflow.map(([title, description]) => (
+          <div className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:mt-14">
+            {copy.features.map(([title, description]) => (
               <article
                 key={title}
-                className="flex gap-4 border-b border-white/[0.08] pb-4 last:border-0 last:pb-0"
+                className="border-t border-[var(--border-subtle)] py-8"
               >
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200">
-                  <Check className="size-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-semibold text-zinc-100">{title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-zinc-400">
-                    {description}
-                  </p>
-                </div>
+                <h3 className="text-xl font-semibold tracking-[-0.03em] sm:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-3 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
+                  {description}
+                </p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="grid gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:items-center">
+        <LightPanel className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <h2 className={publicH2}>{copy.workflowTitle}</h2>
+          <div className="-my-6 divide-y divide-[#D4D4D4]">
+            {copy.workflow.map(([title, description]) => (
+              <article key={title} className="py-6">
+                <h3 className="text-xl font-semibold tracking-[-0.03em] sm:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-2 max-w-xl text-base leading-relaxed text-[#5C5C5C]">
+                  {description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </LightPanel>
+
+        <RuledSection
+          className="mt-20 lg:mt-32"
+          title={copy.whyTitle}
+          intro={copy.whyText}
+        >
+          <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
+            {copy.benefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
+              >
+                {benefit}
+              </li>
+            ))}
+          </ul>
+        </RuledSection>
+
+        <RuledSection title={copy.faqTitle}>
+          <QuestionList items={copy.faqs} />
+        </RuledSection>
+
+        <section className="grid gap-6 border-t border-[var(--border-subtle)] py-12 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16 lg:py-20">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-              {locale === 'pt'
-                ? 'Feito para a rotina real'
-                : 'Built for real day-to-day work'}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.whyTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">
-              {copy.whyText}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-[#191919] p-5 sm:p-7">
-            <ul className="grid gap-4">
-              {copy.benefits.map((benefit) => (
-                <li
-                  key={benefit}
-                  className="flex gap-3 text-sm leading-6 text-zinc-300"
-                >
-                  <Check
-                    className="mt-0.5 size-4 shrink-0 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
-              <Link
-                href="/plans"
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-4 text-sm font-semibold hover:bg-[#292929]"
-              >
-                {copy.secondaryCta}
-              </Link>
-              <Link
-                href="/barbershops"
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-zinc-300 hover:text-white"
-              >
-                {locale === 'pt' ? 'Ver páginas públicas' : 'View public pages'}
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-t border-white/10 py-16 sm:py-20">
-          <div className="max-w-3xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300/80">
-              {locale === 'pt' ? 'Dúvidas comuns' : 'Common questions'}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.faqTitle}
-            </h2>
-          </div>
-          <div className="mt-7 grid gap-3 md:grid-cols-2">
-            {copy.faqs.map(([question, answer]) => (
-              <article
-                key={question}
-                className="rounded-2xl border border-white/10 bg-[#191919] p-5"
-              >
-                <h3 className="font-semibold text-white">{question}</h3>
-                <p className="mt-3 text-sm leading-6 text-zinc-400">{answer}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-[2rem] border border-emerald-300/20 bg-[#191919] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10">
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-              {copy.closingTitle}
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-zinc-300 sm:text-base">
+            <h2 className={publicH2}>{copy.closingTitle}</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
               {copy.closingText}
             </p>
           </div>
@@ -517,39 +414,41 @@ export default async function BarbershopManagementSoftwarePage() {
             href="/registo"
             ctaId="software_seo_start_free_bottom"
             ctaLocation="software_seo_bottom"
-            className="mt-6 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] lg:mt-0"
+            className={publicPrimary + ' lg:justify-self-end'}
           >
-            {copy.closingCta} <ArrowRight className="size-4" />
+            {copy.closingCta}
           </TrackedMarketingLink>
         </section>
-        <section className="py-10" aria-labelledby="related-booking-guides">
-          <h2
-            id="related-booking-guides"
-            className="text-xl font-semibold tracking-tight"
+
+        <nav
+          aria-label={
+            locale === 'pt' ? 'Páginas relacionadas' : 'Related pages'
+          }
+          className="flex flex-wrap gap-x-8 gap-y-2 border-t border-[var(--border-subtle)] pt-8"
+        >
+          <Link
+            href="/agenda-online-barbearia"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
           >
             {locale === 'pt'
-              ? 'Explora as soluções de marcação online'
-              : 'Explore online booking solutions'}
-          </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Link
-              href="/agenda-online-barbearia"
-              className="rounded-xl border border-white/10 bg-[#191919] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
-            >
-              {locale === 'pt'
-                ? 'Agenda online para barbearias'
-                : 'Online booking calendar for barbershops'}
-            </Link>
-            <Link
-              href="/marcacoes-online-barbearia"
-              className="rounded-xl border border-white/10 bg-[#191919] p-4 text-sm font-medium text-zinc-200 transition hover:border-emerald-300/30 hover:text-emerald-200"
-            >
-              {locale === 'pt'
-                ? 'Sistema de marcações online para barbearias'
-                : 'Online booking system for barbershops'}
-            </Link>
-          </div>
-        </section>
+              ? 'Agenda online para barbearias'
+              : 'Online booking calendar for barbershops'}
+          </Link>
+          <Link
+            href="/marcacoes-online-barbearia"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
+          >
+            {locale === 'pt'
+              ? 'Sistema de marcações online para barbearias'
+              : 'Online booking system for barbershops'}
+          </Link>
+          <Link
+            href="/barbershops"
+            className={'inline-flex min-h-11 items-center ' + publicLink}
+          >
+            {locale === 'pt' ? 'Ver páginas públicas' : 'View public pages'}
+          </Link>
+        </nav>
       </main>
     </div>
   );

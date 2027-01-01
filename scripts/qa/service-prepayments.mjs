@@ -124,8 +124,9 @@ assert.ok(drawer.includes('prepaymentPolicyPending'));
 assert.ok(drawer.includes('prepaymentActionSelected'));
 assert.ok(drawer.includes('Pré-pagamento obrigatório'));
 assert.ok(drawer.includes('prepayment: prepaymentActionSelected'));
-assert.ok(
-  drawer.includes('prepaymentIsMandatory && !manualPrepayment?.enabled'),
+assert.match(
+  drawer,
+  /prepaymentIsMandatory\s*&&\s*!manualPrepayment\?\.enabled/,
 );
 
 const dashboardServiceType = readFileSync(

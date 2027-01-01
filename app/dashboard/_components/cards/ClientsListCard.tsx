@@ -8,15 +8,12 @@ import {
   Users,
   UserPlus,
   Search,
-  Phone,
-  Mail,
   Pencil,
   Trash2,
   Sparkles,
   X,
   ArrowRight,
   Cake,
-  Eye,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -72,9 +69,6 @@ export function ClientsListCard({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Header Info */}
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-400">
-              <Users className="size-5" aria-hidden="true" />
-            </div>
             <div className="min-w-0">
               <CardTitle className="text-lg font-semibold text-zinc-50">
                 {t('clientsListCard.title')}
@@ -96,7 +90,7 @@ export function ClientsListCard({
                 onChange={(e) => setSearchClientQuery(e.target.value)}
                 placeholder={t('clientsListCard.searchPlaceholder')}
                 aria-label={t('clientsListCard.searchLabel')}
-                className="min-h-11 rounded-lg bg-[#202020] pl-9 pr-10"
+                className="min-h-11 bg-[#191919] pl-9 pr-10"
               />
               {hasSearch && (
                 <button
@@ -115,7 +109,7 @@ export function ClientsListCard({
               onChange={(event) =>
                 setSortBy(event.target.value as typeof sortBy)
               }
-              className="min-h-11 rounded-lg border border-white/10 bg-zinc-950 px-3 text-sm text-zinc-200"
+              className="min-h-11 rounded-[var(--silentra-radius-control)] border border-white/10 bg-[#191919] px-3 text-sm text-zinc-200 sm:!w-44 sm:shrink-0"
             >
               <option value="recent">
                 {locale === 'pt' ? 'Mais recentes' : 'Most recent'}
@@ -132,7 +126,7 @@ export function ClientsListCard({
             </select>
             <Button
               onClick={() => setShowAddClientForm(true)}
-              className="min-h-11 rounded-lg bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
+              className="min-h-11 rounded-md bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
             >
               <UserPlus className="mr-2 size-4" />
               {t('clientsListCard.addClient')}
@@ -177,7 +171,7 @@ export function ClientsListCard({
             setShowAddClientForm={setShowAddClientForm}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="divide-y divide-white/10 border-y border-white/10">
             {filteredClients.map((client) => (
               <ClientItemCard
                 key={client.id}
@@ -249,7 +243,7 @@ function AddClientForm({
   return (
     <form onSubmit={(event) => void submit(event)} className="grid gap-4 py-2">
       <div className="mb-4 flex items-start gap-3">
-        <Sparkles className="mt-0.5 size-4 shrink-0 text-blue-400" />
+        <Sparkles className="mt-0.5 size-4 shrink-0 text-zinc-300" />
         <div>
           <p className="text-sm font-semibold text-zinc-100">
             {t('clientsListCard.addDialogDescription')}
@@ -271,7 +265,7 @@ function AddClientForm({
             disabled={loading}
             autoFocus
             placeholder={t('clientsListCard.namePlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-emerald-500/50"
             value={newClientData.name_complete}
             onChange={(e) =>
               setNewClientData({
@@ -296,7 +290,7 @@ function AddClientForm({
             type="tel"
             inputMode="tel"
             placeholder="912 345 678"
-            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-emerald-500/50"
             value={newClientData.num_phone}
             onChange={(e) =>
               setNewClientData({
@@ -319,7 +313,7 @@ function AddClientForm({
             disabled={loading}
             type="email"
             placeholder={t('clientsListCard.emailPlaceholder')}
-            className="min-h-11 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-blue-500/50"
+            className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white outline-none focus:border-emerald-500/50"
             value={newClientData.email}
             onChange={(e) =>
               setNewClientData({
@@ -334,7 +328,7 @@ function AddClientForm({
           aria-label={loading ? 'A guardar cliente' : 'Guardar cliente'}
           type="submit"
           disabled={loading}
-          className="min-h-11 rounded-lg bg-blue-600 text-white hover:bg-blue-500"
+          className="min-h-11 rounded-md bg-[#36E6A0] text-[#101010] hover:bg-[#36E6A0]"
         >
           {loading ? (
             <Spinner className="size-4" />
@@ -402,115 +396,107 @@ function ClientItemCard({
 }: ClientItemCardProps) {
   const { t, locale } = useLanguage();
   return (
-    <article className="group flex min-h-[190px] flex-col justify-between rounded-xl border border-white/10 bg-[#202020] p-4 transition-colors hover:border-white/15 hover:bg-[#202020]">
-      <div>
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#202020] text-sm font-semibold text-zinc-300">
-            {client.name_complete.slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-zinc-100">
-              {client.name_complete}
-            </h3>
-            <p className="mt-1 text-xs text-zinc-400">
-              {t('clientsListCard.client')}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              {Number(client.appointment_count ?? 0)}{' '}
-              {locale === 'pt' ? 'visitas' : 'visits'} ·{' '}
-              {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
-                style: 'currency',
-                currency: 'EUR',
-              }).format(Number(client.total_spent ?? 0))}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              {locale === 'pt' ? 'Última visita:' : 'Last visit:'}{' '}
-              {client.last_visit
-                ? new Date(client.last_visit).toLocaleDateString(
-                    locale === 'pt' ? 'pt-PT' : 'en-GB',
-                  )
-                : '—'}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 space-y-2">
-          {client.num_phone && (
-            <p className="flex items-center gap-2 text-xs text-zinc-400">
-              <Phone className="size-3.5 text-zinc-400" />
-              {client.num_phone}
-            </p>
-          )}
-          {client.email && (
-            <p className="flex items-center gap-2 truncate text-xs text-zinc-400">
-              <Mail className="size-3.5 text-zinc-400" />
-              {client.email}
-            </p>
-          )}
-          {client.birth_date && (
-            <p className="flex items-center gap-2 text-xs text-zinc-400">
-              <Cake className="size-3.5 text-zinc-400" />
-              {new Date(`${client.birth_date}T12:00:00`).toLocaleDateString(
-                locale === 'pt' ? 'pt-PT' : 'en-GB',
-              )}
-            </p>
-          )}
+    <article className="grid min-w-0 gap-x-6 gap-y-3 py-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.4fr)_minmax(0,1.1fr)_auto] lg:items-center">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#292929] text-base font-semibold text-zinc-100"
+          aria-hidden="true"
+        >
+          {client.name_complete.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-medium text-zinc-50">
+            {client.name_complete}
+          </h3>
+          <p className="truncate text-sm text-zinc-400">
+            {locale === 'pt' ? 'Última visita:' : 'Last visit:'}{' '}
+            {client.last_visit
+              ? new Date(client.last_visit).toLocaleDateString(
+                  locale === 'pt' ? 'pt-PT' : 'en-GB',
+                )
+              : locale === 'pt'
+                ? 'ainda sem visitas'
+                : 'no visits yet'}
+          </p>
         </div>
       </div>
 
-      <div className="mt-3">
-        <Button
-          asChild
-          type="button"
-          variant="outline"
-          className="min-h-11 w-full border border-[#36E6A0]/30 bg-[#36E6A0] px-2 text-xs text-[#101010] hover:bg-[#48E8AA]"
-        >
+      <div className="min-w-0 text-sm leading-6 text-zinc-400">
+        {client.num_phone && (
+          <p className="truncate tabular-nums text-zinc-200">
+            {client.num_phone}
+          </p>
+        )}
+        {client.email && <p className="truncate">{client.email}</p>}
+        {client.birth_date && (
+          <p className="flex items-center gap-2">
+            <Cake className="size-3.5" aria-hidden="true" />
+            {new Date(`${client.birth_date}T12:00:00`).toLocaleDateString(
+              locale === 'pt' ? 'pt-PT' : 'en-GB',
+            )}
+          </p>
+        )}
+      </div>
+
+      <dl className="flex gap-8 text-sm text-zinc-400">
+        <div>
+          <dt>{locale === 'pt' ? 'Visitas' : 'Visits'}</dt>
+          <dd className="text-lg font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+            {Number(client.appointment_count ?? 0)}
+          </dd>
+        </div>
+        <div>
+          <dt>{locale === 'pt' ? 'Total gasto' : 'Total spent'}</dt>
+          <dd className="text-lg font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+            {new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', {
+              style: 'currency',
+              currency: 'EUR',
+            }).format(Number(client.total_spent ?? 0))}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="flex min-w-0 items-center gap-1 lg:justify-end">
+        <Button asChild type="button" variant="outline">
           <Link
             href={`/dashboard/agenda?clientId=${encodeURIComponent(client.id)}`}
           >
-            <UserPlus className="mr-1.5 size-4" aria-hidden="true" />
             {locale === 'pt' ? 'Marcar' : 'Book'}
           </Link>
         </Button>
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
           onClick={() => onViewClient(client)}
-          className="col-span-2 min-h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-xl border-white/10 bg-[#202020] px-3 text-zinc-200 hover:bg-[#292929] hover:text-white"
+          className="text-zinc-200"
         >
-          <Eye className="mr-1.5 size-5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">
-            {t('clientsListCard.viewProfile')}
-          </span>
+          {t('clientsListCard.viewProfile')}
         </Button>
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon"
           onClick={() => setEditingClient(client)}
-          className="min-h-11 w-full min-w-0 justify-center rounded-xl border-white/10 bg-[#202020] px-2 text-zinc-200 hover:bg-[#292929] hover:text-white sm:px-3"
+          className="ml-auto text-zinc-400 lg:ml-0"
+          title={t('common.edit')}
           aria-label={t('clientsListCard.edit', { name: client.name_complete })}
         >
-          <Pencil className="mr-1.5 size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{t('common.edit')}</span>
+          <Pencil aria-hidden="true" />
         </Button>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
               type="button"
-              variant="outline"
-              size="sm"
-              className="min-h-11 w-full min-w-0 justify-center rounded-xl border-red-500/20 bg-red-500/[0.04] px-2 text-red-300 hover:bg-red-500/10 hover:text-red-200 sm:px-3"
+              variant="ghost"
+              size="icon"
+              className="text-zinc-400 hover:text-red-300"
+              title={t('common.delete')}
               aria-label={t('clientsListCard.delete', {
                 name: client.name_complete,
               })}
             >
-              <Trash2 className="mr-1.5 size-5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{t('common.delete')}</span>
+              <Trash2 aria-hidden="true" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent className="border-white/10 bg-zinc-950">

@@ -16,13 +16,9 @@ import {
   Loader2,
   Pencil,
   Plus,
-  QrCode,
   RefreshCw,
   Save,
-  Settings2,
-  Sparkles,
   Trash2,
-  Trophy,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
@@ -417,7 +413,7 @@ export default function LoyaltyPage() {
 
   if (accessLoading)
     return (
-      <div className="min-h-screen bg-background">
+      <div className="">
         <span className="sr-announcer" aria-live="polite">
           {t('loyaltyPage.statusLoading')}
         </span>
@@ -426,12 +422,12 @@ export default function LoyaltyPage() {
 
   if (!allowed)
     return (
-      <div id="main-content" className="min-h-screen bg-background px-4 py-20">
-        <div className="mx-auto max-w-xl" id="loyalty-content">
+      <div id="main-content" className="">
+        <div className="max-w-xl" id="loyalty-content">
           <Card>
-            <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
+            <CardContent className="flex flex-col items-start gap-4 py-14 text-left">
               <Gift className="size-9 text-primary" aria-hidden="true" />
-              <h1 className="text-2xl font-semibold">
+              <h1 className="silentra-page-title">
                 {t('loyalty.upgradeTitle')}
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -449,24 +445,14 @@ export default function LoyaltyPage() {
     );
 
   return (
-    <div
-      id="main-content"
-      className="min-h-screen bg-background px-4 py-7 text-foreground sm:px-6 sm:py-10"
-    >
+    <div id="main-content" className="">
       <a className="skip-link" href="#loyalty-content">
         {t('loyaltyPage.skipContent')}
       </a>
-      <div
-        id="loyalty-content"
-        className="mx-auto max-w-6xl space-y-7"
-        tabIndex={-1}
-      >
+      <div id="loyalty-content" className="space-y-7" tabIndex={-1}>
         <header className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              {t('loyalty.kicker')}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="silentra-page-title">
               {t('loyaltyPage.pointsAndRewards')}
             </h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -501,11 +487,8 @@ export default function LoyaltyPage() {
         >
           <Link
             href="/dashboard/loyalty/validate"
-            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] p-4 transition hover:border-emerald-400/35 hover:bg-emerald-400/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-[#191919] p-4 transition hover:border-white/10 hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-200">
-              <QrCode className="size-5" aria-hidden="true" />
-            </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">
                 {t('loyaltyPage.validateButton')}
@@ -523,9 +506,6 @@ export default function LoyaltyPage() {
             href="/dashboard/loyalty/points"
             className="group flex min-h-24 items-center gap-4 rounded-2xl border border-white/10 bg-[#202020] p-4 transition hover:border-white/20 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Sparkles className="size-5" aria-hidden="true" />
-            </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">
                 {t('loyaltyPage.pointsButton')}
@@ -546,10 +526,6 @@ export default function LoyaltyPage() {
             <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Settings2
-                    className="size-4 text-primary"
-                    aria-hidden="true"
-                  />
                   {t('loyaltyPage.programRules')}
                 </CardTitle>
                 <CardDescription className="mt-1">
@@ -557,7 +533,7 @@ export default function LoyaltyPage() {
                 </CardDescription>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${settings.enabled ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${settings.enabled ? 'bg-[#202020] text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
               >
                 {settings.enabled
                   ? t('loyaltyPage.enabledState')
@@ -565,7 +541,7 @@ export default function LoyaltyPage() {
               </span>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#202020] p-4">
+              <div className="silentra-tile flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
                     {t('loyaltyPage.active')}
@@ -661,7 +637,6 @@ export default function LoyaltyPage() {
           <Card className="border-white/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Trophy className="size-4 text-primary" aria-hidden="true" />
                 {t('loyalty.summary')}
               </CardTitle>
               <CardDescription>
@@ -669,7 +644,7 @@ export default function LoyaltyPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
+              <div className="silentra-tile">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.baseConversion')}
                 </p>
@@ -680,7 +655,7 @@ export default function LoyaltyPage() {
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#202020] p-4">
+              <div className="silentra-tile">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.activeRewardsLabel')}
                 </p>
@@ -688,7 +663,7 @@ export default function LoyaltyPage() {
                   {activeRewards.length}
                 </p>
               </div>
-              <div className="col-span-2 rounded-xl border border-white/10 bg-[#202020] p-4">
+              <div className="silentra-tile col-span-2">
                 <p className="text-xs text-muted-foreground">
                   {t('loyaltyPage.welcomePointsLabel')}
                 </p>
@@ -706,9 +681,6 @@ export default function LoyaltyPage() {
         <section aria-labelledby="rewards-heading" className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                {t('loyaltyPage.rewardCatalogueEyebrow')}
-              </p>
               <h2 id="rewards-heading" className="mt-1 text-xl font-semibold">
                 {t('loyaltyPage.rewardsTitle')}
               </h2>
@@ -803,7 +775,7 @@ export default function LoyaltyPage() {
                           .value as Reward['reward_type'],
                       }))
                     }
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground"
+                    className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
                   >
                     <option value="discount">
                       {t('loyaltyPage.discount')}
@@ -829,7 +801,7 @@ export default function LoyaltyPage() {
                     }
                     maxLength={1000}
                     rows={3}
-                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     placeholder={t('loyaltyPage.rewardDescriptionPlaceholder')}
                   />
                 </div>
@@ -899,11 +871,8 @@ export default function LoyaltyPage() {
               <Skeleton className="h-36 w-full rounded-2xl" />
             </div>
           ) : rewards.length === 0 ? (
-            <Card className="border-dashed border-white/15">
-              <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <Gift className="size-6" aria-hidden="true" />
-                </span>
+            <Card className="silentra-empty">
+              <CardContent className="flex flex-col items-start gap-3 py-14 text-left">
                 <h3 className="font-semibold">{t('loyaltyPage.noRewards')}</h3>
                 <p className="max-w-md text-sm leading-6 text-muted-foreground">
                   {t('loyaltyPage.noRewardsHint')}
@@ -935,8 +904,8 @@ export default function LoyaltyPage() {
                 ))}
               </div>
               {activeRewards.length === 0 ? (
-                <Card className="border-dashed border-white/15">
-                  <CardContent className="py-8 text-center">
+                <Card className="silentra-empty">
+                  <CardContent className="py-8 text-left">
                     <p className="font-medium">
                       {t('loyaltyPage.noActiveRewards')}
                     </p>
@@ -1008,17 +977,14 @@ function RewardCard({
     <Card className={active ? 'border-white/10' : 'border-white/5 opacity-70'}>
       <CardContent className="flex h-full flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Gift className="size-5" aria-hidden="true" />
-          </span>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <span className="text-xs font-semibold text-primary">
             {reward.points_cost} {t('loyaltyPage.pointsUnit')}
           </span>
         </div>
         <div className="mt-4 flex items-start justify-between gap-2">
           <h3 className="font-semibold">{reward.name}</h3>
           <span
-            className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
+            className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${active ? 'bg-[#202020] text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
           >
             {active ? t('loyaltyPage.available') : t('loyaltyPage.deactivated')}
           </span>

@@ -4,16 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   AlertCircle,
-  CalendarDays,
   CalendarOff,
   Pencil,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Coffee,
   RotateCcw,
-  SlidersHorizontal,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -35,7 +32,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { getScheduleBlocksByShop } from '@/app/dashboard/_services/schedule-blocks.service';
 import { barbershopService } from '@/app/dashboard/_services/barbershop.service';
 import type { Appointment, Professional } from '@/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -139,9 +136,17 @@ function calendarFiltersStorageKey(barbershopId: string) {
 
 const statusTone: Record<Appointment['status'], string> = {
   pending: 'bg-amber-300',
-  scheduled: 'bg-sky-300',
+  scheduled: 'bg-zinc-300',
   completed: 'bg-emerald-300',
   cancelled: 'bg-rose-300',
+};
+
+// The selected day sits on a light panel, so its status dots are darker.
+const dayStatusTone: Record<Appointment['status'], string> = {
+  pending: 'bg-amber-500',
+  scheduled: 'bg-[#101010]',
+  completed: 'bg-emerald-600',
+  cancelled: 'bg-rose-500',
 };
 
 function dayKey(date: Date) {
@@ -244,7 +249,6 @@ type AgendaAppointmentCardProps = {
   serviceLabel: string;
   clientLabel: string;
   professionalLabel: string;
-  statusClassName: string;
   viewDetailsLabel?: string;
   onClick?: () => void;
 };
@@ -255,11 +259,11 @@ function AgendaAppointmentCard({
   serviceLabel,
   clientLabel,
   professionalLabel,
-  statusClassName,
   viewDetailsLabel,
   onClick,
 }: AgendaAppointmentCardProps) {
   const enterRef = useAnimeEnter<HTMLButtonElement>();
+  const cancelled = appointment.status === 'cancelled';
 
   return (
     <button
@@ -267,32 +271,33 @@ function AgendaAppointmentCard({
       type="button"
       onClick={onClick}
       disabled={!onClick}
+      title={viewDetailsLabel}
       aria-label={`${timeLabel} · ${clientLabel} · ${serviceLabel}`}
-      className="block w-full rounded-xl border border-white/10 bg-[#191919] p-3 text-left transition hover:border-emerald-300/25 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60 disabled:cursor-default"
+      className="group grid w-full grid-cols-[4rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] disabled:cursor-default"
     >
-      <div className="flex items-center gap-2">
+      <span className="text-xl font-semibold tracking-[-0.04em] tabular-nums text-[#101010]">
+        {timeLabel}
+      </span>
+      <span className="min-w-0">
         <span
-          className={cn('size-2 shrink-0 rounded-full', statusClassName)}
-          aria-hidden="true"
-        />
-        <Clock3 className="size-3.5 text-zinc-500" aria-hidden="true" />
-        <span className="text-xs font-semibold tabular-nums text-zinc-200">
-          {timeLabel}
+          className={cn(
+            'block truncate text-sm font-medium text-[#101010] group-hover:underline group-hover:underline-offset-4',
+            cancelled && 'line-through',
+          )}
+        >
+          {clientLabel}
         </span>
-        <span className="min-w-0 truncate text-[10px] text-zinc-600">
-          {serviceLabel}
+        <span className="block truncate text-sm text-[#5C5C5C]">
+          {serviceLabel}, {professionalLabel}
         </span>
-      </div>
-      <p className="mt-1 truncate text-xs text-zinc-300">{clientLabel}</p>
-      <p className="mt-1 truncate text-[10px] text-zinc-600">
-        {professionalLabel}
-      </p>
-      {viewDetailsLabel ? (
-        <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300/80">
-          {viewDetailsLabel}
-          <ChevronRight className="size-3" aria-hidden="true" />
-        </span>
-      ) : null}
+      </span>
+      <span
+        className={cn(
+          'size-2 shrink-0 self-center rounded-full',
+          dayStatusTone[appointment.status],
+        )}
+        aria-hidden="true"
+      />
     </button>
   );
 }
@@ -596,7 +601,11 @@ export function AgendaCalendarView({
         appointmentDayKey(appointment, locationTimeZone) ===
         dayKey(selectedDate),
     )
-    .filter((appointment) => calendarFilters[appointment.status]);
+    .filter((appointment) => calendarFilters[appointment.status])
+    .sort(
+      (a, b) =>
+        new Date(a.date_hour).getTime() - new Date(b.date_hour).getTime(),
+    );
   const selectedUpcomingAppointments = selectedAppointments.filter(
     (appointment) =>
       (appointment.status === 'pending' ||
@@ -676,7 +685,7 @@ export function AgendaCalendarView({
           <p className="mt-3 text-sm font-medium text-zinc-100">
             {t('agendaCalendar.loadError')}
           </p>
-          <p className="mt-1 max-w-md text-xs leading-5 text-zinc-500">
+          <p className="mt-1 max-w-md text-xs leading-5 text-zinc-400">
             {error}
           </p>
           <Button
@@ -692,29 +701,25 @@ export function AgendaCalendarView({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <Card className="overflow-hidden border-white/10 bg-[#191919] shadow-none">
-        <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
+    <div className="grid gap-x-10 gap-y-10 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
+      <section className="min-w-0">
+        <header>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
-                <CalendarDays className="size-3.5" aria-hidden="true" />
-                {t('agendaCalendar.title')}
-              </div>
-              <CardTitle className="mt-1 text-xl capitalize text-zinc-50 sm:text-2xl">
-                <span ref={monthTitleRef} className="inline-block">
+              <h2 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-50">
+                <span
+                  ref={monthTitleRef}
+                  className="inline-block first-letter:uppercase"
+                >
                   {format(month, 'MMMM yyyy', { locale: dateLocale })}
                 </span>
-              </CardTitle>
-              <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
-                {t('agendaCalendar.description')}
-              </p>
+              </h2>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <Button
                 variant="outline"
                 size="icon"
-                className="size-11 rounded-xl"
+                className="size-11 rounded-md"
                 onClick={() => setMonth((value) => subMonths(value, 1))}
                 aria-label={t('agendaCalendar.previousMonth')}
               >
@@ -722,7 +727,7 @@ export function AgendaCalendarView({
               </Button>
               <Button
                 variant="outline"
-                className="min-h-11 rounded-xl px-4"
+                className="min-h-11 rounded-md px-4"
                 onClick={() => {
                   const value = getCalendarDateInTimeZone(locationTimeZone);
                   setMonth(value);
@@ -734,7 +739,7 @@ export function AgendaCalendarView({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-11 rounded-xl"
+                className="size-11 rounded-md"
                 onClick={() => setMonth((value) => addMonths(value, 1))}
                 aria-label={t('agendaCalendar.nextMonth')}
               >
@@ -743,46 +748,43 @@ export function AgendaCalendarView({
             </div>
           </div>
 
-          <details className="group mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-black/10">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 marker:hidden transition-colors hover:bg-[#191919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
+          <details className="group mt-4 border-y border-white/10">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 [&::-webkit-details-marker]:hidden">
               <span className="flex min-w-0 items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#202020] text-zinc-300">
-                  <SlidersHorizontal className="size-4" aria-hidden="true" />
-                </span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
                     {t('agendaCalendar.calendarOptions')}
                     {hiddenFilterCount > 0 ? (
-                      <span className="rounded-md bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-emerald-200">
+                      <span className="text-xs font-semibold tabular-nums text-emerald-200">
                         {hiddenFilterCount}
                       </span>
                     ) : null}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] font-normal text-zinc-500">
+                  <span className="mt-0.5 block truncate text-xs font-normal text-zinc-400">
                     {t('agendaCalendar.calendarOptionsDescription')}
                   </span>
                 </span>
               </span>
               <ChevronDown
-                className="size-4 shrink-0 text-zinc-500 transition-transform duration-200 group-open:rotate-180"
+                className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
 
-            <div className="grid gap-3 border-t border-white/[0.07] p-3 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.2fr)]">
+            <div className="grid gap-3 pb-4 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.2fr)]">
               {calendarSyncSlot ? (
-                <div className="min-w-0 rounded-xl border border-white/[0.07] bg-[#191919] p-2">
+                <div className="min-w-0 rounded-md bg-[#191919] p-2">
                   {calendarSyncSlot}
                 </div>
               ) : null}
 
-              <section className="min-w-0 rounded-xl border border-white/[0.07] bg-[#191919] p-3">
+              <section className="min-w-0 rounded-md bg-[#191919] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-zinc-100">
                       {t('agendaCalendar.filtersTitle')}
                     </p>
-                    <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                    <p className="mt-1 text-xs leading-5 text-zinc-400">
                       {t('agendaCalendar.filtersDescription')}
                     </p>
                   </div>
@@ -790,7 +792,7 @@ export function AgendaCalendarView({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-400 hover:bg-[#202020] hover:text-zinc-100"
+                    className="min-h-11 shrink-0 gap-1.5 rounded-md px-2 text-xs text-zinc-400 hover:bg-[#202020] hover:text-zinc-100"
                     aria-label={t('agendaCalendar.resetFilters')}
                     onClick={() =>
                       setCalendarFilters({ ...DEFAULT_CALENDAR_FILTERS })
@@ -824,7 +826,7 @@ export function AgendaCalendarView({
                     ))}
                   </div>
                   <div className="space-y-3 border-t border-white/[0.08] pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+                    <p className="text-xs font-semibold text-zinc-400">
                       {t('agendaCalendar.otherItems')}
                     </p>
                     {filterOptions.slice(4).map(({ key, label }) => (
@@ -849,7 +851,7 @@ export function AgendaCalendarView({
                   </div>
                 </div>
 
-                <p className="mt-4 border-t border-white/[0.08] pt-3 text-[10px] text-emerald-200/70">
+                <p className="mt-4 border-t border-white/[0.08] pt-3 text-xs text-emerald-200/70">
                   {t('agendaCalendar.filtersSaved')}
                 </p>
               </section>
@@ -857,42 +859,42 @@ export function AgendaCalendarView({
           </details>
 
           <div
-            className="mt-4 flex flex-wrap gap-2"
+            className="my-4 flex flex-wrap gap-x-5 gap-y-2"
             aria-label={t('agendaCalendar.legend')}
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
               <span className="size-1.5 rounded-full bg-emerald-300" />
               {locale === 'en' ? 'Light occupancy' : 'Pouco ocupada'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
-              <span className="size-1.5 rounded-full bg-sky-300" />
+            <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
+              <span className="size-1.5 rounded-full bg-zinc-300" />
               {locale === 'en' ? 'Busy' : 'Ocupada'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
-              <span className="size-1.5 rounded-full bg-violet-300" />
+            <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
+              <span className="size-1.5 rounded-full bg-amber-300" />
               {locale === 'en' ? 'Very busy' : 'Muito ocupada'}
             </span>
             {calendarFilters.blocks ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
+              <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
                 <span className="size-1.5 rounded-full bg-rose-300" />
                 {locale === 'en' ? 'Blocked time' : 'Bloqueio'}
               </span>
             ) : null}
             {calendarFilters.breaks || calendarFilters.daysOff ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#191919] px-2.5 py-1.5 text-[11px] text-zinc-500">
-                <span className="size-1.5 rounded-full bg-amber-300" />
+              <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
+                <Coffee className="size-3" aria-hidden="true" />
                 {t('agendaCalendar.lunchDayOff')}
               </span>
             ) : null}
           </div>
-        </CardHeader>
+        </header>
 
-        <CardContent className="p-1.5 sm:p-3">
+        <div className="min-w-0">
           <div className="grid grid-cols-7 border-b border-white/[0.06]">
             {weekdayLabels.map((label, index) => (
               <div
                 key={label}
-                className="px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600 sm:px-2 sm:text-[10px]"
+                className="px-1.5 py-2 text-left text-xs font-medium text-zinc-400 sm:px-3 sm:text-xs"
               >
                 {label}
                 {index >= 5 ? (
@@ -902,7 +904,7 @@ export function AgendaCalendarView({
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-[#202020] sm:rounded-3xl">
+          <div className="grid grid-cols-7 gap-px border-b border-white/10 bg-white/10">
             {calendarDays.map((date) => {
               const key = dayKey(date);
               const dayAppointments = (appointmentsByDay.get(key) ?? []).filter(
@@ -931,11 +933,10 @@ export function AgendaCalendarView({
                 <div
                   key={key}
                   className={cn(
-                    'group relative min-h-24 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
-                    !inMonth && 'opacity-35',
-                    selected &&
-                      'bg-[#202020] ring-1 ring-inset ring-emerald-400/30',
-                    isClosed && 'bg-amber-400/[0.025]',
+                    'group relative min-h-20 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
+                    !inMonth && 'opacity-40',
+                    isClosed && 'bg-[#141414]',
+                    selected && 'bg-[#222222]',
                   )}
                 >
                   <button
@@ -956,31 +957,29 @@ export function AgendaCalendarView({
                       cancelled: cancelledCount,
                       blocks: dayBlocks.length,
                     })}
-                    className="absolute inset-0 z-0 rounded-[inherit] transition-colors duration-200 hover:bg-[#202020] focus-visible:z-20 focus-visible:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/70 active:bg-[#202020]"
+                    className="absolute inset-0 z-0 transition-colors duration-200 hover:bg-[#1b1b1b] focus-visible:z-20 focus-visible:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/70 active:bg-[#222222]"
                   />
                   <div className="pointer-events-none relative z-10">
                     <div className="flex items-center justify-between gap-1">
                       <span
                         className={cn(
-                          'flex size-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
+                          'flex min-w-7 items-center whitespace-nowrap justify-center rounded-lg text-base font-semibold tracking-[-0.03em] tabular-nums sm:text-lg',
                           key === todayKey
-                            ? 'bg-emerald-300 text-zinc-950'
-                            : selected
-                              ? 'bg-white/10 text-white'
-                              : 'text-zinc-300',
+                            ? 'bg-primary px-1.5 text-[#101010]'
+                            : 'justify-start text-zinc-100',
                         )}
                       >
                         {format(date, 'd')}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="hidden items-center gap-1 sm:flex">
                         {activeCount > 0 ? (
-                          <span className="text-[10px] font-semibold tabular-nums text-zinc-600 sm:text-[10px]">
+                          <span className="text-xs font-semibold tabular-nums text-zinc-400 sm:text-xs">
                             {activeCount}
                           </span>
                         ) : null}
                         {cancelledCount > 0 ? (
                           <span
-                            className="rounded-md bg-rose-400/10 px-1 py-0.5 text-[10px] font-semibold tabular-nums text-rose-300 sm:text-[10px]"
+                            className="rounded-md bg-rose-400/10 px-1 py-0.5 text-xs font-semibold tabular-nums text-rose-300 sm:text-xs"
                             title={t('agendaCalendar.cancelledTooltip', {
                               count: cancelledCount,
                             })}
@@ -991,18 +990,28 @@ export function AgendaCalendarView({
                       </div>
                     </div>
 
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#202020] sm:mt-3 sm:h-1.5">
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#2A2A2A] sm:mt-3 sm:h-1.5">
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width]',
-                          level === 'light' && 'bg-emerald-300/80',
-                          level === 'busy' && 'bg-sky-300/80',
-                          level === 'heavy' && 'bg-violet-300/80',
+                          level === 'light' && 'bg-[#36E6A0]',
+                          level === 'busy' && 'bg-zinc-300',
+                          level === 'heavy' && 'bg-amber-300',
                         )}
                         style={{ width: `${occupancy?.percentage ?? 0}%` }}
                       />
                     </div>
-                    <p className="mt-1 truncate text-[10px] font-medium text-zinc-600 sm:mt-2 sm:text-[10px]">
+                    <p
+                      className="mt-1.5 text-xs tabular-nums text-zinc-300 sm:hidden"
+                      aria-hidden="true"
+                    >
+                      {isClosed
+                        ? t('agendaCalendar.dayOffShort')
+                        : activeCount > 0
+                          ? activeCount
+                          : null}
+                    </p>
+                    <p className="mt-2 hidden truncate text-xs font-medium text-zinc-400 sm:block">
                       {isClosed
                         ? t('agendaCalendar.dayOffShort')
                         : occupancyLabel(level, t)}
@@ -1030,10 +1039,7 @@ export function AgendaCalendarView({
                                 : '',
                           })}
                           className={cn(
-                            'pointer-events-auto flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-md border px-1 py-1 text-left transition hover:border-emerald-300/30 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70 sm:gap-1.5 sm:px-1.5',
-                            appointment.status === 'cancelled'
-                              ? 'border-rose-400/15 bg-rose-400/[0.06]'
-                              : 'border-white/[0.04] bg-[#191919]',
+                            'pointer-events-auto hidden w-full min-w-0 cursor-pointer sm:flex items-center gap-1.5 rounded py-0.5 text-left transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/70',
                           )}
                         >
                           <span
@@ -1045,10 +1051,10 @@ export function AgendaCalendarView({
                           />
                           <span
                             className={cn(
-                              'hidden truncate text-[10px] sm:block',
+                              'hidden truncate text-xs sm:block',
                               appointment.status === 'cancelled'
-                                ? 'text-rose-200/80 line-through'
-                                : 'text-zinc-500',
+                                ? 'text-zinc-400 line-through'
+                                : 'text-zinc-300',
                             )}
                           >
                             {formatAppointmentTime(
@@ -1056,14 +1062,14 @@ export function AgendaCalendarView({
                               locale,
                               locationTimeZone,
                             )}{' '}
-                            · {appointmentName(appointment, t)}
+                            {appointmentName(appointment, t)}
                           </span>
                           <span
                             className={cn(
-                              'block truncate text-[10px] sm:hidden',
+                              'block truncate text-xs sm:hidden',
                               appointment.status === 'cancelled'
                                 ? 'text-rose-300/80'
-                                : 'text-zinc-600',
+                                : 'text-zinc-400',
                             )}
                           >
                             {formatAppointmentTime(
@@ -1075,7 +1081,7 @@ export function AgendaCalendarView({
                         </button>
                       ))}
                       {dayAppointments.length > 2 ? (
-                        <span className="hidden px-1 text-[10px] font-medium text-zinc-600 sm:block">
+                        <span className="hidden px-1 text-xs font-medium text-zinc-400 sm:block">
                           +{dayAppointments.length - 2}{' '}
                           {t('agendaCalendar.more')}
                         </span>
@@ -1096,7 +1102,7 @@ export function AgendaCalendarView({
                               ? `Blocked time from ${formatTime(block.start_time)} to ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                               : `Bloqueio de horário das ${formatTime(block.start_time)} às ${formatTime(block.end_time)}. ${block.reason || t('agendaCalendar.scheduleBlock')}. ${block.professionals?.name || t('agendaCalendar.team')}.`
                           }
-                          className="flex min-w-0 items-center gap-1 rounded-md border border-rose-400/20 bg-rose-400/[0.07] px-1 py-1 text-[10px] text-rose-200/90 sm:px-1.5 sm:text-[10px]"
+                          className="flex min-w-0 items-center gap-1 py-0.5 text-xs text-rose-200"
                         >
                           <CalendarOff
                             className="size-2.5 shrink-0 sm:size-3"
@@ -1112,7 +1118,7 @@ export function AgendaCalendarView({
                         </div>
                       ))}
                       {dayBlocks.length > blockPreview.length ? (
-                        <span className="block truncate px-1 text-[10px] font-medium text-rose-300/80 sm:text-[10px]">
+                        <span className="block truncate px-1 text-xs font-medium text-rose-300/80 sm:text-xs">
                           +{dayBlocks.length - blockPreview.length}{' '}
                           {t('agendaCalendar.moreBlockedTimes')}
                         </span>
@@ -1120,8 +1126,7 @@ export function AgendaCalendarView({
                       {calendarFilters.breaks &&
                       generalDay.break_intervals.length > 0 &&
                       !dayIsClosed ? (
-                        <div className="hidden items-center gap-1 text-[10px] text-amber-300/70 sm:flex">
-                          <Coffee className="size-3" aria-hidden="true" />
+                        <div className="hidden truncate text-xs text-zinc-400 2xl:block">
                           {locale === 'en' ? 'Break' : 'Pausa'}{' '}
                           {generalDay.break_intervals
                             .map((item) => `${item.start}–${item.end}`)
@@ -1134,64 +1139,40 @@ export function AgendaCalendarView({
               );
             })}
           </div>
-          <p className="mt-3 px-1 text-[11px] text-zinc-600 sm:hidden">
+          <p className="mt-3 px-4 text-xs text-zinc-400 sm:hidden">
             {t('agendaCalendar.tapDayHint')}
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="h-fit border-white/10 bg-[#191919] xl:sticky xl:top-24">
-        <CardHeader className="border-b border-white/[0.075] p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
-                {t('agendaCalendar.selectedDay')}
-              </p>
-              <CardTitle className="mt-1 text-lg capitalize sm:text-xl">
-                <span ref={selectedDayTitleRef} className="inline-block">
-                  {format(
-                    selectedDate,
-                    locale === 'en' ? 'EEEE, d MMMM' : "EEEE, d 'de' MMMM",
-                    { locale: dateLocale },
-                  )}
-                </span>
-              </CardTitle>
-              <p
-                className={cn(
-                  'mt-1 text-xs',
-                  selectedClosed ? 'text-amber-200' : 'text-zinc-500',
-                )}
-              >
-                {selectedClosed
-                  ? t('agendaCalendar.dayOff')
-                  : occupancyLabel(selectedLevel, t)}
-              </p>
-            </div>
+      <aside className="min-w-0 space-y-8 xl:sticky xl:top-24 xl:h-fit">
+        <section className="silentra-light-panel rounded-3xl bg-[#F5F5F5] p-5 text-[#101010] sm:p-6">
+          <h2 className="text-2xl font-semibold leading-tight tracking-[-0.04em] text-[#101010]">
             <span
-              className={cn(
-                'size-2.5 shrink-0 rounded-full mt-1.5',
-                selectedClosed
-                  ? 'bg-amber-300'
-                  : selectedLevel === 'heavy'
-                    ? 'bg-violet-300'
-                    : selectedLevel === 'busy'
-                      ? 'bg-sky-300'
-                      : selectedLevel === 'light'
-                        ? 'bg-emerald-300'
-                        : 'bg-zinc-700',
+              ref={selectedDayTitleRef}
+              className="inline-block first-letter:uppercase"
+            >
+              {format(
+                selectedDate,
+                locale === 'en' ? 'EEEE, d MMMM' : "EEEE, d 'de' MMMM",
+                { locale: dateLocale },
               )}
-              aria-hidden="true"
-            />
-          </div>
+            </span>
+          </h2>
+          <p className="mt-1 text-sm text-[#5C5C5C]">
+            {selectedClosed
+              ? t('agendaCalendar.dayOff')
+              : occupancyLabel(selectedLevel, t)}
+          </p>
           {professionals.length > 0 ? (
-            <label className="mt-3 flex min-w-0 flex-col gap-1.5 text-[10px] font-medium text-zinc-500">
+            <label className="mt-3 flex min-w-0 flex-col gap-1.5 text-xs font-medium text-[#5C5C5C]">
               {locale === 'en' ? 'Agenda view' : 'Vista da agenda'}
               <select
                 value={selectedProfessionalId}
                 onChange={(event) =>
                   setSelectedProfessionalId(event.target.value)
                 }
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50 focus:ring-2 focus:ring-emerald-300/15"
+                className="min-h-11 w-full rounded-md border border-[#C4C4C4] !bg-white px-3 text-sm font-medium !text-[#101010] outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/20"
                 aria-label={
                   locale === 'en'
                     ? 'Filter selected day by professional'
@@ -1209,398 +1190,161 @@ export function AgendaCalendarView({
               </select>
             </label>
           ) : null}
-        </CardHeader>
-        <CardContent className="space-y-5 p-4 sm:p-5">
-          {calendarDetailMode === 'simple' ? (
-            <section
-              className="space-y-3"
-              aria-label={t('agendaCalendar.upcomingAppointments')}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    {t('agendaCalendar.upcomingAppointments')}
-                  </h3>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    {selectedUpcomingAppointments.length}{' '}
-                    {selectedUpcomingAppointments.length === 1
-                      ? t('agendaCalendar.eventSingular')
-                      : t('agendaCalendar.eventPlural')}
-                  </p>
-                </div>
-                <Clock3
-                  className="size-4 shrink-0 text-emerald-300"
-                  aria-hidden="true"
-                />
-              </div>
-              {selectedUpcomingAppointments.length === 0 &&
-              selectedBlocks.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/10 bg-[#191919] px-4 py-8 text-center">
-                  <CalendarDays
-                    className="mx-auto size-5 text-zinc-700"
-                    aria-hidden="true"
-                  />
-                  <p className="mt-2 text-xs leading-5 text-zinc-500">
-                    {t('agendaCalendar.noUpcomingAppointments')}
-                  </p>
-                </div>
-              ) : selectedUpcomingAppointments.length > 0 ? (
-                <div className="space-y-2">
-                  {selectedUpcomingAppointments.map((appointment) => (
-                    <AgendaAppointmentCard
-                      key={appointment.id}
-                      appointment={appointment}
-                      timeLabel={formatAppointmentTime(
-                        appointment,
-                        locale,
-                        locationTimeZone,
-                      )}
-                      serviceLabel={
-                        appointment.appointment_service_items?.length
-                          ? appointment.appointment_service_items
-                              .slice()
-                              .sort((a, b) => a.position - b.position)
-                              .map((item) => item.service_name)
-                              .join(' + ')
-                          : (appointment.services?.name ??
-                            t('agendaCalendar.service'))
-                      }
-                      clientLabel={appointmentName(appointment, t)}
-                      professionalLabel={
-                        appointment.professionals?.name ??
-                        t('agendaCalendar.team')
-                      }
-                      statusClassName={statusTone[appointment.status]}
-                      viewDetailsLabel={
-                        onAppointmentClick
-                          ? t('agendaCalendar.viewDetails')
-                          : undefined
-                      }
-                      onClick={
-                        onAppointmentClick
-                          ? () => onAppointmentClick(appointment)
-                          : undefined
-                      }
-                    />
-                  ))}
-                </div>
-              ) : null}
-              {selectedBlocks.length > 0 ? (
-                <section
-                  className="space-y-2"
-                  aria-label={
-                    locale === 'en' ? 'Blocked times' : 'Bloqueios de horário'
-                  }
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h4 className="text-xs font-semibold text-zinc-300">
-                      {locale === 'en'
-                        ? 'Blocked times'
-                        : 'Bloqueios de horário'}
-                    </h4>
-                    <span className="text-[10px] font-medium tabular-nums text-rose-300">
-                      {selectedBlocks.length}
-                    </span>
-                  </div>
-                  {selectedBlocks.map((block) => (
-                    <div
-                      key={block.id}
-                      className="rounded-xl border border-rose-400/15 bg-rose-400/[0.045] p-3"
-                    >
-                      <div className="flex items-center gap-2">
-                        <CalendarOff
-                          className="size-3.5 shrink-0 text-rose-300"
-                          aria-hidden="true"
-                        />
-                        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-rose-100">
-                          {block.reason?.trim() ||
-                            t('agendaCalendar.scheduleBlock')}
-                        </p>
-                        <span className="shrink-0 text-xs font-semibold tabular-nums text-rose-200">
-                          {formatTime(block.start_time)}–
-                          {formatTime(block.end_time)}
-                        </span>
-                      </div>
-                      <p className="mt-1 pl-5 text-[10px] text-rose-200/60">
-                        {block.professionals?.name || t('agendaCalendar.team')}
-                      </p>
-                      <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
-                        {onEditBlock ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
-                            aria-label={t('agenda.editBlock')}
-                            onClick={() => onEditBlock(block)}
-                          >
-                            <Pencil className="size-3.5" aria-hidden="true" />
-                            {t('agenda.editBlock')}
-                          </Button>
-                        ) : null}
-                        {onDeleteBlock ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
-                            aria-label={t('agenda.removeBlock')}
-                            onClick={() => {
-                              if (
-                                !window.confirm(t('agenda.confirmRemoveBlock'))
-                              )
-                                return;
-                              void onDeleteBlock(block.id);
-                            }}
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                            {t('agenda.removeBlock')}
-                          </Button>
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              ) : null}
-            </section>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
-                    {t('agendaCalendar.appointments')}
-                  </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
-                    {selectedActive.length}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
-                    {locale === 'en' ? 'Blocked times' : 'Bloqueios'}
-                  </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
-                    {selectedBlocks.length}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
-                    {locale === 'en' ? 'Cancelled' : 'Canceladas'}
-                  </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-rose-300">
-                    {
-                      selectedAppointments.filter(
-                        (item) => item.status === 'cancelled',
-                      ).length
-                    }
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#191919] p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-600">
-                    {locale === 'en' ? 'Occupancy' : 'Ocupação'}
-                  </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">
-                    {selectedLoad}%
-                  </p>
-                  <p className="mt-1 text-[10px] leading-4 text-zinc-500">
-                    {locale === 'en' ? 'Available' : 'Disponível'}:{' '}
-                    {Math.floor(
-                      (selectedOccupancy?.availableMinutes ?? 0) / 60,
-                    )}
-                    h{' '}
-                    {String(
-                      (selectedOccupancy?.availableMinutes ?? 0) % 60,
-                    ).padStart(2, '0')}
-                    m
-                  </p>
-                </div>
-              </div>
-
+          <div className="mt-6">
+            {calendarDetailMode === 'simple' ? (
               <section
-                className="rounded-2xl border border-white/10 bg-[#191919] p-4"
-                aria-labelledby="agenda-capacity-diagnostics"
+                className="space-y-3"
+                aria-label={t('agendaCalendar.upcomingAppointments')}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3
-                      id="agenda-capacity-diagnostics"
-                      className="text-xs font-semibold text-zinc-200"
-                    >
-                      {locale === 'en'
-                        ? 'Capacity diagnostics'
-                        : 'Diagnóstico da capacidade'}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-[#101010]">
+                      {t('agendaCalendar.upcomingAppointments')}
                     </h3>
-                    <p className="mt-1 text-[10px] leading-4 text-zinc-600">
-                      {locale === 'en'
-                        ? 'Existing overlaps and free windows of at least 60 minutes.'
-                        : 'Sobreposições existentes e janelas livres com pelo menos 60 minutos.'}
+                    <p className="mt-1 text-xs text-[#5C5C5C]">
+                      {selectedUpcomingAppointments.length}{' '}
+                      {selectedUpcomingAppointments.length === 1
+                        ? t('agendaCalendar.eventSingular')
+                        : t('agendaCalendar.eventPlural')}
                     </p>
                   </div>
-                  {selectedDiagnostics.conflicts.length > 0 ? (
-                    <span className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-2 py-1 text-[10px] font-semibold tabular-nums text-rose-200">
-                      {selectedDiagnostics.conflicts.length}{' '}
-                      {locale === 'en' ? 'conflicts' : 'conflitos'}
-                    </span>
-                  ) : (
-                    <span className="rounded-lg border border-emerald-400/15 bg-emerald-400/[0.06] px-2 py-1 text-[10px] font-medium text-emerald-200">
-                      {locale === 'en' ? 'No conflicts' : 'Sem conflitos'}
-                    </span>
-                  )}
                 </div>
-                {selectedDiagnostics.conflicts.length > 0 ? (
-                  <div className="mt-3 space-y-2">
-                    {selectedDiagnostics.conflicts
-                      .slice(0, 3)
-                      .map((conflict) => (
-                        <div
-                          key={[conflict.first.id, conflict.second.id]
-                            .sort()
-                            .join(':')}
-                          className="rounded-xl border border-rose-400/15 bg-rose-400/[0.045] p-3"
-                        >
-                          <p className="text-[11px] font-medium text-rose-100">
-                            {formatAgendaMinute(conflict.start)}–
-                            {formatAgendaMinute(conflict.end)} ·{' '}
-                            {locale === 'en' ? 'overlap' : 'sobreposição'}
+                {selectedUpcomingAppointments.length === 0 &&
+                selectedBlocks.length === 0 ? (
+                  <div className="border-t border-[#D4D4D4] py-6">
+                    <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">
+                      {t('agendaCalendar.noUpcomingAppointments')}
+                    </p>
+                  </div>
+                ) : selectedUpcomingAppointments.length > 0 ? (
+                  <div className="divide-y divide-[#D4D4D4] border-t border-[#D4D4D4]">
+                    {selectedUpcomingAppointments.map((appointment) => (
+                      <AgendaAppointmentCard
+                        key={appointment.id}
+                        appointment={appointment}
+                        timeLabel={formatAppointmentTime(
+                          appointment,
+                          locale,
+                          locationTimeZone,
+                        )}
+                        serviceLabel={
+                          appointment.appointment_service_items?.length
+                            ? appointment.appointment_service_items
+                                .slice()
+                                .sort((a, b) => a.position - b.position)
+                                .map((item) => item.service_name)
+                                .join(' + ')
+                            : (appointment.services?.name ??
+                              t('agendaCalendar.service'))
+                        }
+                        clientLabel={appointmentName(appointment, t)}
+                        professionalLabel={
+                          appointment.professionals?.name ??
+                          t('agendaCalendar.team')
+                        }
+                        viewDetailsLabel={
+                          onAppointmentClick
+                            ? t('agendaCalendar.viewDetails')
+                            : undefined
+                        }
+                        onClick={
+                          onAppointmentClick
+                            ? () => onAppointmentClick(appointment)
+                            : undefined
+                        }
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                {selectedBlocks.length > 0 ? (
+                  <section
+                    className="space-y-2"
+                    aria-label={
+                      locale === 'en' ? 'Blocked times' : 'Bloqueios de horário'
+                    }
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <h4 className="text-xs font-semibold text-[#101010]">
+                        {locale === 'en'
+                          ? 'Blocked times'
+                          : 'Bloqueios de horário'}
+                      </h4>
+                      <span className="text-xs font-medium tabular-nums text-rose-800">
+                        {selectedBlocks.length}
+                      </span>
+                    </div>
+                    {selectedBlocks.map((block) => (
+                      <div
+                        key={block.id}
+                        className="border-t border-[#D4D4D4] py-3"
+                      >
+                        <div className="flex items-center gap-2">
+                          <CalendarOff
+                            className="size-3.5 shrink-0 text-rose-800"
+                            aria-hidden="true"
+                          />
+                          <p className="min-w-0 flex-1 truncate text-xs font-semibold text-rose-800">
+                            {block.reason?.trim() ||
+                              t('agendaCalendar.scheduleBlock')}
                           </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[10px] text-zinc-400">
-                            <span>{appointmentName(conflict.first, t)}</span>
-                            <span aria-hidden="true">↔</span>
-                            <span>{appointmentName(conflict.second, t)}</span>
-                          </div>
-                          <p className="mt-1 text-[10px] text-zinc-600">
-                            {conflict.professionals.join(', ')}
-                          </p>
-                          {onAppointmentClick ? (
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {[conflict.first, conflict.second].map(
-                                (appointment) => (
-                                  <button
-                                    key={appointment.id}
-                                    type="button"
-                                    onClick={() =>
-                                      onAppointmentClick(appointment)
-                                    }
-                                    className="min-h-11 rounded-lg border border-white/10 px-2 text-[10px] text-zinc-300 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
-                                  >
-                                    {locale === 'en' ? 'Open' : 'Abrir'} ·{' '}
-                                    {formatAppointmentTime(
-                                      appointment,
-                                      locale,
-                                      locationTimeZone,
-                                    )}
-                                  </button>
-                                ),
-                              )}
-                            </div>
+                          <span className="shrink-0 text-xs font-semibold tabular-nums text-rose-800">
+                            {formatTime(block.start_time)}–
+                            {formatTime(block.end_time)}
+                          </span>
+                        </div>
+                        <p className="mt-1 pl-5 text-xs text-rose-800">
+                          {block.professionals?.name ||
+                            t('agendaCalendar.team')}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center justify-end gap-1">
+                          {onEditBlock ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="min-h-11 gap-1.5 rounded-md px-2 text-xs text-[#101010] hover:bg-[#E4E4E4] hover:text-[#101010]"
+                              aria-label={t('agenda.editBlock')}
+                              onClick={() => onEditBlock(block)}
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                              {t('agenda.editBlock')}
+                            </Button>
+                          ) : null}
+                          {onDeleteBlock ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="min-h-11 gap-1.5 rounded-md px-2 text-xs text-rose-700 hover:bg-[#E4E4E4] hover:text-rose-800"
+                              aria-label={t('agenda.removeBlock')}
+                              onClick={() => {
+                                if (
+                                  !window.confirm(
+                                    t('agenda.confirmRemoveBlock'),
+                                  )
+                                )
+                                  return;
+                                void onDeleteBlock(block.id);
+                              }}
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                              {t('agenda.removeBlock')}
+                            </Button>
                           ) : null}
                         </div>
-                      ))}
-                    {selectedDiagnostics.conflicts.length > 3 ? (
-                      <p className="text-[10px] text-zinc-500">
-                        +{selectedDiagnostics.conflicts.length - 3}{' '}
-                        {locale === 'en'
-                          ? 'more conflicts'
-                          : 'conflitos adicionais'}
-                      </p>
-                    ) : null}
-                  </div>
+                      </div>
+                    ))}
+                  </section>
                 ) : null}
-                <div className="mt-3 border-t border-white/[0.07] pt-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
-                      {locale === 'en' ? 'Free windows' : 'Janelas livres'}
-                    </p>
-                    <span className="text-[10px] tabular-nums text-zinc-600">
-                      {selectedDiagnostics.freeWindows.length}
-                    </span>
-                  </div>
-                  {selectedDiagnostics.freeWindows.length > 0 ? (
-                    <div className="mt-2 space-y-1.5">
-                      {selectedDiagnostics.freeWindows
-                        .slice(0, 3)
-                        .map((window) => (
-                          <div
-                            key={window.professionalId + ':' + window.start}
-                            className="flex items-center justify-between gap-3 rounded-lg bg-[#191919] px-2.5 py-2"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-[10px] font-medium text-zinc-300">
-                                {window.professionalName}
-                              </p>
-                              <p className="text-[10px] tabular-nums text-zinc-500">
-                                {formatAgendaMinute(window.start)}–
-                                {formatAgendaMinute(window.end)}
-                              </p>
-                            </div>
-                            <span className="shrink-0 text-[10px] font-semibold tabular-nums text-emerald-200">
-                              {Math.floor(window.duration / 60)}h{' '}
-                              {String(window.duration % 60).padStart(2, '0')}m
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-[10px] leading-4 text-zinc-600">
-                      {locale === 'en'
-                        ? 'No free window of 60 minutes or more.'
-                        : 'Não existem janelas livres de 60 minutos ou mais.'}
-                    </p>
-                  )}
-                </div>
               </section>
-
-              <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
-                <div className="flex items-start justify-between gap-3 text-xs">
-                  <span className="shrink-0 text-zinc-500">
-                    {locale === 'en' ? 'Default hours' : 'Horário geral'}
-                  </span>
-                  <span className="text-right font-medium tabular-nums text-zinc-200">
-                    {selectedShopDay.day_off
-                      ? calendarFilters.daysOff
-                        ? locale === 'en'
-                          ? 'Day off'
-                          : 'Folga'
-                        : '—'
-                      : selectedShopDay.work_intervals
-                          .map((item) => `${item.start}–${item.end}`)
-                          .join(' · ')}
-                  </span>
-                </div>
-                {calendarFilters.breaks &&
-                selectedShopDay.break_intervals.length > 0 ? (
-                  <div className="mt-3 flex items-start justify-between gap-3 border-t border-white/[0.06] pt-3 text-xs">
-                    <span className="flex shrink-0 items-center gap-1.5 text-zinc-500">
-                      <Coffee className="size-3.5" aria-hidden="true" />
-                      {locale === 'en' ? 'Breaks' : 'Pausas'}
-                    </span>
-                    <span className="text-right font-medium tabular-nums text-amber-200">
-                      {selectedShopDay.break_intervals
-                        .map((item) => `${item.start}–${item.end}`)
-                        .join(' · ')}
-                    </span>
-                  </div>
-                ) : null}
-                <p className="mt-3 border-t border-white/[0.06] pt-3 text-[10px] leading-4 text-zinc-600">
-                  {locale === 'en'
-                    ? 'Barbers with a personal schedule may have different hours.'
-                    : 'Os barbeiros com horário próprio podem ter horários diferentes.'}
-                </p>
-                {selectedClosed ? (
-                  <p className="mt-2 text-xs leading-5 text-amber-200/80">
-                    {locale === 'en'
-                      ? 'All barbers are off on this day.'
-                      : 'Todos os barbeiros estão de folga neste dia.'}
-                  </p>
-                ) : null}
-              </div>
-
+            ) : (
               <div>
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                  <p className="text-sm text-[#5C5C5C]">
                     {locale === 'en' ? 'Day schedule' : 'Agenda do dia'}
                   </p>
                   {selectedAppointments.length > 0 ? (
-                    <span className="text-[10px] font-medium text-zinc-600">
+                    <span className="text-sm text-[#5C5C5C]">
                       {selectedAppointments.length}{' '}
                       {selectedAppointments.length === 1
                         ? t('agendaCalendar.eventSingular')
@@ -1608,18 +1352,14 @@ export function AgendaCalendarView({
                     </span>
                   ) : null}
                 </div>
-                <div className="space-y-2">
+                <div className="divide-y divide-[#D4D4D4] border-t border-[#D4D4D4]">
                   {selectedAppointments.length === 0 &&
                   selectedBlocks.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-white/10 bg-[#191919] p-5 text-center">
-                      <CalendarDays
-                        className="mx-auto size-5 text-zinc-700"
-                        aria-hidden="true"
-                      />
-                      <p className="mt-2 text-xs text-zinc-500">
+                    <div className="py-6">
+                      <p className="mt-2 text-xs text-[#5C5C5C]">
                         {t('agendaCalendar.noEvents')}
                       </p>
-                      <p className="mt-1 text-[10px] leading-4 text-zinc-700">
+                      <p className="mt-1 text-xs leading-4 text-[#5C5C5C]">
                         {t('agendaCalendar.freeDay')}
                       </p>
                     </div>
@@ -1649,7 +1389,6 @@ export function AgendaCalendarView({
                             appointment.professionals?.name ??
                             t('agendaCalendar.team')
                           }
-                          statusClassName={statusTone[appointment.status]}
                           viewDetailsLabel={
                             onAppointmentClick
                               ? t('agendaCalendar.viewDetails')
@@ -1663,25 +1402,22 @@ export function AgendaCalendarView({
                         />
                       ))}
                       {selectedBlocks.map((block) => (
-                        <div
-                          key={block.id}
-                          className="rounded-xl border border-rose-400/15 bg-rose-400/[0.04] p-3"
-                        >
+                        <div key={block.id} className="py-3">
                           <div className="flex items-center gap-2">
                             <CalendarOff
-                              className="size-3.5 text-rose-300"
+                              className="size-3.5 text-rose-800"
                               aria-hidden="true"
                             />
-                            <span className="text-xs font-semibold tabular-nums text-rose-100">
+                            <span className="text-xs font-semibold tabular-nums text-rose-800">
                               {formatTime(block.start_time)}–
                               {formatTime(block.end_time)}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-xs text-[#5C5C5C]">
                             {block.reason || t('agendaCalendar.scheduleBlock')}
                           </p>
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                            <p className="min-w-0 truncate text-[10px] text-zinc-600">
+                            <p className="min-w-0 truncate text-xs text-[#5C5C5C]">
                               {block.professionals?.name ||
                                 t('agendaCalendar.team')}
                             </p>
@@ -1691,7 +1427,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-zinc-300 hover:bg-[#202020] hover:text-white"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-md px-2 text-xs text-[#101010] hover:bg-[#E4E4E4] hover:text-[#101010]"
                                   aria-label={t('agenda.editBlock')}
                                   onClick={() => onEditBlock(block)}
                                 >
@@ -1707,7 +1443,7 @@ export function AgendaCalendarView({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-11 shrink-0 gap-1.5 rounded-lg px-2 text-[11px] text-rose-300 hover:bg-rose-400/10 hover:text-rose-200"
+                                  className="min-h-11 shrink-0 gap-1.5 rounded-md px-2 text-xs text-rose-700 hover:bg-[#E4E4E4] hover:text-rose-800"
                                   aria-label={t('agenda.removeBlock')}
                                   onClick={() => {
                                     if (
@@ -1734,28 +1470,245 @@ export function AgendaCalendarView({
                   )}
                 </div>
               </div>
-
-              <div className="rounded-2xl border border-white/10 bg-[#191919] p-4">
-                <p className="flex items-center gap-2 text-xs font-semibold text-zinc-300">
-                  <Users className="size-3.5" aria-hidden="true" />
-                  {t('agendaCalendar.availableTeam')}
-                </p>
-                <p className="mt-2 text-xs leading-5 text-zinc-600">
-                  {professionals.length
-                    ? professionals.length === 1
-                      ? t('agendaCalendar.activeProfessional', {
-                          count: professionals.length,
-                        })
-                      : t('agendaCalendar.activeProfessionals', {
-                          count: professionals.length,
-                        })
-                    : t('agendaCalendar.noActiveProfessionals')}
-                </p>
+            )}
+          </div>
+        </section>
+        {calendarDetailMode !== 'simple' ? (
+          <div className="space-y-8">
+            <dl className="grid grid-cols-2 gap-x-6 border-t border-white/10">
+              {[
+                [t('agendaCalendar.appointments'), selectedActive.length],
+                [
+                  locale === 'en' ? 'Occupancy' : 'Ocupação',
+                  `${selectedLoad}%`,
+                ],
+                [
+                  locale === 'en' ? 'Blocked times' : 'Bloqueios',
+                  selectedBlocks.length,
+                ],
+                [
+                  locale === 'en' ? 'Cancelled' : 'Canceladas',
+                  selectedAppointments.filter(
+                    (item) => item.status === 'cancelled',
+                  ).length,
+                ],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex items-baseline justify-between gap-3 border-b border-white/10 py-3"
+                >
+                  <dt className="text-sm text-zinc-400">{label}</dt>
+                  <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+              <div className="col-span-2 flex items-baseline justify-between gap-3 border-b border-white/10 py-3">
+                <dt className="text-sm text-zinc-400">
+                  {locale === 'en' ? 'Time still free' : 'Tempo livre'}
+                </dt>
+                <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
+                  {Math.floor((selectedOccupancy?.availableMinutes ?? 0) / 60)}h{' '}
+                  {String(
+                    (selectedOccupancy?.availableMinutes ?? 0) % 60,
+                  ).padStart(2, '0')}
+                  m
+                </dd>
               </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            </dl>
+
+            <section aria-labelledby="agenda-capacity-diagnostics">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3
+                    id="agenda-capacity-diagnostics"
+                    className="text-base font-semibold text-zinc-50"
+                  >
+                    {locale === 'en'
+                      ? 'Capacity diagnostics'
+                      : 'Diagnóstico da capacidade'}
+                  </h3>
+                  <p className="mt-1 text-sm leading-4 text-zinc-400">
+                    {locale === 'en'
+                      ? 'Existing overlaps and free windows of at least 60 minutes.'
+                      : 'Sobreposições existentes e janelas livres com pelo menos 60 minutos.'}
+                  </p>
+                </div>
+                {selectedDiagnostics.conflicts.length > 0 ? (
+                  <span className="text-sm font-semibold tabular-nums text-rose-200">
+                    {selectedDiagnostics.conflicts.length}{' '}
+                    {locale === 'en' ? 'conflicts' : 'conflitos'}
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-sm text-zinc-300">
+                    {locale === 'en' ? 'No conflicts' : 'Sem conflitos'}
+                  </span>
+                )}
+              </div>
+              {selectedDiagnostics.conflicts.length > 0 ? (
+                <div className="mt-3 space-y-2">
+                  {selectedDiagnostics.conflicts.slice(0, 3).map((conflict) => (
+                    <div
+                      key={[conflict.first.id, conflict.second.id]
+                        .sort()
+                        .join(':')}
+                      className="rounded-md border border-rose-400/15 bg-rose-400/[0.045] p-3"
+                    >
+                      <p className="text-sm font-medium text-rose-100">
+                        {formatAgendaMinute(conflict.start)}–
+                        {formatAgendaMinute(conflict.end)} ·{' '}
+                        {locale === 'en' ? 'overlap' : 'sobreposição'}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-zinc-400">
+                        <span>{appointmentName(conflict.first, t)}</span>
+                        <span aria-hidden="true">↔</span>
+                        <span>{appointmentName(conflict.second, t)}</span>
+                      </div>
+                      <p className="mt-1 text-sm text-zinc-400">
+                        {conflict.professionals.join(', ')}
+                      </p>
+                      {onAppointmentClick ? (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {[conflict.first, conflict.second].map(
+                            (appointment) => (
+                              <button
+                                key={appointment.id}
+                                type="button"
+                                onClick={() => onAppointmentClick(appointment)}
+                                className="min-h-11 rounded-md border border-white/10 px-2 text-sm text-zinc-300 hover:bg-[#202020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+                              >
+                                {locale === 'en' ? 'Open' : 'Abrir'} ·{' '}
+                                {formatAppointmentTime(
+                                  appointment,
+                                  locale,
+                                  locationTimeZone,
+                                )}
+                              </button>
+                            ),
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                  {selectedDiagnostics.conflicts.length > 3 ? (
+                    <p className="text-sm text-zinc-400">
+                      +{selectedDiagnostics.conflicts.length - 3}{' '}
+                      {locale === 'en'
+                        ? 'more conflicts'
+                        : 'conflitos adicionais'}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="mt-3 border-t border-white/[0.07] pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-zinc-400">
+                    {locale === 'en' ? 'Free windows' : 'Janelas livres'}
+                  </p>
+                  <span className="text-sm tabular-nums text-zinc-400">
+                    {selectedDiagnostics.freeWindows.length}
+                  </span>
+                </div>
+                {selectedDiagnostics.freeWindows.length > 0 ? (
+                  <div className="mt-2 space-y-1.5">
+                    {selectedDiagnostics.freeWindows
+                      .slice(0, 3)
+                      .map((window) => (
+                        <div
+                          key={window.professionalId + ':' + window.start}
+                          className="flex items-center justify-between gap-3 py-1"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-zinc-300">
+                              {window.professionalName}
+                            </p>
+                            <p className="text-sm tabular-nums text-zinc-400">
+                              {formatAgendaMinute(window.start)}–
+                              {formatAgendaMinute(window.end)}
+                            </p>
+                          </div>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-zinc-100">
+                            {Math.floor(window.duration / 60)}h{' '}
+                            {String(window.duration % 60).padStart(2, '0')}m
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm leading-4 text-zinc-400">
+                    {locale === 'en'
+                      ? 'No free window of 60 minutes or more.'
+                      : 'Não existem janelas livres de 60 minutos ou mais.'}
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <div className="border-t border-white/10 pt-4">
+              <div className="flex items-start justify-between gap-3 text-sm">
+                <span className="shrink-0 text-zinc-400">
+                  {locale === 'en' ? 'Default hours' : 'Horário geral'}
+                </span>
+                <span className="text-right font-medium tabular-nums text-zinc-200">
+                  {selectedShopDay.day_off
+                    ? calendarFilters.daysOff
+                      ? locale === 'en'
+                        ? 'Day off'
+                        : 'Folga'
+                      : '—'
+                    : selectedShopDay.work_intervals
+                        .map((item) => `${item.start}–${item.end}`)
+                        .join(' · ')}
+                </span>
+              </div>
+              {calendarFilters.breaks &&
+              selectedShopDay.break_intervals.length > 0 ? (
+                <div className="mt-3 flex items-start justify-between gap-3 border-t border-white/[0.06] pt-3 text-sm">
+                  <span className="flex shrink-0 items-center gap-1.5 text-zinc-400">
+                    <Coffee className="size-3.5" aria-hidden="true" />
+                    {locale === 'en' ? 'Breaks' : 'Pausas'}
+                  </span>
+                  <span className="text-right font-medium tabular-nums text-zinc-200">
+                    {selectedShopDay.break_intervals
+                      .map((item) => `${item.start}–${item.end}`)
+                      .join(' · ')}
+                  </span>
+                </div>
+              ) : null}
+              <p className="mt-3 border-t border-white/[0.06] pt-3 text-sm leading-4 text-zinc-400">
+                {locale === 'en'
+                  ? 'Barbers with a personal schedule may have different hours.'
+                  : 'Os barbeiros com horário próprio podem ter horários diferentes.'}
+              </p>
+              {selectedClosed ? (
+                <p className="mt-2 text-sm leading-5 text-zinc-200/80">
+                  {locale === 'en'
+                    ? 'All barbers are off on this day.'
+                    : 'Todos os barbeiros estão de folga neste dia.'}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="border-t border-white/10 pt-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-zinc-300">
+                <Users className="size-3.5" aria-hidden="true" />
+                {t('agendaCalendar.availableTeam')}
+              </p>
+              <p className="mt-1 text-sm leading-5 text-zinc-400">
+                {professionals.length
+                  ? professionals.length === 1
+                    ? t('agendaCalendar.activeProfessional', {
+                        count: professionals.length,
+                      })
+                    : t('agendaCalendar.activeProfessionals', {
+                        count: professionals.length,
+                      })
+                  : t('agendaCalendar.noActiveProfessionals')}
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </aside>
     </div>
   );
 }

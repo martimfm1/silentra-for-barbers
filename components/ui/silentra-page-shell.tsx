@@ -18,14 +18,12 @@ export function SilentraPageShell({
         className,
       )}
     >
-      <div className="silentra-page-grid" aria-hidden="true" />
       <div className="silentra-page-content">{children}</div>
     </main>
   );
 }
 
 export function SilentraPageHeader({
-  eyebrow,
   title,
   description,
   actions,
@@ -40,7 +38,6 @@ export function SilentraPageHeader({
   return (
     <header className={cn('silentra-page-header', className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="silentra-eyebrow">{eyebrow}</p> : null}
         <h1 className="silentra-page-title">{title}</h1>
         {description ? (
           <p className="silentra-page-description">{description}</p>

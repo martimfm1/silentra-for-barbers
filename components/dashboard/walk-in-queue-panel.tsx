@@ -141,9 +141,8 @@ export function WalkInQueuePanel() {
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2">
-            <Users className="size-4 text-emerald-300" aria-hidden="true" />
             {isEnglish ? 'Walk-in queue' : 'Fila de atendimento presencial'}
-            <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-xs tabular-nums text-zinc-300">
+            <span className="text-xs tabular-nums text-zinc-300">
               {entries.length}
             </span>
           </CardTitle>
@@ -168,13 +167,13 @@ export function WalkInQueuePanel() {
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200"
+            className="rounded-md border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200"
           >
             {error}
           </p>
         )}
         {!loading && !error && entries.length === 0 && (
-          <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center">
+          <div className="silentra-empty">
             <Users
               className="mx-auto size-6 text-zinc-500"
               aria-hidden="true"
@@ -192,13 +191,10 @@ export function WalkInQueuePanel() {
           </div>
         )}
         {entries.map((entry, index) => (
-          <div
-            key={entry.id}
-            className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4"
-          >
+          <div key={entry.id} className="silentra-panel">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-sm font-semibold tabular-nums text-emerald-300">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#202020] text-sm font-semibold tabular-nums text-zinc-300">
                   {index + 1}
                 </div>
                 <div className="min-w-0">
@@ -247,9 +243,9 @@ export function WalkInQueuePanel() {
               <span
                 className={
                   entry.status === 'in_service'
-                    ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+                    ? 'rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 py-1 text-xs text-emerald-300'
                     : entry.status === 'called'
-                      ? 'rounded-full border border-sky-400/20 bg-sky-400/10 px-2.5 py-1 text-xs text-sky-300'
+                      ? 'rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-200'
                       : 'rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-xs text-amber-200'
                 }
               >

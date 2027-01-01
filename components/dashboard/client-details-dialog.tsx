@@ -1,15 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  CalendarClock,
-  CalendarDays,
-  Mail,
-  Phone,
-  Scissors,
-  UserRound,
-  Tag,
-} from 'lucide-react';
+import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { toast } from 'sonner';
@@ -370,7 +362,7 @@ export function ClientDetailsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="isolate max-h-[90dvh] w-[calc(100%-1rem)] gap-5 overflow-y-auto overflow-x-hidden rounded-[1.75rem] border border-white/10 bg-[#101010] text-zinc-100 sm:max-w-5xl">
         <DialogHeader className="pr-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+          <p className="text-xs font-semibold text-zinc-400">
             {t('crmDetail.profile')}
           </p>
           <DialogTitle className="text-xl sm:text-2xl">
@@ -394,13 +386,13 @@ export function ClientDetailsDialog({
             >
               <Skeleton className="h-5 w-44" />
               <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-10 w-2/3 rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-md" />
+              <Skeleton className="h-10 w-2/3 rounded-md" />
             </div>
           </div>
         ) : error ? (
           <div
-            className="flex flex-col gap-3 rounded-xl border border-red-500/20 bg-red-500/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-md border border-red-500/20 bg-red-500/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between"
             role="alert"
           >
             <p className="min-w-0 text-sm text-red-200">{error}</p>
@@ -465,7 +457,6 @@ export function ClientDetailsDialog({
               <Card className="min-w-0 border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <CalendarClock className="size-5 text-emerald-300" />
                     {t('clientsPage.upcomingAppointments')}
                   </CardTitle>
                 </CardHeader>
@@ -484,7 +475,7 @@ export function ClientDetailsDialog({
                         return (
                           <article
                             key={appointment.id}
-                            className="flex min-w-0 flex-col gap-2 rounded-xl border border-blue-500/15 bg-blue-500/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="silentra-tile flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0">
                               <p className="font-medium text-zinc-100">
@@ -524,7 +515,6 @@ export function ClientDetailsDialog({
               <Card className="min-w-0 border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <CalendarDays className="size-5 text-emerald-300" />
                     {t('crmDetail.appointmentHistory')}
                   </CardTitle>
                 </CardHeader>
@@ -544,7 +534,7 @@ export function ClientDetailsDialog({
                         return (
                           <article
                             key={appointment.id}
-                            className="flex min-w-0 flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#202020] transition-colors duration-200 hover:border-emerald-400/20 hover:bg-[#242424] p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex min-w-0 flex-col gap-2 rounded-md border border-white/[0.08] bg-[#202020] transition-colors duration-200 hover:border-emerald-400/20 hover:bg-[#222222] p-3 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="min-w-0">
                               <p className="font-medium text-zinc-100">
@@ -589,7 +579,7 @@ export function ClientDetailsDialog({
                                 )}
                               </p>
                               {appointment.status === 'completed' ? (
-                                <p className="mt-1 text-[11px] text-zinc-500">
+                                <p className="mt-1 text-xs text-zinc-500">
                                   {t('clientsPage.serviceAndProducts', {
                                     service: formatCurrency(
                                       Number(
@@ -619,7 +609,6 @@ export function ClientDetailsDialog({
               <Card className="border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <UserRound className="size-5 text-emerald-300" />
                     {t('crmDetail.customerData')}
                   </CardTitle>
                 </CardHeader>
@@ -671,7 +660,6 @@ export function ClientDetailsDialog({
                 <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <Mail className="size-5 text-emerald-300" />
                       {locale === 'pt'
                         ? 'Comunicações por email'
                         : 'Email marketing'}
@@ -768,7 +756,7 @@ export function ClientDetailsDialog({
                         </Button>
                       </div>
                     )}
-                    <p className="text-[11px] leading-4 text-zinc-500">
+                    <p className="text-xs leading-4 text-zinc-500">
                       {locale === 'pt'
                         ? 'Regista apenas uma autorização dada pelo próprio cliente. O cliente pode cancelar a subscrição em qualquer email.'
                         : 'Only record permission given by the customer. They can unsubscribe from any campaign email.'}
@@ -783,7 +771,6 @@ export function ClientDetailsDialog({
                 <Card className="border-white/[0.09] bg-[#191919] ">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <Scissors className="size-5 text-emerald-300" />
                       {t('crmDetail.styleNotes')}
                     </CardTitle>
                   </CardHeader>
@@ -798,7 +785,6 @@ export function ClientDetailsDialog({
               <Card className="border-white/[0.09] bg-[#191919] ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Tag className="size-5 text-emerald-300" />
                     {locale === 'pt' ? 'Etiquetas do cliente' : 'Customer tags'}
                   </CardTitle>
                 </CardHeader>
@@ -808,7 +794,7 @@ export function ClientDetailsDialog({
                       tags.map((tag) => (
                         <span
                           key={tag.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
+                          className="inline-flex items-center gap-1.5 text-xs"
                           style={{
                             color: tag.color || undefined,
                             borderColor: tag.color || 'rgba(255,255,255,0.12)',
@@ -861,7 +847,7 @@ export function ClientDetailsDialog({
                         aria-label={
                           locale === 'pt' ? 'Escolher etiqueta' : 'Choose tag'
                         }
-                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
+                        className="min-h-11 min-w-0 flex-1 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-200"
                       >
                         <option value="">
                           {locale === 'pt'
