@@ -14,7 +14,7 @@
     "qa:design-system": "node scripts/qa/design-system-contracts.mjs && node scripts/qa/platform-icon-contracts.mjs",
     "qa:dashboard-customizations": "node scripts/qa/dashboard-customizations.mjs",
     "qa:settings-experience": "node scripts/qa/settings-experience-redesign.mjs",
-    "qa:plans": "node scripts/qa/plan-contracts.mjs",
+    "qa:plans": "node scripts/qa/plan-contracts.mjs && tsx scripts/qa/plan-cards.ts",
     "qa:env": "node scripts/qa/env-check.mjs",
     "qa:env-contract": "node scripts/qa/env-contract.mjs",
     "qa:security": "node scripts/qa/security-audit.mjs",

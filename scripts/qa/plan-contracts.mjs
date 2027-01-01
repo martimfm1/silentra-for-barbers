@@ -22,7 +22,7 @@ const planComparisonSource = fs.readFileSync(
   'utf8',
 );
 const pricingCardsSource = fs.readFileSync(
-  path.join(root, 'components', 'hero', 'pricing-section.tsx'),
+  path.join(root, 'lib', 'billing', 'plan-presentation.ts'),
   'utf8',
 );
 const plansPageSource = fs.readFileSync(
@@ -173,12 +173,12 @@ assert.match(
 );
 assert.match(
   pricingCardsSource,
-  /Automações de email e pré-pagamento manual MB WAY/,
+  /Pré-pagamento por MB WAY, confirmado por ti/,
   'O cartão Pro deve apresentar o pré-pagamento manual MB WAY.',
 );
 assert.match(
   pricingCardsSource,
-  /Controlo de visibilidade no diretório/,
+  /Escolher se apareces no diretório/,
   'O cartão Pro deve apresentar o controlo de visibilidade no diretório.',
 );
 assert.match(

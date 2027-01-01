@@ -13,6 +13,7 @@ import {
   type FreeFeatureKey,
   type ProFeatureKey,
 } from '@/lib/billing/plan-features';
+import { isSellablePlanFeature } from '@/lib/billing/plan-presentation';
 import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 
 type ComparisonFeatureKey =
@@ -36,7 +37,7 @@ const PLAN_ORDER: readonly BillingPlan[] = [
   PLANS.PRO,
   PLANS.ENTERPRISE,
 ];
-const FEATURE_GROUPS: ReadonlyArray<{
+const ALL_FEATURE_GROUPS: ReadonlyArray<{
   title: string;
   features: readonly ComparisonFeatureKey[];
 }> = [
@@ -94,6 +95,11 @@ const FEATURE_GROUPS: ReadonlyArray<{
     features: ['directory_visibility', 'landing_page', 'custom_website'],
   },
 ];
+
+const FEATURE_GROUPS = ALL_FEATURE_GROUPS.map((group) => ({
+  ...group,
+  features: group.features.filter(isSellablePlanFeature),
+}));
 
 function formatLimit(
   value: number,
@@ -228,6 +234,9 @@ export function PlanComparison() {
     tier: BillingPlan,
     feature: ComparisonFeatureKey,
   ) => {
+    // Free has a single barber: there is no team to manage or invite.
+    if (feature === 'team_management' && getLimit(tier, 'barbers') <= 1)
+      return false;
     if (!capabilities?.capabilitiesConfigured)
       return hasPlanFeature(tier, feature);
     return (

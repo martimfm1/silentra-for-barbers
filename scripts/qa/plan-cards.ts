@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {
+  getPlanCardFeatures,
+  getPlanCardHeading,
+  type PlanCardCatalog,
+} from '@/lib/billing/plan-presentation';
+import { PLAN_FEATURES } from '@/lib/billing/plan-features';
+
+const tiers = ['free', 'pro', 'enterprise'] as const;
+
+assert.equal(getPlanCardHeading('free', 'pt'), 'Inclui');
+assert.equal(getPlanCardHeading('pro', 'pt'), 'Tudo do plano Free, mais');
+assert.equal(getPlanCardHeading('enterprise', 'pt'), 'Tudo do plano Pro, mais');
+
+for (const locale of ['pt', 'en'] as const) {
+  const cards = tiers.map((tier) => getPlanCardFeatures(tier, { locale }));
+  const lines = cards.flat();
+  assert.equal(
+    new Set(lines).size,
+    lines.length,
+    'Nenhuma linha pode aparecer em dois cartões.',
+  );
+  for (const key of PLAN_FEATURES.enterprise)
+    assert.ok(!lines.includes(key), `Falta o texto público de ${key}.`);
+}
+
+// The Silentra Admin catalogue decides what each plan includes.
+const seed = { label: 'Lista de espera e recuperação de vagas' };
+const catalog: PlanCardCatalog = {
+  free: [{ label: 'Agenda completa', featureKey: 'agenda' }],
+  pro: [
+    { label: 'Agenda completa', featureKey: 'agenda' },
+    { ...seed, featureKey: 'waitlist' },
+    { label: 'Segmentos de clientes', featureKey: 'customer_segments' },
+  ],
+  enterprise: [
+    { label: 'Agenda completa', featureKey: 'agenda' },
+    { ...seed, featureKey: 'waitlist' },
+    { label: 'Caixa à medida', featureKey: 'pos', description: 'com turnos' },
+    { label: 'Gestor dedicado', featureKey: null },
+  ],
+};
+const limits = [{ tier: 'pro', limit_key: 'barbers', limit_value: 8 }] as const;
+
+assert.deepEqual(
+  getPlanCardFeatures('pro', { locale: 'pt', catalog, limits }),
+  [
+    'Até 8 barbeiros, com convites para a equipa',
+    'Lista de espera e recuperação automática de vagas canceladas',
+  ],
+);
+assert.deepEqual(getPlanCardFeatures('enterprise', { locale: 'pt', catalog }), [
+  'Barbeiros e localizações ilimitados',
+  'Caixa à medida: com turnos',
+  'Gestor dedicado',
+]);
+
+console.log('✓ Plan cards list only what each plan adds');

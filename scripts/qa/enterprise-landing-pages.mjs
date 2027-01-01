@@ -19,7 +19,7 @@ const publicProfileApi = read('app/api/public/barbershops/[slug]/route.ts');
 const publicProfileSettingsApi = read(
   'app/api/barbershops/public-profile/route.ts',
 );
-const pricing = read('components/hero/pricing-section.tsx');
+const pricing = read('lib/billing/plan-presentation.ts');
 const comparison = read('components/billing/plan-comparison.tsx');
 const apiAudit = read('scripts/qa/api-audit.mjs');
 const documentationPage = read('app/documentation/page.tsx');
@@ -58,7 +58,7 @@ assert.match(features, /'landing_page'/);
 assert.match(features, /landing_page: 'Landing page profissional incluída'/);
 assert.match(
   pricing,
-  /Landing page profissional e endereço no domínio Silentra incluídos/,
+  /Landing page no domínio Silentra/,
 );
 assert.match(pricing, /Site próprio com ativação única de 50 €/);
 assert.match(

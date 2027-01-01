@@ -375,7 +375,7 @@ const localeAwareSources = {
   ],
   'components/hero/pricing-section.tsx': [
     'useLanguage()',
-    'HERO_FEATURES_EN',
+    'locale: cardLocale',
     'const descriptions =',
   ],
   'components/billing/PricingCard.tsx': [
