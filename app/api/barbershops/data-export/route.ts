@@ -30,10 +30,14 @@ type ExportTableClient = {
   };
 };
 
+type TenantFilterColumn = 'id' | 'barbershop_id' | 'shops.barbershop_id';
+
 type DatasetDefinition = {
   key: string;
   table: string;
-  filterColumn: 'id' | 'barbershop_id';
+  filterColumn: TenantFilterColumn;
+  /** Needed when the tenant is only reachable through a joined table. */
+  select?: string;
 };
 
 const DATASETS: DatasetDefinition[] = [
@@ -80,6 +84,63 @@ const DATASETS: DatasetDefinition[] = [
     filterColumn: 'barbershop_id',
   },
   {
+    key: 'client_plans',
+    table: 'client_plans',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'client_plan_payments',
+    table: 'client_plan_payments',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'customer_tags',
+    table: 'customer_tags',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'customer_tag_assignments',
+    table: 'customer_tag_assignments',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_members',
+    table: 'loyalty_members',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_member_transactions',
+    table: 'loyalty_member_transactions',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_accounts',
+    table: 'loyalty_accounts',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_transactions',
+    table: 'loyalty_transactions',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_rewards',
+    table: 'loyalty_rewards',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    key: 'loyalty_redemptions',
+    table: 'loyalty_redemptions',
+    filterColumn: 'barbershop_id',
+  },
+  {
+    // reviews.barbershop_id points to the public profile, not to the tenant.
+    key: 'reviews',
+    table: 'reviews',
+    filterColumn: 'shops.barbershop_id',
+    select: '*, shops!inner(barbershop_id)',
+  },
+  {
     key: 'dashboard_customizations',
     table: 'barbershop_dashboard_customizations',
     filterColumn: 'barbershop_id',
@@ -102,6 +163,17 @@ const CSV_RESOURCES: Record<string, string> = {
   waitlist: 'waitlist',
   reference_photo_consents: 'reference_photo_consents',
   reference_photos: 'reference_photos',
+  client_plans: 'client_plans',
+  client_plan_payments: 'client_plan_payments',
+  customer_tags: 'customer_tags',
+  customer_tag_assignments: 'customer_tag_assignments',
+  loyalty_members: 'loyalty_members',
+  loyalty_member_transactions: 'loyalty_member_transactions',
+  loyalty_accounts: 'loyalty_accounts',
+  loyalty_transactions: 'loyalty_transactions',
+  loyalty_rewards: 'loyalty_rewards',
+  loyalty_redemptions: 'loyalty_redemptions',
+  reviews: 'reviews',
   dashboard_customizations: 'dashboard_customizations',
 };
 
@@ -131,6 +203,7 @@ function sanitizeExportValue(value: unknown): unknown {
   for (const [key, nestedValue] of Object.entries(value as ExportRow)) {
     if (
       PRIVATE_FIELD_PATTERN.test(key) ||
+      PRIVATE_PREFIX_PATTERN.test(key) ||
       key.toLowerCase().replace(/[_-]/g, '') === 'storagepath' ||
       key.toLowerCase().replace(/[_-]/g, '') === 'signedurl'
     ) {
@@ -144,15 +217,16 @@ function sanitizeExportValue(value: unknown): unknown {
 async function fetchTenantRows(
   admin: ExportTableClient,
   table: string,
-  filterColumn: 'id' | 'barbershop_id',
+  filterColumn: TenantFilterColumn,
   barbershopId: string,
+  select = '*',
 ): Promise<ExportRow[]> {
   const rows: ExportRow[] = [];
 
   for (let offset = 0; offset <= MAX_ROWS_PER_TABLE; offset += PAGE_SIZE) {
     const { data, error } = await admin
       .from(table)
-      .select('*')
+      .select(select)
       .eq(filterColumn, barbershopId)
       .range(offset, offset + PAGE_SIZE - 1);
 
@@ -168,9 +242,12 @@ async function fetchTenantRows(
       );
     }
 
-    const page = (data ?? []).map(
-      (row) => sanitizeExportValue(row) as ExportRow,
-    );
+    const page = (data ?? []).map((row) => {
+      const record = sanitizeExportValue(row) as ExportRow;
+      // The joined profile only scopes the query to this tenant.
+      if (filterColumn === 'shops.barbershop_id') delete record.shops;
+      return record;
+    });
     rows.push(...page);
 
     if (page.length < PAGE_SIZE) return rows;
@@ -178,7 +255,7 @@ async function fetchTenantRows(
     if (rows.length >= MAX_ROWS_PER_TABLE) {
       const probe = await admin
         .from(table)
-        .select('id')
+        .select(select === '*' ? 'id' : select)
         .eq(filterColumn, barbershopId)
         .range(MAX_ROWS_PER_TABLE, MAX_ROWS_PER_TABLE);
 
@@ -273,6 +350,7 @@ async function buildAllDatasets(
           dataset.table,
           dataset.filterColumn,
           barbershopId,
+          dataset.select,
         ),
       ),
     );
@@ -391,6 +469,7 @@ async function GET__unobserved(request: Request) {
           datasetDefinition.table,
           datasetDefinition.filterColumn,
           tenant.barbershopId,
+          datasetDefinition.select,
         );
       }
 

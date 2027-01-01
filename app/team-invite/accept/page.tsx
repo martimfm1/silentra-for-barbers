@@ -230,6 +230,29 @@ export default function PublicTeamInviteAcceptancePage() {
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
             />
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {isEnglish
+                ? 'By creating your account, you accept the'
+                : 'Ao criares a conta, aceitas os'}{' '}
+              <Link
+                href="/terms"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {isEnglish ? 'Terms and Conditions' : 'Termos e Condições'}
+              </Link>{' '}
+              {isEnglish
+                ? 'and confirm that you have read the'
+                : 'e confirmas que leste a'}{' '}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {isEnglish ? 'Privacy Policy' : 'Política de Privacidade'}
+              </Link>
+              .
+            </p>
             {setupError ? (
               <AccountNotice tone="error">{setupError}</AccountNotice>
             ) : null}
