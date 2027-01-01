@@ -646,3 +646,23 @@ O workflow `.github/workflows/support-email-cron.yml` corre de cinco em cinco mi
 
 ### Limitações
 Auth/session e refresh-token revocation exaustivos, configuração MFA global, todos os endpoints Storage e signed URLs, webhooks/replay/idempotência, todas as queues/outboxes/crons, backups/PITR, exposição efetiva PostgREST e configuração/rotação de secrets continuam sem validação integral. Não houve writes, migrations, DDL, ACL/policy/grant, secrets, ruleset, merge ou deploy.
+
+
+## Estado operacional — 2027-01-01 10:49 UTC
+
+### GitHub / produção
+- Último commit observado no histórico de main: `8e39ab26375d4a5769ca969c17950eee8f8894a5`, commit de 2027-01-01 01:39:46 UTC; CI de push associado SUCCESS.
+- Deployment Vercel de produção: `dpl_61PuuUFovdK8K1wH2jsMcsb3Wfew`, READY, branch main, SHA `ab5085edab777537dd28006d80c04b91735eca5b`. O deployment está atrás do commit mais recente observado em main. O alias de produção não foi validado por smoke HTTP nesta execução. F-012 reaberto.
+- Workflow Support Email Retry Cron: execução agendada #? (run `53084963700`) SUCCESS; job `164383115821` SUCCESS. A resposta do worker foi `ok:true`, processed=0, sent=0, failed=0. O valor do secret permaneceu mascarado e não foi consultado.
+
+### Supabase / produção
+- Projeto ACTIVE_HEALTHY; PostgreSQL 17.12.0.002.
+- 178 tabelas públicas com RLS ativa.
+- Roles anon e authenticated: zero roles cliente com LOGIN.
+- pg_net 0.20.4 instalado no schema extensions; pg_cron 1.6.4.
+- Única função SECURITY DEFINER pública com EXECUTE por authenticated: `set_special_hour_requests_enabled`; `proconfig={search_path=public}`.
+- Security Advisor: 1 warning `authenticated_security_definer_function_executable` e 108 notices `rls_enabled_no_policy`. Os notices não provam exposição; cada tabela exige validação de grants e dependências.
+- Histórico live: 456 migrations. Não foi obtida comparação completa por checksum/conteúdo com os ficheiros versionados.
+
+### Limitações
+Não foi possível confirmar a configuração efetiva de schemas PostgREST via SQL/Management API. A configuração versionada exclui net, mas não é prova isolada da configuração live. Não foram reexecutados testes Auth/session revocation, Storage cross-tenant completos, webhooks/replay, backups/PITR, revisão integral de rotas/IDOR, Dependabot/secret scanning ou reconciliação de migrations.
