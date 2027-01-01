@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
+import { removeBarbershopFiles } from '@/lib/security/barbershop-storage-cleanup';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   isBoundedString,
@@ -346,14 +347,11 @@ async function deleteBarbershop(
     );
   }
 
-  const storageResults = await Promise.all([
-    admin.storage.from('avatar').remove([targetId + '/avatar.webp']),
-    admin.storage.from('banner').remove([targetId + '/banner.webp']),
-  ]);
-  if (storageResults.some((result) => result.error)) {
+  const failedBuckets = await removeBarbershopFiles(admin, targetId);
+  if (failedBuckets.length > 0) {
     console.error('[SILENTRA_ADMIN_SHOP_STORAGE_CLEANUP_FAILED]', {
-      avatarFailed: Boolean(storageResults[0].error),
-      bannerFailed: Boolean(storageResults[1].error),
+      barbershopId: targetId,
+      failedBuckets,
     });
   }
 

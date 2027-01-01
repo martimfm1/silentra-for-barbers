@@ -6,9 +6,9 @@ export type TermsDocument = {
   sections: LegalSection[];
 };
 
-export const TERMS_LAST_UPDATED = '30 de dezembro de 2026';
+export const TERMS_LAST_UPDATED = '1 de janeiro de 2027';
 /** Stored with each new account. Change it whenever the Terms change. */
-export const TERMS_VERSION = '2026-12-30';
+export const TERMS_VERSION = '2027-01-01';
 
 export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
   pt: {
@@ -36,8 +36,8 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
       {
         title: '3. Planos, funcionalidades e limites',
         paragraphs: [
-          'A plataforma disponibiliza planos Free, Pro e Enterprise. O plano Free permite utilizar as funcionalidades gratuitas e receber marcações sem introduzir um método de pagamento. O acesso a funcionalidades de equipa, limites de profissionais, localizações e módulos adicionais depende do plano contratado.',
-          'O plano Pro destina-se a barbearias que necessitam de funcionalidades adicionais e suporta até cinco profissionais, de acordo com os limites e a configuração apresentados na plataforma. O plano Enterprise destina-se a operações com várias localizações e é tratado através de proposta comercial.',
+          'A plataforma disponibiliza um plano gratuito (Free) e planos pagos. Os planos disponíveis em cada momento são os apresentados na página de planos. O plano Free permite utilizar as funcionalidades gratuitas e receber marcações sem introduzir um método de pagamento. O acesso a funcionalidades de equipa, limites de profissionais, localizações e módulos adicionais depende do plano contratado.',
+          'Cada plano pago tem um número máximo de profissionais e de localizações, indicado na página de planos e antes da confirmação do pedido. O plano Pro suporta até cinco profissionais. O plano Enterprise destina-se a operações com várias localizações e é tratado através de proposta comercial.',
           'As funcionalidades, quotas, limites e preços aplicáveis são os apresentados na página de planos, no checkout ou na proposta aceite antes da contratação. Em caso de diferença, prevalecem as condições específicas confirmadas no momento da compra, sem prejuízo de direitos legais imperativos.',
           'A existência de um ecrã, opção ou código na interface não garante que uma funcionalidade esteja ativa na conta. A disponibilidade pode depender do plano, permissões, região, configuração, integração ou ativação técnica.',
         ],
@@ -49,6 +49,8 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
           'A barbearia deve apresentar aos clientes, antes da reserva, a informação de identificação, contacto, características do serviço, preço total e condições que a legislação aplicável exija. A plataforma não substitui essa obrigação nem valida automaticamente a exatidão de todos os dados publicados.',
           'Não publiques dados pessoais de terceiros, fotografias, marcas, textos, testemunhos ou outros conteúdos sem os direitos, autorizações e fundamento legal necessários.',
           'A barbearia é responsável por remover ou corrigir informação desatualizada, indisponível, enganosa ou que viole direitos de terceiros.',
+          'No diretório, a ordem por omissão não resulta de uma classificação das barbearias. O visitante pode ordenar por distância ou por avaliação; neste caso conta a média das avaliações publicadas e, em caso de empate, o número de avaliações. O plano contratado e os pagamentos à Silentra não alteram a posição.',
+          'As avaliações são pedidas por convite, depois de um atendimento concluído. A barbearia pode responder a uma avaliação ou ocultá-la. As avaliações ocultadas não são apresentadas nem contam para a média, e essa possibilidade é indicada ao público junto das avaliações.',
         ],
       },
       {
@@ -123,6 +125,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         paragraphs: [
           'Podes deixar de utilizar a plataforma e solicitar o encerramento da conta através das opções disponibilizadas ou contactando support@silentra.me.',
           'O acesso pode ser limitado ou suspenso quando exista incumprimento destes Termos, risco de segurança, suspeita fundada de fraude, utilização abusiva, falta de pagamento ou obrigação legal. Sempre que razoável e compatível com a segurança, será dada oportunidade para corrigir o problema.',
+          'Quando limitarmos ou suspendermos a conta de uma barbearia, indicamos os motivos por email, o mais tardar quando a medida produzir efeitos. O encerramento definitivo por nossa iniciativa é comunicado com os motivos e pelo menos 30 dias de antecedência, salvo obrigação legal, motivo imperativo previsto na lei ou incumprimento repetido destes Termos. A barbearia pode contestar a decisão através de support@silentra.me.',
           'O encerramento da conta não elimina automaticamente dados que tenham de ser conservados por obrigação legal, segurança, prevenção de fraude, faturação, defesa de direitos ou cópias de segurança. A eliminação e a retenção seguem a Política de Privacidade e a DPA aplicável.',
           'Antes de encerrar a conta, deves exportar os dados de que necessites através das funcionalidades disponibilizadas. A disponibilidade e o formato de exportação dependem dos módulos e do plano.',
         ],
@@ -149,6 +152,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         title: '15. Alterações aos Termos',
         paragraphs: [
           'Estes Termos podem ser atualizados para refletir alterações legais, técnicas, operacionais ou comerciais. A versão atual e a data de revisão são publicadas nesta página.',
+          'As alterações são comunicadas às barbearias por email ou na plataforma com pelo menos 15 dias de antecedência, ou com um prazo maior quando a adaptação o exigir. Durante esse prazo, a barbearia pode terminar o contrato. O prazo não se aplica quando a alteração resulte de uma obrigação legal ou seja necessária para responder a um perigo imprevisto e iminente para a segurança do serviço ou dos utilizadores.',
           'Quando uma alteração afetar materialmente uma subscrição em vigor, será comunicada por meios adequados e, quando exigido, será solicitada nova aceitação. A continuação da utilização não substitui uma aceitação expressa quando esta seja legalmente necessária.',
         ],
       },
@@ -163,7 +167,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
     ],
   },
   en: {
-    lastUpdated: 'December 30, 2026',
+    lastUpdated: 'January 1, 2027',
     intro:
       'These Terms and Conditions govern the use of Silentra for Barbers by barbershop owners, professionals, and authorized representatives. The platform provides management tools and booking technology; it does not provide barbershop services. End customers using booking pages are also subject to the Booking Policy and enter into the contract for the service directly with the selected barbershop.',
     sections: [
@@ -187,8 +191,8 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
       {
         title: '3. Plans, features, and limits',
         paragraphs: [
-          'The platform offers Free, Pro, and Enterprise plans. The Free plan allows use of free features and receipt of bookings without entering a payment method. Access to team features, professional limits, locations, and additional modules depends on the subscribed plan.',
-          'The Pro plan is intended for barbershops that need additional functionality and supports up to five professionals, subject to the limits and configuration shown on the platform. Enterprise is intended for multi-location operations and is handled through a commercial proposal.',
+          'The platform offers a free plan (Free) and paid plans. The plans available at any time are those shown on the plans page. The Free plan allows use of free features and receipt of bookings without entering a payment method. Access to team features, professional limits, locations, and additional modules depends on the subscribed plan.',
+          'Each paid plan has a maximum number of professionals and locations, shown on the plans page and before the request is confirmed. The Pro plan supports up to five professionals. Enterprise is intended for multi-location operations and is handled through a commercial proposal.',
           'Applicable features, quotas, limits, and prices are those shown on the plans page, checkout, or accepted proposal before contracting. Where information differs, the specific conditions confirmed at purchase prevail, subject to mandatory legal rights.',
           'The presence of a screen, option, or code in the interface does not guarantee that a feature is active on an account. Availability may depend on plan, permissions, region, configuration, integration, or technical activation.',
         ],
@@ -200,6 +204,8 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
           'Before a booking is completed, the barbershop must provide customers with the identity, contact, service characteristics, total price, and other information required by applicable law. The platform does not replace this obligation and does not automatically verify the accuracy of all published data.',
           'Do not publish personal data of third parties, photos, brands, text, testimonials, or other content unless you have the necessary rights, permissions, and lawful basis.',
           'The barbershop is responsible for removing or correcting outdated, unavailable, misleading, or infringing information.',
+          'In the directory, the default order is not a ranking of barbershops. Visitors can sort by distance or by rating; in that case the average of published reviews counts and, in a tie, the number of reviews. The plan purchased and payments to Silentra do not change the position.',
+          'Reviews are requested by invitation after a completed appointment. The barbershop can reply to a review or hide it. Hidden reviews are not shown and do not count towards the average, and the public is told about this possibility next to the reviews.',
         ],
       },
       {
@@ -274,6 +280,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         paragraphs: [
           'You may stop using the platform and request account closure through the available settings or by contacting support@silentra.me.',
           'Access may be limited or suspended in case of breach of these Terms, security risk, reasonably suspected fraud, abusive use, non-payment, or legal obligation. Where reasonable and consistent with security, an opportunity to correct the issue will be provided.',
+          'When we limit or suspend a barbershop’s account, we give the reasons by email no later than when the measure takes effect. Permanent closure on our initiative is communicated with reasons and at least 30 days in advance, except where there is a legal obligation, an imperative reason provided for by law, or repeated breach of these Terms. The barbershop may contest the decision through support@silentra.me.',
           'Account closure does not automatically delete data that must be retained for legal obligations, security, fraud prevention, billing, defense of rights, or backups. Deletion and retention follow the Privacy Policy and applicable DPA.',
           'Before closing the account, you should export data you need using the available features. Export availability and format depend on modules and plan.',
         ],
@@ -300,6 +307,7 @@ export const termsAndConditions: Record<'pt' | 'en', TermsDocument> = {
         title: '15. Changes to these Terms',
         paragraphs: [
           'These Terms may be updated to reflect legal, technical, operational, or commercial changes. The current version and revision date are published on this page.',
+          'Changes are communicated to barbershops by email or in the platform at least 15 days in advance, or longer where adaptation requires it. During that period the barbershop may terminate the contract. The period does not apply where the change results from a legal obligation or is needed to address an unforeseen and imminent danger to the security of the service or its users.',
           'Where a change materially affects an active subscription, it will be communicated through appropriate means and, where required, renewed acceptance will be requested. Continued use does not replace express acceptance where legally required.',
         ],
       },

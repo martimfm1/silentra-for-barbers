@@ -9,7 +9,7 @@ export type PrivacyDocument = {
   sections: PrivacySection[];
 };
 
-export const PRIVACY_LAST_UPDATED = '31 de dezembro de 2026';
+export const PRIVACY_LAST_UPDATED = '1 de janeiro de 2027';
 
 export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
   pt: {
@@ -60,13 +60,15 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'A introdução do número de telefone pode permitir identificar um registo anterior de cliente na base de dados da barbearia. Os dados encontrados destinam-se a facilitar o preenchimento do formulário e a evitar registos duplicados; a informação continua associada à barbearia correspondente.',
           'Se autorizares a localização do dispositivo, a plataforma pode utilizar a posição aproximada ou precisa disponibilizada pelo sistema operativo para ordenar resultados por distância ou apresentar informação num mapa. A localização não é necessária para navegar no diretório e podes continuar sem a partilhar.',
           'Os dados de uma reserva podem ser convertidos num registo de cliente da barbearia por utilizadores que tenham as permissões adequadas. A barbearia controla a utilização posterior desse registo.',
+          'Os perfis públicos das barbearias, as respetivas páginas e as avaliações publicadas podem ser vistos por qualquer pessoa e podem aparecer em motores de pesquisa. Pedimos aos sistemas que recolhem conteúdos para treinar modelos de inteligência artificial que não utilizem essas páginas, mas o cumprimento desse pedido depende de cada operador.',
+          'O convite para avaliar é enviado por email depois de um atendimento concluído e permite uma única avaliação. A avaliação é publicada com o nome do cliente, a classificação e o comentário escrito. A barbearia pode responder-lhe ou ocultá-la. Para corrigir ou eliminar uma avaliação tua, contacta a barbearia ou support@silentra.me.',
         ],
       },
       {
         title: '5. Comunicações, notificações e sincronização',
         paragraphs: [
           'Enviamos ou permitimos o envio de mensagens operacionais relacionadas com a conta, autenticação, reservas, alterações, cancelamentos, lembretes, faturação, segurança e pedidos de suporte. Estas mensagens não são, por si só, marketing.',
-          'As notificações push dependem da autorização do utilizador no dispositivo e podem ser desativadas nas definições do navegador ou sistema operativo. O endpoint e as chaves técnicas são utilizados para encaminhar as notificações para o dispositivo subscrito.',
+          'As notificações push dependem da autorização do utilizador no dispositivo e podem ser desativadas nas definições do navegador ou sistema operativo. O endpoint e as chaves técnicas são utilizados para encaminhar as notificações para o dispositivo subscrito, através do serviço de entrega do fabricante do navegador ou do sistema operativo, como a Google, a Apple, a Mozilla ou a Microsoft.',
           'A sincronização iCalendar utiliza um endereço privado baseado num token. Qualquer pessoa que obtenha esse endereço pode consultar os eventos incluídos no feed. Não publiques nem reencaminhes o endereço. Podes revogar ou renovar o token nas opções da funcionalidade.',
           'As mensagens promocionais enviadas por uma barbearia são da responsabilidade dessa barbearia. Esta deve possuir um fundamento jurídico válido para cada canal, obter consentimento quando exigido, respeitar oposições e cancelamentos de subscrição e identificar claramente a natureza comercial da mensagem.',
         ],
@@ -85,6 +87,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '7. Fornecedores e destinatários',
         paragraphs: [
           'Para alojar e operar a plataforma, podem ser utilizados Vercel (alojamento, infraestrutura e, quando autorizado, analytics e métricas de desempenho) e Supabase (base de dados, autenticação e armazenamento). AWS S3 pode ser utilizado para armazenamento de ficheiros quando essa configuração esteja ativa.',
+          'A Cloudflare gere o domínio e aloja uma versão de teste da plataforma, que utiliza a mesma base de dados. A plataforma está a ser preparada para passar da Vercel para a Cloudflare; quando isso acontecer, a Cloudflare passa a receber os dados técnicos de pedidos e registos operacionais que hoje são tratados pela Vercel.',
           'Resend é utilizado para o envio de email transacional e operacional. Mapbox pode ser utilizado para pesquisa ou geocodificação de moradas e CARTO para apresentação de mapas do diretório. A disponibilidade concreta destas funções depende da página e da configuração utilizada.',
           'Stripe pode tratar pagamentos de subscrições existentes ou fluxos de pagamento expressamente ativados. O modo de faturação manual é o modo predefinido da plataforma; nesse fluxo, os dados do pedido e de faturação são tratados para validação do pagamento e gestão da subscrição.',
           'hCaptcha é utilizado nos formulários de acesso, registo e recuperação de conta e em algumas confirmações sensíveis, para impedir abuso automatizado, com base no interesse legítimo de proteger as contas e a plataforma. Pode tratar o endereço IP, dados técnicos do dispositivo e a interação com o desafio.',
@@ -98,6 +101,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '8. Transferências internacionais',
         paragraphs: [
           'Alguns fornecedores tecnológicos podem tratar dados em países fora do Espaço Económico Europeu. A localização do tratamento depende do serviço, da região e das definições efetivamente ativas em cada conta de fornecedor.',
+          'Na configuração atual, a base de dados, a autenticação e os ficheiros estão alojados na Irlanda (Supabase), as funções da plataforma são executadas em Dublin (Vercel), o email é enviado a partir da Irlanda (Resend) e a análise de produto é enviada para a região europeia do PostHog. Estes fornecedores pertencem a grupos com sede fora do Espaço Económico Europeu e podem ter acesso pontual a partir de outros países, por exemplo para suporte.',
           'Quando uma transferência internacional está sujeita ao RGPD, deve ser utilizada uma base de transferência válida, como uma decisão de adequação ou garantias adequadas previstas nos artigos 46.º e seguintes do RGPD, acompanhadas das medidas adicionais que sejam necessárias.',
           'Podes solicitar informação adicional sobre os fornecedores utilizados numa funcionalidade concreta através de support@silentra.me.',
         ],
@@ -107,6 +111,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         paragraphs: [
           'Os dados de conta e subscrição são conservados enquanto a conta estiver ativa e durante o tempo adicional necessário para gerir o encerramento, cumprir obrigações legais, resolver reclamações, prevenir fraude e demonstrar operações realizadas.',
           'Os dados de reservas e clientes são conservados segundo as instruções da barbearia responsável pelo tratamento e as necessidades da operação. A barbearia deve definir períodos adequados e eliminar ou anonimizar dados quando deixarem de ser necessários.',
+          'Quando o proprietário elimina a barbearia, são eliminados da plataforma as marcações, as notas, os ficheiros e os registos de clientes criados por essa barbearia. Um cliente que tenha conta própria na Silentra, ou registos noutra barbearia, mantém esses dados e pode pedir a sua eliminação separadamente.',
           'Os registos de faturação e documentos contabilísticos podem ser conservados durante os prazos exigidos pela legislação fiscal e contabilística aplicável. Não é utilizado um prazo único para todas as categorias de dados.',
           'O cookie de preferências «silentra_cookie_consent» tem uma duração configurada de 180 dias. Os mecanismos de autenticação, notificações, tokens de sincronização e gravações técnicas têm ciclos próprios, determinados pela sessão, funcionalidade ou fornecedor.',
           'Após um pedido de eliminação ou encerramento de conta, os dados são eliminados ou anonimizados quando possível e quando não exista fundamento legal ou operacional válido para a sua conservação. Cópias de segurança podem permanecer durante o respetivo ciclo de rotação e não são utilizadas como arquivo de consulta corrente.',
@@ -156,7 +161,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
     ],
   },
   en: {
-    lastUpdated: 'December 31, 2026',
+    lastUpdated: 'January 1, 2027',
     intro:
       'This Privacy Policy describes the processing of personal data associated with Silentra for Barbers: the barbershop management platform, public pages, directory, bookings, communications, billing, and analytics tools. It also explains when a barbershop, rather than the platform, determines how its customers’ data is used.',
     sections: [
@@ -203,13 +208,15 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
           'Entering a phone number may allow an existing customer record to be identified in the barbershop’s database. Matching records are used to make form completion easier and avoid duplicate records; information remains associated with the relevant barbershop.',
           'If you authorize device location, the platform may use the approximate or precise location made available by the operating system to sort results by distance or display map information. Location is not required to browse the directory and you may continue without sharing it.',
           'Booking data may be converted into a barbershop customer record by users with the appropriate permissions. The barbershop controls the subsequent use of that record.',
+          'Public barbershop profiles, their pages, and published reviews can be seen by anyone and may appear in search engines. We ask systems that collect content to train artificial intelligence models not to use those pages, but compliance with that request depends on each operator.',
+          'An invitation to review is sent by email after a completed appointment and allows a single review. The review is published with the customer’s name, the rating, and the written comment. The barbershop can reply to it or hide it. To correct or delete a review of yours, contact the barbershop or support@silentra.me.',
         ],
       },
       {
         title: '5. Communications, notifications, and synchronization',
         paragraphs: [
           'We send or enable operational messages relating to accounts, authentication, bookings, changes, cancellations, reminders, billing, security, and support requests. These messages are not, by themselves, marketing.',
-          'Push notifications depend on permission granted in the device and may be disabled in browser or operating-system settings. The endpoint and technical keys are used to route notifications to the subscribed device.',
+          'Push notifications depend on permission granted in the device and may be disabled in browser or operating-system settings. The endpoint and technical keys are used to route notifications to the subscribed device through the delivery service of the browser or operating-system maker, such as Google, Apple, Mozilla, or Microsoft.',
           'iCalendar synchronization uses a private address based on a token. Anyone who obtains that address can view the events included in the feed. Do not publish or forward the address. You can revoke or rotate the token in the feature settings.',
           'Promotional messages sent by a barbershop are that barbershop’s responsibility. It must have a valid lawful basis for each channel, obtain consent where required, respect objections and unsubscribe requests, and clearly identify the commercial nature of the message.',
         ],
@@ -228,6 +235,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '7. Providers and recipients',
         paragraphs: [
           'To host and operate the platform, Vercel may be used for hosting, infrastructure and, when authorized, analytics and performance measurements; Supabase for database, authentication, and storage; and AWS S3 for file storage when that configuration is enabled.',
+          'Cloudflare manages the domain and hosts a test version of the platform, which uses the same database. The platform is being prepared to move from Vercel to Cloudflare; when that happens, Cloudflare will receive the technical request data and operational logs that Vercel processes today.',
           'Resend is used to send transactional and operational email. Mapbox may be used for address search or geocoding and CARTO for displaying directory maps. The actual availability of these features depends on the page and configuration used.',
           'Stripe may process existing subscription payments or expressly enabled payment flows. Manual billing is the platform’s default mode; in that flow, request and billing data is processed to verify payment and manage the subscription.',
           'hCaptcha is used on the sign-in, registration, and account-recovery forms and in some sensitive confirmations to prevent automated abuse, based on the legitimate interest of protecting accounts and the platform. It may process the IP address, technical device data, and interaction with the challenge.',
@@ -241,6 +249,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         title: '8. International transfers',
         paragraphs: [
           'Some technology providers may process data in countries outside the European Economic Area. Processing location depends on the service, region, and settings actually enabled in each provider account.',
+          'In the current configuration, the database, authentication, and files are hosted in Ireland (Supabase), platform functions run in Dublin (Vercel), email is sent from Ireland (Resend), and product analytics are sent to PostHog’s European region. These providers belong to groups based outside the European Economic Area and may have occasional access from other countries, for example for support.',
           'Where an international transfer is subject to the GDPR, a valid transfer mechanism must be used, such as an adequacy decision or appropriate safeguards under Articles 46 et seq. GDPR, together with additional measures where necessary.',
           'You may request further information about the providers used for a particular feature through support@silentra.me.',
         ],
@@ -250,6 +259,7 @@ export const privacyPolicy: Record<'pt' | 'en', PrivacyDocument> = {
         paragraphs: [
           'Account and subscription data is retained while the account is active and for any additional period needed to manage closure, meet legal obligations, resolve complaints, prevent fraud, and demonstrate completed transactions.',
           'Booking and customer data is retained according to the instructions of the barbershop acting as controller and its operational needs. The barbershop must set appropriate periods and delete or anonymize data when it is no longer needed.',
+          'When the owner deletes the barbershop, its bookings, notes, files, and the customer records it created are deleted from the platform. A customer who has their own Silentra account, or records at another barbershop, keeps that data and can request its deletion separately.',
           'Billing records and accounting documents may be retained for periods required by applicable tax and accounting law. A single retention period is not used for every data category.',
           'The «silentra_cookie_consent» preference cookie has a configured lifetime of 180 days. Authentication mechanisms, notifications, synchronization tokens, and technical recordings have their own lifecycles, determined by the session, feature, or provider.',
           'After a deletion or account-closure request, data is deleted or anonymized where possible and where there is no valid legal or operational reason to retain it. Backups may remain during their rotation cycle and are not used as a current-access archive.',

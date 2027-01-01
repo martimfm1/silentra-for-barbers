@@ -7,6 +7,7 @@ import {
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { withApiObservability } from '@/lib/observability/api';
+import { TERMS_VERSION } from '@/lib/legal/terms-and-conditions';
 
 const PASSWORD_MIN_LENGTH = 12;
 
@@ -81,6 +82,9 @@ async function POST__unobserved(request: Request) {
     email_confirm: true,
     user_metadata: {
       invited_via: 'enterprise_team_invite',
+      // Evidence of which Terms were shown and accepted on the invite form.
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: new Date().toISOString(),
       [AUTH_ACCOUNT_CREATION_TOKEN_METADATA_KEY]: teamMemberIntentToken,
     },
   });

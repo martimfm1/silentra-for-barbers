@@ -1704,8 +1704,7 @@ const checks = [
       source.includes('verify_barbershop_deletion_code') &&
       source.includes('stripe.subscriptions.cancel') &&
       source.includes('delete_barbershop_after_verification') &&
-      source.includes("storage.from('avatar').remove") &&
-      source.includes("storage.from('banner').remove"),
+      source.includes('removeBarbershopFiles(admin, shop.barbershopId)'),
   },
   {
     name: 'Barbershop deletion password reauthentication forwards hCaptcha and distinguishes auth failures',

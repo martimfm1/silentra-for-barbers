@@ -762,7 +762,26 @@ export function ManualCheckout({
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {english
                 ? 'By submitting, you confirm the details are accurate and may be used to process your subscription.'
-                : 'Ao enviar, confirmas que os dados fornecidos são corretos e podem ser usados para processar a tua subscrição.'}
+                : 'Ao enviar, confirmas que os dados fornecidos são corretos e podem ser usados para processar a tua subscrição.'}{' '}
+              {english
+                ? 'Payment, renewal and refund rules are in the'
+                : 'As regras de pagamento, renovação e reembolso estão na'}{' '}
+              <Link
+                href="/billing-policy"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {english ? 'Billing Policy' : 'Política de Faturação'}
+              </Link>{' '}
+              {english ? 'and the' : 'e nos'}{' '}
+              <Link
+                href="/terms"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {english ? 'Terms' : 'Termos'}
+              </Link>
+              .
             </p>
           </div>
         </form>
