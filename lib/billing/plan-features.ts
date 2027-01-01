@@ -25,27 +25,26 @@ export type ProFeatureKey =
   | 'advanced_reports'
   | 'advanced_notifications'
   | 'directory_visibility'
-  | 'manual_mbway_prepayment';
+  | 'manual_mbway_prepayment'
+  | 'waitlist';
+
+export type TeamFeatureKey = 'commissions' | 'inventory' | 'pos';
 
 export type EnterpriseFeatureKey =
   | 'multi_location'
   | 'global_dashboard'
   | 'advanced_permissions'
-  | 'commissions'
-  | 'inventory'
-  | 'pos'
   | 'enterprise_reports'
   | 'landing_page'
-  | 'custom_website'
-  | 'waitlist';
+  | 'custom_website';
 
 export type LegacyFeatureKey = 'professionals' | 'analytics';
-export type FeatureKey =
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey | LegacyFeatureKey;
+/** Every feature a plan can include, without the legacy aliases. */
+export type PlanFeatureKey =
+  FreeFeatureKey | ProFeatureKey | TeamFeatureKey | EnterpriseFeatureKey;
+export type FeatureKey = PlanFeatureKey | LegacyFeatureKey;
 
-const FREE_FEATURES: readonly (
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey
-)[] = [
+const FREE_FEATURES: readonly PlanFeatureKey[] = [
   'agenda',
   'appointments',
   'clients',
@@ -60,9 +59,7 @@ const FREE_FEATURES: readonly (
   'team_management',
 ];
 
-const PRO_FEATURES: readonly (
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey
-)[] = [
+const PRO_FEATURES: readonly PlanFeatureKey[] = [
   ...FREE_FEATURES,
   'advanced_crm',
   'advanced_analytics',
@@ -75,37 +72,34 @@ const PRO_FEATURES: readonly (
   'advanced_notifications',
   'directory_visibility',
   'manual_mbway_prepayment',
-];
-
-const ENTERPRISE_FEATURES: readonly (
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey
-)[] = [
-  ...PRO_FEATURES,
-  'multi_location',
-  'global_dashboard',
-  'advanced_permissions',
-  'commissions',
-  'inventory',
-  'pos',
-  'enterprise_reports',
-  'landing_page',
-  'custom_website',
   'waitlist',
 ];
 
-export const PLAN_FEATURES: Record<
-  BillingPlan,
-  readonly (FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey)[]
-> = {
+const TEAM_FEATURES: readonly PlanFeatureKey[] = [
+  ...PRO_FEATURES,
+  'commissions',
+  'inventory',
+  'pos',
+];
+
+const ENTERPRISE_FEATURES: readonly PlanFeatureKey[] = [
+  ...TEAM_FEATURES,
+  'multi_location',
+  'global_dashboard',
+  'advanced_permissions',
+  'enterprise_reports',
+  'landing_page',
+  'custom_website',
+];
+
+export const PLAN_FEATURES: Record<BillingPlan, readonly PlanFeatureKey[]> = {
   [PLANS.FREE]: FREE_FEATURES,
   [PLANS.PRO]: PRO_FEATURES,
+  [PLANS.TEAM]: TEAM_FEATURES,
   [PLANS.ENTERPRISE]: ENTERPRISE_FEATURES,
 };
 
-const LEGACY_FEATURE_ALIASES: Record<
-  LegacyFeatureKey,
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey
-> = {
+const LEGACY_FEATURE_ALIASES: Record<LegacyFeatureKey, PlanFeatureKey> = {
   professionals: 'team_management',
   analytics: 'advanced_analytics',
 };
@@ -120,6 +114,7 @@ export type PlanLimitKey = keyof PlanLimits;
 export const PLAN_LIMITS: Record<BillingPlan, PlanLimits> = {
   [PLANS.FREE]: { barbers: 1, locations: 1 },
   [PLANS.PRO]: { barbers: 5, locations: 1 },
+  [PLANS.TEAM]: { barbers: 10, locations: 1 },
   [PLANS.ENTERPRISE]: { barbers: UNLIMITED, locations: UNLIMITED },
 };
 
@@ -135,21 +130,18 @@ export function getPlanFeatures(plan: BillingPlan) {
 
 export function getMinimumPlanForFeature(
   feature: FeatureKey,
-): 'pro' | 'enterprise' | null {
+): 'pro' | 'team' | 'enterprise' | null {
   const canonicalFeature =
     feature in LEGACY_FEATURE_ALIASES
       ? LEGACY_FEATURE_ALIASES[feature as LegacyFeatureKey]
-      : (feature as FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey);
+      : (feature as PlanFeatureKey);
 
-  if ((FREE_FEATURES as readonly string[]).includes(canonicalFeature)) {
+  if (FREE_FEATURES.includes(canonicalFeature)) {
     return null;
   }
-  // Resolve the cheapest tier first: Enterprise inherits Pro and Free features.
-  if ((PRO_FEATURES as readonly string[]).includes(canonicalFeature)) {
-    return 'pro';
-  }
-  if ((ENTERPRISE_FEATURES as readonly string[]).includes(canonicalFeature)) {
-    return 'enterprise';
+  // Resolve the cheapest tier first: each plan inherits the previous one.
+  for (const plan of [PLANS.PRO, PLANS.TEAM, PLANS.ENTERPRISE] as const) {
+    if (PLAN_FEATURES[plan].includes(canonicalFeature)) return plan;
   }
   return null;
 }
@@ -161,27 +153,26 @@ export function hasPlanFeature(
   const canonicalFeature =
     feature in LEGACY_FEATURE_ALIASES
       ? LEGACY_FEATURE_ALIASES[feature as LegacyFeatureKey]
-      : (feature as FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey);
+      : (feature as PlanFeatureKey);
   return PLAN_FEATURES[plan].includes(canonicalFeature);
 }
 
 export const PLAN_DESCRIPTIONS: Record<BillingPlan, string> = {
   free: 'Para uma barbearia pequena começar a gerir tudo gratuitamente.',
   pro: 'Para equipas em crescimento que querem automatizar e fazer crescer o negócio.',
+  team: 'Para equipas até 10 barbeiros que querem comissões, caixa e stock no mesmo sítio da agenda.',
   enterprise:
-    'Para operações maiores, com lista de espera e recuperação automática de vagas, várias localizações, gestão avançada, landing page e endereço no domínio Silentra incluídos. Site próprio com ativação única de 50 €.',
+    'Para operações com várias localizações, com painel global, permissões avançadas, landing page e endereço no domínio Silentra incluídos. Site próprio com ativação única de 50 €.',
 };
 
 export const PLAN_NAMES: Record<BillingPlan, string> = {
   free: 'Barbers Free',
   pro: 'Barbers Pro',
+  team: 'Barbers Equipa',
   enterprise: 'Barbers Enterprise',
 };
 
-export const FEATURE_LABELS: Record<
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey,
-  string
-> = {
+export const FEATURE_LABELS: Record<PlanFeatureKey, string> = {
   agenda: 'Agenda completa',
   appointments: 'Marcações ilimitadas',
   clients: 'Clientes ilimitados',

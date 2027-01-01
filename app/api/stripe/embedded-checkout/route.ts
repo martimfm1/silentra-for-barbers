@@ -203,9 +203,9 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    if (intent.plan !== PLANS.PRO) {
+    if (intent.plan === PLANS.ENTERPRISE) {
       throw new BillingError(
-        'O Stripe Checkout está disponível apenas para o plano Pro.',
+        'O plano Enterprise não está disponível no Stripe Checkout.',
         'INVALID_PRICE',
       );
     }

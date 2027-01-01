@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizePlan, PLAN_SHORT_NAMES } from '@/lib/billing/plan-tiers';
 import { BarberIcon } from '@/components/BarberIcon';
 import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
@@ -87,7 +88,7 @@ type Shop = {
   name: string;
   slug: string | null;
   created_at: string | null;
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
   assigned: boolean;
   expires_at: string | null;
 };
@@ -95,7 +96,7 @@ type Shop = {
 type PlanOfferOption = {
   id: string;
   name: string;
-  tier: 'free' | 'pro' | 'enterprise';
+  tier: 'free' | 'pro' | 'team' | 'enterprise';
   pricing_mode: 'free' | 'manual' | 'quote';
   monthly_price_eur: number | null;
   is_active: boolean;
@@ -190,7 +191,7 @@ type ShopDetails = {
     active: boolean;
   }>;
   plan: {
-    effective: 'free' | 'pro' | 'enterprise';
+    effective: 'free' | 'pro' | 'team' | 'enterprise';
     source: string;
   };
   members: Array<{
@@ -355,8 +356,7 @@ const dateTime = (value: string | null | undefined) =>
         timeStyle: 'short',
       }).format(new Date(value))
     : '—';
-const planName = (plan: string) =>
-  plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Free';
+const planName = (plan: string) => PLAN_SHORT_NAMES[normalizePlan(plan)];
 
 function Panel({
   children,

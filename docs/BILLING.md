@@ -31,7 +31,7 @@ O preço e período aplicáveis ao pedido devem ficar snapshotados no momento da
 - A faturação mensal cobre um mês após a confirmação do pagamento.
 - A faturação anual é paga antecipadamente e cobre 12 meses após a confirmação do pagamento.
 - No modo manual não existe cobrança nem renovação automática. A renovação exige um novo pedido e confirmação manual do pagamento.
-- Os preços anuais podem ser definidos com `MANUAL_PRICE_PRO_YEARLY_EUR` e `MANUAL_PRICE_ENTERPRISE_YEARLY_EUR`. Quando não estão definidos, o valor anual é calculado como 12 vezes o preço mensal efetivamente resolvido para esse plano, sem desconto anual automático.
+- Os preços anuais podem ser definidos com `MANUAL_PRICE_PRO_YEARLY_EUR`, `MANUAL_PRICE_TEAM_YEARLY_EUR` e `MANUAL_PRICE_ENTERPRISE_YEARLY_EUR`. Quando não estão definidos, o valor anual é calculado como 12 vezes o preço mensal efetivamente resolvido para esse plano, sem desconto anual automático.
 - O intervalo, o valor e o período de validade ficam registados no pedido. A confirmação ativa um mês ou um ano, conforme o intervalo selecionado.
 
 ## Stripe

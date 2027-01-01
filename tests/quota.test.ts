@@ -32,8 +32,10 @@ test('PLAN_LIMITS matches the product spec', () => {
 test('getPlanLimit returns the right value per plan', () => {
   assert.equal(getPlanLimit(PLANS.FREE, 'barbers'), 1);
   assert.equal(getPlanLimit(PLANS.PRO, 'barbers'), 5);
+  assert.equal(getPlanLimit(PLANS.TEAM, 'barbers'), 10);
   assert.equal(getPlanLimit(PLANS.ENTERPRISE, 'barbers'), Infinity);
   assert.equal(getPlanLimit(PLANS.FREE, 'locations'), 1);
+  assert.equal(getPlanLimit(PLANS.TEAM, 'locations'), 1);
   assert.equal(getPlanLimit(PLANS.ENTERPRISE, 'locations'), Infinity);
 });
 
@@ -48,7 +50,9 @@ test('getRequiredPlanForResource resolves the cheapest plan for barbers', () => 
   assert.equal(getRequiredPlanForResource('barbers', 1), PLANS.FREE);
   assert.equal(getRequiredPlanForResource('barbers', 2), PLANS.PRO);
   assert.equal(getRequiredPlanForResource('barbers', 5), PLANS.PRO);
-  assert.equal(getRequiredPlanForResource('barbers', 6), PLANS.ENTERPRISE);
+  assert.equal(getRequiredPlanForResource('barbers', 6), PLANS.TEAM);
+  assert.equal(getRequiredPlanForResource('barbers', 10), PLANS.TEAM);
+  assert.equal(getRequiredPlanForResource('barbers', 11), PLANS.ENTERPRISE);
   assert.equal(getRequiredPlanForResource('barbers', 100), PLANS.ENTERPRISE);
 });
 
@@ -78,10 +82,10 @@ test('getMinimumPlanForFeature resolves the actual required tier', () => {
   assert.equal(getMinimumPlanForFeature('loyalty'), 'pro');
   assert.equal(getMinimumPlanForFeature('advanced_crm'), 'pro');
   assert.equal(getMinimumPlanForFeature('advanced_analytics'), 'pro');
-  assert.equal(getMinimumPlanForFeature('pos'), 'enterprise');
+  assert.equal(getMinimumPlanForFeature('pos'), 'team');
   assert.equal(getMinimumPlanForFeature('multi_location'), 'enterprise');
   assert.equal(getMinimumPlanForFeature('enterprise_reports'), 'enterprise');
-  assert.equal(getMinimumPlanForFeature('waitlist'), 'enterprise');
+  assert.equal(getMinimumPlanForFeature('waitlist'), 'pro');
   assert.equal(getMinimumPlanForFeature('professionals'), null);
   assert.equal(getMinimumPlanForFeature('analytics'), 'pro');
 });
@@ -95,12 +99,26 @@ test('Pro inherits all Free features plus its own', () => {
   assert.equal(pro.includes('advanced_crm'), true);
   assert.equal(pro.includes('team_management'), true);
   assert.equal(pro.includes('commissions'), false);
+  assert.equal(pro.includes('waitlist'), true);
 });
 
-test('Enterprise inherits all Pro features plus its own', () => {
+test('Equipa adds only commissions, stock and point of sale to Pro', () => {
   const pro = PLAN_FEATURES[PLANS.PRO];
-  const ent = PLAN_FEATURES[PLANS.ENTERPRISE];
+  const team = PLAN_FEATURES[PLANS.TEAM];
   for (const feature of pro) {
+    assert.equal(team.includes(feature), true, `Equipa lacks ${feature}`);
+  }
+  assert.deepEqual(team.filter((feature) => !pro.includes(feature)).sort(), [
+    'commissions',
+    'inventory',
+    'pos',
+  ]);
+});
+
+test('Enterprise inherits all Equipa features plus its own', () => {
+  const team = PLAN_FEATURES[PLANS.TEAM];
+  const ent = PLAN_FEATURES[PLANS.ENTERPRISE];
+  for (const feature of team) {
     assert.equal(
       ent.includes(feature),
       true,
@@ -112,7 +130,7 @@ test('Enterprise inherits all Pro features plus its own', () => {
   assert.equal(ent.includes('pos'), true);
   assert.equal(ent.includes('enterprise_reports'), true);
   assert.equal(ent.includes('waitlist'), true);
-  assert.equal(hasPlanFeature(PLANS.PRO, 'waitlist'), false);
+  assert.equal(hasPlanFeature(PLANS.TEAM, 'multi_location'), false);
   assert.equal(hasPlanFeature(PLANS.ENTERPRISE, 'waitlist'), true);
 });
 
@@ -123,8 +141,9 @@ test('Legacy keys still resolve on their original plans', () => {
   assert.equal(hasPlanFeature(PLANS.FREE, 'analytics'), false);
 });
 
-test('commissions moved from Pro to Enterprise', () => {
+test('commissions start on Equipa', () => {
   assert.equal(hasPlanFeature(PLANS.PRO, 'commissions'), false);
+  assert.equal(hasPlanFeature(PLANS.TEAM, 'commissions'), true);
   assert.equal(hasPlanFeature(PLANS.ENTERPRISE, 'commissions'), true);
 });
 

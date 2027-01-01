@@ -110,7 +110,7 @@ const corePages: SeoPage[] = [
     path: '/plans',
     title: 'Planos e preços para barbearias | Silentra',
     description:
-      'Free a 0 € para 1 barbeiro, Pro a 9,90 €/mês até 5 barbeiros e Enterprise sob consulta. Sem comissão por marcação em nenhum plano.',
+      'Free a 0 € para 1 barbeiro, Pro a 9,90 €/mês até 5, Equipa a 19,90 €/mês até 10 e Enterprise sob consulta. Sem comissão por marcação em nenhum plano.',
     updated: '2026-12-31',
     og: {
       headline: 'Um preço por barbearia. Zero comissões.',

@@ -207,7 +207,7 @@ assert.match(
 );
 assert.match(
   plansPageSource,
-  /O Free inclui 1 barbeiro, o Pro inclui até 5 barbeiros e o Enterprise permite barbeiros ilimitados/,
+  /O Free inclui 1 barbeiro, o Pro até 5, o Equipa até 10 e o Enterprise permite barbeiros ilimitados/,
   'A página de planos deve refletir os limites de equipa reais.',
 );
 assert.match(
@@ -233,7 +233,7 @@ assert.doesNotMatch(
 );
 assert.match(
   source,
-  /if \(\(FREE_FEATURES as readonly string\[\]\)\.includes\(canonicalFeature\)\) \{\s*return null;/,
+  /if \(FREE_FEATURES\.includes\(canonicalFeature\)\) \{\s*return null;/,
   'Funcionalidades gratuitas não devem receber badges de upgrade.',
 );
 assert.match(
@@ -268,8 +268,8 @@ assert.match(
 );
 assert.match(
   publicProfileSource,
-  /return plan === 'pro' \|\| plan === 'enterprise'/,
-  'O URL público personalizado deve estar disponível em Pro e Enterprise.',
+  /return isPaidPlan\(plan\)/,
+  'O URL público personalizado deve estar disponível em todos os planos pagos.',
 );
 assert.match(
   barbershopPlanServiceSource,

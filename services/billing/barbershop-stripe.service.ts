@@ -8,6 +8,7 @@ import {
   type CheckoutInterval,
   type CheckoutPlan,
 } from '@/lib/stripe/constants';
+import { normalizePlan } from '@/lib/billing/plan-tiers';
 import { PLAN_ACCESS_STATUSES } from '@/lib/billing/plan-access';
 import {
   BillingError,
@@ -511,10 +512,7 @@ export class BarbershopStripeService {
         'DB_READ_FAILED',
       );
 
-    const normalizedPlan = String(effectivePlan ?? PLANS.FREE).toLowerCase();
-    if (normalizedPlan === PLANS.PRO) return PLANS.PRO;
-    if (normalizedPlan === PLANS.ENTERPRISE) return PLANS.ENTERPRISE;
-    return PLANS.FREE;
+    return normalizePlan(effectivePlan);
   }
 
   /**
@@ -537,10 +535,7 @@ export class BarbershopStripeService {
       );
     }
 
-    const normalizedPlan = String(data ?? PLANS.FREE).toLowerCase();
-    if (normalizedPlan === PLANS.PRO) return PLANS.PRO;
-    if (normalizedPlan === PLANS.ENTERPRISE) return PLANS.ENTERPRISE;
-    return PLANS.FREE;
+    return normalizePlan(data);
   }
 
   static async createElementsCheckout(
@@ -968,7 +963,7 @@ export class BarbershopStripeService {
     const shouldNotifyExpiry =
       subscription.status === 'canceled' &&
       existing?.stripe_subscription_id === subscription.id &&
-      ['pro', 'enterprise'].includes(existing.plan) &&
+      ['pro', 'team', 'enterprise'].includes(existing.plan) &&
       (existing.plan_override ?? null) === null;
 
     if (shouldNotifyExpiry && existing) {

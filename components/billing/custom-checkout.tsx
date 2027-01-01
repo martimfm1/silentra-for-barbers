@@ -70,9 +70,23 @@ const PLAN_COPY = {
       '14 dias de Pro grátis para novos utilizadores elegíveis em subscrições mensais.',
     highlights: [
       'Até 5 profissionais e gestão de equipa',
-      'CRM avançado, segmentos e fidelização',
+      'Ficha de cliente avançada, fidelização e lista de espera',
       'Lembretes, follow-ups e automações de email',
       'Pré-pagamento MB WAY e controlo de visibilidade no diretório',
+    ],
+  },
+  team: {
+    name: 'Barbers Equipa',
+    shortName: 'Equipa',
+    price: '19,90 € / mês',
+    description:
+      'Para equipas até 10 profissionais que querem comissões, caixa e stock no mesmo sítio da agenda.',
+    trial: null,
+    highlights: [
+      'Até 10 profissionais e gestão de equipa',
+      'Comissões da equipa',
+      'Ponto de venda, caixa e gestão de stock',
+      'Tudo do plano Pro, incluindo lista de espera',
     ],
   },
   enterprise: {
@@ -84,8 +98,8 @@ const PLAN_COPY = {
     trial: null,
     highlights: [
       'Profissionais e localizações ilimitados',
-      'Lista de espera e recuperação automática de vagas',
-      'POS, stock, comissões e relatórios empresariais',
+      'Tudo do plano Equipa, incluindo caixa, stock e comissões',
+      'Painel global, permissões e relatórios por localização',
       'Landing page e endereço público Silentra incluídos',
       'Site próprio com ativação única de 50 €',
     ],
@@ -103,9 +117,23 @@ const PLAN_COPY_EN = {
       '14 days of Pro free for eligible new users on monthly subscriptions.',
     highlights: [
       'Up to 5 professionals and team management',
-      'Advanced CRM, segments and loyalty',
+      'Advanced customer records, loyalty and waitlist',
       'Reminders, follow-ups and email automations',
       'Manual MB WAY prepayment and directory visibility controls',
+    ],
+  },
+  team: {
+    name: 'Barbers Team',
+    shortName: 'Team',
+    price: '€19.90 / month',
+    description:
+      'For teams of up to 10 professionals that want commissions, sales and stock next to the schedule.',
+    trial: null,
+    highlights: [
+      'Up to 10 professionals and team management',
+      'Team commissions',
+      'Point of sale, cash register and stock management',
+      'Everything in Pro, including the waitlist',
     ],
   },
   enterprise: {
@@ -117,8 +145,8 @@ const PLAN_COPY_EN = {
     trial: null,
     highlights: [
       'Unlimited professionals and locations',
-      'Waitlist and automatic cancelled-slot recovery',
-      'POS, inventory, commissions and business reports',
+      'Everything in Team, including sales, stock and commissions',
+      'Global dashboard, permissions and reports by location',
       'Landing page and public Silentra address included',
       'Custom website with a one-time €50 setup fee',
     ],
@@ -394,17 +422,12 @@ function CheckoutForm({
             ? english
               ? 'Confirming subscription'
               : 'A confirmar subscrição'
-            : isZeroTotal
-              ? english
-                ? 'Confirm subscription'
-                : 'Confirmar subscrição'
-              : plan === 'pro'
-                ? english
-                  ? 'Confirm and subscribe to Pro'
-                  : 'Confirmar e subscrever Pro'
-                : english
-                  ? 'Confirm and subscribe to Enterprise'
-                  : 'Confirmar e subscrever Enterprise'}
+            : english
+              ? 'Confirm subscription'
+              : 'Confirmar subscrição'}
+          {submitting || isZeroTotal
+            ? null
+            : ` ${(english ? PLAN_COPY_EN : PLAN_COPY)[plan].shortName}`}
         </Button>
         <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           {english

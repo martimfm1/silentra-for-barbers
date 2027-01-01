@@ -51,7 +51,7 @@ async function POST__unobserved(request: Request) {
       !['active', 'trialing'].includes(subscription.status) ||
       !subscription.current_period_end ||
       new Date(subscription.current_period_end).getTime() <= Date.now() ||
-      !['pro', 'enterprise'].includes(subscription.plan)
+      !['pro', 'team', 'enterprise'].includes(subscription.plan)
     ) {
       throw new BillingError(
         'A renovação antecipada só está disponível para subscrições manuais ativas.',
@@ -83,7 +83,7 @@ async function POST__unobserved(request: Request) {
     const renewal = await ManualPaymentService.createRequest({
       userId: user.id,
       barbershopId: profile.barbershop_id,
-      plan: subscription.plan as 'pro' | 'enterprise',
+      plan: subscription.plan as 'pro' | 'team' | 'enterprise',
       billingInterval: previous.billing_interval,
       requestType: 'RENEWAL',
       details: {

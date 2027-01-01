@@ -22,19 +22,27 @@ const COPY = {
     name: 'Barbers Pro',
     features: [
       'Até 5 profissionais e gestão de equipa',
-      'CRM avançado, segmentos e fidelização',
+      'Ficha de cliente avançada, fidelização e lista de espera',
       'Lembretes, follow-ups e automações de email',
       'Analytics, relatórios avançados e pré-pagamento MB WAY',
       'Controlo de visibilidade no diretório',
+    ],
+  },
+  team: {
+    name: 'Barbers Equipa',
+    features: [
+      'Até 10 profissionais e gestão de equipa',
+      'Comissões da equipa',
+      'Ponto de venda, caixa e gestão de stock',
+      'Tudo do plano Pro, incluindo lista de espera',
     ],
   },
   enterprise: {
     name: 'Barbers Enterprise',
     features: [
       'Profissionais e localizações ilimitados',
-      'Lista de espera e recuperação automática de vagas',
-      'POS, stock, comissões e relatórios empresariais',
-      'Dashboard global e permissões avançadas',
+      'Tudo do plano Equipa, incluindo caixa, stock e comissões',
+      'Painel global, permissões e relatórios por localização',
       'Landing page e endereço público Silentra incluídos',
       'Site próprio com ativação única de 50 €',
     ],
@@ -46,19 +54,27 @@ const COPY_EN = {
     name: 'Barbers Pro',
     features: [
       'Up to 5 professionals and team management',
-      'Advanced CRM, segments and loyalty',
+      'Advanced customer records, loyalty and waitlist',
       'Reminders, follow-ups and email automations',
       'Analytics, advanced reports and manual MB WAY prepayment',
       'Directory visibility controls',
+    ],
+  },
+  team: {
+    name: 'Barbers Team',
+    features: [
+      'Up to 10 professionals and team management',
+      'Team commissions',
+      'Point of sale, cash register and stock management',
+      'Everything in Pro, including the waitlist',
     ],
   },
   enterprise: {
     name: 'Barbers Enterprise',
     features: [
       'Unlimited professionals and locations',
-      'Waitlist and automatic cancelled-slot recovery',
-      'POS, inventory, commissions and business reports',
-      'Global dashboard and advanced permissions',
+      'Everything in Team, including sales, stock and commissions',
+      'Global dashboard, permissions and reports by location',
       'Landing page and public Silentra address included',
       'Custom website with a one-time €50 setup fee',
     ],

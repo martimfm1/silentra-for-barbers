@@ -86,7 +86,7 @@ export interface BookingSuccessData {
 }
 
 export interface MarketplaceBookingResponse {
-  plan?: 'free' | 'pro' | 'enterprise';
+  plan?: 'free' | 'pro' | 'team' | 'enterprise';
   locations?: MarketplaceBookingLocation[];
   selectedLocationId?: string | null;
   requiresLocationSelection?: boolean;

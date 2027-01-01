@@ -1,3 +1,4 @@
+import { PLAN_NAMES } from '@/lib/billing/plan-features';
 import type { BillingPlan } from '@/lib/stripe/constants';
 
 export type BillingEmailContext = {
@@ -130,7 +131,7 @@ function safeUrl(value: string | null | undefined): string | null {
 }
 
 function planLabel(plan: Exclude<BillingPlan, 'free'>) {
-  return plan === 'enterprise' ? 'Barbers Enterprise' : 'Barbers Pro';
+  return PLAN_NAMES[plan];
 }
 
 function intervalLabel(interval: 'month' | 'year') {

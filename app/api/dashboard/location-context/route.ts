@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import type { NavigationPermission } from '@/app/dashboard/_components/dashboard-plan-navigation';
 import {
+  ModuleAuthorizationError,
   moduleErrorResponse,
   requireModuleContext,
 } from '@/services/modules/authorization';
@@ -114,7 +115,17 @@ async function getDeniedAreas(
  */
 async function GET__unobserved(request: Request) {
   try {
-    await requireModuleContext('multi_location', undefined, request);
+    await requireModuleContext('multi_location', undefined, request).catch(
+      (error) => {
+        // Equipa has one barbershop, but its team still has permissions.
+        if (
+          error instanceof ModuleAuthorizationError &&
+          error.code === 'FEATURE_NOT_INCLUDED'
+        )
+          return requireModuleContext('pos', undefined, request);
+        throw error;
+      },
+    );
     const access = await requireTenantAuthorization(request, TEAM_ROLES);
     if (!access.ok) {
       return NextResponse.json(

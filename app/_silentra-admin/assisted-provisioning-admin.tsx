@@ -10,7 +10,7 @@ import {
 } from '@/lib/scheduling/weekly-schedule';
 import { ExternalLink, Mail, Plus, UserRoundPlus } from 'lucide-react';
 
-type Tier = 'free' | 'pro' | 'enterprise';
+type Tier = 'free' | 'pro' | 'team' | 'enterprise';
 type Plan = {
   id: string;
   name: string;
@@ -43,6 +43,7 @@ const surface = 'silentra-panel';
 const tierName: Record<Tier, string> = {
   free: 'Free',
   pro: 'Pro',
+  team: 'Equipa',
   enterprise: 'Enterprise',
 };
 const weekdayLabels: Record<WeekdayKey, string> = {

@@ -44,7 +44,9 @@ const renewalMigration = read(
 const subscribe = read('app/api/billing/subscribe/route.ts');
 const embedded = read('app/api/stripe/embedded-checkout/route.ts');
 const modeService = read('services/billing/payment-mode.service.ts');
-const stripeBillingService = read('services/billing/barbershop-stripe.service.ts');
+const stripeBillingService = read(
+  'services/billing/barbershop-stripe.service.ts',
+);
 const manualService = read('services/billing/manual-payment.service.ts');
 const pricingCard = read('components/billing/PricingCard.tsx');
 const cron = read('app/api/cron/manual-subscriptions/route.ts');
@@ -103,10 +105,11 @@ const checks = [
     manualService.includes('getManualPrice(input.plan, interval)'),
   ],
   [
-    'Manual Pro annual price includes the two-month discount while Enterprise keeps its configured annual pricing',
+    'Manual Pro and Equipa annual prices include the two-month discount while Enterprise keeps its configured annual pricing',
     manualPricing.includes("interval === 'year'") &&
-      manualPricing.includes("plan === 'pro'") &&
-      manualPricing.includes('? 99') &&
+      manualPricing.includes('  pro: 99,') &&
+      manualPricing.includes('  team: 199,') &&
+      manualPricing.includes("year: 'MANUAL_PRICE_TEAM_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_PRO_YEARLY_EUR'") &&
       manualPricing.includes("year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR'"),
   ],
@@ -144,7 +147,9 @@ const checks = [
   ],
   [
     'Manual annual pricing is visible and disclosed as paid upfront without automatic renewal',
-    pricingSection.includes('O valor anual é pago antecipadamente e garante 12 meses de acesso.') &&
+    pricingSection.includes(
+      'O valor anual é pago antecipadamente e garante 12 meses de acesso.',
+    ) &&
       manualCheckoutUi.includes('cobre 12 meses') &&
       manualCheckoutUi.includes('Não existe renovação nem cobrança automática'),
   ],
@@ -174,13 +179,18 @@ const checks = [
     subscribe.includes('plan === PLANS.ENTERPRISE') &&
       subscribe.includes("existingPaymentMethod === 'STRIPE'") &&
       subscribe.includes('coordenar o fim da subscrição Stripe') &&
-      manualCheckoutPage.includes("mode !== 'MANUAL' && intent.plan !== 'enterprise'") &&
-      manualCheckoutRoute.includes("mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE"),
+      manualCheckoutPage.includes(
+        "mode !== 'MANUAL' && intent.plan !== 'enterprise'",
+      ) &&
+      manualCheckoutRoute.includes(
+        "mode !== 'MANUAL' && plan !== PLANS.ENTERPRISE",
+      ),
   ],
   [
-    'Stripe self-service checkout only accepts the Pro plan',
-    stripeCheckoutIntent.includes('if (value === PLANS.PRO) return value') &&
-      embedded.includes('if (intent.plan !== PLANS.PRO)'),
+    'Stripe self-service checkout accepts Pro and Equipa, never Enterprise',
+    stripeCheckoutIntent.includes(
+      'if (value === PLANS.PRO || value === PLANS.TEAM) return value',
+    ) && embedded.includes('if (intent.plan === PLANS.ENTERPRISE)'),
   ],
   [
     'Stripe checkout is server blocked in manual mode',
@@ -189,15 +199,21 @@ const checks = [
   [
     'Customer Portal requires an existing Stripe subscription and never creates a customer for manual billing',
     (() => {
-      const start = stripeBillingService.indexOf('static async createCustomerPortal(');
-      const end = stripeBillingService.indexOf('static async cancelAtPeriodEnd(', start);
-      const method = start >= 0 && end > start
-        ? stripeBillingService.slice(start, end)
-        : '';
-      return method.includes("subscription.payment_method !== 'STRIPE'") &&
+      const start = stripeBillingService.indexOf(
+        'static async createCustomerPortal(',
+      );
+      const end = stripeBillingService.indexOf(
+        'static async cancelAtPeriodEnd(',
+        start,
+      );
+      const method =
+        start >= 0 && end > start ? stripeBillingService.slice(start, end) : '';
+      return (
+        method.includes("subscription.payment_method !== 'STRIPE'") &&
         method.includes('subscription.stripe_subscription_id') &&
         method.includes('subscription.stripe_customer_id') &&
-        !method.includes('getOrCreateCustomer');
+        !method.includes('getOrCreateCustomer')
+      );
     })(),
   ],
   [

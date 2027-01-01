@@ -28,6 +28,8 @@ const DEFAULT_PERMISSIONS: Record<string, boolean> = {
   qr: false,
   settings: false,
   billing: false,
+  pos: false,
+  inventory: false,
   commissions: false,
   commission_rules: false,
   commission_periods: false,

@@ -1,5 +1,6 @@
 'use client';
 
+import { planIncludes } from '@/lib/billing/plan-tiers';
 import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import {
@@ -40,7 +41,7 @@ import { useAnimeHeight } from '@/hooks/use-anime-height';
 import { PeriodReportsHistory } from '@/components/dashboard/periodic-business-reports';
 
 type Analytics = {
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
   period: {
     from: string;
     to: string;
@@ -1903,7 +1904,7 @@ export default function AnalyticsPage() {
                     from={from}
                     to={to}
                   />
-                  {plan === 'enterprise' ? (
+                  {planIncludes(plan, 'team') ? (
                     <ExportCard
                       title={t('analyticsPage.financialReport')}
                       description={t(
@@ -1920,7 +1921,7 @@ export default function AnalyticsPage() {
                           <p className="text-sm font-semibold">
                             {t('analyticsPage.financialReport')}
                           </p>
-                          <FeaturePlanBadge minimumPlan="enterprise" />
+                          <FeaturePlanBadge minimumPlan="team" />
                         </div>
                         <p className="mt-1 text-xs leading-5 text-muted-foreground">
                           {t('analyticsPage.availableEnterprise')}

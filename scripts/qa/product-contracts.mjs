@@ -1225,7 +1225,7 @@ const checks = [
       source.includes(
         "profile.barbershop_id !== 'f9cf1bca-22ec-4782-87ca-c338d51fc30d'",
       ) &&
-      source.includes("!['pro', 'enterprise'].includes(profile.plan)") &&
+      source.includes("!['pro', 'team', 'enterprise'].includes(profile.plan)") &&
       source.includes("if (profile.plan === 'enterprise')") &&
       source.includes("permanentRedirect('/site/'") &&
       source.includes(".eq('barbershop_id', profile.barbershop_id)"),
@@ -1283,7 +1283,7 @@ const checks = [
       source.includes(
         'profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID',
       ) &&
-      source.includes("permanentRedirect('/agendadovictor')") &&
+      source.includes('permanentRedirect(`/agendadovictor${') &&
       source.includes("? '/agendadovictor'"),
   },
   {

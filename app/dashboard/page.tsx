@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { toast } from 'sonner';
@@ -756,7 +757,7 @@ export default function DashboardPage() {
     }
 
     const suggestions: GrowthRecommendation[] = [];
-    const isPaidPlan = plan === 'pro' || plan === 'enterprise';
+    const hasPaidPlan = isPaidPlan(plan);
 
     if (
       publicProfileReachableForGrowth &&
@@ -774,7 +775,7 @@ export default function DashboardPage() {
     }
 
     if (
-      isPaidPlan &&
+      hasPaidPlan &&
       upcomingAppointments.length > 0 &&
       setupBarbershopConfig?.auto_reminders !== true
     ) {
@@ -824,7 +825,7 @@ export default function DashboardPage() {
     }
 
     if (
-      isPaidPlan &&
+      hasPaidPlan &&
       completedAppointmentCount >= 10 &&
       setupBarbershopConfig?.auto_confirm_bookings !== true
     ) {
@@ -842,7 +843,7 @@ export default function DashboardPage() {
     }
 
     if (
-      isPaidPlan &&
+      hasPaidPlan &&
       publicPageReadyForGrowth &&
       setupBarbershopConfig?.is_public_in_directory === false &&
       nonCancelledBookings.length >= 5

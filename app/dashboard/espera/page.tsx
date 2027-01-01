@@ -261,14 +261,14 @@ export default function WaitlistPage() {
             </div>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-zinc-400">
               {en
-                ? 'Recover cancelled appointments automatically, notify customers about matching openings and manage every waitlist request in one place. This feature is exclusive to Barbers Enterprise.'
-                : 'Recupera automaticamente vagas de marcações canceladas, notifica clientes quando surge um horário compatível e gere todos os pedidos num só lugar. Esta funcionalidade é exclusiva do Barbers Enterprise.'}
+                ? 'Recover cancelled appointments automatically, notify customers about matching openings and manage every waitlist request in one place. Available from the Pro plan.'
+                : 'Recupera automaticamente vagas de marcações canceladas, notifica clientes quando surge um horário compatível e gere todos os pedidos num só lugar. Disponível a partir do plano Pro.'}
             </p>
             <Link
               href="/dashboard/billing"
               className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-5 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
-              {en ? 'Explore Enterprise' : 'Conhecer o Enterprise'}
+              {en ? 'View plans' : 'Ver planos'}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </section>

@@ -1,9 +1,9 @@
-import type { BillingPlan } from '@/types/stripe';
+import type { PaidPlan } from '@/lib/billing/plan-tiers';
 
 export type ManualBillingInterval = 'month' | 'year';
 
 type ManualPrice = {
-  plan: Exclude<BillingPlan, 'free'>;
+  plan: PaidPlan;
   interval: ManualBillingInterval;
   unitAmount: number;
   currency: 'EUR';
@@ -14,19 +14,30 @@ const ENV_PRICE_KEYS = {
     month: 'MANUAL_PRICE_PRO_MONTHLY_EUR',
     year: 'MANUAL_PRICE_PRO_YEARLY_EUR',
   },
+  team: {
+    month: 'MANUAL_PRICE_TEAM_MONTHLY_EUR',
+    year: 'MANUAL_PRICE_TEAM_YEARLY_EUR',
+  },
   enterprise: {
     month: 'MANUAL_PRICE_ENTERPRISE_MONTHLY_EUR',
     year: 'MANUAL_PRICE_ENTERPRISE_YEARLY_EUR',
   },
 } as const;
 
-const DEFAULT_MANUAL_MONTHLY_PRICES: Record<'pro' | 'enterprise', number> = {
+const DEFAULT_MANUAL_MONTHLY_PRICES: Record<PaidPlan, number> = {
   pro: 9.9,
+  team: 19.9,
   enterprise: 29.9,
 };
 
+/** Yearly prices with two months off. Other plans pay twelve months. */
+const DEFAULT_MANUAL_YEARLY_PRICES: Partial<Record<PaidPlan, number>> = {
+  pro: 99,
+  team: 199,
+};
+
 function defaultManualPrice(
-  plan: 'pro' | 'enterprise',
+  plan: PaidPlan,
   interval: ManualBillingInterval,
 ): number {
   const monthly =
@@ -35,14 +46,12 @@ function defaultManualPrice(
 
   // Annual manual billing is paid upfront and covers 12 months.
   return interval === 'year'
-    ? plan === 'pro'
-      ? 99
-      : Number((monthly * 12).toFixed(2))
+    ? (DEFAULT_MANUAL_YEARLY_PRICES[plan] ?? Number((monthly * 12).toFixed(2)))
     : monthly;
 }
 
 function resolveEnvironmentPrice(
-  plan: 'pro' | 'enterprise',
+  plan: PaidPlan,
   interval: ManualBillingInterval,
 ): number | null {
   const key =
@@ -56,7 +65,7 @@ function resolveEnvironmentPrice(
 }
 
 export function getManualPrice(
-  plan: 'pro' | 'enterprise',
+  plan: PaidPlan,
   interval: ManualBillingInterval = 'month',
 ): ManualPrice | null {
   const configured = resolveEnvironmentPrice(plan, interval);
@@ -72,7 +81,7 @@ export function getManualPrice(
 
 export function getManualPrices(): ManualPrice[] {
   const result: ManualPrice[] = [];
-  for (const plan of ['pro', 'enterprise'] as const) {
+  for (const plan of ['pro', 'team', 'enterprise'] as const) {
     for (const interval of ['month', 'year'] as const) {
       const price = getManualPrice(plan, interval);
       if (price) result.push(price);
@@ -82,7 +91,7 @@ export function getManualPrices(): ManualPrice[] {
 }
 
 export function formatManualPrice(
-  plan: 'pro' | 'enterprise',
+  plan: PaidPlan,
   interval: ManualBillingInterval = 'month',
 ): string {
   const price = getManualPrice(plan, interval);

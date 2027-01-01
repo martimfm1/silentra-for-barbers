@@ -101,7 +101,9 @@ export function DashboardLocationProvider({
   const { barbershopId } = useBarbershop();
   const { hasFeature, loading: planLoading } = useFeatureAccess();
   const enabled =
-    !planLoading && Boolean(barbershopId) && hasFeature('multi_location');
+    !planLoading &&
+    Boolean(barbershopId) &&
+    (hasFeature('multi_location') || hasFeature('pos'));
   const { data = EMPTY, isPending } = useQuery({
     queryKey: ['dashboard-location-context', barbershopId],
     queryFn: fetchLocations,

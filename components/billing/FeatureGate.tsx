@@ -1,5 +1,6 @@
 'use client';
 
+import { PLAN_SHORT_NAMES } from '@/lib/billing/plan-tiers';
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -14,7 +15,7 @@ export function useFeatureGate() {
   const requestUpgrade = (feature: FeatureKey) => {
     if (hasFeature(feature)) return true;
     const requiredPlan = getMinimumPlanForFeature(feature) ?? 'pro';
-    const planLabel = requiredPlan === 'enterprise' ? 'Enterprise' : 'Pro';
+    const planLabel = PLAN_SHORT_NAMES[requiredPlan];
     toast(`Esta funcionalidade requer o plano ${planLabel}.`, {
       description: 'Faz upgrade para desbloquear esta funcionalidade.',
       action: { label: 'Ver planos', onClick: () => router.push('/plans') },

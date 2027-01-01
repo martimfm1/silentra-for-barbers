@@ -93,12 +93,12 @@ async function GET__unobserved(request: Request) {
     );
     const subscriptionOverride =
       subscription?.plan_override &&
-      ['free', 'pro', 'enterprise'].includes(subscription.plan_override)
+      ['free', 'pro', 'team', 'enterprise'].includes(subscription.plan_override)
         ? subscription.plan_override
         : null;
     const subscriptionPlan =
       subscription?.plan &&
-      ['pro', 'enterprise'].includes(subscription.plan) &&
+      ['pro', 'team', 'enterprise'].includes(subscription.plan) &&
       ['active', 'trialing'].includes(subscription.status)
         ? subscription.plan
         : null;

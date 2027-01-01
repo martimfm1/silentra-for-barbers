@@ -1215,7 +1215,7 @@ export class ManualPaymentService {
         const activationEmail = customerSubscriptionActivatedEmail({
               customerName: user.data.name_complete,
               customerEmail: user.data.email,
-              plan: confirmation.plan as 'pro' | 'enterprise',
+              plan: confirmation.plan as 'pro' | 'team' | 'enterprise',
               billingInterval: confirmation.billing_interval as
                 'month' | 'year',
               price: Number(confirmation.price),

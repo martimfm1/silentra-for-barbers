@@ -18,7 +18,7 @@ import {
 
 export const runtime = 'nodejs';
 
-const TIERS = new Set(['free', 'pro', 'enterprise']);
+const TIERS = new Set(['free', 'pro', 'team', 'enterprise']);
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });

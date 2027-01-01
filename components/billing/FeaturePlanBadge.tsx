@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  getPlanShortName,
+  planIncludes,
+  type PaidPlan,
+} from '@/lib/billing/plan-tiers';
 import { Crown } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
@@ -13,7 +18,7 @@ type FeaturePlanBadgeProps = {
   className?: string;
 } & (
   | { feature: FeatureKey; minimumPlan?: never }
-  | { feature?: never; minimumPlan: 'pro' | 'enterprise' }
+  | { feature?: never; minimumPlan: PaidPlan }
 );
 
 export function FeaturePlanBadge({
@@ -30,13 +35,10 @@ export function FeaturePlanBadge({
   if (!minimumPlan || loading) return null;
 
   // Show the badge only when the current subscription does not include the feature.
-  // Free users see Pro and Enterprise; Pro users see Enterprise only.
-  const alreadyHasRequiredPlan =
-    minimumPlan === 'pro' ? plan !== 'free' : plan === 'enterprise';
-  if (alreadyHasRequiredPlan) return null;
+  if (planIncludes(plan, minimumPlan)) return null;
 
   const isEnterprise = minimumPlan === 'enterprise';
-  const planLabel = isEnterprise ? 'Enterprise' : 'Pro';
+  const planLabel = getPlanShortName(minimumPlan, locale);
   const accessibleLabel =
     locale === 'en'
       ? `${planLabel} plan required`

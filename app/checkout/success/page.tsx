@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { trackMarketingEvent } from '@/lib/analytics/marketing';
@@ -14,7 +15,7 @@ import {
 
 type Payload = {
   success?: boolean;
-  plan?: 'free' | 'pro' | 'enterprise';
+  plan?: 'free' | 'pro' | 'team' | 'enterprise';
   status?: string;
   trialEnd?: string | null;
   currentPeriodEnd?: string | null;
@@ -33,6 +34,7 @@ type Payload = {
 const PLAN_NAMES = {
   free: 'Barbers Free',
   pro: 'Barbers Pro',
+  team: 'Barbers Equipa',
   enterprise: 'Barbers Enterprise',
 } as const;
 
@@ -132,7 +134,7 @@ export default function CheckoutSuccessPage() {
               null;
             const active = Boolean(
               stripeSubscriptionId &&
-              (plan === 'pro' || plan === 'enterprise') &&
+              isPaidPlan(plan) &&
               subscription &&
               ['active', 'trialing'].includes(subscription.status),
             );

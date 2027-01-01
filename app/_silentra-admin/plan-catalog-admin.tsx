@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Archive, Plus, Save, X } from 'lucide-react';
 
-type Tier = 'free' | 'pro' | 'enterprise';
+type Tier = 'free' | 'pro' | 'team' | 'enterprise';
 type PricingMode = 'free' | 'manual' | 'quote';
 type Plan = {
   id: string;
@@ -50,10 +50,11 @@ type CatalogPayload = {
   profileFeatures: Array<{ tier: Tier; feature_key: string; enabled: boolean }>;
 };
 
-const tiers: Tier[] = ['free', 'pro', 'enterprise'];
+const tiers: Tier[] = ['free', 'pro', 'team', 'enterprise'];
 const tierLabel: Record<Tier, string> = {
   free: 'Free',
   pro: 'Pro',
+  team: 'Equipa',
   enterprise: 'Enterprise',
 };
 const surface = 'silentra-panel';
@@ -65,6 +66,7 @@ function emptyMatrix(): Matrix {
   return {
     free: { features: {}, limits: { barbers: 1, locations: 1 } },
     pro: { features: {}, limits: { barbers: 5, locations: 1 } },
+    team: { features: {}, limits: { barbers: 10, locations: 1 } },
     enterprise: { features: {}, limits: { barbers: null, locations: null } },
   };
 }

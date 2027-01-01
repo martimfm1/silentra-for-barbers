@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 export interface UseCheckoutParams {
-  plan: 'pro' | 'enterprise';
+  plan: 'pro' | 'team' | 'enterprise';
   interval?: 'month' | 'year';
 }
 

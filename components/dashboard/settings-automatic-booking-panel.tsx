@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -16,7 +17,7 @@ export function SettingsAutomaticBookingPanel({
 }) {
   const { t } = useLanguage();
   const { plan, loading: planLoading } = useFeatureAccess();
-  const eligible = plan === 'pro' || plan === 'enterprise';
+  const eligible = isPaidPlan(plan);
   const [autoReminders, setAutoReminders] = useState(false);
   const [autoConfirm, setAutoConfirm] = useState(false);
   const [autoComplete, setAutoComplete] = useState(false);

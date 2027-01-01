@@ -1,3 +1,5 @@
+import { PLAN_NAMES } from '@/lib/billing/plan-features';
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { Buffer } from 'node:buffer';
 
 export type ManualPaymentDocument = {
@@ -129,14 +131,10 @@ function formatTime(value: string): string {
 }
 
 function planLabel(value: string): string {
-  switch (value.toLowerCase()) {
-    case 'enterprise':
-      return 'Barbers Enterprise';
-    case 'pro':
-      return 'Barbers Pro';
-    default:
-      return value.trim() || 'Subscrição Silentra';
-  }
+  const plan = value.toLowerCase();
+  return isPaidPlan(plan)
+    ? PLAN_NAMES[plan]
+    : value.trim() || 'Subscrição Silentra';
 }
 
 function intervalLabel(value: 'month' | 'year'): string {

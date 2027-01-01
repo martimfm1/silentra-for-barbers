@@ -129,7 +129,7 @@ export const guides: readonly Guide[] = [
               'Confirmação da marcação por email e prazo de cancelamento definido por ti.',
               'Lembretes automáticos por email, a partir do plano Pro.',
               'Pré-pagamento por MB WAY, a partir do Pro, para todos os clientes ou só para os novos. O dinheiro vai diretamente para ti e és tu quem confirma que o recebeu.',
-              'Lista de espera com recuperação automática de vagas, no Enterprise.',
+              'Lista de espera com recuperação automática de vagas, a partir do Pro.',
             ],
           },
           {
@@ -250,7 +250,7 @@ export const guides: readonly Guide[] = [
           },
           {
             kind: 'text',
-            text: 'Na Silentra, o Free custa 0 € para 1 barbeiro, sem lembretes automáticos. O Pro custa 9,90 € por mês para até 5 barbeiros. A partir de 6, o Enterprise é sob consulta. Não há comissão por marcação em nenhum plano.',
+            text: 'Na Silentra, o Free custa 0 € para 1 barbeiro, sem lembretes automáticos. O Pro custa 9,90 € por mês para até 5 barbeiros e o Equipa 19,90 € para até 10. A partir de 11, o Enterprise é sob consulta. Não há comissão por marcação em nenhum plano.',
           },
         ],
       },

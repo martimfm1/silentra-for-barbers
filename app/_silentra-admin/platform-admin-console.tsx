@@ -1,5 +1,6 @@
 'use client';
 
+import { PLAN_SHORT_NAMES } from '@/lib/billing/plan-tiers';
 import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -37,7 +38,7 @@ import {
   Wrench,
 } from 'lucide-react';
 
-type Plan = 'free' | 'pro' | 'enterprise';
+type Plan = 'free' | 'pro' | 'team' | 'enterprise';
 type Overview = {
   generatedAt: string;
   stats: {
@@ -217,7 +218,7 @@ type ManualRequest = {
   barbershop_id: string;
   subscription_id: string | null;
   request_type: 'NEW' | 'RENEWAL' | 'CHANGE';
-  plan: 'pro' | 'enterprise';
+  plan: 'pro' | 'team' | 'enterprise';
   billing_interval: 'month' | 'year';
   status:
     | 'PENDING'
@@ -274,7 +275,7 @@ type RenewableSubscription = {
   userId: string;
   customerName: string;
   customerEmail: string;
-  plan: 'pro' | 'enterprise';
+  plan: 'pro' | 'team' | 'enterprise';
   status: string;
   currentPeriodEnd: string;
   billingInterval: 'month' | 'year';
@@ -1348,7 +1349,7 @@ export default function PlatformAdminConsole({
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-1 text-sm font-semibold  ${shop.plan === 'enterprise' ? 'bg-[#202020] text-[var(--text-primary)]' : shop.plan === 'pro' ? 'bg-[#202020] text-[var(--text-primary)]' : 'bg-[#202020] text-[var(--text-secondary)]'}`}
+                            className={`shrink-0 rounded-full px-2 py-1 text-sm font-semibold  ${shop.plan === 'enterprise' ? 'bg-[#202020] text-[var(--text-primary)]' : shop.plan !== 'free' ? 'bg-[#202020] text-[var(--text-primary)]' : 'bg-[#202020] text-[var(--text-secondary)]'}`}
                           >
                             {shop.plan}
                           </span>
@@ -1476,24 +1477,26 @@ export default function PlatformAdminConsole({
                     Concede acesso efetivo à barbearia sem alterar a subscrição
                     Stripe. Pode ter expiração automática.
                   </p>
-                  <div className="mt-5 grid gap-2 sm:grid-cols-3">
-                    {(['free', 'pro', 'enterprise'] as Plan[]).map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setPlan(item)}
-                        className={`rounded-xl border px-4 py-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
-                      >
-                        <div className="text-sm font-semibold">{item}</div>
-                        <div className="mt-1 text-sm text-[var(--text-secondary)]">
-                          {item === 'free'
-                            ? 'Acesso base'
-                            : item === 'pro'
-                              ? 'Funcionalidades Pro'
-                              : 'Acesso Enterprise'}
-                        </div>
-                      </button>
-                    ))}
+                  <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    {(['free', 'pro', 'team', 'enterprise'] as Plan[]).map(
+                      (item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setPlan(item)}
+                          className={`rounded-xl border px-4 py-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
+                        >
+                          <div className="text-sm font-semibold">{item}</div>
+                          <div className="mt-1 text-sm text-[var(--text-secondary)]">
+                            {item === 'free'
+                              ? 'Acesso base'
+                              : item === 'enterprise'
+                                ? 'Acesso Enterprise'
+                                : `Funcionalidades ${PLAN_SHORT_NAMES[item]}`}
+                          </div>
+                        </button>
+                      ),
+                    )}
                   </div>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="space-y-2">
@@ -1782,11 +1785,7 @@ export default function PlatformAdminConsole({
                               </div>
                             </div>
                             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-secondary)]">
-                              <span>
-                                {request.plan === 'enterprise'
-                                  ? 'Enterprise'
-                                  : 'Pro'}
-                              </span>
+                              <span>{PLAN_SHORT_NAMES[request.plan]}</span>
                               <span>·</span>
                               <span>
                                 {request.billing_interval === 'year'
@@ -2286,10 +2285,7 @@ export default function PlatformAdminConsole({
                             <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                               {request.barbershop?.name ||
                                 request.barbershop_id}{' '}
-                              ·{' '}
-                              {request.plan === 'enterprise'
-                                ? 'Enterprise'
-                                : 'Pro'}
+                              · {PLAN_SHORT_NAMES[request.plan]}
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">

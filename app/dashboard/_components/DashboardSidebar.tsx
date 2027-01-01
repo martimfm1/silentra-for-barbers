@@ -47,6 +47,7 @@ const GROUPS_STORAGE_KEY = 'silentra:dashboard-nav-groups';
 const PLAN_LABELS = {
   free: { pt: 'Plano Free', en: 'Free plan' },
   pro: { pt: 'Plano Pro', en: 'Pro plan' },
+  team: { pt: 'Plano Equipa', en: 'Team plan' },
   enterprise: { pt: 'Plano Enterprise', en: 'Enterprise plan' },
 } as const;
 

@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -185,7 +186,7 @@ async function GET__unobserved(request: Request) {
       if (
         (subscription?.status === 'active' ||
           subscription?.status === 'trialing') &&
-        (subscription?.plan === 'pro' || subscription?.plan === 'enterprise')
+        isPaidPlan(subscription?.plan)
       ) {
         return subscription.plan;
       }
@@ -391,21 +392,14 @@ async function POST__unobserved(request: Request) {
     }
 
     let plan: SupportPlan = 'free';
-    if (
-      planAssignment.data?.plan === 'pro' ||
-      planAssignment.data?.plan === 'enterprise'
-    ) {
+    if (isPaidPlan(planAssignment.data?.plan)) {
       plan = planAssignment.data.plan;
-    } else if (
-      subscription.data?.plan_override === 'pro' ||
-      subscription.data?.plan_override === 'enterprise'
-    ) {
+    } else if (isPaidPlan(subscription.data?.plan_override)) {
       plan = subscription.data.plan_override;
     } else if (
       (subscription.data?.status === 'active' ||
         subscription.data?.status === 'trialing') &&
-      (subscription.data?.plan === 'pro' ||
-        subscription.data?.plan === 'enterprise')
+      isPaidPlan(subscription.data?.plan)
     ) {
       plan = subscription.data.plan;
     }

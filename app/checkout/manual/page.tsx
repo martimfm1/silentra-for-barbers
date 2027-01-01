@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
@@ -56,7 +57,7 @@ export default async function ManualCheckoutPage({
   if (mode !== 'MANUAL' && intent.plan !== 'enterprise')
     redirect(`/checkout?intent=${encodeURIComponent(token)}`);
 
-  if (intent.plan !== 'pro' && intent.plan !== 'enterprise') {
+  if (!isPaidPlan(intent.plan)) {
     redirect('/plans');
   }
 

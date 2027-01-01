@@ -7,7 +7,7 @@ import {
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '@/lib/billing/new-year-2027-campaign';
 
-type PlanKey = 'free' | 'pro' | 'enterprise';
+type PlanKey = 'free' | 'pro' | 'team' | 'enterprise';
 
 type Plan = {
   key: PlanKey;
@@ -54,6 +54,20 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'Aniversários e seguimentos automáticos',
             'Ficha de cliente com etiquetas e fotos',
             'Estatísticas avançadas',
+            'Lista de espera para vagas canceladas',
+          ],
+        },
+        {
+          key: 'team',
+          name: 'Barbers Equipa',
+          price: '19,90 € / mês',
+          description:
+            'Para equipas maiores que querem contas da caixa e comissões feitas no mesmo sítio.',
+          features: [
+            'Até 10 barbeiros',
+            'Comissões da equipa',
+            'Ponto de venda e caixa',
+            'Gestão de stock',
           ],
         },
         {
@@ -61,12 +75,12 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Enterprise',
           price: 'Sob consulta',
           description:
-            'Para equipas maiores ou com várias lojas, com proposta e acompanhamento diretos.',
+            'Para quem tem várias lojas ou mais de 10 barbeiros, com proposta e acompanhamento diretos.',
           features: [
             'Barbeiros e localizações ilimitados',
-            'Lista de espera para vagas canceladas',
-            'Ponto de venda, stock e comissões',
-            'Painel global e permissões avançadas',
+            'Painel com todas as localizações',
+            'Permissões por função e localização',
+            'Landing page no domínio Silentra',
             'Site próprio com ativação única de 50 €',
           ],
         },
@@ -100,6 +114,20 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'Automatic birthdays and follow-ups',
             'Client profiles with tags and photos',
             'Advanced analytics',
+            'Waitlist for cancelled slots',
+          ],
+        },
+        {
+          key: 'team',
+          name: 'Barbers Team',
+          price: '€19.90 / month',
+          description:
+            'For larger teams that want sales and commissions settled in one place.',
+          features: [
+            'Up to 10 barbers',
+            'Team commissions',
+            'Point of sale and cash register',
+            'Stock management',
           ],
         },
         {
@@ -107,12 +135,12 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           name: 'Barbers Enterprise',
           price: 'By quote',
           description:
-            'For larger teams or several shops, with a direct quote and support.',
+            'For several shops or more than 10 barbers, with a direct quote and support.',
           features: [
             'Unlimited barbers and locations',
-            'Waitlist for cancelled slots',
-            'Point of sale, stock and commissions',
-            'Global dashboard and advanced permissions',
+            'One dashboard for every location',
+            'Permissions by role and location',
+            'Landing page on the Silentra domain',
             'Custom website with a one-time €50 setup fee',
           ],
         },
@@ -150,7 +178,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           <TeamPrice locale={locale} />
         </div>
 
-        <div className="mt-14 grid gap-12 sm:mt-20 lg:grid-cols-3 lg:gap-10">
+        <div className="mt-14 grid gap-12 sm:mt-20 md:grid-cols-2 xl:grid-cols-4 xl:gap-8">
           {plans.map((plan) => (
             <article
               key={plan.key}
@@ -162,7 +190,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
               <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] tabular-nums">
                 {plan.price}
               </p>
-              <p className="mt-3 text-pretty text-sm leading-6 text-[var(--text-secondary)] lg:min-h-12">
+              <p className="mt-3 text-pretty text-sm leading-6 text-[var(--text-secondary)] xl:min-h-18">
                 {plan.description}
               </p>
               <h4 className="mt-6 text-sm font-semibold">

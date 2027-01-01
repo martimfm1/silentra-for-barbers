@@ -500,8 +500,8 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
       <p className="rounded-md border border-border/50 bg-muted/20 px-3.5 py-2.5 text-xs leading-4 text-muted-foreground">
         {copy(
           locale,
-          'A faturação inclui serviços e extras de marcações concluídas. No Enterprise inclui também vendas POS. Não representa lucro líquido.',
-          'Revenue includes services and extras from completed bookings. Enterprise also includes POS sales. It does not represent net profit.',
+          'A faturação inclui serviços e extras de marcações concluídas. Nos planos Equipa e Enterprise inclui também vendas POS. Não representa lucro líquido.',
+          'Revenue includes services and extras from completed bookings. Team and Enterprise also include POS sales. It does not represent net profit.',
         )}
       </p>
     </div>

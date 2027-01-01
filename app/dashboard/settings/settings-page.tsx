@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -206,7 +207,7 @@ export default function SettingsPageOrganized() {
   const { hasFeature, loading: planLoading, plan } = useFeatureAccess();
   const canDirectory = hasFeature('directory_visibility');
   const canManualMbway = hasFeature('manual_mbway_prepayment');
-  const automationAllowed = plan === 'pro' || plan === 'enterprise';
+  const automationAllowed = isPaidPlan(plan);
   const [activeSettingsTab, setActiveSettingsTab] = useState<
     'workspace' | 'billing' | 'notifications' | 'security' | 'advanced'
   >('workspace');

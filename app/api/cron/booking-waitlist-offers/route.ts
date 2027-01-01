@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
@@ -209,7 +210,7 @@ async function GET__unobserved(request: Request) {
         const profile = await getPublicProfileById(event.shop_id);
         if (!profile) throw new Error('WAITLIST_PUBLIC_PROFILE_UNAVAILABLE');
 
-        if (profile.plan !== 'enterprise') {
+        if (!isPaidPlan(profile.plan)) {
           const now = new Date().toISOString();
           const { error: entryError } = await admin
             .from('booking_waitlist')
@@ -218,7 +219,7 @@ async function GET__unobserved(request: Request) {
             .eq('shop_id', event.shop_id)
             .in('status', ['waiting', 'offered']);
           if (entryError)
-            throw new Error('WAITLIST_ENTERPRISE_ENTRY_EXPIRY_FAILED');
+            throw new Error('WAITLIST_PLAN_ENTRY_EXPIRY_FAILED');
 
           // Expiring an already-offered request may reactivate its vacancy through
           // the database trigger, so explicitly close that vacancy afterwards.
@@ -230,13 +231,13 @@ async function GET__unobserved(request: Request) {
               offer_expires_at: null,
               locked_at: null,
               available_at: now,
-              last_error: 'Enterprise plan required for waitlist offers.',
+              last_error: 'Paid plan required for waitlist offers.',
               updated_at: now,
             })
             .eq('id', event.vacancy_id)
             .in('status', ['pending', 'dispatching', 'offered']);
           if (vacancyError)
-            throw new Error('WAITLIST_ENTERPRISE_VACANCY_CLOSE_FAILED');
+            throw new Error('WAITLIST_PLAN_VACANCY_CLOSE_FAILED');
 
           skipped++;
           continue;

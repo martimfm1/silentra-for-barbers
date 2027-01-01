@@ -12,7 +12,9 @@ async function isLoyaltyEnabled(
   barbershopId: string,
   plan: string | null | undefined,
 ): Promise<boolean> {
-  if (!['pro', 'enterprise'].includes(String(plan ?? '').toLowerCase())) {
+  if (
+    !['pro', 'team', 'enterprise'].includes(String(plan ?? '').toLowerCase())
+  ) {
     return false;
   }
 

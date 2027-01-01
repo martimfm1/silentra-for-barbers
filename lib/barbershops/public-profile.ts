@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import type { BillingPlan } from '@/types/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { UUID_PATTERN } from '@/lib/validation';
@@ -16,7 +17,7 @@ export function isValidPublicProfileSlug(value: string): boolean {
 }
 
 export function planSupportsCustomSlug(plan: BillingPlan): boolean {
-  return plan === 'pro' || plan === 'enterprise';
+  return isPaidPlan(plan);
 }
 
 export function planSupportsEnterpriseCustomization(
@@ -204,7 +205,7 @@ async function getPlanForShop(
     };
   }
 
-  const validPlans: readonly string[] = ['free', 'pro', 'enterprise'];
+  const validPlans: readonly string[] = ['free', 'pro', 'team', 'enterprise'];
   const plan = validPlans.includes(String(effectivePlan))
     ? (effectivePlan as BillingPlan)
     : null;

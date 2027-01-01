@@ -650,8 +650,8 @@ export default function POSInventoryPage() {
         <CardContent className="p-6 text-sm text-muted-foreground">
           {text(
             language,
-            'O inventário está disponível no plano Enterprise.',
-            'Inventory management is available on the Enterprise plan.',
+            'O inventário está disponível a partir do plano Equipa.',
+            'Inventory management is available from the Team plan.',
           )}
         </CardContent>
       </Card>

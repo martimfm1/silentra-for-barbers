@@ -23,13 +23,13 @@ export interface SubscriptionData {
   new_year_2027_promotional_cycles_paid?: number;
   current_period_start?: string | null;
   current_period_end: string | null;
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
 }
 
 export interface ManualSubscriptionRequest {
   id: string;
   requestType: 'NEW' | 'RENEWAL' | 'CHANGE';
-  plan: 'pro' | 'enterprise';
+  plan: 'pro' | 'team' | 'enterprise';
   billingInterval: 'month' | 'year';
   status:
     | 'PENDING'
@@ -54,13 +54,13 @@ export interface SubscriptionCancellation {
   canceledAt: string | null;
   canceledByName: string | null;
   canceledByEmail: string | null;
-  previousPlan: 'free' | 'pro' | 'enterprise' | null;
+  previousPlan: 'free' | 'pro' | 'team' | 'enterprise' | null;
   requestedAt: string | null;
 }
 
 interface SubscriptionQueryResult {
   subscription: SubscriptionData | null;
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
   planSource: 'free' | 'admin' | 'subscription_override' | 'stripe' | 'manual';
   cancellation: SubscriptionCancellation | null;
   isAuthenticated: boolean;
@@ -238,7 +238,7 @@ export function useSubscription() {
       plan: requestedPlan = 'pro',
     }: {
       priceId: string;
-      plan?: 'pro' | 'enterprise';
+      plan?: 'pro' | 'team' | 'enterprise';
     }) => {
       captureProductEvent('checkout_started', { plan_name: requestedPlan });
       router.push(

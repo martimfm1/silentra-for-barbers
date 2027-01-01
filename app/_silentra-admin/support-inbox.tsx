@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 
-type Plan = 'free' | 'pro' | 'enterprise';
+type Plan = 'free' | 'pro' | 'team' | 'enterprise';
 type Status =
   'pending' | 'open' | 'waiting_customer' | 'closed' | 'closed_unresolved';
 type Message = {
@@ -53,11 +53,17 @@ type Payload = {
   message?: Message;
 };
 
-const planRank: Record<Plan, number> = { free: 1, pro: 2, enterprise: 3 };
+const planRank: Record<Plan, number> = {
+  free: 1,
+  pro: 2,
+  team: 2,
+  enterprise: 3,
+};
 
 const planNames: Record<Plan, string> = {
   free: 'Free · Standard',
   pro: 'Pro · Prioritário',
+  team: 'Equipa · Prioritário',
   enterprise: 'Enterprise · Máximo',
 };
 
@@ -84,7 +90,8 @@ function formatDate(value: string | null) {
 function planTone(plan: Plan) {
   if (plan === 'enterprise')
     return 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]';
-  if (plan === 'pro') return 'border-transparent bg-[#F5F5F5] text-[#101010]';
+  if (plan === 'pro' || plan === 'team')
+    return 'border-transparent bg-[#F5F5F5] text-[#101010]';
   return 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-secondary)]';
 }
 
@@ -647,8 +654,8 @@ export default function SupportInbox() {
                 Escolhe uma conversa
               </h3>
               <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--text-secondary)]">
-                Os membros Free, Pro e Enterprise contactam a equipa nesta caixa
-                de entrada. A prioridade do plano é aplicada automaticamente.
+                Os membros de todos os planos contactam a equipa nesta caixa de
+                entrada. A prioridade do plano é aplicada automaticamente.
               </p>
               <div className="mt-4 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                 <Clock3 className="size-3.5" /> Atualização automática a cada 30

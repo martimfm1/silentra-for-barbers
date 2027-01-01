@@ -6,11 +6,15 @@ import {
 } from '@/lib/billing/plan-presentation';
 import { PLAN_FEATURES } from '@/lib/billing/plan-features';
 
-const tiers = ['free', 'pro', 'enterprise'] as const;
+const tiers = ['free', 'pro', 'team', 'enterprise'] as const;
 
 assert.equal(getPlanCardHeading('free', 'pt'), 'Inclui');
 assert.equal(getPlanCardHeading('pro', 'pt'), 'Tudo do plano Free, mais');
-assert.equal(getPlanCardHeading('enterprise', 'pt'), 'Tudo do plano Pro, mais');
+assert.equal(getPlanCardHeading('team', 'pt'), 'Tudo do plano Pro, mais');
+assert.equal(
+  getPlanCardHeading('enterprise', 'pt'),
+  'Tudo do plano Equipa, mais',
+);
 
 for (const locale of ['pt', 'en'] as const) {
   const cards = tiers.map((tier) => getPlanCardFeatures(tier, { locale }));
@@ -33,6 +37,11 @@ const catalog: PlanCardCatalog = {
     { ...seed, featureKey: 'waitlist' },
     { label: 'Segmentos de clientes', featureKey: 'customer_segments' },
   ],
+  team: [
+    { label: 'Agenda completa', featureKey: 'agenda' },
+    { ...seed, featureKey: 'waitlist' },
+    { label: 'Caixa à medida', featureKey: 'pos', description: 'com turnos' },
+  ],
   enterprise: [
     { label: 'Agenda completa', featureKey: 'agenda' },
     { ...seed, featureKey: 'waitlist' },
@@ -49,9 +58,12 @@ assert.deepEqual(
     'Lista de espera e recuperação automática de vagas canceladas',
   ],
 );
+assert.deepEqual(
+  getPlanCardFeatures('team', { locale: 'pt', catalog }).slice(1),
+  ['Caixa à medida: com turnos'],
+);
 assert.deepEqual(getPlanCardFeatures('enterprise', { locale: 'pt', catalog }), [
   'Barbeiros e localizações ilimitados',
-  'Caixa à medida: com turnos',
   'Gestor dedicado',
 ]);
 

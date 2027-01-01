@@ -157,6 +157,8 @@ export const ptCopy = {
       qr: 'QR da barbearia',
       settings: 'Definições',
       billing: 'Faturação',
+      pos: 'Ponto de venda',
+      inventory: 'Stock',
       commissions: 'Comissões',
       commission_rules: 'Regras de comissão',
       commission_periods: 'Apuramento de comissões',
@@ -205,8 +207,7 @@ export const ptCopy = {
     loadError: 'Não foi possível carregar os relatórios.',
     loadGenericError: 'Erro ao carregar os relatórios.',
     advancedTitle: 'Relatórios avançados',
-    upgradeDescription:
-      'Esta área está disponível nos planos Pro e Enterprise.',
+    upgradeDescription: 'Esta área está disponível a partir do plano Pro.',
     upgrade: 'Mudar de plano',
     eyebrow: 'Relatórios ·',
     title: 'Desempenho do negócio',
@@ -250,14 +251,14 @@ export const ptCopy = {
     completedBookings: '{count} marcações concluídas',
     ageProfile: 'Perfil etário',
     knownAges: 'Clientes únicos com idade conhecida.',
-    enterpriseFinance: 'Enterprise · visão financeira',
+    enterpriseFinance: 'Visão financeira',
     posCombined: 'Ponto de venda combinado com a operação de marcações.',
     posRevenue: 'Faturação do ponto de venda',
     posTransactions: 'Transações do ponto de venda',
     combinedRevenue: 'Faturação combinada',
     nextStep: 'Próximo passo',
     enableEnterprise:
-      'Ativa o Enterprise para acompanhar o ponto de venda e a faturação combinada por localização.',
+      'Muda para o Equipa para acompanhar o ponto de venda e a faturação combinada.',
     comparePlans: 'Comparar planos',
     exportData: 'Exportar dados',
     exportDescription: 'Relatórios prontos para guardar e abrir no Excel.',
@@ -268,8 +269,8 @@ export const ptCopy = {
     financialReport: 'Relatório financeiro',
     financialReportDescription:
       'Transações, descontos e pagamentos do ponto de venda.',
-    availableEnterprise: 'Disponível no Enterprise.',
-    viewEnterprise: 'Ver Enterprise',
+    availableEnterprise: 'Disponível a partir do plano Equipa.',
+    viewEnterprise: 'Ver planos',
     noData: 'Sem dados para o período selecionado.',
     report: 'Relatório',
     excel: 'Excel',
@@ -667,11 +668,11 @@ export const ptCopy = {
     voided: 'Transação anulada.',
     reverseGenericError: 'Erro ao reverter a transação.',
     title: 'Ponto de venda',
-    enterpriseTitle: 'Ponto de venda Enterprise',
+    enterpriseTitle: 'Ponto de venda',
     enterpriseDescription:
       'Vendas, pagamentos, stock e reembolsos num único fluxo.',
     upgrade: 'Mudar de plano',
-    kicker: 'Ponto de venda Enterprise',
+    kicker: 'Ponto de venda',
     subtitle:
       'Cria vendas, associa clientes e gere reversões com o stock sincronizado.',
     refresh: 'Atualizar',
@@ -1025,8 +1026,7 @@ export const ptCopy = {
 
   automaticBookingSettings: {
     loadError: 'Não foi possível carregar estas opções. Tenta novamente.',
-    planError:
-      'Estas opções estão disponíveis apenas nos planos Pro e Enterprise.',
+    planError: 'Estas opções estão disponíveis a partir do plano Pro.',
     saveError: 'Não foi possível guardar estas opções.',
     saved: 'Alterações guardadas.',
     autoRemindersTitle: 'Enviar lembrete automático 24 horas antes',
@@ -1045,7 +1045,7 @@ export const ptCopy = {
       'Depois da hora prevista para terminar o serviço, a marcação passa automaticamente para concluída.',
     autoConfirmAria: 'Confirmar novas marcações automaticamente',
     autoCompleteAria: 'Dar como concluídas automaticamente',
-    upgradeHint: 'Muda para Pro ou Enterprise para ativar estas opções.',
+    upgradeHint: 'Muda para o Pro ou superior para ativar estas opções.',
     saving: 'A guardar…',
     save: 'Guardar alterações',
   },
@@ -1159,7 +1159,7 @@ export const ptCopy = {
     slugPlaceholder: 'nome-da-barbearia',
     slugHint: 'Usa entre 3 e 60 caracteres. Letras, números e hífenes.',
     proFeatureHint:
-      'A personalização do URL e da legenda está disponível nos planos Pro e Enterprise.',
+      'A personalização do URL e da legenda está disponível a partir do plano Pro.',
     saveSettings: 'Guardar alterações',
     popupError: 'Permite pop-ups para imprimir.',
     documentTitle: '{name} — Código QR',

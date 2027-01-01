@@ -1,5 +1,6 @@
 'use client';
 
+import { PLAN_SHORT_NAMES } from '@/lib/billing/plan-tiers';
 import { StatItem } from '@/components/ui/stat-item';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -16,7 +17,7 @@ import {
   Wrench,
 } from 'lucide-react';
 
-type Plan = 'free' | 'pro' | 'enterprise';
+type Plan = 'free' | 'pro' | 'team' | 'enterprise';
 type Overview = {
   generatedAt: string;
   stats: {
@@ -101,7 +102,7 @@ function titleForTab(tab: Tab) {
 function planClass(plan: Plan) {
   return plan === 'enterprise'
     ? 'bg-[#202020] text-[var(--text-primary)]'
-    : plan === 'pro'
+    : plan !== 'free'
       ? 'bg-[#202020] text-[var(--text-primary)]'
       : 'bg-[#202020] text-[var(--text-secondary)]';
 }
@@ -656,26 +657,24 @@ export default function ProductionConsole() {
                 O override altera o plano efetivo da barbearia sem criar ou
                 modificar uma cobrança Stripe.
               </p>
-              <div className="mt-5 grid gap-2 sm:grid-cols-3">
-                {(['free', 'pro', 'enterprise'] as Plan[]).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setPlan(item)}
-                    className={`rounded-xl border p-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
-                  >
-                    <p className="font-semibold first-letter:uppercase">
-                      {item}
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                      {item === 'free'
-                        ? 'Base'
-                        : item === 'pro'
-                          ? 'Pro'
-                          : 'Enterprise'}
-                    </p>
-                  </button>
-                ))}
+              <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {(['free', 'pro', 'team', 'enterprise'] as Plan[]).map(
+                  (item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPlan(item)}
+                      className={`rounded-xl border p-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
+                    >
+                      <p className="font-semibold first-letter:uppercase">
+                        {item}
+                      </p>
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                        {item === 'free' ? 'Base' : PLAN_SHORT_NAMES[item]}
+                      </p>
+                    </button>
+                  ),
+                )}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="space-y-2">

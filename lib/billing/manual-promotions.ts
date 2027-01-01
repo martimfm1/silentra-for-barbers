@@ -8,7 +8,7 @@ import {
   TRIAL_PERIOD_DAYS,
 } from '@/lib/stripe/constants';
 
-export type ManualPromotionPlan = 'pro' | 'enterprise';
+export type ManualPromotionPlan = 'pro' | 'team' | 'enterprise';
 
 export type ManualPricingQuote = {
   promotionCode: string | null;
@@ -27,7 +27,7 @@ type PromotionConfig = {
   intervals?: ManualBillingInterval[];
 };
 
-const PLAN_VALUES = new Set<ManualPromotionPlan>(['pro', 'enterprise']);
+const PLAN_VALUES = new Set<ManualPromotionPlan>(['pro', 'team', 'enterprise']);
 const INTERVAL_VALUES = new Set<ManualBillingInterval>(['month', 'year']);
 const CODE_PATTERN = /^[A-Z0-9_-]{2,40}$/;
 
