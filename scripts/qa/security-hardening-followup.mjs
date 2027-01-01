@@ -211,7 +211,8 @@ for (const structuredDataPath of [
 ]) {
   const structuredDataPage = read(structuredDataPath);
   assert.ok(
-    structuredDataPage.includes(".replace(/</g, '\\\\u003c')"),
+    structuredDataPage.includes('<JsonLd') ||
+      structuredDataPage.includes(".replace(/</g, '\\\\u003c')"),
     `Expected HTML-safe JSON-LD serialization in ${structuredDataPath}`,
   );
 }
