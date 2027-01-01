@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Navigation, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import { publicLink } from '@/components/marketing/public-ui';
 import type { UserCoordinates } from '@/types/marketplace/filters';
 
 interface LocationRequestProps {
@@ -88,20 +88,19 @@ export function LocationRequest({
     }
   }, [autoRequest, onChange, requestLocation, value]);
 
+  const row =
+    'flex flex-wrap items-center gap-x-4 gap-y-1 text-base leading-relaxed text-[var(--text-secondary)]';
+
   if (state === 'granted' && value) {
     return (
       <div className={className}>
-        <div className="max-w-200px truncate flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3.5">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-zinc-100">
-                Localização ativa
-              </p>
-              <p className="truncate text-xs text-zinc-400">
-                Os resultados podem ser ordenados pela distância.
-              </p>
-            </div>
-          </div>
+        <p className={row}>
+          <span>
+            <span className="font-medium text-[var(--text-primary)]">
+              Localização ativa.
+            </span>{' '}
+            Podes ordenar os resultados pela distância.
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -109,12 +108,11 @@ export function LocationRequest({
               setState('idle');
               requestedRef.current = false;
             }}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            aria-label="Remover localização"
+            className={`${publicLink} min-h-11`}
           >
-            <X className="size-5" aria-hidden="true" />
+            Remover localização
           </button>
-        </div>
+        </p>
       </div>
     );
   }
@@ -122,8 +120,8 @@ export function LocationRequest({
   if (state === 'unsupported') {
     return (
       <div className={className}>
-        <p className="rounded-md border border-amber-500/20 bg-amber-500/[0.05] p-3 text-xs text-amber-200">
-          Este navegador não disponibiliza a localização. Pode continuar a
+        <p className={row}>
+          Este navegador não disponibiliza a localização. Podes continuar a
           pesquisar por cidade ou morada.
         </p>
       </div>
@@ -132,36 +130,24 @@ export function LocationRequest({
 
   return (
     <div className={className}>
-      <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-zinc-100">
-              Encontrar barbearias perto de si
-            </p>
-            <p className="mt-0.5 text-xs leading-5 text-zinc-400">
-              Ative a localização para melhorar a ordem dos resultados e centrar
-              o mapa na sua posição.
-            </p>
-          </div>
-        </div>
-        <Button
+      <p className={row}>
+        <span>Queres ver primeiro as barbearias perto de ti?</span>
+        <button
           type="button"
           onClick={requestLocation}
           disabled={state === 'requesting'}
-          className="min-h-11 shrink-0 rounded-md bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
+          className={`${publicLink} inline-flex min-h-11 items-center gap-2 disabled:opacity-60`}
         >
           {state === 'requesting' ? (
-            <Loader2 className="mr-2 size-4 animate-spin" />
-          ) : (
-            <Navigation className="mr-2 size-4" />
-          )}
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           {state === 'requesting' ? 'A localizar…' : 'Ativar localização'}
-        </Button>
-      </div>
+        </button>
+      </p>
       {state === 'denied' ? (
-        <p className="mt-2 text-xs text-zinc-400" role="status">
-          A localização foi bloqueada. Ative-a nas permissões do navegador e
-          tente novamente.
+        <p className="text-sm text-[var(--text-secondary)]" role="status">
+          A localização foi bloqueada. Ativa-a nas permissões do navegador e
+          tenta novamente.
         </p>
       ) : null}
     </div>

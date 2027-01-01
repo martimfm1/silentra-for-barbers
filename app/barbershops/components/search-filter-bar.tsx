@@ -1,15 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import {
-  Search,
-  Map,
-  LayoutGrid,
-  X,
-  MapPin,
-  Star,
-  Loader2,
-} from 'lucide-react';
+import { Search, Map, LayoutGrid, X, Loader2 } from 'lucide-react';
 import type {
   MarketplaceDateFilter,
   MarketplaceSortFilter,
@@ -20,6 +12,14 @@ import { useLanguage } from '@/context/LanguageContext';
 
 const DATE_PILLS: MarketplaceDateFilter[] = ['Today', 'Tomorrow'];
 const FILTER_PILLS: MarketplaceSortFilter[] = ['All', 'Near Me', 'Top Rated'];
+
+/** Segmented control on the light panel: the chosen option turns dark. */
+const segment = (active: boolean) =>
+  `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] disabled:opacity-60 ${
+    active
+      ? 'bg-[#101010] text-[#F5F5F5]'
+      : 'text-[#5C5C5C] hover:bg-[#E4E4E4] hover:text-[#101010]'
+  }`;
 
 export function SearchFilterBar({
   query,
@@ -84,16 +84,14 @@ export function SearchFilterBar({
     setActiveFilter(pill);
   };
 
+  const isCustomDate = /^\d{4}-\d{2}-\d{2}$/.test(activeDate);
+
   return (
-    <div
-      role="search"
-      aria-label={t('directory.searchShops')}
-      className="silentra-panel flex flex-col gap-3"
-    >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex min-w-0 flex-1 items-center min-h-12 rounded-md border border-white/[0.07] bg-[#202020] px-3.5 py-2.5 transition-all focus-within:border-emerald-400/35 focus-within:bg-[#292929] focus-within:ring-2 focus-within:ring-emerald-400/15">
+    <div role="search" aria-label={t('directory.searchShops')}>
+      <div className="flex items-center gap-3">
+        <div className="flex min-h-14 min-w-0 flex-1 items-center rounded-[var(--silentra-radius-control)] border border-[#B8B8B8] bg-white px-4 focus-within:border-[#101010] focus-within:ring-2 focus-within:ring-[#101010]">
           <Search
-            className="h-4 w-4 shrink-0 text-zinc-400"
+            className="size-5 shrink-0 text-[#5C5C5C]"
             aria-hidden="true"
           />
           <input
@@ -101,25 +99,24 @@ export function SearchFilterBar({
             inputMode="search"
             enterKeyHint="search"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(event) => setSearchTerm(event.target.value)}
             placeholder={t('directory.searchByAddress')}
             aria-label={t('directory.searchByAddress')}
-            className="ml-2.5 w-full bg-transparent text-base text-zinc-100 outline-none placeholder:text-zinc-400 sm:text-sm"
+            className="ml-3 w-full min-w-0 flex-1 bg-transparent py-3 text-base text-[#101010] outline-none placeholder:text-[#5C5C5C] [&::-webkit-search-cancel-button]:hidden"
           />
           {searchTerm ? (
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#292929] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[#5C5C5C] outline-none hover:text-[#101010] focus-visible:ring-2 focus-visible:ring-[#101010]"
               aria-label={t('directory.clearSearch')}
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           ) : null}
         </div>
-
         <div
-          className="flex shrink-0 items-center rounded-md border border-white/[0.06] bg-[#191919] p-1"
+          className="flex shrink-0 items-center gap-1"
           role="group"
           aria-label={t('directory.resultsView')}
         >
@@ -127,107 +124,82 @@ export function SearchFilterBar({
             type="button"
             onClick={() => setView('grid')}
             aria-pressed={view === 'grid'}
-            aria-label={t('directory.gridView')}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 transition-all sm:flex-none ${view === 'grid' ? 'bg-emerald-400/10 text-emerald-200' : 'text-zinc-400 hover:text-zinc-200'}`}
+            className={segment(view === 'grid')}
           >
-            <LayoutGrid className="h-4 w-4" />{' '}
-            <span className="text-xs sm:hidden">{t('directory.list')}</span>
+            <LayoutGrid className="size-4" aria-hidden="true" />
+            {t('directory.list')}
           </button>
           <button
             type="button"
             onClick={() => setView('map')}
             aria-pressed={view === 'map'}
-            aria-label={t('directory.mapView')}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 transition-all sm:flex-none ${view === 'map' ? 'bg-emerald-400/10 text-emerald-200' : 'text-zinc-400 hover:text-zinc-200'}`}
+            className={segment(view === 'map')}
           >
-            <Map className="h-4 w-4" />{' '}
-            <span className="text-xs sm:hidden">{t('directory.map')}</span>
+            <Map className="size-4" aria-hidden="true" />
+            {t('directory.map')}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          <div
-            className="flex shrink-0 items-center rounded-md bg-[#191919] p-1"
-            role="group"
-            aria-label={t('directory.day')}
-          >
-            {DATE_PILLS.map((pill) => {
-              const isActive = activeDate === pill;
-              return (
-                <button
-                  key={pill}
-                  type="button"
-                  onClick={() => setActiveDate(pill)}
-                  aria-pressed={isActive}
-                  className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition-all ${isActive ? 'bg-emerald-400/10 text-emerald-200' : 'text-zinc-400 hover:text-zinc-200'}`}
-                >
-                  {pill === 'Today'
-                    ? t('directory.today')
-                    : t('directory.tomorrow')}
-                </button>
-              );
-            })}
-          </div>
-
-          <label className="sr-only" htmlFor="marketplace-date">
-            {t('directory.day')}
-          </label>
-          <input
-            id="marketplace-date"
-            type="date"
-            min={new Date().toISOString().slice(0, 10)}
-            value={/^\d{4}-\d{2}-\d{2}$/.test(activeDate) ? activeDate : ''}
-            onChange={(event) =>
-              setActiveDate(
-                event.target.value
-                  ? (event.target.value as `${number}-${number}-${number}`)
-                  : 'Today',
-              )
-            }
-            className="min-h-10 shrink-0 rounded-md border border-white/10 bg-[#202020] px-3 text-xs text-zinc-200 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
-          />
-
-          <div className="h-5 w-px shrink-0 bg-[#292929]" />
-
-          <div
-            className="flex shrink-0 items-center gap-1 rounded-md border border-white/[0.06] bg-[#191919] p-1"
-            role="group"
-            aria-label={t('directory.filters')}
-          >
-            {FILTER_PILLS.map((pill) => {
-              const isActive = activeFilter === pill;
-              return (
-                <button
-                  key={pill}
-                  type="button"
-                  onClick={() => handleFilterClick(pill)}
-                  aria-pressed={isActive}
-                  disabled={pill === 'Near Me' && isLocating}
-                  className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-all ${isActive ? 'bg-emerald-400/10 font-semibold text-emerald-200' : 'text-zinc-400 hover:text-zinc-200'} disabled:opacity-60`}
-                >
-                  {pill === 'Near Me' ? (
-                    isLocating ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
-                    ) : (
-                      <MapPin className="h-3.5 w-3.5 text-zinc-300" />
-                    )
-                  ) : null}
-                  {pill === 'Top Rated' ? (
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  ) : null}
-                  {pill === 'All'
-                    ? t('directory.all')
-                    : pill === 'Near Me'
-                      ? userLocation
-                        ? t('directory.nearYou')
-                        : t('directory.nearMe')
-                      : t('directory.topRated')}
-                </button>
-              );
-            })}
-          </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#D4D4D4] pt-4">
+        <div
+          className="flex items-center gap-1"
+          role="group"
+          aria-label={t('directory.availability')}
+        >
+          {DATE_PILLS.map((pill) => (
+            <button
+              key={pill}
+              type="button"
+              onClick={() => setActiveDate(pill)}
+              aria-pressed={activeDate === pill}
+              className={segment(activeDate === pill)}
+            >
+              {pill === 'Today'
+                ? t('directory.today')
+                : t('directory.tomorrow')}
+            </button>
+          ))}
+        </div>
+        <input
+          id="marketplace-date"
+          type="date"
+          aria-label={t('directory.day')}
+          min={new Date().toISOString().slice(0, 10)}
+          value={isCustomDate ? activeDate : ''}
+          onChange={(event) =>
+            setActiveDate(
+              (event.target.value || 'Today') as MarketplaceDateFilter,
+            )
+          }
+          className={`min-h-11 rounded-[var(--silentra-radius-control)] border bg-white px-3 text-sm font-medium text-[#101010] outline-none [color-scheme:light] focus-visible:ring-2 focus-visible:ring-[#101010] ${isCustomDate ? 'border-[#101010]' : 'border-[#B8B8B8]'}`}
+        />
+        <div
+          className="flex flex-wrap items-center gap-1 lg:ml-auto"
+          role="group"
+          aria-label={t('directory.filters')}
+        >
+          {FILTER_PILLS.map((pill) => (
+            <button
+              key={pill}
+              type="button"
+              onClick={() => handleFilterClick(pill)}
+              aria-pressed={activeFilter === pill}
+              disabled={pill === 'Near Me' && isLocating}
+              className={segment(activeFilter === pill)}
+            >
+              {pill === 'Near Me' && isLocating ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : null}
+              {pill === 'All'
+                ? t('directory.all')
+                : pill === 'Near Me'
+                  ? userLocation
+                    ? t('directory.nearYou')
+                    : t('directory.nearMe')
+                  : t('directory.topRated')}
+            </button>
+          ))}
         </div>
       </div>
     </div>

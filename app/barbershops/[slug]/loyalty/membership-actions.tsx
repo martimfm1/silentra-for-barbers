@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LogIn, LogOut, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { publicLink } from '@/components/marketing/public-ui';
 
 type Props = { slug: string };
 
@@ -66,31 +66,18 @@ export default function LoyaltyMembershipActions({ slug }: Props) {
 
   if (loading) return null;
 
-  return authenticated ? (
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={() => void leave()}
-        disabled={busy}
-        className="inline-flex min-h-10 items-center gap-2 rounded-md border border-red-400/20 bg-red-400/[0.04] px-4 text-xs font-medium text-red-200 transition hover:bg-red-400/[0.08] disabled:opacity-50"
-      >
-        {busy ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <LogOut className="size-3.5" />
-        )}
-        {busy ? 'A sair…' : 'Sair da fidelização'}
-      </button>
-    </div>
-  ) : (
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={enter}
-        className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-xs font-medium text-zinc-100 transition hover:bg-[#202020]"
-      >
-        <LogIn className="size-3.5" /> Entrar na fidelização
-      </button>
-    </div>
+  return (
+    <button
+      type="button"
+      onClick={authenticated ? () => void leave() : enter}
+      disabled={busy}
+      className={`${publicLink} inline-flex min-h-11 items-center bg-[var(--bg-canvas)] disabled:opacity-60`}
+    >
+      {authenticated
+        ? busy
+          ? 'A sair…'
+          : 'Sair da fidelização'
+        : 'Entrar na fidelização'}
+    </button>
   );
 }

@@ -65,9 +65,11 @@ export default async function CheckoutPage({
       <AccountShell
         navbar={false}
         title={english ? 'Checkout unavailable' : 'Checkout indisponível'}
-        intro={english
-              ? 'This checkout has expired or does not belong to your account. Start a new checkout from the plans page.'
-              : 'Este checkout expirou ou não pertence à tua conta. Inicia um novo checkout a partir dos planos.'}
+        intro={
+          english
+            ? 'This checkout has expired or does not belong to your account. Start a new checkout from the plans page.'
+            : 'Este checkout expirou ou não pertence à tua conta. Inicia um novo checkout a partir dos planos.'
+        }
       >
         <Link href="/plans" className={publicPrimary}>
           {english ? 'Back to plans' : 'Voltar aos planos'}
@@ -85,9 +87,11 @@ export default async function CheckoutPage({
       <AccountShell
         navbar={false}
         title={english ? 'Checkout unavailable' : 'Checkout indisponível'}
-        intro={english
-              ? 'This checkout does not match the barbershop currently linked to your account.'
-              : 'O checkout não corresponde à barbearia atualmente associada à tua conta.'}
+        intro={
+          english
+            ? 'This checkout does not match the barbershop currently linked to your account.'
+            : 'O checkout não corresponde à barbearia atualmente associada à tua conta.'
+        }
       >
         <Link href="/dashboard/billing" className={publicPrimary}>
           {english ? 'Go to billing' : 'Ir para faturação'}

@@ -167,7 +167,7 @@ for (const [name, source] of [['plans', plansPage], ['enterprise', enterprisePag
 }
 assert.doesNotMatch(plansPage, /bg-emerald-300\/\[0\.035\]/);
 assert.ok(softwareLanding.includes('bg-[#101010]'));
-assert.ok(directory.includes('bg-[#171719]'));
+assert.ok(directory.includes('bg-[#101010]'));
 for (const [name, source] of [
   ['software landing', softwareLanding],
   ['barbershop directory', directory],
@@ -224,10 +224,9 @@ assert.ok(platformStatusPage.includes("redirect('https://status.silentra.me')"),
 assert.doesNotMatch(publicSalesPage, /bg-gradient|radial-gradient|glassmorphism|bg-zinc-950|bg-white\/|bg-white\b|text-zinc-500/);
 assert.doesNotMatch(publicLoyaltyLandingPage, /bg-zinc-950|text-zinc-500/);
 
-assert.ok(proBookingPage.includes("bg-white text-[#171717]"), 'The explicitly selectable light booking theme must remain available.');
-assert.ok(proBookingPage.includes("bg-[#101010]"), 'The dark booking theme must use the charcoal canvas.');
-assert.ok(proBookingPage.includes("background: #191919 !important;"));
-assert.ok(proBookingPage.includes("background: #36e6a0 !important;"));
+assert.ok(proBookingPage.includes("'--pb-canvas': '#FFFFFF'"), 'The explicitly selectable light booking theme must remain available.');
+assert.ok(proBookingPage.includes("'--pb-canvas': '#101010'"), 'The dark booking theme must use the charcoal canvas.');
+assert.ok(proBookingPage.includes("'--pb-action': '#36E6A0'"));
 assert.doesNotMatch(proBookingPage, /backdrop-blur-2xl|bg-\[#242426\]|bg-\[#111113\]/);
 for (const [name, source] of [
   ['POS overview', posOverview],

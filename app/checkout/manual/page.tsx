@@ -39,9 +39,11 @@ export default async function ManualCheckoutPage({
       <AccountShell
         navbar={false}
         title={english ? 'Checkout unavailable' : 'Checkout indisponível'}
-        intro={english
-              ? 'This checkout has expired or does not belong to your account. Return to the plans page and start a new request.'
-              : 'Este checkout expirou ou não pertence à tua conta. Volta aos planos e inicia um novo pedido.'}
+        intro={
+          english
+            ? 'This checkout has expired or does not belong to your account. Return to the plans page and start a new request.'
+            : 'Este checkout expirou ou não pertence à tua conta. Volta aos planos e inicia um novo pedido.'
+        }
       >
         <Link href="/plans" className={publicPrimary}>
           {english ? 'Back to plans' : 'Voltar aos planos'}

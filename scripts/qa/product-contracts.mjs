@@ -1260,32 +1260,27 @@ const checks = [
     test: (source) =>
       source.includes('agendaHeroLayout?: boolean') &&
       source.includes('agendaHeroLayout = true') &&
-      source.includes('hidden min-h-dvh') &&
+      source.includes('lg:min-h-dvh') &&
       source.includes('bg-cover bg-center') &&
-      source.includes('rgba(0,0,0,.84)') &&
-      source.includes('grid-cols-[minmax(0,.88fr)_minmax(520px,1.12fr)]') &&
+      source.includes('rgba(0,0,0,.62)') &&
+      source.includes('lg:grid-cols-[minmax(0,.9fr)_minmax(30rem,1.1fr)]') &&
       source.includes('Escolhe o teu serviço') &&
       source.includes('Choose your service') &&
       source.includes('onClick={() => openBooking(service.id)}') &&
       source.includes('<BookingDrawer'),
   },
   {
-    name: 'Agenda do Victor mobile uses a centered banner and overlapping light service card with theme support',
+    name: 'Agenda do Victor mobile keeps the banner above the service list with theme support',
     file: 'app/barbershops/[slug]/pro-booking-page.tsx',
     test: (source) =>
+      source.includes('data-pro-booking-theme={theme}') &&
       source.includes(
-        'data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}',
+        "const theme = agendaHeroLayout ? pageTheme : 'dark';",
       ) &&
-      source.includes("[data-pro-booking-theme='light']") &&
-      source.includes("[data-pro-booking-theme='dark']") &&
-      source.includes('lg:hidden') &&
-      source.includes('min-h-[250px]') &&
-      source.includes('items-center justify-center') &&
-      source.includes('text-center') &&
-      source.includes('max-w-3xl') &&
-      source.includes('-mt-7') &&
-      source.includes('pro-booking-card') &&
-      source.includes("t('proBookingPage.eyebrow')") &&
+      source.includes("'--pb-canvas': '#FFFFFF'") &&
+      source.includes("'--pb-canvas': '#101010'") &&
+      source.includes('h-[21rem]') &&
+      source.includes('rounded-t-3xl') &&
       source.includes("t('proBookingPage.services')"),
   },
   {

@@ -5,13 +5,21 @@ import type { ManualPricingQuote } from '@/lib/billing/manual-promotions';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { ArrowLeft, ArrowRight, Check, ShieldCheck, Users } from 'lucide-react';
+import {
+  AccountNotice,
+  accountSelect,
+  accountSubmit,
+} from '@/components/auth/account-shell';
+import {
+  LightPanel,
+  publicLink,
+  publicOutline,
+} from '@/components/marketing/public-ui';
+import { Button } from '@/components/ui/button';
 
 const COPY = {
   pro: {
     name: 'Barbers Pro',
-    description:
-      'Para equipas até 5 profissionais que querem fidelizar clientes e automatizar a operação.',
     features: [
       'Até 5 profissionais e gestão de equipa',
       'CRM avançado, segmentos e fidelização',
@@ -22,8 +30,6 @@ const COPY = {
   },
   enterprise: {
     name: 'Barbers Enterprise',
-    description:
-      'Para operações com profissionais e localizações ilimitados e gestão empresarial.',
     features: [
       'Profissionais e localizações ilimitados',
       'Lista de espera e recuperação automática de vagas',
@@ -38,8 +44,6 @@ const COPY = {
 const COPY_EN = {
   pro: {
     name: 'Barbers Pro',
-    description:
-      'For teams of up to 5 barbers that want to retain customers and automate operations.',
     features: [
       'Up to 5 professionals and team management',
       'Advanced CRM, segments and loyalty',
@@ -50,8 +54,6 @@ const COPY_EN = {
   },
   enterprise: {
     name: 'Barbers Enterprise',
-    description:
-      'For operations with unlimited professionals and locations and business-grade management.',
     features: [
       'Unlimited professionals and locations',
       'Waitlist and automatic cancelled-slot recovery',
@@ -89,23 +91,49 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block space-y-2">
-      <span className="flex items-center justify-between gap-3 text-xs font-medium text-zinc-300">
-        <span>
-          {label}
-          {required ? <span className="ml-1 text-emerald-300">*</span> : null}
-        </span>
+    <label className="block">
+      <span className="flex min-h-10 items-center text-base font-medium">
+        {label}
+        {required ? (
+          <span aria-hidden="true" className="ml-1 text-[var(--color-primary)]">
+            *
+          </span>
+        ) : null}
       </span>
       {children}
       {hint ? (
-        <span className="block text-xs leading-5 text-zinc-400">{hint}</span>
+        <span className="mt-2 block text-sm leading-relaxed text-[var(--text-secondary)]">
+          {hint}
+        </span>
       ) : null}
     </label>
   );
 }
 
-const inputClass =
-  'min-h-12 w-full rounded-md border border-white/10 bg-[#202020] px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-400 focus:border-emerald-300/35 focus:ring-2 focus:ring-emerald-300/10';
+function FormSection({
+  title,
+  intro,
+  children,
+}: {
+  title: string;
+  intro: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="border-t border-[var(--border-subtle)] py-10"
+    >
+      <h2 className="text-2xl font-semibold tracking-[-0.04em]">{title}</h2>
+      <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
+        {intro}
+      </p>
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+const inputClass = accountSelect;
 
 function formatMoney(amount: number, currency = 'EUR', locale = 'pt-PT') {
   return new Intl.NumberFormat(locale, {
@@ -279,558 +307,466 @@ export function ManualCheckout({
     }
   }
 
+  const money = (amount: number) =>
+    formatMoney(amount, 'EUR', english ? 'en-GB' : 'pt-PT');
+  const period =
+    interval === 'year'
+      ? english
+        ? 'year'
+        : 'ano'
+      : english
+        ? 'month'
+        : 'mês';
+
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-50 sm:px-6 sm:py-10 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <Link
-          href="/plans"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 transition hover:text-white"
-        >
-          <ArrowLeft className="size-3.5" />{' '}
-          {english ? 'Back to plans' : 'Voltar aos planos'}
-        </Link>
+    <div>
+      <Link
+        href="/plans"
+        className={'inline-flex min-h-11 items-center ' + publicLink}
+      >
+        {english ? 'Back to plans' : 'Voltar aos planos'}
+      </Link>
+      <h1 className="mt-6 max-w-4xl text-balance text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
+        {english
+          ? 'Tell us how to bill your barbershop'
+          : 'Diz-nos como faturar a tua barbearia'}
+      </h1>
+      <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-[var(--text-secondary)]">
+        {english
+          ? 'Fill in these details once. We will review your request and email you payment instructions or a payment link.'
+          : 'Preenche estes dados uma única vez. Depois analisamos o pedido e enviamos-te por email as instruções ou o link de pagamento.'}
+      </p>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-[0.72fr_1.28fr]">
-          <aside className="silentra-panel h-fit lg:sticky lg:top-6">
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
+      <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-16">
+        <aside className="lg:sticky lg:top-8 lg:self-start">
+          <LightPanel>
+            <h2 className="text-2xl font-semibold tracking-[-0.04em]">
               {copy.name}
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-zinc-400">
-              {copy.description}
+            </h2>
+            <p className="mt-1 text-base text-[#5C5C5C]">
+              {interval === 'year'
+                ? english
+                  ? 'Annual billing'
+                  : 'Faturação anual'
+                : english
+                  ? 'Monthly billing'
+                  : 'Faturação mensal'}
             </p>
-
-            <div className="silentra-panel mt-6">
-              <p className="text-xs font-semibold text-zinc-400">
-                {english ? 'Selected plan' : 'Plano selecionado'}
-              </p>
-              <div className="mt-2 flex items-end justify-between gap-3">
-                <span className="text-sm text-zinc-300">
-                  {interval === 'year'
-                    ? english
-                      ? 'Annual billing'
-                      : 'Faturação anual'
-                    : english
-                      ? 'Monthly billing'
-                      : 'Faturação mensal'}
-                </span>
-                <div className="text-right">
-                  {pricing.discountAmount > 0 ? (
-                    <p className="text-xs text-zinc-400 line-through">
-                      {formatMoney(
-                        pricing.originalPrice,
-                        'EUR',
-                        english ? 'en-GB' : 'pt-PT',
-                      )}{' '}
-                      /{' '}
-                      {interval === 'year'
-                        ? english
-                          ? 'year'
-                          : 'ano'
-                        : english
-                          ? 'month'
-                          : 'mês'}
-                    </p>
-                  ) : null}
-                  <p className="text-xl font-semibold text-white">
-                    {formatMoney(
-                      pricing.finalPrice,
-                      'EUR',
-                      english ? 'en-GB' : 'pt-PT',
-                    )}{' '}
-                    /{' '}
-                    {interval === 'year'
-                      ? english
-                        ? 'year'
-                        : 'ano'
-                      : english
-                        ? 'month'
-                        : 'mês'}
-                  </p>
-                </div>
-              </div>
-            </div>
-            {campaignCodeAvailable && !appliedPromotionCode ? (
-              <div className="silentra-panel mt-3">
-                <p className="text-xs font-semibold text-emerald-200">
-                  {english
-                    ? 'New Year 2027 offer · Code NEW2027'
-                    : 'Campanha Ano Novo 2027 · Código NEW2027'}
+            <div aria-live="polite" className="mt-8">
+              {pricing.discountAmount > 0 ? (
+                <p className="text-lg text-[#5C5C5C] line-through">
+                  {money(pricing.originalPrice)}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-zinc-300">
+              ) : null}
+              <p className="flex flex-wrap items-baseline gap-x-3">
+                <span className="text-[clamp(3rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.06em]">
+                  {money(pricing.finalPrice)}
+                </span>
+                <span className="text-lg text-[#5C5C5C]">/ {period}</span>
+              </p>
+            </div>
+
+            {campaignCodeAvailable && !appliedPromotionCode ? (
+              <div className="mt-8 border-t border-[#D4D4D4] pt-6">
+                <p className="text-lg font-semibold tracking-[-0.02em]">
                   {english
-                    ? 'Enter NEW2027 in the promo code field below to unlock €4.95/month for the first 3 paid months, then €9.90/month. New customers only; payments and renewals are confirmed manually.'
-                    : 'Introduz NEW2027 no campo de código promocional abaixo para ativar 4,95 €/mês nos primeiros 3 pagamentos e depois 9,90 €/mês. Exclusivo para novos clientes; os pagamentos e renovações são confirmados manualmente.'}
+                    ? 'New Year 2027 offer: code NEW2027'
+                    : 'Campanha Ano Novo 2027: código NEW2027'}
+                </p>
+                <p className="mt-2 text-base leading-relaxed text-[#5C5C5C]">
+                  {english
+                    ? 'Enter NEW2027 in the promo code field to unlock €4.95/month for the first 3 paid months, then €9.90/month. New customers only; payments and renewals are confirmed manually.'
+                    : 'Introduz NEW2027 no campo de código promocional para ativar 4,95 €/mês nos primeiros 3 pagamentos e depois 9,90 €/mês. Exclusivo para novos clientes; os pagamentos e renovações são confirmados manualmente.'}
                 </p>
               </div>
             ) : null}
             {interval === 'year' ? (
-              <p className="mt-2 rounded-md border border-white/8 bg-[#191919] px-3.5 py-3 text-xs leading-5 text-zinc-400">
+              <p className="mt-8 border-t border-[#D4D4D4] pt-6 text-base leading-relaxed text-[#5C5C5C]">
                 {english
                   ? 'The annual amount is paid upfront and covers 12 months. If this is a renewal, the new period starts when the current one ends. There is no automatic renewal or charge.'
                   : 'O valor anual é pago antecipadamente e cobre 12 meses. Se for uma renovação, o novo período começa quando terminar o atual. Não existe renovação nem cobrança automática.'}
               </p>
             ) : null}
 
-            <div className="mt-6 space-y-3 border-t border-white/8 pt-5">
+            <ul className="mt-8 divide-y divide-[#D4D4D4] border-t border-[#D4D4D4]">
               {copy.features.map((feature) => (
-                <div
-                  key={feature}
-                  className="flex items-center gap-2.5 text-sm text-zinc-300"
-                >
-                  <Check className="size-4 shrink-0 text-emerald-300" />{' '}
+                <li key={feature} className="py-3 text-base leading-snug">
                   {feature}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
+          </LightPanel>
+        </aside>
 
-            <div className="silentra-panel mt-7">
-              <div className="flex gap-3">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-                <div>
-                  <p className="text-xs font-semibold text-zinc-200">
-                    {english
-                      ? 'Secure manual payment'
-                      : 'Pagamento manual e seguro'}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">
-                    {english
-                      ? 'The team uses these details to prepare billing and send you the payment method.'
-                      : 'Estes dados são usados pela equipa para preparar a faturação e enviar o método de pagamento.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <form onSubmit={submit} className="space-y-4">
-            <header className="">
-              <h2 className="mt-5 text-2xl font-semibold tracking-[-0.04em] text-white sm:text-3xl">
-                {english
-                  ? 'Tell us how to bill your barbershop.'
-                  : 'Conta-nos como devemos faturar a tua barbearia.'}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-                {english
-                  ? 'Fill in these details once. We will review your request and email you payment instructions or a payment link.'
-                  : 'Preenche estes dados uma única vez. Depois analisamos o pedido e enviamos-te por email as instruções ou o link de pagamento.'}
-              </p>
-            </header>
-
-            <section className="silentra-panel">
-              <div className="flex items-center gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    {english ? 'Barbershop details' : 'Dados da barbearia'}
-                  </h2>
-                  <p className="text-xs text-zinc-400">
-                    {english
-                      ? 'Information to help prepare your subscription.'
-                      : 'Informação que ajuda a preparar a subscrição.'}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <Field
-                  label={
-                    english
-                      ? 'Company / barbershop name'
-                      : 'Nome da empresa / barbearia'
-                  }
-                  required
-                >
-                  <input
-                    className={inputClass}
-                    required
-                    maxLength={160}
-                    value={form.billingName}
-                    onChange={(e) => set('billingName', e.target.value)}
-                    placeholder={
-                      english
-                        ? 'e.g. Martim Barbershop'
-                        : 'Ex.: Barbearia Martim'
-                    }
-                    autoComplete="organization"
-                  />
-                </Field>
-                <Field
-                  label="NIF / VAT ID"
-                  hint={
-                    english
-                      ? 'Optional, but recommended for invoicing.'
-                      : 'Opcional, mas recomendado para faturação.'
-                  }
-                >
-                  <input
-                    className={inputClass}
-                    maxLength={40}
-                    value={form.taxId}
-                    onChange={(e) => set('taxId', e.target.value)}
-                    placeholder={
-                      english ? 'e.g. PT123456789' : 'Ex.: PT123456789'
-                    }
-                    autoComplete="tax-id"
-                  />
-                </Field>
-                <Field label={english ? 'Business type' : 'Tipo de negócio'}>
-                  <select
-                    className={inputClass}
-                    value={form.businessType}
-                    onChange={(e) => set('businessType', e.target.value)}
-                  >
-                    <option value="">
-                      {english ? 'Select' : 'Selecionar'}
-                    </option>
-                    <option value="barbershop">
-                      {english ? 'Barbershop' : 'Barbearia'}
-                    </option>
-                    <option value="salon">{english ? 'Salon' : 'Salão'}</option>
-                    <option value="barbershop_salon">
-                      {english ? 'Barbershop + salon' : 'Barbearia + salão'}
-                    </option>
-                    <option value="other">{english ? 'Other' : 'Outro'}</option>
-                  </select>
-                </Field>
-                <Field
-                  label="Website"
-                  hint={english ? 'Optional.' : 'Opcional.'}
-                >
-                  <input
-                    className={inputClass}
-                    type="url"
-                    maxLength={300}
-                    value={form.website}
-                    onChange={(e) => set('website', e.target.value)}
-                    placeholder="https://..."
-                    autoComplete="url"
-                  />
-                </Field>
-                <Field
-                  label={
-                    english ? 'Number of locations' : 'Número de localizações'
-                  }
-                  hint={
-                    english
-                      ? 'Helps us understand your plan needs.'
-                      : 'Ajuda-nos a enquadrar o plano.'
-                  }
-                >
-                  <input
-                    className={inputClass}
-                    type="number"
-                    min={1}
-                    max={10000}
-                    value={form.locationCount}
-                    onChange={(e) => set('locationCount', e.target.value)}
-                    placeholder="1"
-                    inputMode="numeric"
-                  />
-                </Field>
-                <Field
-                  label={english ? 'Team size' : 'Elementos da equipa'}
-                  hint={english ? 'Approximate.' : 'Aproximado.'}
-                >
-                  <input
-                    className={inputClass}
-                    type="number"
-                    min={1}
-                    max={100000}
-                    value={form.teamSize}
-                    onChange={(e) => set('teamSize', e.target.value)}
-                    placeholder="5"
-                    inputMode="numeric"
-                  />
-                </Field>
-              </div>
-            </section>
-
-            <section className="silentra-panel">
-              <div className="flex items-center gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    {english ? 'Billing details' : 'Dados de faturação'}
-                  </h2>
-                  <p className="text-xs text-zinc-400">
-                    {english
-                      ? 'Where billing should be associated.'
-                      : 'Onde devemos associar a faturação.'}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <Field
-                  label={english ? 'Billing email' : 'Email de faturação'}
-                  required
-                >
-                  <input
-                    className={inputClass}
-                    required
-                    type="email"
-                    maxLength={254}
-                    value={form.billingEmail}
-                    onChange={(e) => set('billingEmail', e.target.value)}
-                    placeholder={
-                      english ? 'billing@company.com' : 'faturacao@empresa.pt'
-                    }
-                    autoComplete="email"
-                  />
-                </Field>
-                <Field label={english ? 'Phone number' : 'Telefone'} required>
-                  <input
-                    className={inputClass}
-                    required
-                    type="tel"
-                    maxLength={40}
-                    value={form.phone}
-                    onChange={(e) => set('phone', e.target.value)}
-                    placeholder="+351 912 345 678"
-                    autoComplete="tel"
-                  />
-                </Field>
-                <div className="sm:col-span-2">
-                  <Field label={english ? 'Address' : 'Morada'} required>
-                    <input
-                      className={inputClass}
-                      required
-                      maxLength={200}
-                      value={form.addressLine1}
-                      onChange={(e) => set('addressLine1', e.target.value)}
-                      placeholder={
-                        english
-                          ? 'Street, number and unit'
-                          : 'Rua, número e complemento'
-                      }
-                      autoComplete="street-address"
-                    />
-                  </Field>
-                </div>
-                <Field label={english ? 'Address line 2' : 'Complemento'}>
-                  <input
-                    className={inputClass}
-                    maxLength={200}
-                    value={form.addressLine2}
-                    onChange={(e) => set('addressLine2', e.target.value)}
-                    placeholder={
-                      english ? 'Floor, unit, etc.' : 'Andar, porta, etc.'
-                    }
-                    autoComplete="address-line2"
-                  />
-                </Field>
-                <Field
-                  label={english ? 'Postal code' : 'Código postal'}
-                  required
-                >
-                  <input
-                    className={inputClass}
-                    required
-                    maxLength={30}
-                    value={form.postalCode}
-                    onChange={(e) => set('postalCode', e.target.value)}
-                    placeholder="4000-000"
-                    autoComplete="postal-code"
-                  />
-                </Field>
-                <Field label={english ? 'City' : 'Cidade'} required>
-                  <input
-                    className={inputClass}
-                    required
-                    maxLength={100}
-                    value={form.city}
-                    onChange={(e) => set('city', e.target.value)}
-                    placeholder="Porto"
-                    autoComplete="address-level2"
-                  />
-                </Field>
-                <Field label={english ? 'Country' : 'País'} required>
-                  <select
-                    className={inputClass}
-                    required
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                  >
-                    {countries.map(([code, name]) => (
-                      <option key={code} value={code}>
-                        {english
-                          ? ({
-                              PT: 'Portugal',
-                              ES: 'Spain',
-                              FR: 'France',
-                              DE: 'Germany',
-                              GB: 'United Kingdom',
-                              BR: 'Brazil',
-                              AO: 'Angola',
-                              CH: 'Switzerland',
-                              US: 'United States',
-                            }[code] ?? name)
-                          : name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-            </section>
-
-            <section
-              className="silentra-panel"
-              aria-label={english ? 'Promo code' : 'Código promocional'}
-            >
-              <h2 className="text-sm font-semibold text-white">
-                {english ? 'Promo code' : 'Código promocional'}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
-                {english
-                  ? 'Enter a valid code to automatically update the total shown.'
-                  : 'Introduz um código válido para atualizar automaticamente o total apresentado.'}
-              </p>
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <form onSubmit={submit} className="min-w-0">
+          <FormSection
+            title={english ? 'Barbershop details' : 'Dados da barbearia'}
+            intro={
+              english
+                ? 'Information to help prepare your subscription.'
+                : 'Informação que ajuda a preparar a subscrição.'
+            }
+          >
+            <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+              <Field
+                label={
+                  english
+                    ? 'Company / barbershop name'
+                    : 'Nome da empresa / barbearia'
+                }
+                required
+              >
                 <input
                   className={inputClass}
-                  value={promotionCode}
-                  maxLength={100}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  aria-label={english ? 'Promo code' : 'Código promocional'}
+                  required
+                  maxLength={160}
+                  value={form.billingName}
+                  onChange={(e) => set('billingName', e.target.value)}
                   placeholder={
-                    campaignCodeAvailable
-                      ? 'NEW2027'
-                      : english
-                        ? 'e.g. WELCOME10'
-                        : 'Ex.: WELCOME10'
+                    english
+                      ? 'e.g. Central Barbershop'
+                      : 'Ex.: Barbearia Central'
                   }
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setPromotionCode(value);
-                    setPromotionError(null);
-                    setPromotionMessage(null);
-                    if (appliedPromotionCode) {
-                      setAppliedPromotionCode(null);
-                      setPricing(initialPricing);
-                    }
-                  }}
+                  autoComplete="organization"
                 />
-                <button
-                  aria-label="Continuar checkout manual"
-                  type="button"
-                  onClick={() => void applyPromotion()}
-                  disabled={promotionLoading || submitting}
-                  className="min-h-12 shrink-0 rounded-md border border-emerald-300/20 bg-emerald-300/10 px-5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/15 disabled:cursor-wait disabled:opacity-60"
-                >
-                  {promotionLoading
-                    ? english
-                      ? 'Validating…'
-                      : 'A validar…'
-                    : english
-                      ? 'Apply code'
-                      : 'Aplicar código'}
-                </button>
-              </div>
-              {promotionError ? (
-                <p role="alert" className="mt-3 text-xs leading-5 text-red-300">
-                  {promotionError}
-                </p>
-              ) : null}
-              {promotionMessage ? (
-                <p
-                  role="status"
-                  className="mt-3 text-xs leading-5 text-emerald-200"
-                >
-                  {promotionMessage}
-                </p>
-              ) : null}
-              {pricing.discountAmount > 0 ? (
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm">
-                  <span className="text-zinc-400">
-                    {english ? 'Discount applied' : 'Desconto aplicado'}
-                  </span>
-                  <span className="font-semibold text-emerald-200">
-                    −
-                    {formatMoney(
-                      pricing.discountAmount,
-                      'EUR',
-                      english ? 'en-GB' : 'pt-PT',
-                    )}
-                  </span>
-                </div>
-              ) : null}
-            </section>
-
-            <section className="silentra-panel">
-              <div className="flex items-center gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    {english
-                      ? 'Additional information'
-                      : 'Informação adicional'}
-                  </h2>
-                  <p className="text-xs text-zinc-400">
-                    {english
-                      ? 'Optional — share any useful context with the team.'
-                      : 'Opcional — deixa qualquer contexto útil para a equipa.'}
-                  </p>
-                </div>
-              </div>
-              <textarea
-                className={inputClass + ' mt-6 min-h-32 resize-y py-3.5'}
-                maxLength={2000}
-                value={form.customerMessage}
-                onChange={(e) => set('customerMessage', e.target.value)}
-                placeholder={
+              </Field>
+              <Field
+                label="NIF / VAT ID"
+                hint={
                   english
-                    ? 'e.g. We have two locations, need company invoicing and want to enable POS…'
-                    : 'Ex.: temos duas localizações, precisamos de faturação para a empresa e queremos ativar o POS…'
+                    ? 'Optional, but recommended for invoicing.'
+                    : 'Opcional, mas recomendado para faturação.'
                 }
-              />
-            </section>
-
-            {error ? (
-              <div
-                role="alert"
-                className="rounded-2xl border border-red-400/20 bg-red-400/[0.05] p-4 text-sm leading-6 text-red-200"
               >
-                {error}
+                <input
+                  className={inputClass}
+                  maxLength={40}
+                  value={form.taxId}
+                  onChange={(e) => set('taxId', e.target.value)}
+                  placeholder={
+                    english ? 'e.g. PT123456789' : 'Ex.: PT123456789'
+                  }
+                  autoComplete="tax-id"
+                />
+              </Field>
+              <Field label={english ? 'Business type' : 'Tipo de negócio'}>
+                <select
+                  className={inputClass}
+                  value={form.businessType}
+                  onChange={(e) => set('businessType', e.target.value)}
+                >
+                  <option value="">{english ? 'Select' : 'Selecionar'}</option>
+                  <option value="barbershop">
+                    {english ? 'Barbershop' : 'Barbearia'}
+                  </option>
+                  <option value="salon">{english ? 'Salon' : 'Salão'}</option>
+                  <option value="barbershop_salon">
+                    {english ? 'Barbershop + salon' : 'Barbearia + salão'}
+                  </option>
+                  <option value="other">{english ? 'Other' : 'Outro'}</option>
+                </select>
+              </Field>
+              <Field label="Website" hint={english ? 'Optional.' : 'Opcional.'}>
+                <input
+                  className={inputClass}
+                  type="url"
+                  maxLength={300}
+                  value={form.website}
+                  onChange={(e) => set('website', e.target.value)}
+                  placeholder="https://..."
+                  autoComplete="url"
+                />
+              </Field>
+              <Field
+                label={
+                  english ? 'Number of locations' : 'Número de localizações'
+                }
+                hint={
+                  english
+                    ? 'Helps us understand your plan needs.'
+                    : 'Ajuda-nos a enquadrar o plano.'
+                }
+              >
+                <input
+                  className={inputClass}
+                  type="number"
+                  min={1}
+                  max={10000}
+                  value={form.locationCount}
+                  onChange={(e) => set('locationCount', e.target.value)}
+                  placeholder="1"
+                  inputMode="numeric"
+                />
+              </Field>
+              <Field
+                label={english ? 'Team size' : 'Elementos da equipa'}
+                hint={english ? 'Approximate.' : 'Aproximado.'}
+              >
+                <input
+                  className={inputClass}
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={form.teamSize}
+                  onChange={(e) => set('teamSize', e.target.value)}
+                  placeholder="5"
+                  inputMode="numeric"
+                />
+              </Field>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title={english ? 'Billing details' : 'Dados de faturação'}
+            intro={
+              english
+                ? 'Where billing should be associated.'
+                : 'Onde devemos associar a faturação.'
+            }
+          >
+            <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+              <Field
+                label={english ? 'Billing email' : 'Email de faturação'}
+                required
+              >
+                <input
+                  className={inputClass}
+                  required
+                  type="email"
+                  maxLength={254}
+                  value={form.billingEmail}
+                  onChange={(e) => set('billingEmail', e.target.value)}
+                  placeholder={
+                    english ? 'billing@company.com' : 'faturacao@empresa.pt'
+                  }
+                  autoComplete="email"
+                />
+              </Field>
+              <Field label={english ? 'Phone number' : 'Telefone'} required>
+                <input
+                  className={inputClass}
+                  required
+                  type="tel"
+                  maxLength={40}
+                  value={form.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  placeholder="+351 912 345 678"
+                  autoComplete="tel"
+                />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label={english ? 'Address' : 'Morada'} required>
+                  <input
+                    className={inputClass}
+                    required
+                    maxLength={200}
+                    value={form.addressLine1}
+                    onChange={(e) => set('addressLine1', e.target.value)}
+                    placeholder={
+                      english
+                        ? 'Street, number and unit'
+                        : 'Rua, número e complemento'
+                    }
+                    autoComplete="street-address"
+                  />
+                </Field>
+              </div>
+              <Field label={english ? 'Address line 2' : 'Complemento'}>
+                <input
+                  className={inputClass}
+                  maxLength={200}
+                  value={form.addressLine2}
+                  onChange={(e) => set('addressLine2', e.target.value)}
+                  placeholder={
+                    english ? 'Floor, unit, etc.' : 'Andar, porta, etc.'
+                  }
+                  autoComplete="address-line2"
+                />
+              </Field>
+              <Field label={english ? 'Postal code' : 'Código postal'} required>
+                <input
+                  className={inputClass}
+                  required
+                  maxLength={30}
+                  value={form.postalCode}
+                  onChange={(e) => set('postalCode', e.target.value)}
+                  placeholder="4000-000"
+                  autoComplete="postal-code"
+                />
+              </Field>
+              <Field label={english ? 'City' : 'Cidade'} required>
+                <input
+                  className={inputClass}
+                  required
+                  maxLength={100}
+                  value={form.city}
+                  onChange={(e) => set('city', e.target.value)}
+                  placeholder="Porto"
+                  autoComplete="address-level2"
+                />
+              </Field>
+              <Field label={english ? 'Country' : 'País'} required>
+                <select
+                  className={inputClass}
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  {countries.map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {english
+                        ? ({
+                            PT: 'Portugal',
+                            ES: 'Spain',
+                            FR: 'France',
+                            DE: 'Germany',
+                            GB: 'United Kingdom',
+                            BR: 'Brazil',
+                            AO: 'Angola',
+                            CH: 'Switzerland',
+                            US: 'United States',
+                          }[code] ?? name)
+                        : name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title={english ? 'Promo code' : 'Código promocional'}
+            intro={
+              english
+                ? 'Enter a valid code to update the total.'
+                : 'Introduz um código válido para atualizar o total.'
+            }
+          >
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                className={inputClass}
+                value={promotionCode}
+                maxLength={100}
+                autoCapitalize="characters"
+                autoComplete="off"
+                aria-label={english ? 'Promo code' : 'Código promocional'}
+                placeholder={
+                  campaignCodeAvailable
+                    ? 'NEW2027'
+                    : english
+                      ? 'e.g. WELCOME10'
+                      : 'Ex.: WELCOME10'
+                }
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setPromotionCode(value);
+                  setPromotionError(null);
+                  setPromotionMessage(null);
+                  if (appliedPromotionCode) {
+                    setAppliedPromotionCode(null);
+                    setPricing(initialPricing);
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => void applyPromotion()}
+                disabled={promotionLoading || submitting}
+                className={
+                  publicOutline +
+                  ' !min-h-14 shrink-0 disabled:cursor-wait disabled:opacity-60'
+                }
+              >
+                {promotionLoading
+                  ? english
+                    ? 'Validating'
+                    : 'A validar'
+                  : english
+                    ? 'Apply code'
+                    : 'Aplicar código'}
+              </button>
+            </div>
+            {promotionError ? (
+              <div className="mt-4">
+                <AccountNotice tone="error">{promotionError}</AccountNotice>
               </div>
             ) : null}
-
-            <div className="silentra-panel">
-              <div className="flex gap-3">
-                <Users className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-                <div>
-                  <p className="text-sm font-semibold text-zinc-100">
-                    {english ? 'What happens next?' : 'O que acontece depois?'}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">
-                    {english
-                      ? 'We receive your request, validate the details and send a payment link or instructions to the email you provided.'
-                      : 'Recebemos o teu pedido, validamos os dados e a equipa envia o link ou as instruções de pagamento para o email indicado.'}
-                  </p>
-                </div>
+            {promotionMessage ? (
+              <div className="mt-4">
+                <AccountNotice tone="success">{promotionMessage}</AccountNotice>
               </div>
-            </div>
-
-            <div className="sticky bottom-0 z-20 -mx-4 border-t border-white/8 bg-[#101010] px-4 py-3  sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0">
-              <button
-                aria-label="Confirmar pedido de pagamento"
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-wait disabled:opacity-60"
-              >
-                {submitting
-                  ? english
-                    ? 'Sending request…'
-                    : 'A enviar pedido…'
-                  : english
-                    ? 'Submit subscription request'
-                    : 'Enviar pedido de subscrição'}
-                {!submitting ? <ArrowRight className="size-4" /> : null}
-              </button>
-              <p className="mt-2 text-center text-xs leading-5 text-zinc-400">
-                {english
-                  ? 'By submitting, you confirm the details are accurate and may be used to process your subscription.'
-                  : 'Ao enviar, confirmas que os dados fornecidos são corretos e podem ser usados para processar a tua subscrição.'}
+            ) : null}
+            {pricing.discountAmount > 0 ? (
+              <p className="mt-4 flex items-baseline justify-between gap-3 text-base">
+                <span className="text-[var(--text-secondary)]">
+                  {english ? 'Discount applied' : 'Desconto aplicado'}
+                </span>
+                <span className="text-lg font-semibold">
+                  −{money(pricing.discountAmount)}
+                </span>
               </p>
-            </div>
-          </form>
-        </div>
+            ) : null}
+          </FormSection>
+
+          <FormSection
+            title={english ? 'Additional information' : 'Informação adicional'}
+            intro={
+              english
+                ? 'Optional. Share any useful context with the team.'
+                : 'Opcional. Deixa qualquer contexto útil para a equipa.'
+            }
+          >
+            <textarea
+              aria-label={
+                english ? 'Additional information' : 'Informação adicional'
+              }
+              className={inputClass + ' min-h-32 resize-y py-3.5'}
+              maxLength={2000}
+              value={form.customerMessage}
+              onChange={(e) => set('customerMessage', e.target.value)}
+              placeholder={
+                english
+                  ? 'e.g. We have two locations and need company invoicing'
+                  : 'Ex.: temos duas localizações e precisamos de faturação para a empresa'
+              }
+            />
+          </FormSection>
+
+          <div className="border-t border-[var(--border-subtle)] pt-10">
+            {error ? (
+              <div className="mb-6">
+                <AccountNotice tone="error">{error}</AccountNotice>
+              </div>
+            ) : null}
+            <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+              {english ? 'What happens next?' : 'O que acontece depois?'}
+            </h2>
+            <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
+              {english
+                ? 'We receive your request, validate the details and send a payment link or instructions to the email you provided.'
+                : 'Recebemos o teu pedido, validamos os dados e a equipa envia o link ou as instruções de pagamento para o email indicado.'}
+            </p>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className={'mt-6 ' + accountSubmit}
+            >
+              {submitting
+                ? english
+                  ? 'Sending request'
+                  : 'A enviar pedido'
+                : english
+                  ? 'Submit subscription request'
+                  : 'Enviar pedido de subscrição'}
+            </Button>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {english
+                ? 'By submitting, you confirm the details are accurate and may be used to process your subscription.'
+                : 'Ao enviar, confirmas que os dados fornecidos são corretos e podem ser usados para processar a tua subscrição.'}
+            </p>
+          </div>
+        </form>
       </div>
-    </main>
+    </div>
   );
 }

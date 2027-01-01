@@ -253,9 +253,7 @@ export function MfaChallenge({ nextPath }: { nextPath: string }) {
               disabled={busy || code.length !== 6 || !challengeId}
               className={accountSubmit}
             >
-              {busy ? (
-                <Spinner className="size-4" aria-hidden="true" />
-              ) : null}
+              {busy ? <Spinner className="size-4" aria-hidden="true" /> : null}
               Verificar e continuar
             </Button>
           </form>

@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_BARBERSHOP_BANNER } from '@/lib/barbershops/default-media';
@@ -25,6 +25,26 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(
   /\/$/,
   '',
 );
+
+/** The customer picks light or dark; both keep the same layout and contrast. */
+const BOOKING_THEME = {
+  light: {
+    '--pb-canvas': '#FFFFFF',
+    '--pb-text': '#101010',
+    '--pb-muted': '#5C5C5C',
+    '--pb-line': '#D4D4D4',
+    '--pb-action': '#101010',
+    '--pb-action-text': '#FFFFFF',
+  },
+  dark: {
+    '--pb-canvas': '#101010',
+    '--pb-text': '#F5F5F5',
+    '--pb-muted': '#A3A3A3',
+    '--pb-line': '#333333',
+    '--pb-action': '#36E6A0',
+    '--pb-action-text': '#101010',
+  },
+} as const;
 
 export type ProBookingService = {
   id: string;
@@ -302,11 +322,11 @@ export default function ProBookingPage({
         />
         {bookingCompleted ? (
           <div
-            className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center"
+            className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center px-6"
             role="status"
             aria-live="polite"
           >
-            <h1 className="text-2xl font-semibold">
+            <h1 className="text-3xl font-semibold tracking-[-0.04em]">
               {locale === 'en' ? 'Booking confirmed' : 'Marcação concluída'}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -317,7 +337,7 @@ export default function ProBookingPage({
           </div>
         ) : null}
         {!bookingOpen && !bookingCompleted ? (
-          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center">
+          <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center px-6">
             <p className="text-sm text-muted-foreground">
               {locale === 'en'
                 ? 'The booking panel is closed.'
@@ -336,512 +356,138 @@ export default function ProBookingPage({
     );
   }
 
+  const theme = agendaHeroLayout ? pageTheme : 'dark';
+  const isEnglish = locale === 'en';
+  const themeButton = (active: boolean) =>
+    `flex size-11 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--pb-text)] ${
+      active
+        ? 'bg-[var(--pb-text)] text-[var(--pb-canvas)]'
+        : 'text-[var(--pb-muted)] hover:text-[var(--pb-text)]'
+    }`;
+  const footerLink =
+    'inline-flex min-h-11 items-center rounded-sm underline decoration-[var(--pb-line)] underline-offset-4 outline-none transition-colors hover:text-[var(--pb-text)] focus-visible:ring-2 focus-visible:ring-[var(--pb-text)]';
+
   return (
     <main
-      data-pro-booking-theme={agendaHeroLayout ? pageTheme : undefined}
-      className={
-        agendaHeroLayout
-          ? pageTheme === 'light'
-            ? 'relative silentra-page-shell min-h-screen overflow-x-clip bg-white text-[#191919]'
-            : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-50'
-          : 'relative silentra-page-shell min-h-screen overflow-x-clip bg-[#101010] text-zinc-100'
-      }
+      data-pro-booking-theme={theme}
+      style={{ ...BOOKING_THEME[theme], colorScheme: theme } as CSSProperties}
+      className="relative isolate min-h-dvh overflow-x-clip bg-[var(--pb-canvas)] text-[var(--pb-text)] antialiased"
     >
-      <style jsx global>{`
-        [data-pro-booking-theme='light'] {
-          color-scheme: light;
-          background-color: #ffffff !important;
-          color: #191919 !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card {
-          background: #ffffff !important;
-          border-color: #deded8 !important;
-          color: #191919 !important;
-        }
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='border-white'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='border-[#ededeb]'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='border-[#e8e7e2]'] {
-          border-color: #deded8 !important;
-        }
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='bg-white/'] {
-          background-color: #f4f4f2 !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card .text-white,
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-white/'],
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-50,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-100,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-200,
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#222]'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#191919]'] {
-          color: #191919 !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card .text-emerald-300 {
-          color: #178f5f !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-300,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-400,
-        [data-pro-booking-theme='light'] .pro-booking-card .text-zinc-500,
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#777'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#8585'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#8a8a'],
-        [data-pro-booking-theme='light']
-          .pro-booking-card
-          [class*='text-[#9696'] {
-          color: #5c5c5c !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card button {
-          background: #191919 !important;
-          color: #ffffff !important;
-          border-color: #191919 !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card button[class] {
-          color: #ffffff !important;
-        }
-        [data-pro-booking-theme='light'] .pro-booking-card button:hover {
-          background: #292929 !important;
-        }
+      {/* The shop's own photo: behind the name on a phone, behind everything on a wide screen. */}
+      <div
+        className="absolute inset-x-0 top-0 -z-10 h-[21rem] bg-[#191919] sm:h-[26rem] lg:h-full"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: 'url("' + cover + '")' }}
+        />
+        <div className="absolute inset-0 bg-[rgba(0,0,0,.62)]" />
+      </div>
 
-        [data-pro-booking-theme='dark'] {
-          color-scheme: dark;
-          background-color: #101010 !important;
-          color: #f5f5f5 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card {
-          background: #191919 !important;
-          border-color: #292929 !important;
-          color: #f5f5f5 !important;
-        }
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='border-white'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='border-[#ededeb]'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='border-[#e8e7e2]'] {
-          border-color: #292929 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='bg-white'] {
-          background-color: #202020 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-white,
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-50,
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-100,
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-200,
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#222]'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#191919]'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#555]'] {
-          color: #f5f5f5 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-emerald-300 {
-          color: #9af2c7 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-300,
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-400,
-        [data-pro-booking-theme='dark'] .pro-booking-card .text-zinc-500,
-        [data-pro-booking-theme='dark'] .pro-booking-card [class*='text-[#777'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#8585'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#8a8a'],
-        [data-pro-booking-theme='dark']
-          .pro-booking-card
-          [class*='text-[#9696'] {
-          color: #a3a3a3 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card button {
-          background: #36e6a0 !important;
-          color: #101010 !important;
-          border-color: #36e6a0 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card button[class] {
-          color: #191919 !important;
-        }
-        [data-pro-booking-theme='dark'] .pro-booking-card button:hover {
-          background: #9af2c7 !important;
-        }
-      `}</style>
-      {agendaHeroLayout ? (
-        <>
-          {/* Desktop: full-screen split layout inspired by the OG image. */}
-          <section className="relative isolate hidden min-h-dvh items-center overflow-hidden px-4 py-8 sm:px-7 sm:py-12 lg:flex lg:px-10 lg:py-14">
-            <div
-              className="absolute inset-0 -z-20 bg-cover bg-center"
-              style={{ backgroundImage: 'url("' + cover + '")' }}
-              aria-hidden="true"
-            />
-            <div
-              className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(0,0,0,.84)_0%,rgba(0,0,0,.72)_48%,rgba(0,0,0,.82)_100%)]"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 -z-10 bg-transparent"
-              aria-hidden="true"
-            />
+      <div className="mx-auto grid w-full max-w-[90rem] lg:min-h-dvh lg:grid-cols-[minmax(0,.9fr)_minmax(30rem,1.1fr)] lg:items-center lg:gap-16 lg:px-10 lg:py-10">
+        <header className="flex h-[19rem] flex-col justify-end px-5 pb-12 text-white sm:h-[24rem] sm:px-8 lg:h-auto lg:p-0">
+          <h1 className="text-balance break-words text-[clamp(2.5rem,7vw,6rem)] font-semibold leading-[1] tracking-[-0.055em]">
+            {profile.name}
+          </h1>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#DADADA]">
+            {isEnglish
+              ? 'Choose your service and book the time that works for you.'
+              : 'Escolhe o serviço e reserva o horário que te convém.'}
+          </p>
+        </header>
 
-            <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,.88fr)_minmax(520px,1.12fr)] items-center gap-12 py-6 xl:gap-16">
-              <div className="flex min-w-0 flex-col items-start text-left">
-                <h1 className="max-w-3xl break-words text-[clamp(2.75rem,6.4vw,6.5rem)] font-semibold leading-[.98] tracking-[-.055em] text-white [text-wrap:balance] drop-shadow-[0_8px_35px_rgba(0,0,0,.45)]">
-                  {profile.name}
-                </h1>
-                <p className="mt-6 max-w-xl text-base leading-7 text-white/75 xl:text-lg xl:leading-8">
-                  {locale === 'en'
-                    ? 'Choose your service and book the time that works for you.'
-                    : 'Escolhe o serviço e reserva o horário que te convém.'}
-                </p>
-                <div className="mt-10 hidden items-center gap-3 text-xs font-semibold text-white/45 xl:flex">
-                  <span>Powered by</span>
-                  <span className="text-xs text-white/80">SILENTRA</span>
-                </div>
-              </div>
+        <section
+          aria-labelledby="agenda-service-heading"
+          className="min-w-0 rounded-t-3xl bg-[var(--pb-canvas)] px-5 pb-8 pt-8 sm:px-8 lg:rounded-3xl lg:p-10"
+        >
+          <h2
+            id="agenda-service-heading"
+            className="text-[1.75rem] font-semibold leading-tight tracking-[-0.045em] sm:text-4xl"
+          >
+            {isEnglish ? 'Choose your service' : 'Escolhe o teu serviço'}
+          </h2>
 
-              <section
-                aria-labelledby="agenda-service-heading"
-                className="silentra-panel pro-booking-card w-full min-w-0"
+          {services.length > 0 ? (
+            <ul
+              className="mt-6 divide-y divide-[var(--pb-line)] border-y border-[var(--pb-line)]"
+              aria-label={t('proBookingPage.services')}
+            >
+              {services.map((service) => (
+                <li
+                  key={service.id}
+                  className="flex items-center justify-between gap-5 py-5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words text-lg font-semibold leading-snug tracking-[-0.025em] sm:text-xl">
+                      {service.name}
+                    </h3>
+                    <p className="mt-0.5 text-base tabular-nums text-[var(--pb-muted)]">
+                      {currency.format(service.price)},{' '}
+                      {t('proBookingPage.duration', {
+                        minutes: service.duration,
+                      })}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openBooking(service.id)}
+                    aria-label={`${t('proBookingPage.choose')}: ${service.name}`}
+                    className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] bg-[var(--pb-action)] px-5 text-base font-semibold text-[var(--pb-action-text)] outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[var(--pb-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pb-canvas)]"
+                  >
+                    {t('proBookingPage.choose')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-6 border-t border-[var(--pb-line)] pt-6 text-base text-[var(--pb-muted)]">
+              {t('proBookingPage.noServices')}
+            </p>
+          )}
+
+          <footer className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[var(--pb-muted)]">
+            <Link href="/booking-terms" className={footerLink}>
+              {isEnglish ? 'Booking policy' : 'Política de reservas'}
+            </Link>
+            <Link href="/privacy" className={footerLink}>
+              {isEnglish ? 'Privacy policy' : 'Política de privacidade'}
+            </Link>
+            <Link href="/" className={footerLink}>
+              {t('proBookingPage.poweredBy')} Silentra
+            </Link>
+            {agendaHeroLayout ? (
+              <div
+                role="group"
+                aria-label={
+                  isEnglish ? 'Page appearance' : 'Aparência da página'
+                }
+                className="-mr-1 ml-auto flex items-center"
               >
-                <header className="mb-5 border-b border-white/10 pb-5 sm:mb-6 sm:pb-6">
-                  <h2
-                    id="agenda-service-heading"
-                    className="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
-                  >
-                    {locale === 'en'
-                      ? 'Choose your service'
-                      : 'Escolhe o teu serviço'}
-                  </h2>
-                  <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">
-                    {locale === 'en'
-                      ? 'Select a service to continue and reserve your appointment.'
-                      : 'Seleciona um serviço para continuares e reservares o teu horário.'}
-                  </p>
-                </header>
-
-                {services.length > 0 ? (
-                  <div className="space-y-2.5 sm:space-y-3">
-                    {services.map((service) => (
-                      <article
-                        key={service.id}
-                        className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/[0.075] bg-[#202020] px-4 py-4 transition-colors duration-200 hover:border-white/[0.15] hover:bg-[#292929] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <h3 className="break-words text-base font-semibold leading-6 text-white sm:text-lg">
-                            {service.name}
-                          </h3>
-                          <p className="mt-1 text-xs text-white/45 sm:text-sm">
-                            {t('proBookingPage.duration', {
-                              minutes: service.duration,
-                            })}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end sm:gap-5">
-                          <p className="text-base font-semibold tabular-nums text-white sm:text-lg">
-                            {currency.format(service.price)}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => openBooking(service.id)}
-                            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md bg-[#36E6A0] px-5 text-xs font-semibold text-[#101010] shadow-none transition-colors duration-200 hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010] sm:min-w-28"
-                          >
-                            {t('proBookingPage.choose')}
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="rounded-2xl border border-white/10 bg-[#191919] px-4 py-8 text-center text-sm text-white/55">
-                    {t('proBookingPage.noServices')}
-                  </p>
-                )}
-
-                <footer className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 text-center text-xs text-white/40 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:text-left">
-                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
-                    <Link
-                      href="/booking-terms"
-                      className="underline decoration-white/25 underline-offset-4 transition hover:text-white/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      {locale === 'en'
-                        ? 'Booking policy'
-                        : 'Política de reservas'}
-                    </Link>
-                    <Link
-                      href="/privacy"
-                      className="underline decoration-white/25 underline-offset-4 transition hover:text-white/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      {locale === 'en'
-                        ? 'Privacy policy'
-                        : 'Política de privacidade'}
-                    </Link>
-                  </div>
-                  <span className="font-semibold text-white/60">SILENTRA</span>
-                </footer>
-              </section>
-            </div>
-          </section>
-
-          {/* Mobile/tablet: restore the previous centered banner and light service card. */}
-          <section
-            className="relative flex min-h-[250px] items-center justify-center bg-[#d8d8d2] bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16 lg:hidden"
-            style={{
-              backgroundImage:
-                'linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.16)),url("' +
-                cover +
-                '")',
-            }}
-          >
-            <div className="mx-auto w-full max-w-3xl">
-              <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
-                {profile.name}
-              </h1>
-            </div>
-          </section>
-
-          <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6 lg:hidden">
-            <div className="pro-booking-card overflow-hidden rounded-sm bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]">
-              <header className="border-b border-[#ededeb] px-5 py-7 sm:px-9 sm:py-8">
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {t('proBookingPage.title')}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-[#777771]">
-                  {t('proBookingPage.subtitle')}
-                </p>
-              </header>
-
-              <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold text-[#777771]">
-                  {t('proBookingPage.services')}
-                </h3>
-                {services.length > 0 ? (
-                  services.map((service, index) => (
-                    <article
-                      key={service.id}
-                      className={`border-t border-[#ededeb] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-[#222] sm:text-lg">
-                            {service.name}
-                          </h4>
-                          <p className="mt-1 text-sm text-[#85857f]">
-                            {t('proBookingPage.duration', {
-                              minutes: service.duration,
-                            })}
-                          </p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="text-base font-semibold tabular-nums">
-                            {currency.format(service.price)}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#191919] px-4 text-xs font-semibold text-white transition hover:bg-[#3b3b38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#191919]"
-                          >
-                            {t('proBookingPage.choose')}
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  ))
-                ) : (
-                  <p className="border-y border-[#ededeb] py-8 text-sm text-[#777771]">
-                    {t('proBookingPage.noServices')}
-                  </p>
-                )}
+                <button
+                  type="button"
+                  aria-label={isEnglish ? 'Use light theme' : 'Usar tema claro'}
+                  aria-pressed={pageTheme === 'light'}
+                  onClick={() => changePageTheme('light')}
+                  className={themeButton(pageTheme === 'light')}
+                >
+                  <PlatformSunIcon className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={isEnglish ? 'Use dark theme' : 'Usar tema escuro'}
+                  aria-pressed={pageTheme === 'dark'}
+                  onClick={() => changePageTheme('dark')}
+                  className={themeButton(pageTheme === 'dark')}
+                >
+                  <PlatformMoonIcon className="size-4" />
+                </button>
               </div>
+            ) : null}
+          </footer>
+        </section>
+      </div>
 
-              <footer className="px-5 py-6 text-center text-xs text-[#969690] sm:px-9">
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                  <Link
-                    href="/booking-terms"
-                    className="underline underline-offset-4 hover:text-[#333]"
-                  >
-                    {locale === 'en'
-                      ? 'Booking policy'
-                      : 'Política de reservas'}
-                  </Link>
-                  <Link
-                    href="/privacy"
-                    className="underline underline-offset-4 hover:text-zinc-200"
-                  >
-                    {locale === 'en'
-                      ? 'Privacy policy'
-                      : 'Política de privacidade'}
-                  </Link>
-                </div>
-                <p className="mt-3">
-                  {t('proBookingPage.poweredBy')}{' '}
-                  <span className="font-semibold text-[#555]">SILENTRA</span>
-                </p>
-              </footer>
-            </div>
-          </section>
-        </>
-      ) : (
-        <>
-          <section
-            className="relative flex min-h-[250px] items-center justify-center bg-zinc-900 bg-cover bg-center px-5 py-12 text-center sm:min-h-[330px] sm:pb-16"
-            style={{
-              backgroundImage:
-                'linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.16)),url("' +
-                cover +
-                '")',
-            }}
-          >
-            <div className="mx-auto w-full max-w-3xl">
-              <h1 className="mt-3 max-w-2xl break-words text-3xl font-semibold tracking-tight text-white drop-shadow sm:text-5xl">
-                {profile.name}
-              </h1>
-            </div>
-          </section>
-
-          <section className="relative z-10 mx-auto -mt-7 w-full max-w-3xl px-4 pb-16 sm:px-6">
-            <div
-              className={`pro-booking-card overflow-hidden ${pageTheme === 'light' ? 'rounded-sm border-0 bg-white shadow-[0_14px_50px_rgba(0,0,0,.08)]' : 'rounded-3xl border border-white/[0.08] bg-[#191919] shadow-none'}`}
-            >
-              <header className="border-b border-white/[0.08] px-5 py-7 sm:px-9 sm:py-8">
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {t('proBookingPage.title')}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">
-                  {t('proBookingPage.subtitle')}
-                </p>
-              </header>
-
-              <div className="px-5 sm:px-9">
-                <h3 className="py-5 text-xs font-semibold text-zinc-400">
-                  {t('proBookingPage.services')}
-                </h3>
-                {services.length > 0 ? (
-                  services.map((service, index) => (
-                    <article
-                      key={service.id}
-                      className={`border-t border-white/[0.08] py-5 sm:py-6 ${index === services.length - 1 ? 'border-b' : ''}`}
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-100 sm:text-lg">
-                            {service.name}
-                          </h4>
-                          <p className="mt-1 text-sm text-zinc-400">
-                            {t('proBookingPage.duration', {
-                              minutes: service.duration,
-                            })}
-                          </p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="text-base font-semibold tabular-nums">
-                            {currency.format(service.price)}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => openBooking(service.id)}
-                            className="mt-3 inline-flex min-h-10 items-center justify-center bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] transition-colors hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-400"
-                          >
-                            {t('proBookingPage.choose')}
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  ))
-                ) : (
-                  <p className="border-y border-white/[0.08] py-8 text-sm text-zinc-400">
-                    {t('proBookingPage.noServices')}
-                  </p>
-                )}
-              </div>
-
-              <footer className="px-5 py-6 text-center text-xs text-zinc-500 sm:px-9">
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                  <Link
-                    href="/booking-terms"
-                    className="underline underline-offset-4 hover:text-zinc-200"
-                  >
-                    {locale === 'en'
-                      ? 'Booking policy'
-                      : 'Política de reservas'}
-                  </Link>
-                  <Link
-                    href="/privacy"
-                    className="underline underline-offset-4 hover:text-zinc-200"
-                  >
-                    {locale === 'en'
-                      ? 'Privacy policy'
-                      : 'Política de privacidade'}
-                  </Link>
-                </div>
-                <p className="mt-3">
-                  {t('proBookingPage.poweredBy')}{' '}
-                  <span className="font-semibold text-[#555]">SILENTRA</span>
-                </p>
-              </footer>
-            </div>
-          </section>
-        </>
-      )}
-
-      {agendaHeroLayout ? (
-        <div className="mx-auto flex w-full justify-center px-4 pb-8 pt-2">
-          <div
-            role="group"
-            aria-label={
-              locale === 'en' ? 'Page appearance' : 'Aparência da página'
-            }
-            className={`inline-flex items-center gap-0.5 rounded-full border p-0.5 shadow-sm transition-colors ${pageTheme === 'light' ? 'border-black/10 bg-white/80' : 'border-white/10 bg-[#191919]'}`}
-          >
-            <button
-              type="button"
-              aria-label={
-                locale === 'en' ? 'Use light theme' : 'Usar tema claro'
-              }
-              aria-pressed={pageTheme === 'light'}
-              onClick={() => changePageTheme('light')}
-              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'light' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
-            >
-              <PlatformSunIcon className="size-4" />
-            </button>
-            <button
-              type="button"
-              aria-label={
-                locale === 'en' ? 'Use dark theme' : 'Usar tema escuro'
-              }
-              aria-pressed={pageTheme === 'dark'}
-              onClick={() => changePageTheme('dark')}
-              className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${pageTheme === 'dark' ? 'bg-[#36E6A0] text-[#101010]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}
-            >
-              <PlatformMoonIcon className="size-4" />
-            </button>
-          </div>
-        </div>
-      ) : null}
       <BookingDrawer
         shop={bookingShop}
         isOpen={bookingOpen && embedSessionReady}

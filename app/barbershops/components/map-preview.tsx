@@ -1,8 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { motion } from 'motion/react';
-import { Navigation } from 'lucide-react';
+import { publicLink } from '@/components/marketing/public-ui';
 import { SilentraLoading } from '@/components/ui/silentra-loading';
 import type { MapPreviewProps } from '@/types/marketplace/components';
 
@@ -10,7 +9,7 @@ const MapInner = dynamic(() => import('./map-inner'), {
   ssr: false,
   loading: () => (
     <div
-      className="flex h-full w-full items-center justify-center rounded-3xl bg-zinc-950 text-zinc-200"
+      className="flex h-full w-full items-center justify-center bg-[#191919] text-[var(--text-primary)]"
       aria-label="A carregar o mapa"
       role="status"
     >
@@ -21,93 +20,41 @@ const MapInner = dynamic(() => import('./map-inner'), {
 
 export function MapPreview({
   shops,
-  view,
   onSelectShop,
   userLocation,
 }: MapPreviewProps) {
   return (
-    <motion.aside
-      whileHover={{ y: -2 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-      className="rounded-3xl border border-white/10 bg-[#191919] p-4 text-zinc-100 shadow-none lg:sticky"
-      aria-label="Mapa e resultados de barbearias"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="mt-2 text-xl font-semibold text-zinc-50">
-            Barbearias próximas
-          </h3>
-        </div>
-        <span className="shrink-0 text-xs font-medium text-zinc-100">
-          {view === 'grid' ? 'Sincronizado' : 'Mapa ativo'}
-        </span>
+    <section aria-label="Mapa de barbearias">
+      <div className="isolate h-[min(38rem,calc(100svh-12rem))] min-h-[24rem] overflow-hidden rounded-3xl bg-[#191919]">
+        <MapInner
+          shops={shops}
+          onSelectShop={onSelectShop}
+          userLocation={userLocation}
+        />
       </div>
-
-      <style>{`
-        [aria-label="Mapa e resultados de barbearias"] .map-preview-canvas > div:first-child > div:last-child {
-          display: none;
-        }
-      `}</style>
-
-      <div className="silentra-panel silentra-panel-flush map-preview-shell relative mt-5">
-        <div className="map-preview-canvas relative h-[440px] overflow-hidden">
-          <MapInner
-            shops={shops}
-            onSelectShop={onSelectShop}
-            userLocation={userLocation}
-          />
-
-          <div className="pointer-events-none absolute left-4 top-4 z-[1000] inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#191919] px-3 py-2 text-xs font-medium text-zinc-100 shadow-lg">
-            <Navigation
-              className="size-3.5 text-emerald-300"
-              aria-hidden="true"
-            />
-            {userLocation
-              ? 'A mostrar a tua localização'
-              : 'Localização opcional'}
-          </div>
-
-          <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-[1000] rounded-2xl border border-white/15 bg-[#191919] p-4 shadow-lg">
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <div>
-                <div className="font-semibold text-zinc-50">
-                  Resultados disponíveis
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-zinc-300">
-                  {shops.length}{' '}
-                  {shops.length === 1 ? 'barbearia' : 'barbearias'} no mapa
-                </div>
-              </div>
-              <div className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
-                {userLocation
-                  ? 'Ordenação por distância'
-                  : 'Localização desligada'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-1.5 border-t border-white/10 bg-[#191919] px-4 py-2.5 text-xs leading-4 text-zinc-400 sm:text-xs">
-          <span>©</span>
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noreferrer"
-            className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-          >
-            OpenStreetMap
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://carto.com/attributions"
-            target="_blank"
-            rel="noreferrer"
-            className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-          >
-            CARTO
-          </a>
-        </div>
-      </div>
-    </motion.aside>
+      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {userLocation
+          ? 'O mapa está centrado na tua localização. '
+          : 'Seleciona uma barbearia para veres os detalhes. '}
+        Mapa ©{' '}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+          className={publicLink}
+        >
+          OpenStreetMap
+        </a>{' '}
+        e{' '}
+        <a
+          href="https://carto.com/attributions"
+          target="_blank"
+          rel="noreferrer"
+          className={publicLink}
+        >
+          CARTO
+        </a>
+      </p>
+    </section>
   );
 }

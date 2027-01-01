@@ -20,8 +20,7 @@ const shopIcon = L.divIcon({
   className: 'custom-map-pin',
   html: `
     <div class="relative flex size-10 items-center justify-center" aria-hidden="true">
-      <div class="absolute -inset-1.5 rounded-full bg-emerald-300/20 blur-md"></div>
-      <div class="relative flex size-10 items-center justify-center rounded-full border-2 border-emerald-200/80 bg-zinc-950 text-emerald-100 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
+      <div class="relative flex size-10 items-center justify-center rounded-full border-2 border-[#101010] bg-[#F5F5F5] text-[#101010]">
         ${PLATFORM_MAP_PIN_SVG}
       </div>
     </div>
@@ -87,7 +86,7 @@ export default function MapInner({
           background: #191919;
           color: #F5F5F5;
           border: 1px solid rgba(255,255,255,.14);
-          box-shadow: 0 18px 50px rgba(0,0,0,.42);
+          box-shadow: none;
         }
         .custom-leaflet-popup .leaflet-popup-content {
           margin: 12px 14px;
@@ -105,7 +104,7 @@ export default function MapInner({
         .custom-leaflet-popup .leaflet-popup-close-button:focus-visible {
           color: #fff !important;
           background: rgba(255,255,255,.08);
-          outline: 2px solid rgba(52,211,153,.78);
+          outline: 2px solid #36E6A0;
           outline-offset: 2px;
         }
         .leaflet-control-zoom a {
@@ -124,7 +123,7 @@ export default function MapInner({
         .leaflet-control-zoom a:focus-visible {
           background: #292929 !important;
           color: #fff !important;
-          outline: 2px solid rgba(52,211,153,.78);
+          outline: 2px solid #36E6A0;
           outline-offset: 2px;
         }
         .leaflet-container { font: inherit; background: #101010; }
@@ -133,7 +132,7 @@ export default function MapInner({
           .leaflet-control-zoom a { width: 42px !important; height: 42px !important; }
         }
       `}</style>
-      <div className="h-full w-full overflow-hidden rounded-3xl">
+      <div className="h-full w-full overflow-hidden">
         <MapContainer
           center={defaultCenter}
           zoom={12}
@@ -143,7 +142,7 @@ export default function MapInner({
           markerZoomAnimation={false}
           keyboard
           attributionControl={false}
-          className="h-full w-full rounded-3xl"
+          className="h-full w-full"
           aria-label="Mapa de barbearias próximas"
         >
           <TileLayer url={cartoTileUrl} subdomains="abcd" maxZoom={20} />
@@ -156,8 +155,8 @@ export default function MapInner({
                 center={[userLocation.latitude, userLocation.longitude]}
                 radius={45}
                 pathOptions={{
-                  color: '#7dd3fc',
-                  fillColor: '#38bdf8',
+                  color: '#F5F5F5',
+                  fillColor: '#F5F5F5',
                   fillOpacity: 0.1,
                   weight: 2,
                 }}
@@ -204,9 +203,9 @@ export default function MapInner({
                       <h5 className="font-semibold leading-5 text-zinc-50">
                         {shop.name}
                       </h5>
-                      <div className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-200">
+                      <div className="flex shrink-0 items-center gap-1 text-xs font-semibold text-zinc-50">
                         <Star
-                          className="size-3 fill-amber-300 text-amber-300"
+                          className="size-3 fill-current"
                           aria-hidden="true"
                         />
                         <span>{shop.rating}</span>
@@ -232,27 +231,6 @@ export default function MapInner({
             );
           })}
         </MapContainer>
-      </div>
-
-      <div className="flex items-center justify-end gap-1.5 px-1 pt-2 text-xs leading-4 text-zinc-500 sm:text-xs">
-        <span>©</span>
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-        >
-          OpenStreetMap
-        </a>
-        <span aria-hidden="true">·</span>
-        <a
-          href="https://carto.com/attributions"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-zinc-700 underline-offset-2 transition hover:text-zinc-300"
-        >
-          CARTO
-        </a>
       </div>
     </div>
   );

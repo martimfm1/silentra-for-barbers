@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { PublicHero, publicLink } from '@/components/marketing/public-ui';
 import LoyaltyStore from './loyalty-store';
 import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
 import { getLoyaltyTenantBySlug } from '@/lib/loyalty/public-tenant';
@@ -37,24 +38,21 @@ export default async function LoyaltyPage({ params }: LoyaltyPageProps) {
   if (!profile || !profile.barbershop_id || !tenant) notFound();
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-10 text-white sm:px-6 sm:py-14">
-      <div className="mx-auto w-full max-w-4xl">
+    <main className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
         <Link
           href={`/barbershops/${encodeURIComponent(profile.slug)}`}
-          className="text-sm text-zinc-400 transition hover:text-zinc-200"
+          className={`${publicLink} inline-flex min-h-11 max-w-[55%] items-center`}
         >
-          ← Voltar à {profile.name}
+          Voltar à barbearia
         </Link>
-        <header className="mt-8 max-w-2xl">
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Fica perto da tua próxima recompensa.
-          </h1>
-          <p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">
-            Entra com o teu email e um código de confirmação. Sem password e sem
-            criar mais uma conta.
-          </p>
-        </header>
-        <div className="mt-8">
+        <div className="mt-10 sm:mt-16">
+          <PublicHero
+            title="Fica perto da tua próxima recompensa."
+            intro={`O programa de fidelização da ${profile.name}. Entras com o teu email e um código de confirmação, sem palavra-passe e sem criar mais uma conta.`}
+          />
+        </div>
+        <div className="mt-12 sm:mt-16">
           <LoyaltyStore slug={profile.slug} shopName={profile.name} />
         </div>
       </div>

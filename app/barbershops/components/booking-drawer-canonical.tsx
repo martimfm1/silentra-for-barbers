@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -155,6 +161,56 @@ function birthDateToIso(value: string) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * One set of colours for the whole drawer. The booking page of a shop can be
+ * light or dark; the structure and the contrast are the same in both.
+ */
+const DRAWER_THEME = {
+  light: {
+    '--bk-canvas': '#FFFFFF',
+    '--bk-surface': '#F2F2F2',
+    '--bk-text': '#101010',
+    '--bk-muted': '#5C5C5C',
+    '--bk-line': '#D4D4D4',
+    '--bk-line-strong': '#8A8A8A',
+    '--bk-action': '#101010',
+    '--bk-action-text': '#FFFFFF',
+    '--bk-warn': '#7A4B00',
+    '--bk-error': '#A32626',
+    colorScheme: 'light',
+  },
+  dark: {
+    '--bk-canvas': '#101010',
+    '--bk-surface': '#202020',
+    '--bk-text': '#F5F5F5',
+    '--bk-muted': '#A3A3A3',
+    '--bk-line': '#333333',
+    '--bk-line-strong': '#6F6F6F',
+    '--bk-action': '#36E6A0',
+    '--bk-action-text': '#101010',
+    '--bk-warn': '#FCD58A',
+    '--bk-error': '#FDA4A4',
+    colorScheme: 'dark',
+  },
+} as const;
+
+/** Shared controls (Button, Input, panels) take the drawer's own colours. */
+const DRAWER_CONTROLS = `
+[data-booking-theme] [data-slot="button"] { min-height: 2.75rem; border-radius: var(--silentra-radius-control); box-shadow: none; }
+[data-booking-theme] [data-slot="button"][data-variant="default"] { background: var(--bk-action); color: var(--bk-action-text); border-color: transparent; }
+[data-booking-theme] [data-slot="button"][data-variant="default"]:hover { background: var(--bk-action); opacity: .88; }
+[data-booking-theme] [data-slot="button"][data-variant="default"]:disabled { background: var(--bk-surface); color: var(--bk-muted); opacity: 1; }
+[data-booking-theme] [data-slot="button"][data-variant="outline"] { background: transparent; color: var(--bk-text); border-color: var(--bk-line-strong); }
+[data-booking-theme] [data-slot="button"][data-variant="ghost"] { color: var(--bk-muted); background: transparent; }
+[data-booking-theme] [data-slot="button"]:is([data-variant="outline"], [data-variant="ghost"]):hover { background: var(--bk-surface); color: var(--bk-text); }
+[data-booking-theme] [data-slot="button"]:focus-visible { outline: 2px solid var(--bk-text); outline-offset: 2px; }
+[data-booking-theme] [data-slot="input"] { min-height: 3.25rem; background: transparent; color: var(--bk-text); border-color: var(--bk-line-strong); font-size: 1rem; }
+[data-booking-theme] [data-slot="input"]::placeholder { color: var(--bk-muted); opacity: 1; }
+[data-booking-theme] [data-slot="input"]:focus-visible { border-color: var(--bk-text); --tw-ring-color: var(--bk-text); }
+[data-booking-theme] .silentra-panel { overflow: visible; border: 0; border-top: 1px solid var(--bk-line); border-radius: 0; background: transparent; padding: 1.25rem 0 0; color: var(--bk-text); }
+[data-booking-theme] .silentra-tile { border: 0; background: var(--bk-surface); color: var(--bk-text); }
+`;
+
 export function BookingDrawerCanonical({
   shop,
   isOpen,
@@ -175,12 +231,11 @@ export function BookingDrawerCanonical({
   minimumBookingNoticeMinutes = 0,
 }: BookingDrawerProps) {
   const { t, locale } = useLanguage();
-  const stickyActionBarClass =
-    appearance === 'agenda'
-      ? colorScheme === 'dark'
-        ? 'border-[#292929] bg-[#101010]/95 shadow-[0_-12px_32px_rgba(0,0,0,0.42)]'
-        : 'border-[#e8e7e2] bg-white/95 shadow-[0_-12px_32px_rgba(23,23,23,0.10)]'
-      : 'border-white/10 bg-[#101010] shadow-[0_-12px_32px_rgba(0,0,0,0.38)]';
+  const drawerTheme =
+    DRAWER_THEME[
+      appearance === 'agenda' && colorScheme === 'light' ? 'light' : 'dark'
+    ];
+  const stickyActionBarClass = 'border-[var(--bk-line)] bg-[var(--bk-canvas)]';
   const [step, setStep] = useState<Step>(1);
   const bookingStartedRef = useRef(false);
   const lastTrackedStepRef = useRef<number | null>(null);
@@ -2064,7 +2119,8 @@ export function BookingDrawerCanonical({
         <DrawerContent
           data-booking-theme={appearance}
           data-booking-color-scheme={colorScheme}
-          className={`mx-auto flex h-[min(90svh,48rem)] max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:h-auto sm:max-h-[92dvh] sm:rounded-t-3xl ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#191919]' : 'border-white/10 bg-[#101010] text-zinc-100'}`}
+          style={drawerTheme as CSSProperties}
+          className="mx-auto flex h-[min(92svh,52rem)] max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border-[var(--bk-line)] bg-[var(--bk-canvas)] text-[var(--bk-text)] shadow-none"
         >
           <DrawerTitle className="sr-only">
             {locale === 'pt' ? 'Marcação online' : 'Online booking'}
@@ -2074,136 +2130,11 @@ export function BookingDrawerCanonical({
               ? 'Escolhe o serviço, o profissional, a data e o horário da tua marcação.'
               : 'Choose the service, professional, date and time for your booking.'}
           </DrawerDescription>
-          {appearance === 'agenda' && (
-            <style>{`
-            [data-booking-theme="agenda"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; border-radius: 1rem 1rem 0 0 !important; box-shadow: 0 -18px 60px rgba(0,0,0,.10) !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"] { background: #efefeb !important; color: #292925 !important; border: 1px solid #deded8 !important; box-shadow: none !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="default"]:hover { background: #e5e5df !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="outline"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; }
-            [data-booking-theme="agenda"] [data-slot="button"][data-variant="ghost"] { color: #55554f !important; }
-            [data-booking-theme="agenda"] .text-zinc-100 { color: #191919 !important; }
-            [data-booking-theme="agenda"] .text-zinc-200 { color: #292929 !important; }
-            [data-booking-theme="agenda"] .text-zinc-400,
-            [data-booking-theme="agenda"] .text-zinc-500 { color: #777770 !important; }
-            [data-booking-theme="agenda"] .text-zinc-600 { color: #92928a !important; }
-            [data-booking-theme="agenda"] [data-slot="input"] { background: #fff !important; color: #191919 !important; border-color: #e8e7e2 !important; }
-            [data-booking-theme="agenda"] [data-slot="input"]::placeholder { color: #92928a !important; }
-            [data-booking-theme="agenda"] [data-slot="input"]:focus-visible { border-color: #999 !important; --tw-ring-color: rgba(23,23,23,.12) !important; }
-            [data-booking-theme="agenda"] [class~="bg-white/10"] { background-color: #e8e7e2 !important; }
-            [data-booking-theme="agenda"] [class~="bg-white/[0.035]"],
-            [data-booking-theme="agenda"] [class~="bg-white/[0.055]"] { background-color: #f8f8f6 !important; }
-            [data-booking-theme="agenda"] .text-emerald-300,
-            [data-booking-theme="agenda"] .text-emerald-100 { color: #33332f !important; }
-            [data-booking-theme="agenda"] [class~="bg-[#101010]"] { background-color: #fff !important; }
-            [data-booking-theme="agenda"] [class~="bg-[#101010]/95"] { background-color: rgba(255,255,255,.96) !important; }
-            [data-booking-theme="agenda"] [class~="bg-white/[0.025]"],
-            [data-booking-theme="agenda"] [class~="bg-white/[0.02]"],
-            [data-booking-theme="agenda"] [class~="bg-white/[0.03]"] { background-color: #f8f8f6 !important; }
-            [data-booking-theme="agenda"] [class~="border-white/10"],
-            [data-booking-theme="agenda"] [class~="border-white/20"] { border-color: #e8e7e2 !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-400/[.035]"] { background-color: #f8f8f6 !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-400/[.08]"] { background-color: #f1f1ed !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #191919 !important; color: #fff !important; }
-            [data-booking-theme="agenda"] [class~="border-emerald-400/20"],
-            [data-booking-theme="agenda"] [class~="border-emerald-400/15"] { border-color: #d8e3da !important; }
-            [data-booking-theme="agenda"] .text-emerald-200 { color: #315a44 !important; }
-            [data-booking-theme="agenda"] .text-amber-200,
-            [data-booking-theme="agenda"] .text-amber-300 { color: #76572d !important; }
-            [data-booking-theme="agenda"] [class~="border-emerald-400/40"] { border-color: #b8b8b0 !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-400/[0.08]"] { background-color: #f1f1ed !important; }
-            [data-booking-theme="agenda"] [class~="bg-emerald-300"] { background-color: #191919 !important; color: #fff !important; }
-            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #fff !important; }
-            [data-booking-theme="agenda"] [class~="focus-visible:ring-emerald-400"]:focus-visible { --tw-ring-color: #777 !important; }
-            [data-booking-theme="agenda"] [class~="border-amber-400/20"] { border-color: #eadcc7 !important; }
-            [data-booking-theme="agenda"] [class~="bg-amber-400/[0.05]"] { background-color: #faf7f1 !important; }
-            [data-booking-theme="agenda"] .text-amber-100 { color: #76572d !important; }
-            [data-booking-theme="agenda"] [class~="border-rose-400/35"] { border-color: #efcaca !important; }
-            [data-booking-theme="agenda"] [class~="bg-rose-400/[0.08]"] { background-color: #fff1f1 !important; }
-            [data-booking-theme="agenda"] .text-rose-200,
-            [data-booking-theme="agenda"] .text-rose-300 { color: #963c3c !important; }
-
-            /* Brand accents: emerald for selected/available states, violet for
-               secondary highlights and warm amber for attention states. */
-            [data-booking-theme="agenda"] .text-emerald-100,
-            [data-booking-theme="agenda"] .text-emerald-200,
-            [data-booking-theme="agenda"] .text-emerald-300,
-            [data-booking-theme="agenda"] .text-emerald-400 { color: #178F5F !important; }
-            [data-booking-theme="agenda"] [class*="border-emerald-"] { border-color: #a7f3d0 !important; }
-            [data-booking-theme="agenda"] [class*="bg-emerald-"] { background-color: #ecfdf5 !important; }
-            /* Keep primary booking actions readable in iOS Safari despite broad theme overrides. */
-            [data-booking-theme="agenda"] button.bg-emerald-600,
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"],
-            [data-booking-theme="agenda"] button.bg-emerald-600 *,
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"] * {
-              background-color: #178F5F !important;
-              color: #ffffff !important;
-              -webkit-text-fill-color: #ffffff !important;
-              border-color: #178F5F !important;
-              opacity: 1 !important;
-            }
-            [data-booking-theme="agenda"] button.bg-emerald-600:hover,
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover {
-              background-color: #126B48 !important;
-              border-color: #126B48 !important;
-            }
-            /* Keep the recommended "Escolher" action readable on the light Pro booking theme. */
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"] { background-color: #178F5F !important; color: #fff !important; border-color: #178F5F !important; }
-            [data-booking-theme="agenda"] button[class~="bg-emerald-600"]:hover { background-color: #126B48 !important; border-color: #126B48 !important; }
-            /* Primary "Escolher" CTA on the Pro booking page must keep white text in light mode. */
-            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-400"],
-            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-300"],
-            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-400"] *,
-            [data-booking-theme="agenda"]:not([data-booking-color-scheme="dark"]) button[class~="bg-emerald-300"] * {
-              color: #ffffff !important;
-              -webkit-text-fill-color: #ffffff !important;
-            }
-            [data-booking-theme="agenda"] [class~="bg-emerald-300"],
-            [data-booking-theme="agenda"] [class~="bg-emerald-400"] { background-color: #36E6A0 !important; color: #052e24 !important; }
-            [data-booking-theme="agenda"] [class~="text-zinc-950"] { color: #052e24 !important; }
-            [data-booking-theme="agenda"] [class*="shadow-"] { box-shadow: 0 6px 18px rgba(16,185,129,.14) !important; }
-            [data-booking-theme="agenda"] [class*="focus-visible:ring-emerald-"] { --tw-ring-color: #36E6A0 !important; }
-            [data-booking-theme="agenda"] .text-amber-100,
-            [data-booking-theme="agenda"] .text-amber-200,
-            [data-booking-theme="agenda"] .text-amber-300 { color: #a16207 !important; }
-            [data-booking-theme="agenda"] [class*="border-amber-"] { border-color: #fcd9a5 !important; }
-            [data-booking-theme="agenda"] [class*="bg-amber-"] { background-color: #fffbeb !important; }
-            [data-booking-theme="agenda"] .text-zinc-200,
-            [data-booking-theme="agenda"] .text-zinc-300 { color: #7c3aed !important; }
-            [data-booking-theme="agenda"] [class*="border-violet-"] { border-color: #ddd6fe !important; }
-            [data-booking-theme="agenda"] [class*="bg-violet-"] { background-color: #f5f3ff !important; }
-          `}</style>
-          )}
-          {appearance === 'agenda' && colorScheme === 'dark' ? (
-            <style>{`
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] { background: #101010 !important; color: #F5F5F5 !important; border-color: #29292e !important; box-shadow: 0 -18px 60px rgba(0,0,0,.42) !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-white"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#fff"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#f"] { background-color: #191919 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="bg-[#101010]"] { background-color: #101010 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-[#"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="border-white"] { border-color: #292929 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-900, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-800, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-700, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-600, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-500, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-400, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#171"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#292"] { color: #A3A3A3 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-950 { color: #191919 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-emerald-100 { color: #9AF2C7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-100, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-200, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .text-zinc-300, [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [class*="text-[#191919"] { color: #F5F5F5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="input"], [data-booking-theme="agenda"][data-booking-color-scheme="dark"] select { background: #191919 !important; color: #F5F5F5 !important; border-color: #3F3F3F !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="default"] { background: #DEDEDE !important; color: #191919 !important; border-color: #DEDEDE !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="outline"] { background: #191919 !important; color: #F5F5F5 !important; border-color: #3F3F3F !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] [data-slot="button"][data-variant="ghost"] { color: #C7C7C7 !important; }
-            /* Strong, consistent contrast for selectable cards and actions in dark mode. */
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"] { background-color: #292929 !important; border-color: #5C5C5C !important; color: #F5F5F5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="false"]:hover { background-color: #3F3F3F !important; border-color: #757575 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] { background-color: #064e3b !important; border-color: #36E6A0 !important; color: #ecfdf5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] svg { color: #9AF2C7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"] { background-color: #36E6A0 !important; color: #052e24 !important; border-color: #36E6A0 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[class~="bg-emerald-600"]:hover { background-color: #9AF2C7 !important; border-color: #9AF2C7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner { background-color: #12372f !important; border-color: #36E6A0 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-label { color: #9AF2C7 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] .recommended-slot-banner p:not(.recommended-slot-label) { color: #F5F5F5 !important; }
-            [data-booking-theme="agenda"][data-booking-color-scheme="dark"] button[aria-pressed="true"] .text-zinc-950 { color: #ecfdf5 !important; }
-          `}</style>
-          ) : null}
-          <header className="shrink-0 border-b border-white/10 px-4 pb-4 pt-5 sm:px-6">
+          <style>{DRAWER_CONTROLS}</style>
+          <header className="shrink-0 border-b border-[var(--bk-line)] px-4 pb-4 pt-5 sm:px-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="mt-1 truncate text-lg font-semibold">
+                <h2 className="truncate text-2xl font-semibold tracking-[-0.04em]">
                   {step === 5
                     ? paymentInstructions
                       ? t('bookingDrawer.prepaymentPendingTitle')
@@ -2222,7 +2153,7 @@ export function BookingDrawerCanonical({
                               : 'Pedido recebido — aguarda confirmação'
                     : shop.name}
                 </h2>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-base text-[var(--bk-muted)]">
                   {step === 1
                     ? locale === 'pt'
                       ? 'Escolhe o serviço'
@@ -2268,7 +2199,7 @@ export function BookingDrawerCanonical({
                 type="button"
                 onClick={onClose}
                 aria-label={t('bookingDrawer.closeBooking')}
-                className="flex size-11 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--bk-muted)] hover:bg-[var(--bk-surface)] hover:text-[var(--bk-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)]"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -2281,7 +2212,7 @@ export function BookingDrawerCanonical({
                 {[1, 2, 3, 4, 5].map((item) => (
                   <span
                     key={item}
-                    className={`h-1 rounded-full ${step >= item ? 'bg-emerald-300' : 'bg-white/10'}`}
+                    className={`h-1 rounded-full ${step >= item ? 'bg-[var(--bk-action)]' : 'bg-[var(--bk-line)]'}`}
                   />
                 ))}
               </div>
@@ -2298,10 +2229,12 @@ export function BookingDrawerCanonical({
                 className="flex min-h-56 flex-col items-center justify-center gap-4 text-center"
                 role="alert"
               >
-                <div className="mt-0.5 shrink-0 text-red-400">
+                <div className="mt-0.5 shrink-0 text-[var(--bk-error)]">
                   <XCircle className="size-7" aria-hidden="true" />
                 </div>
-                <p className="max-w-sm text-sm text-zinc-400">{error}</p>
+                <p className="max-w-sm text-base text-[var(--bk-muted)]">
+                  {error}
+                </p>
                 <Button
                   type="button"
                   variant="outline"
@@ -2320,7 +2253,7 @@ export function BookingDrawerCanonical({
               <section className="space-y-6" aria-labelledby="booking-step-one">
                 {loadingBookingData ? (
                   <div
-                    className="silentra-tile flex items-center gap-2 text-xs text-zinc-400"
+                    className="silentra-tile flex items-center gap-2 text-sm text-[var(--bk-muted)]"
                     role="status"
                     aria-live="polite"
                   >
@@ -2337,12 +2270,12 @@ export function BookingDrawerCanonical({
                   <div className="silentra-panel">
                     <div className="mb-2 flex items-center gap-2">
                       <MapPin
-                        className="size-4 text-emerald-300"
+                        className="size-4 text-[var(--bk-text)]"
                         aria-hidden="true"
                       />
                       <label
                         htmlFor="public-booking-location"
-                        className="text-sm font-semibold text-zinc-100"
+                        className="text-base font-semibold text-[var(--bk-text)]"
                       >
                         {locale === 'pt'
                           ? 'Localização da marcação'
@@ -2368,7 +2301,7 @@ export function BookingDrawerCanonical({
                       }}
                       disabled={loadingBookingData || locations.length === 1}
                       required={locations.length > 1}
-                      className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-70"
+                      className="min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] bg-[var(--bk-canvas)] px-3 text-base text-[var(--bk-text)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] disabled:opacity-70"
                     >
                       {locations.length > 1 && (
                         <option value="">
@@ -2385,7 +2318,7 @@ export function BookingDrawerCanonical({
                     </select>
                     {locations.length > 1 && !selectedLocationId && (
                       <p
-                        className="mt-2 text-xs text-emerald-200/80"
+                        className="mt-2 text-sm text-[var(--bk-text)]"
                         role="status"
                       >
                         {locale === 'pt'
@@ -2396,7 +2329,7 @@ export function BookingDrawerCanonical({
                   </div>
                 )}
                 {locations.length > 1 && !selectedLocationId ? (
-                  <p className="rounded-md border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+                  <p className="rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-4 text-base text-[var(--bk-muted)]">
                     {locale === 'pt'
                       ? 'Depois de escolheres a localização, poderás selecionar o serviço, o profissional e o horário.'
                       : 'After choosing a location, you can select the service, professional and time.'}
@@ -2406,12 +2339,12 @@ export function BookingDrawerCanonical({
                     <div className="silentra-panel">
                       <div className="mb-3 flex items-center gap-2">
                         <Scissors
-                          className="size-4 text-zinc-400"
+                          className="size-4 text-[var(--bk-muted)]"
                           aria-hidden="true"
                         />
                         <h3
                           id="booking-step-one"
-                          className="text-sm font-semibold"
+                          className="text-base font-semibold"
                         >
                           {t('bookingDrawer.stepThreeService')}
                         </h3>
@@ -2437,13 +2370,13 @@ export function BookingDrawerCanonical({
                                 setVerifiedDayAvailabilityKey(null);
                                 cacheRef.current.clear();
                               }}
-                              className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.045]'}`}
+                              className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] ${selected ? 'border-[var(--bk-text)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)] hover:border-[var(--bk-line-strong)] hover:bg-[var(--bk-surface)]'}`}
                             >
                               <span className="min-w-0">
-                                <span className="block truncate text-sm font-semibold text-zinc-100">
+                                <span className="block truncate text-base font-semibold text-[var(--bk-text)]">
                                   {item.name}
                                 </span>
-                                <span className="mt-1 block text-xs text-zinc-400">
+                                <span className="mt-1 block text-sm text-[var(--bk-muted)]">
                                   {item.durationMinutes} min
                                   {Number(item.bufferMinutes ?? 0) > 0
                                     ? ` · + ${Number(item.bufferMinutes)} min ${locale === 'pt' ? 'preparação' : 'buffer'}`
@@ -2451,7 +2384,7 @@ export function BookingDrawerCanonical({
                                 </span>
                               </span>
                               <span className="flex shrink-0 items-center gap-2">
-                                <span className="text-sm font-semibold tabular-nums text-zinc-100">
+                                <span className="text-base font-semibold tabular-nums text-[var(--bk-text)]">
                                   {new Intl.NumberFormat(
                                     locale === 'pt' ? 'pt-PT' : 'en-GB',
                                     { style: 'currency', currency: 'EUR' },
@@ -2459,7 +2392,7 @@ export function BookingDrawerCanonical({
                                 </span>
                                 {selected ? (
                                   <CheckCircle2
-                                    className="size-5 text-emerald-300"
+                                    className="size-5 text-[var(--bk-text)]"
                                     aria-hidden="true"
                                   />
                                 ) : null}
@@ -2468,31 +2401,31 @@ export function BookingDrawerCanonical({
                           );
                         })}
                       </div>
-                      <p className="mt-2 text-xs text-zinc-500">
+                      <p className="mt-2 text-sm text-[var(--bk-muted)]">
                         {locale === 'pt'
                           ? 'Escolhe primeiro o serviço principal. No passo seguinte podes adicionar outros serviços à mesma marcação.'
                           : 'Choose the main service first. You can add more services to the same booking in the next step.'}
                       </p>
                       {selectedBundle ? (
-                        <div className="mt-3 rounded-md border border-emerald-400/25 bg-emerald-400/[0.07] p-3">
+                        <div className="mt-3 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3">
                           <div className="flex items-center justify-between gap-3">
-                            <p className="text-sm font-semibold text-emerald-200">
+                            <p className="text-base font-semibold text-[var(--bk-text)]">
                               {selectedBundle.name}
                             </p>
-                            <span className="text-xs font-medium text-emerald-300">
+                            <span className="text-sm font-medium text-[var(--bk-text)]">
                               {locale === 'pt'
                                 ? 'Bundle aplicado'
                                 : 'Bundle applied'}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--bk-muted)]">
                             {locale === 'pt' ? 'Preço normal' : 'Regular price'}
                             :{' '}
                             <span className="line-through">
                               {formattedRegularServicePrice}
                             </span>{' '}
                             ·{' '}
-                            <span className="font-semibold text-emerald-200">
+                            <span className="font-semibold text-[var(--bk-text)]">
                               {locale === 'pt' ? 'Poupa' : 'Save'}{' '}
                               {formattedBundleSavings}
                             </span>
@@ -2513,7 +2446,7 @@ export function BookingDrawerCanonical({
                             : `Continue with ${serviceQuantityTotal} service unit(s), total €${serviceTotalPrice.toFixed(2)}`
                         }
                         onClick={continueOne}
-                        className="min-h-12 w-full rounded-md text-sm font-semibold"
+                        className="min-h-12 w-full rounded-[var(--silentra-radius-control)] text-base font-semibold"
                       >
                         {locale === 'pt'
                           ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
@@ -2535,36 +2468,33 @@ export function BookingDrawerCanonical({
                     variant="ghost"
                     size="sm"
                     onClick={() => setStep(1)}
-                    className="-ml-2 min-h-9 px-2"
+                    className="-ml-2 min-h-11 px-2"
                   >
                     <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
                     {locale === 'pt' ? 'Voltar' : 'Back'}
                   </Button>
-                  <h3 id="booking-step-two" className="text-lg font-semibold">
+                  <h3
+                    id="booking-step-two"
+                    className="text-xl font-semibold tracking-[-0.03em]"
+                  >
                     {locale === 'pt'
                       ? 'Quantidade / adicionar outro serviço'
                       : 'Quantity / add another service'}
                   </h3>
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-base text-[var(--bk-muted)]">
                     {locale === 'pt'
                       ? 'Adiciona os serviços que pretendes incluir nesta mesma marcação.'
                       : 'Add the services you want included in this same booking.'}
                   </p>
                 </div>
-                <div
-                  className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
-                >
+                <div className="border-t border-[var(--bk-line)] pt-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span
-                      className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                    >
+                    <span className="text-base font-semibold text-[var(--bk-text)]">
                       {locale === 'pt'
                         ? 'Serviços selecionados'
                         : 'Selected services'}
                     </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appearance === 'agenda' ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-400/10 text-emerald-200'}`}
-                    >
+                    <span className="rounded-full px-2.5 py-1 text-sm font-semibold text-[var(--bk-muted)]">
                       {serviceQuantityTotal}/10
                     </span>
                   </div>
@@ -2575,17 +2505,13 @@ export function BookingDrawerCanonical({
                       return (
                         <div
                           key={item.id}
-                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border p-3 transition ${appearance === 'agenda' ? (selected ? 'border-emerald-500/35 bg-emerald-50' : 'border-[#e8e7e2] bg-white') : selected ? 'border-emerald-300/50 bg-emerald-300/[0.09]' : 'border-white/10 bg-white/[0.025]'}`}
+                          className={`flex min-h-[76px] items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border p-3 transition ${selected ? 'border-[var(--bk-text)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)]'}`}
                         >
                           <div className="min-w-0">
-                            <p
-                              className={`truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                            >
+                            <p className="truncate text-base font-semibold text-[var(--bk-text)]">
                               {item.name}
                             </p>
-                            <p
-                              className={`mt-1 text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
-                            >
+                            <p className="mt-1 text-sm text-[var(--bk-muted)]">
                               {item.durationMinutes} min ·{' '}
                               {new Intl.NumberFormat(
                                 locale === 'pt' ? 'pt-PT' : 'en-GB',
@@ -2608,13 +2534,11 @@ export function BookingDrawerCanonical({
                               onClick={() =>
                                 updateServiceQuantity(item.id, quantity - 1)
                               }
-                              className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-[#d7d7d1] bg-white text-[#292929] hover:bg-[#f4f4f0]' : 'border-white/15 bg-black/10 text-current hover:bg-black/20'}`}
+                              className="flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 border-[var(--bk-line)] text-[var(--bk-text)] hover:bg-[var(--bk-surface)]"
                             >
                               −
                             </button>
-                            <span
-                              className={`min-w-5 text-center text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                            >
+                            <span className="min-w-5 text-center text-base font-semibold tabular-nums text-[var(--bk-text)]">
                               {quantity}
                             </span>
                             <button
@@ -2637,7 +2561,7 @@ export function BookingDrawerCanonical({
                               onClick={() =>
                                 updateServiceQuantity(item.id, quantity + 1)
                               }
-                              className={`flex size-9 items-center justify-center rounded-lg border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 ${appearance === 'agenda' ? 'border-emerald-700/25 bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'}`}
+                              className="flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] border text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-30 border-[var(--bk-line-strong)] text-[var(--bk-text)] hover:bg-[var(--bk-surface)]"
                             >
                               +
                             </button>
@@ -2647,18 +2571,12 @@ export function BookingDrawerCanonical({
                     })}
                   </div>
                 </div>
-                <div
-                  className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
-                >
+                <div className="flex items-center justify-between gap-3 border-t border-[var(--bk-line)] pt-5">
                   <div className="min-w-0">
-                    <p
-                      className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
-                    >
+                    <p className="text-sm text-[var(--bk-muted)]">
                       {locale === 'pt' ? 'Total da marcação' : 'Booking total'}
                     </p>
-                    <p
-                      className={`mt-1 text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                    >
+                    <p className="mt-1 text-base font-semibold text-[var(--bk-text)]">
                       {selectedServices
                         .map(
                           (item) =>
@@ -2668,14 +2586,10 @@ export function BookingDrawerCanonical({
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p
-                      className={`text-sm font-semibold tabular-nums ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}
-                    >
+                    <p className="text-base font-semibold tabular-nums text-[var(--bk-text)]">
                       {formattedServicePrice}
                     </p>
-                    <p
-                      className={`text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
-                    >
+                    <p className="text-sm text-[var(--bk-muted)]">
                       {serviceTotalDuration} min
                     </p>
                   </div>
@@ -2683,14 +2597,14 @@ export function BookingDrawerCanonical({
                 {selectedBundle ? (
                   <div className="silentra-panel">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-emerald-200">
+                      <p className="text-base font-semibold text-[var(--bk-text)]">
                         {selectedBundle.name}
                       </p>
-                      <span className="text-xs font-semibold text-emerald-300">
+                      <span className="text-sm font-semibold text-[var(--bk-text)]">
                         ×{selectedBundle.bundleCount}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--bk-muted)]">
                       {locale === 'pt'
                         ? 'Aplicado automaticamente (máx. 3 vezes)'
                         : 'Applied automatically (up to 3 times)'}{' '}
@@ -2714,7 +2628,7 @@ export function BookingDrawerCanonical({
                       loadingBookingData
                     }
                     onClick={continueProfessional}
-                    className="min-h-12 w-full rounded-md text-sm font-semibold"
+                    className="min-h-12 w-full rounded-[var(--silentra-radius-control)] text-base font-semibold"
                   >
                     {locale === 'pt'
                       ? 'Continuar para data e hora'
@@ -2732,13 +2646,13 @@ export function BookingDrawerCanonical({
                   <div>
                     <h3
                       id="booking-step-three"
-                      className="mt-1 text-lg font-semibold"
+                      className="text-xl font-semibold tracking-[-0.03em]"
                     >
                       {locale === 'pt'
                         ? 'Escolhe a data e a hora'
                         : 'Choose date & time'}
                     </h3>
-                    <p className="mt-1 text-sm text-zinc-400">
+                    <p className="mt-1 text-base text-[var(--bk-muted)]">
                       {selectedServices
                         .map(
                           (item) =>
@@ -2759,17 +2673,13 @@ export function BookingDrawerCanonical({
                     {locale === 'pt' ? 'Voltar' : 'Back'}
                   </Button>
                 </div>
-                <div
-                  className={`rounded-2xl border p-4 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white' : 'border-white/10 bg-white/[0.025]'}`}
-                >
+                <div className="border-t border-[var(--bk-line)] pt-5">
                   <div className="mb-3 flex items-center gap-2">
                     <UserRound
-                      className="size-4 text-emerald-500"
+                      className="size-4 text-[var(--bk-text)]"
                       aria-hidden="true"
                     />
-                    <h3
-                      className={`text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                    >
+                    <h3 className="text-base font-semibold text-[var(--bk-text)]">
                       {locale === 'pt'
                         ? 'Escolhe o profissional'
                         : 'Choose your professional'}
@@ -2795,11 +2705,11 @@ export function BookingDrawerCanonical({
                             setVerifiedDayAvailabilityKey(null);
                             cacheRef.current.clear();
                           }}
-                          className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${professional?.id === item.id ? (appearance === 'agenda' ? 'border-emerald-500/35 bg-emerald-50 text-[#173d30]' : 'border-emerald-300/50 bg-emerald-300/[0.09]') : appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] hover:border-[#c5c5bb]' : 'border-white/10 bg-white/[0.025] hover:border-white/20'}`}
+                          className={`flex min-h-16 items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] ${professional?.id === item.id ? 'border-[var(--bk-text)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)] hover:border-[var(--bk-line-strong)]'}`}
                         >
                           <span className="flex min-w-0 items-center gap-3">
                             <span
-                              className={`relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-[#f5f5f2] text-[#73736c]' : 'border-white/10 bg-white/[0.06] text-zinc-400'}`}
+                              className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--bk-line)] text-[var(--bk-muted)]"
                               aria-hidden="true"
                               style={
                                 item.avatar_url
@@ -2816,14 +2726,10 @@ export function BookingDrawerCanonical({
                               ) : null}
                             </span>
                             <span className="min-w-0">
-                              <span
-                                className={`block truncate text-sm font-semibold ${appearance === 'agenda' ? 'text-[#292929]' : 'text-zinc-100'}`}
-                              >
+                              <span className="block truncate text-base font-semibold text-[var(--bk-text)]">
                                 {item.name}
                               </span>
-                              <span
-                                className={`mt-0.5 block text-xs ${appearance === 'agenda' ? 'text-[#73736c]' : 'text-zinc-400'}`}
-                              >
+                              <span className="mt-0.5 block text-sm text-[var(--bk-muted)]">
                                 {item.role ||
                                   t('bookingDrawer.professionalDefault')}
                               </span>
@@ -2831,7 +2737,7 @@ export function BookingDrawerCanonical({
                           </span>
                           {professional?.id === item.id ? (
                             <CheckCircle2
-                              className="size-5 shrink-0 text-emerald-500"
+                              className="size-5 shrink-0 text-[var(--bk-text)]"
                               aria-hidden="true"
                             />
                           ) : null}
@@ -2844,14 +2750,14 @@ export function BookingDrawerCanonical({
                       item.acceptsMultipleServices !== false ||
                       selectedServiceIds.length === 1,
                   ) ? (
-                    <p className="text-xs text-amber-300">
+                    <p className="text-sm text-[var(--bk-warn)]">
                       {locale === 'pt'
                         ? 'Nenhum profissional disponível realiza todos os serviços selecionados.'
                         : 'No available professional can perform all selected services.'}
                     </p>
                   ) : null}
                   {!loadingBookingData && professionals.length === 0 ? (
-                    <p className="text-xs text-amber-300">
+                    <p className="text-sm text-[var(--bk-warn)]">
                       {t('bookingDrawer.noBarbers')}
                     </p>
                   ) : null}
@@ -2863,20 +2769,20 @@ export function BookingDrawerCanonical({
                         {selectedServices.map((item) => (
                           <p
                             key={item.id}
-                            className="truncate text-sm font-semibold text-zinc-100"
+                            className="truncate text-base font-semibold text-[var(--bk-text)]"
                           >
                             {item.name}
                           </p>
                         ))}
                       </div>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--bk-muted)]">
                         {professional?.name} · {serviceTotalDuration} min
                         {effectiveProfessionalBuffer > 0
                           ? ` · + ${effectiveProfessionalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}`
                           : ''}
                       </p>
                     </div>
-                    <p className="shrink-0 text-base font-semibold tabular-nums text-emerald-200">
+                    <p className="shrink-0 text-base font-semibold tabular-nums text-[var(--bk-text)]">
                       {new Intl.NumberFormat(
                         locale === 'pt' ? 'pt-PT' : 'en-GB',
                         { style: 'currency', currency: 'EUR' },
@@ -2891,18 +2797,18 @@ export function BookingDrawerCanonical({
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <CalendarDays
-                        className="size-4 text-emerald-300"
+                        className="size-4 text-[var(--bk-text)]"
                         aria-hidden="true"
                       />
                       <h3
                         id="booking-date-time-title"
-                        className="text-sm font-semibold"
+                        className="text-base font-semibold"
                       >
                         {locale === 'pt' ? 'Data e hora' : 'Date and time'}
                       </h3>
                     </div>
                     {currentDay ? (
-                      <span className="text-xs font-medium text-zinc-400">
+                      <span className="text-sm font-medium text-[var(--bk-muted)]">
                         {currentDay.fullDateFormatted}
                       </span>
                     ) : null}
@@ -2951,18 +2857,18 @@ export function BookingDrawerCanonical({
                                   setSelectedSlot(null);
                                 }}
                                 disabled={dayStatus.disabled}
-                                className={`min-w-0 min-h-[88px] w-full rounded-xl border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
+                                className={`min-w-0 min-h-[88px] w-full rounded-[var(--silentra-radius-control)] border px-1.5 py-2 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] sm:min-w-[76px] sm:min-h-0 sm:w-auto sm:shrink-0 sm:snap-start sm:px-2 sm:py-3 ${
                                   isUnavailable
-                                    ? 'cursor-not-allowed border-rose-400/30 bg-rose-400/[0.06] text-rose-300 opacity-65'
+                                    ? 'cursor-not-allowed border-[var(--bk-line)] text-[var(--bk-error)] opacity-65'
                                     : dayStatus.disabled
-                                      ? 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-zinc-600 opacity-60'
+                                      ? 'cursor-not-allowed border-[var(--bk-line)] text-[var(--bk-muted)] opacity-60'
                                       : dayIndex === index
-                                        ? 'border-emerald-300 bg-primary text-[#101010] '
-                                        : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-white/20 hover:bg-white/[0.05]'
+                                        ? 'border-[var(--bk-text)] bg-[var(--bk-action)] text-[var(--bk-action-text)] '
+                                        : 'border-[var(--bk-line)] text-[var(--bk-text)] hover:border-[var(--bk-line-strong)] hover:bg-[var(--bk-surface)]'
                                 }`}
                               >
                                 <span
-                                  className={`block text-xs font-semibold ${dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`block text-sm font-semibold ${dayIndex === index && !dayStatus.disabled ? 'text-[var(--bk-action-text)]' : 'text-[var(--bk-muted)]'}`}
                                 >
                                   {day.isToday
                                     ? t(
@@ -2976,7 +2882,7 @@ export function BookingDrawerCanonical({
                                   {day.dayNumeric}
                                 </span>
                                 <span
-                                  className={`mt-1 block min-h-3 text-xs font-semibold leading-3 ${isUnavailable ? 'text-rose-500' : dayIndex === index && !dayStatus.disabled ? 'text-zinc-700' : 'text-zinc-500'}`}
+                                  className={`mt-1 block text-[0.8125rem] font-medium leading-4 ${isUnavailable ? 'text-[var(--bk-error)]' : dayIndex === index && !dayStatus.disabled ? 'text-[var(--bk-action-text)]' : 'text-[var(--bk-muted)]'}`}
                                 >
                                   {dayStatus.dayOff
                                     ? locale === 'pt'
@@ -3003,32 +2909,6 @@ export function BookingDrawerCanonical({
                                               ? `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'vaga' : 'vagas'}`
                                               : `${dayStatus.availableSlotsCount} ${dayStatus.availableSlotsCount === 1 ? 'slot' : 'slots'}`}
                                 </span>
-                                <span className="mt-0.5 block text-xs leading-3 text-current/65">
-                                  {dayStatus.dayOff
-                                    ? locale === 'pt'
-                                      ? 'Profissional indisponível'
-                                      : 'Professional off'
-                                    : dayStatus.noSlots
-                                      ? locale === 'pt'
-                                        ? 'Sem horários livres'
-                                        : 'No free times'
-                                      : dayStatus.needsService
-                                        ? locale === 'pt'
-                                          ? 'Para ver horários'
-                                          : 'To see times'
-                                        : dayStatus.checking ||
-                                            dayStatus.unverified
-                                          ? locale === 'pt'
-                                            ? 'A consultar'
-                                            : 'Checking'
-                                          : dayStatus.verificationFailed
-                                            ? locale === 'pt'
-                                              ? 'Tenta novamente'
-                                              : 'Try again'
-                                            : locale === 'pt'
-                                              ? 'Horários livres'
-                                              : 'Free times'}
-                                </span>
                               </button>
                             );
                           })}
@@ -3040,7 +2920,7 @@ export function BookingDrawerCanonical({
                           onClick={() =>
                             setShowAllBookingDays((value) => !value)
                           }
-                          className="min-h-9 w-full rounded-lg border border-white/10 bg-white/[0.025] px-3 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:hidden"
+                          className="min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] px-3 text-sm font-semibold text-[var(--bk-text)] transition hover:border-[var(--bk-line-strong)] hover:bg-[var(--bk-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] sm:hidden"
                         >
                           {showAllBookingDays
                             ? locale === 'pt'
@@ -3052,7 +2932,10 @@ export function BookingDrawerCanonical({
                         </button>
                       ) : null}
                       {selectedServiceIds.length === 0 ? (
-                        <p className="text-xs text-zinc-500" role="note">
+                        <p
+                          className="text-sm text-[var(--bk-muted)]"
+                          role="note"
+                        >
                           {locale === 'pt'
                             ? 'Escolhe primeiro um serviço para consultar as vagas.'
                             : 'Choose a service first to check availability.'}
@@ -3060,7 +2943,7 @@ export function BookingDrawerCanonical({
                       ) : null}
                       {loadingDayAvailability ? (
                         <p
-                          className="flex items-center gap-2 text-xs text-zinc-500"
+                          className="flex items-center gap-2 text-sm text-[var(--bk-muted)]"
                           role="status"
                           aria-live="polite"
                         >
@@ -3077,11 +2960,11 @@ export function BookingDrawerCanonical({
                         (day) => getDayStatus(day).unavailable,
                       ) ? (
                         <p
-                          className="flex items-center gap-2 text-xs text-rose-300"
+                          className="flex items-center gap-2 text-sm text-[var(--bk-error)]"
                           role="note"
                         >
                           <span
-                            className="size-2 shrink-0 rounded-full bg-rose-400"
+                            className="size-2 shrink-0 rounded-full bg-[var(--bk-error)]"
                             aria-hidden="true"
                           />
                           {locale === 'pt'
@@ -3090,7 +2973,7 @@ export function BookingDrawerCanonical({
                         </p>
                       ) : null}
                       {dayAvailabilityError ? (
-                        <div className="flex flex-col gap-2 rounded-md border border-amber-300/15 bg-amber-300/[0.04] p-3 text-xs text-amber-300">
+                        <div className="flex flex-col gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 text-sm text-[var(--bk-warn)]">
                           <p role="status" aria-live="polite">
                             {locale === 'pt'
                               ? 'Não foi possível confirmar todas as vagas. Tenta novamente.'
@@ -3100,7 +2983,7 @@ export function BookingDrawerCanonical({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="min-h-9 w-fit border-amber-300/20 text-amber-200 hover:bg-amber-300/10"
+                            className="min-h-11 w-fit border-[var(--bk-line)] text-[var(--bk-warn)] hover:bg-[var(--bk-surface)]"
                             onClick={() => setRetryKey((value) => value + 1)}
                             disabled={loadingDayAvailability}
                           >
@@ -3110,20 +2993,20 @@ export function BookingDrawerCanonical({
                       ) : null}
                     </div>
                   ) : (
-                    <p className="rounded-md border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-500">
+                    <p className="rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-4 text-base text-[var(--bk-muted)]">
                       {t('bookingDrawer.noOpenDays')}
                     </p>
                   )}
 
-                  <div className="border-t border-white/[0.08] pt-4">
+                  <div className="border-t border-[var(--bk-line)] pt-4">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <div>
-                        <h4 className="text-sm font-semibold text-zinc-100">
+                        <h4 className="text-base font-semibold text-[var(--bk-text)]">
                           {locale === 'pt'
                             ? 'Horários disponíveis'
                             : 'Available times'}
                         </h4>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-sm text-[var(--bk-muted)]">
                           {currentDay?.fullDateFormatted ??
                             (locale === 'pt'
                               ? 'Seleciona um dia'
@@ -3131,7 +3014,7 @@ export function BookingDrawerCanonical({
                         </p>
                         {currentDayWorkEnd ? (
                           <p
-                            className="mt-1 flex items-center gap-1 text-xs text-zinc-500"
+                            className="mt-1 flex items-center gap-1 text-sm text-[var(--bk-muted)]"
                             role="note"
                           >
                             <span>
@@ -3141,7 +3024,7 @@ export function BookingDrawerCanonical({
                             </span>
                             <time
                               dateTime={currentDayWorkEnd}
-                              className="font-semibold tabular-nums text-zinc-300"
+                              className="font-semibold tabular-nums text-[var(--bk-text)]"
                             >
                               {currentDayWorkEnd}
                             </time>
@@ -3149,7 +3032,7 @@ export function BookingDrawerCanonical({
                         ) : null}
                       </div>
                       {selectedSlot ? (
-                        <span className="text-xs font-semibold text-emerald-200">
+                        <span className="text-sm font-semibold text-[var(--bk-text)]">
                           {selectedSlot}
                         </span>
                       ) : null}
@@ -3160,7 +3043,7 @@ export function BookingDrawerCanonical({
                         role="status"
                         aria-live="polite"
                       >
-                        <p className="flex items-center justify-center gap-2 text-xs text-zinc-500">
+                        <p className="flex items-center justify-center gap-2 text-sm text-[var(--bk-muted)]">
                           <Loader2
                             className="size-4 animate-spin"
                             aria-hidden="true"
@@ -3176,7 +3059,7 @@ export function BookingDrawerCanonical({
                           {Array.from({ length: 8 }, (_, index) => (
                             <div
                               key={index}
-                              className="h-11 animate-pulse rounded-md border border-white/10 bg-white/[0.035]"
+                              className="h-11 animate-pulse rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)]"
                             />
                           ))}
                         </div>
@@ -3184,14 +3067,14 @@ export function BookingDrawerCanonical({
                     ) : slots.length ? (
                       <div className="space-y-4">
                         {recommendedSlot ? (
-                          <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-md border border-emerald-400/20 bg-emerald-400/[0.045] px-3 py-2.5">
+                          <div className="recommended-slot-banner flex items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] px-3 py-2.5">
                             <div className="min-w-0">
-                              <p className="recommended-slot-label text-xs font-semibold text-zinc-500">
+                              <p className="recommended-slot-label text-sm font-semibold text-[var(--bk-muted)]">
                                 {locale === 'pt'
                                   ? 'Primeira disponibilidade'
                                   : 'Next available'}
                               </p>
-                              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                              <p className="mt-0.5 text-base font-semibold text-[var(--bk-text)]">
                                 {recommendedSlot}
                               </p>
                             </div>
@@ -3201,7 +3084,7 @@ export function BookingDrawerCanonical({
                                 setSelectedSlot(recommendedSlot);
                                 setSpecialHourMode(false);
                               }}
-                              className="min-h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-[#101010] shadow-sm transition hover:bg-primary/85"
+                              className="min-h-11 shrink-0 rounded-[var(--silentra-radius-control)] bg-[var(--bk-action)] px-3 text-sm font-semibold text-[var(--bk-action-text)] transition hover:opacity-85"
                             >
                               {locale === 'pt' ? 'Escolher' : 'Select'}
                             </button>
@@ -3211,13 +3094,13 @@ export function BookingDrawerCanonical({
                         !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
-                          <div className="rounded-md border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
-                            <p className="text-sm font-semibold text-zinc-100">
+                          <div className="rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 text-left">
+                            <p className="text-base font-semibold text-[var(--bk-text)]">
                               {locale === 'pt'
                                 ? 'Precisas de outro horário?'
                                 : 'Need a different time?'}
                             </p>
-                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--bk-muted)]">
                               {locale === 'pt'
                                 ? 'Pede ao barbeiro para te receber fora do horário habitual. A resposta pode demorar até 2 horas.'
                                 : 'Ask the barber to see you outside regular hours. Replies can take up to 2 hours.'}
@@ -3225,7 +3108,7 @@ export function BookingDrawerCanonical({
                             {specialHourMode ? (
                               <div className="mt-3 space-y-3">
                                 <label
-                                  className="block text-xs font-medium text-zinc-300"
+                                  className="block text-sm font-medium text-[var(--bk-text)]"
                                   htmlFor="special-hour-time"
                                 >
                                   {locale === 'pt'
@@ -3264,7 +3147,7 @@ export function BookingDrawerCanonical({
                               <Button
                                 type="button"
                                 variant="outline"
-                                className="mt-3 min-h-10 w-full border-white/10 text-zinc-100 hover:bg-[#202020]"
+                                className="mt-3 min-h-11 w-full border-[var(--bk-line)] text-[var(--bk-text)] hover:bg-[var(--bk-surface)]"
                                 onClick={() => {
                                   setSpecialHourMode(true);
                                   setWaitlistOnly(false);
@@ -3285,10 +3168,10 @@ export function BookingDrawerCanonical({
                             aria-label={period.label}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <h4 className="text-xs font-semibold text-zinc-300">
+                              <h4 className="text-sm font-semibold text-[var(--bk-text)]">
                                 {period.label}
                               </h4>
-                              <span className="text-xs text-zinc-500">
+                              <span className="text-sm text-[var(--bk-muted)]">
                                 {period.slots.length}{' '}
                                 {locale === 'pt'
                                   ? period.slots.length === 1
@@ -3309,7 +3192,7 @@ export function BookingDrawerCanonical({
                                     setSelectedSlot(slot);
                                     setSpecialHourMode(false);
                                   }}
-                                  className={`min-h-11 rounded-xl border px-2 text-sm font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedSlot === slot ? 'border-emerald-300 bg-primary text-[#101010] ' : 'border-white/10 bg-white/[0.025] text-zinc-200 hover:border-emerald-300/35 hover:bg-primary/850/[0.05]'}`}
+                                  className={`min-h-11 rounded-[var(--silentra-radius-control)] border px-2 text-base font-semibold tabular-nums transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] ${selectedSlot === slot ? 'border-[var(--bk-text)] bg-[var(--bk-action)] text-[var(--bk-action-text)] ' : 'border-[var(--bk-line)] text-[var(--bk-text)] hover:border-[var(--bk-line-strong)] hover:bg-[var(--bk-surface)]'}`}
                                 >
                                   {slot}
                                 </button>
@@ -3321,10 +3204,10 @@ export function BookingDrawerCanonical({
                     ) : (
                       <div className="silentra-panel text-center">
                         <Clock3
-                          className="mx-auto size-5 text-zinc-500"
+                          className="mx-auto size-5 text-[var(--bk-muted)]"
                           aria-hidden="true"
                         />
-                        <p className="mt-2 text-sm font-medium text-zinc-200">
+                        <p className="mt-2 text-base font-medium text-[var(--bk-text)]">
                           {selectedServiceIds.length === 0
                             ? locale === 'pt'
                               ? 'Seleciona um serviço primeiro'
@@ -3335,7 +3218,7 @@ export function BookingDrawerCanonical({
                                 : 'No times on this day'
                               : t('bookingDrawer.noSlots')}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-sm text-[var(--bk-muted)]">
                           {locale === 'pt'
                             ? 'Escolhe outro dia para veres as próximas disponibilidades.'
                             : 'Choose another day to see the next available times.'}
@@ -3344,13 +3227,13 @@ export function BookingDrawerCanonical({
                         !integrationKey &&
                         serviceQuantityTotal === 1 &&
                         selectedServiceIds.length === 1 ? (
-                          <div className="mt-4 rounded-md border border-emerald-400/20 bg-emerald-400/[0.035] p-3 text-left">
-                            <p className="text-sm font-semibold text-zinc-100">
+                          <div className="mt-4 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 text-left">
+                            <p className="text-base font-semibold text-[var(--bk-text)]">
                               {locale === 'pt'
                                 ? 'Precisas de outro horário?'
                                 : 'Need a different time?'}
                             </p>
-                            <p className="mt-1 text-xs leading-5 text-zinc-400">
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--bk-muted)]">
                               {locale === 'pt'
                                 ? 'Pede ao barbeiro para te receber fora do horário habitual. A resposta pode demorar até 2 horas.'
                                 : 'Ask the barber to see you outside regular hours. Replies can take up to 2 hours.'}
@@ -3358,7 +3241,7 @@ export function BookingDrawerCanonical({
                             {specialHourMode ? (
                               <div className="mt-3 space-y-3">
                                 <label
-                                  className="block text-xs font-medium text-zinc-300"
+                                  className="block text-sm font-medium text-[var(--bk-text)]"
                                   htmlFor="special-hour-time"
                                 >
                                   {locale === 'pt'
@@ -3397,7 +3280,7 @@ export function BookingDrawerCanonical({
                               <Button
                                 type="button"
                                 variant="outline"
-                                className="mt-3 min-h-10 w-full border-white/10 text-zinc-100 hover:bg-[#202020]"
+                                className="mt-3 min-h-11 w-full border-[var(--bk-line)] text-[var(--bk-text)] hover:bg-[var(--bk-surface)]"
                                 onClick={() => {
                                   setSpecialHourMode(true);
                                   setWaitlistOnly(false);
@@ -3416,7 +3299,7 @@ export function BookingDrawerCanonical({
                           <Button
                             type="button"
                             variant="outline"
-                            className="mt-4 min-h-10 border-white/10 text-zinc-100 hover:bg-[#202020]"
+                            className="mt-4 min-h-11 border-[var(--bk-line)] text-[var(--bk-text)] hover:bg-[var(--bk-surface)]"
                             onClick={() => {
                               setWaitlistOnly(true);
                               setSpecialHourMode(false);
@@ -3440,9 +3323,9 @@ export function BookingDrawerCanonical({
                 <div
                   className={`sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                 >
-                  <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-emerald-700">
+                      <p className="truncate font-semibold text-[var(--bk-text)]">
                         {serviceQuantityTotal}{' '}
                         {locale === 'pt'
                           ? serviceQuantityTotal === 1
@@ -3453,7 +3336,7 @@ export function BookingDrawerCanonical({
                             : 'services'}{' '}
                         · {serviceTotalDuration} min
                       </p>
-                      <p className="truncate text-zinc-500">
+                      <p className="truncate text-[var(--bk-muted)]">
                         {professional?.name ||
                           (locale === 'pt'
                             ? 'Profissional por selecionar'
@@ -3462,7 +3345,7 @@ export function BookingDrawerCanonical({
                         {selectedSlot ? ` · ${selectedSlot}` : ''}
                       </p>
                     </div>
-                    <strong className="shrink-0 tabular-nums font-semibold text-emerald-700">
+                    <strong className="shrink-0 tabular-nums font-semibold text-[var(--bk-text)]">
                       {formattedServicePrice}
                     </strong>
                   </div>
@@ -3470,7 +3353,7 @@ export function BookingDrawerCanonical({
                     type="button"
                     disabled={!canContinueTwo}
                     onClick={continueTwo}
-                    className="min-h-12 w-full rounded-md text-sm font-semibold"
+                    className="min-h-12 w-full rounded-[var(--silentra-radius-control)] text-base font-semibold"
                   >
                     {locale === 'pt'
                       ? 'Continuar para os teus dados'
@@ -3485,7 +3368,7 @@ export function BookingDrawerCanonical({
                   <div>
                     <h3
                       id="booking-step-four"
-                      className="text-sm font-semibold"
+                      className="text-base font-semibold"
                     >
                       {waitlistOnly
                         ? locale === 'en'
@@ -3495,7 +3378,7 @@ export function BookingDrawerCanonical({
                           ? 'Dados e conclusão'
                           : 'Your details & confirmation'}
                     </h3>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-sm text-[var(--bk-muted)]">
                       {selectedServices
                         .map(
                           (item) =>
@@ -3526,7 +3409,7 @@ export function BookingDrawerCanonical({
                 </div>
                 {!waitlistOnly && service ? (
                   <div
-                    className={`mb-4 rounded-2xl border p-4 shadow-sm ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-300/30 bg-[#17251e] '}`}
+                    className="mb-5 rounded-2xl bg-[var(--bk-surface)] p-5"
                     role="note"
                     aria-label={
                       locale === 'en'
@@ -3536,46 +3419,22 @@ export function BookingDrawerCanonical({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p
-                          className={
-                            appearance === 'agenda'
-                              ? 'text-xs font-semibold text-zinc-400'
-                              : 'text-xs font-semibold text-zinc-400'
-                          }
-                        >
+                        <p className="text-sm font-semibold text-[var(--bk-muted)]">
                           {locale === 'en'
                             ? 'Booking summary'
                             : 'Resumo da marcação'}
                         </p>
-                        <p
-                          className={
-                            appearance === 'agenda'
-                              ? 'mt-1 truncate text-sm font-semibold text-[#193b29]'
-                              : 'mt-1 truncate text-sm font-semibold text-zinc-100'
-                          }
-                        >
+                        <p className="mt-1 truncate text-base font-semibold text-[var(--bk-text)]">
                           {selectedServices
                             .map((item) => item.name)
                             .join(' + ')}
                         </p>
-                        <p
-                          className={
-                            appearance === 'agenda'
-                              ? 'mt-1 text-xs text-[#405849]'
-                              : 'mt-1 text-xs text-zinc-300'
-                          }
-                        >
+                        <p className="mt-1 text-sm text-[var(--bk-text)]">
                           {professional?.name ? `${professional.name} · ` : ''}
                           {serviceTotalDuration}{' '}
                           {locale === 'en' ? 'min' : 'min'}
                           {effectiveProfessionalBuffer > 0 ? (
-                            <span
-                              className={
-                                appearance === 'agenda'
-                                  ? 'ml-1 text-amber-800'
-                                  : 'ml-1 text-amber-300'
-                              }
-                            >
+                            <span className="ml-1 text-[var(--bk-warn)]">
                               · + {effectiveProfessionalBuffer}{' '}
                               {locale === 'en'
                                 ? 'min buffer'
@@ -3584,13 +3443,7 @@ export function BookingDrawerCanonical({
                           ) : null}
                         </p>
                       </div>
-                      <p
-                        className={
-                          appearance === 'agenda'
-                            ? 'shrink-0 text-sm font-semibold tabular-nums text-emerald-800'
-                            : 'shrink-0 text-sm font-semibold tabular-nums text-emerald-300'
-                        }
-                      >
+                      <p className="shrink-0 text-base font-semibold tabular-nums text-[var(--bk-text)]">
                         {new Intl.NumberFormat(
                           locale === 'en' ? 'en-GB' : 'pt-PT',
                           {
@@ -3600,21 +3453,9 @@ export function BookingDrawerCanonical({
                         ).format(serviceTotalPrice)}
                       </p>
                     </div>
-                    <div
-                      className={
-                        appearance === 'agenda'
-                          ? 'mt-3 space-y-2 border-t border-[#cbded2] pt-3 text-xs leading-5 text-[#3d5145]'
-                          : 'mt-3 space-y-2 border-t border-white/[0.14] pt-3 text-xs leading-5 text-zinc-300'
-                      }
-                    >
+                    <div className="mt-3 space-y-2 border-t border-[var(--bk-line)] pt-3 text-sm leading-relaxed text-[var(--bk-text)]">
                       <p>
-                        <span
-                          className={
-                            appearance === 'agenda'
-                              ? 'font-semibold text-[#193b29]'
-                              : 'font-semibold text-zinc-100'
-                          }
-                        >
+                        <span className="font-semibold text-[var(--bk-text)]">
                           {locale === 'en' ? 'Cancellation:' : 'Cancelamento:'}
                         </span>{' '}
                         {safeCancellationWindowHours === 0
@@ -3627,13 +3468,7 @@ export function BookingDrawerCanonical({
                       </p>
                       {safeMinimumBookingNoticeMinutes > 0 ? (
                         <p>
-                          <span
-                            className={
-                              appearance === 'agenda'
-                                ? 'font-semibold text-[#193b29]'
-                                : 'font-semibold text-zinc-100'
-                            }
-                          >
+                          <span className="font-semibold text-[var(--bk-text)]">
                             {locale === 'en'
                               ? 'Minimum notice:'
                               : 'Antecedência mínima:'}
@@ -3654,11 +3489,11 @@ export function BookingDrawerCanonical({
                   </div>
                 ) : null}
                 <div className="space-y-4">
-                  <label className="grid gap-1.5 text-xs text-zinc-400">
+                  <label className="grid gap-1.5 text-sm text-[var(--bk-muted)]">
                     <span>{t('bookingDrawer.phone')} *</span>
                     <div className="relative">
                       <Phone
-                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--bk-muted)]"
                         aria-hidden="true"
                       />
                       <Input
@@ -3684,13 +3519,9 @@ export function BookingDrawerCanonical({
                     </div>
                   </label>
                   {customerState === 'matched' && !customerDetailsEditing ? (
-                    <div
-                      className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${appearance === 'agenda' ? 'border-[#b8d8c6] bg-[#eff8f2]' : 'border-emerald-400/20 bg-emerald-400/[0.05]'}`}
-                    >
+                    <div className="flex items-start justify-between gap-3 rounded-[var(--silentra-radius-control)] border p-3 border-[var(--bk-line)] bg-[var(--bk-surface)]">
                       <div className="min-w-0 flex-1">
-                        <p
-                          className={`flex items-center gap-2 text-xs font-semibold leading-5 ${appearance === 'agenda' ? 'text-emerald-800' : 'text-emerald-200'}`}
-                        >
+                        <p className="flex items-center gap-2 text-sm font-semibold leading-5 text-[var(--bk-text)]">
                           <CheckCircle2
                             className="size-4 shrink-0"
                             aria-hidden="true"
@@ -3701,9 +3532,7 @@ export function BookingDrawerCanonical({
                               : 'Os teus dados estão confirmados.'}
                           </span>
                         </p>
-                        <div
-                          className={`mt-2 grid gap-x-4 gap-y-1 text-xs leading-4 sm:grid-cols-2 ${appearance === 'agenda' ? 'text-[#405849]' : 'text-zinc-300'}`}
-                        >
+                        <div className="mt-2 grid gap-x-4 gap-y-1 text-sm leading-relaxed sm:grid-cols-2 text-[var(--bk-text)]">
                           <p>
                             <span className="font-semibold">
                               {locale === 'en' ? 'Name:' : 'Nome:'}
@@ -3751,7 +3580,7 @@ export function BookingDrawerCanonical({
                   ) : null}
                   {customerDetailsVisible && (
                     <>
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--bk-muted)]">
                         <span>{t('bookingDrawer.name')} *</span>
                         <Input
                           value={name}
@@ -3761,11 +3590,11 @@ export function BookingDrawerCanonical({
                         />
                       </label>
 
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--bk-muted)]">
                         <span>{t('bookingDrawer.email')} *</span>
                         <div className="relative">
                           <Mail
-                            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--bk-muted)]"
                             aria-hidden="true"
                           />
                           <Input
@@ -3788,7 +3617,7 @@ export function BookingDrawerCanonical({
                   {!waitlistOnly &&
                     requireBirthDate &&
                     customerDetailsVisible && (
-                      <label className="grid gap-1.5 text-xs text-zinc-400">
+                      <label className="grid gap-1.5 text-sm text-[var(--bk-muted)]">
                         <span>{t('bookingDrawer.birthDate')} *</span>
                         <Input
                           value={birthDate}
@@ -3805,7 +3634,7 @@ export function BookingDrawerCanonical({
 
                   {waitlistOnly && (
                     <div className="silentra-tile grid gap-3">
-                      <label className="grid gap-1.5 text-xs text-zinc-300">
+                      <label className="grid gap-1.5 text-sm text-[var(--bk-text)]">
                         <span>
                           {locale === 'en'
                             ? 'Preferred time window'
@@ -3818,7 +3647,7 @@ export function BookingDrawerCanonical({
                               event.target.value as typeof waitlistTimeWindow,
                             )
                           }
-                          className="min-h-10 rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] bg-[var(--bk-canvas)] px-3 text-base text-[var(--bk-text)]"
                         >
                           <option value="any">
                             {locale === 'en' ? 'Any time' : 'Qualquer horário'}
@@ -3840,14 +3669,14 @@ export function BookingDrawerCanonical({
                           </option>
                         </select>
                       </label>
-                      <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-zinc-300">
+                      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[var(--bk-text)]">
                         <input
                           type="checkbox"
                           checked={waitlistAnyProfessional}
                           onChange={(event) =>
                             setWaitlistAnyProfessional(event.target.checked)
                           }
-                          className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+                          className="mt-0.5 size-4 shrink-0 accent-[var(--bk-text)]"
                         />
                         <span>
                           {locale === 'en'
@@ -3858,14 +3687,14 @@ export function BookingDrawerCanonical({
                     </div>
                   )}
                   {waitlistOnly && (
-                    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-emerald-400/15 bg-emerald-400/[0.035] p-3 text-xs leading-5 text-zinc-300">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 text-sm leading-relaxed text-[var(--bk-text)]">
                       <input
                         type="checkbox"
                         checked={waitlistConsent}
                         onChange={(event) =>
                           setWaitlistConsent(event.target.checked)
                         }
-                        className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+                        className="mt-0.5 size-4 shrink-0 accent-[var(--bk-text)]"
                       />
                       <span>
                         {locale === 'en'
@@ -3879,11 +3708,7 @@ export function BookingDrawerCanonical({
                     <div className="space-y-2">
                       <label
                         htmlFor="public-booking-customer-note"
-                        className={
-                          appearance === 'agenda'
-                            ? 'text-sm font-medium text-[#292929]'
-                            : 'text-sm font-medium text-zinc-100'
-                        }
+                        className="text-base font-medium text-[var(--bk-text)]"
                       >
                         {locale === 'pt'
                           ? 'Nota sobre o serviço (opcional)'
@@ -3902,20 +3727,20 @@ export function BookingDrawerCanonical({
                             ? 'Ex.: preferência de corte, detalhes ou algum pedido especial…'
                             : 'E.g. haircut preference, details or a special request…'
                         }
-                        className={`min-h-24 w-full resize-y rounded-xl border px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${appearance === 'agenda' ? 'border-[#e8e7e2] bg-white text-[#292929] placeholder:text-[#8b8b83]' : 'border-white/10 bg-white/[0.025] text-zinc-100 placeholder:text-zinc-500'}`}
+                        className="min-h-24 w-full resize-y rounded-[var(--silentra-radius-control)] border px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] border-[var(--bk-line)] text-[var(--bk-text)] placeholder:text-[var(--bk-muted)]"
                       />
-                      <p className="text-right text-xs text-zinc-500">
+                      <p className="text-right text-sm text-[var(--bk-muted)]">
                         {customerNote.length}/500
                       </p>
                     </div>
                   ) : null}
 
                   <div
-                    className={`rounded-xl border border-white/10 bg-white/[0.02] p-3 ${customerState === 'suggestion' || customerState === 'idle' ? 'hidden' : ''}`}
+                    className={`rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 ${customerState === 'suggestion' || customerState === 'idle' ? 'hidden' : ''}`}
                     aria-live="polite"
                   >
                     {customerState === 'checking' && (
-                      <p className="flex items-center gap-2 text-xs text-zinc-400">
+                      <p className="flex items-center gap-2 text-sm text-[var(--bk-muted)]">
                         <Loader2
                           className="size-3.5 animate-spin"
                           aria-hidden="true"
@@ -3924,7 +3749,7 @@ export function BookingDrawerCanonical({
                       </p>
                     )}
                     {customerState === 'matched' && (
-                      <p className="flex items-center gap-2 text-xs text-emerald-300">
+                      <p className="flex items-center gap-2 text-sm text-[var(--bk-text)]">
                         <CheckCircle2 className="size-3.5" aria-hidden="true" />
                         {customerDetailsEditing && !accountAutofilled
                           ? locale === 'pt'
@@ -3934,12 +3759,12 @@ export function BookingDrawerCanonical({
                       </p>
                     )}
                     {customerState === 'new' && (
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-sm text-[var(--bk-muted)]">
                         {t('bookingDrawer.profileNew')}
                       </p>
                     )}
                     {customerState === 'error' && (
-                      <p className="text-xs text-amber-300">
+                      <p className="text-sm text-[var(--bk-warn)]">
                         {t('bookingDrawer.profileError')}
                       </p>
                     )}
@@ -3950,25 +3775,17 @@ export function BookingDrawerCanonical({
                       aria-labelledby="booking-customer-profile-confirmation-title"
                       aria-busy={customerProfileConfirming}
                       aria-live="polite"
-                      className={`rounded-2xl border p-4 ${
-                        appearance === 'agenda'
-                          ? 'border-[#e8e7e2] bg-[#f8f8f6]'
-                          : 'border-white/10 bg-white/[0.035]'
-                      }`}
+                      className="border-t border-[var(--bk-line)] pt-5"
                     >
                       <div className="flex items-start gap-3">
                         <div className="min-w-0 flex-1">
                           <h3
                             id="booking-customer-profile-confirmation-title"
-                            className={`text-sm font-semibold ${
-                              appearance === 'agenda'
-                                ? 'text-[#191919]'
-                                : 'text-zinc-100'
-                            }`}
+                            className="text-base font-semibold text-[var(--bk-text)]"
                           >
                             {t('bookingDrawer.profileSuggestionCustomer')}
                           </h3>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                          <p className="mt-1 text-sm leading-relaxed text-[var(--bk-muted)]">
                             {customerSuggestion.matchedBy === 'email'
                               ? t('bookingDrawer.profileSuggestionEmail')
                               : t('bookingDrawer.profileSuggestionPhone')}
@@ -3977,19 +3794,19 @@ export function BookingDrawerCanonical({
                       </div>
 
                       <div className="silentra-tile mt-4">
-                        <p className="text-xs font-semibold text-zinc-500">
+                        <p className="text-sm font-semibold text-[var(--bk-muted)]">
                           {t('bookingDrawer.profileSuggestionCustomer')}
                         </p>
-                        <p className="mt-1 break-words text-base font-semibold text-zinc-100">
+                        <p className="mt-1 break-words text-base font-semibold text-[var(--bk-text)]">
                           {customerSuggestion.customerName ||
                             t('bookingDrawer.profileSuggestionNameUnavailable')}
                         </p>
                         {customerSuggestion.customerEmailHint ? (
-                          <p className="mt-2 text-sm text-zinc-400">
+                          <p className="mt-2 text-base text-[var(--bk-muted)]">
                             {locale === 'en'
                               ? 'Saved email:'
                               : 'Email guardado:'}{' '}
-                            <span className="font-medium text-zinc-300">
+                            <span className="font-medium text-[var(--bk-text)]">
                               {customerSuggestion.customerEmailHint}
                             </span>
                           </p>
@@ -4035,12 +3852,12 @@ export function BookingDrawerCanonical({
                     customerProfileReady &&
                     prepaymentPolicyPending &&
                     !manualPrepayment?.enabled && (
-                      <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100">
+                      <div className="rounded-2xl border border-[var(--bk-line)] p-4 text-sm leading-relaxed text-[var(--bk-warn)]">
                         {locale === 'pt'
                           ? 'Este serviço tem condições de pré-pagamento para determinados clientes. Completa o email nos dados acima para verificarmos se se aplicam. A barbearia terá de ativar o MB WAY para concluir uma reserva que exija pagamento.'
                           : 'This service has prepayment terms for selected customers. Complete the email field above so we can check whether they apply. The barbershop must enable MB WAY to complete a booking that requires payment.'}
                         {prepaymentPreviewStatus === 'loading' && (
-                          <span className="mt-2 flex items-center gap-2 text-amber-200">
+                          <span className="mt-2 flex items-center gap-2 text-[var(--bk-warn)]">
                             <Loader2
                               className="size-3.5 animate-spin"
                               aria-hidden="true"
@@ -4051,7 +3868,7 @@ export function BookingDrawerCanonical({
                           </span>
                         )}
                         {prepaymentPreviewStatus === 'error' && (
-                          <span className="mt-2 block text-amber-200">
+                          <span className="mt-2 block text-[var(--bk-warn)]">
                             {locale === 'pt'
                               ? 'Não foi possível verificar as condições. Atualiza os contactos e tenta novamente.'
                               : 'Could not verify the terms. Update the contact details and try again.'}
@@ -4063,14 +3880,14 @@ export function BookingDrawerCanonical({
                   {!waitlistOnly &&
                     customerProfileReady &&
                     manualPrepayment?.enabled && (
-                      <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/[.035]">
+                      <div className="overflow-hidden rounded-2xl border border-[var(--bk-line)]">
                         {prepaymentPolicyPending ? (
-                          <div className="p-4 text-xs leading-5 text-zinc-400">
+                          <div className="p-4 text-sm leading-relaxed text-[var(--bk-muted)]">
                             {locale === 'pt'
                               ? 'Um ou mais serviços podem exigir pré-pagamento. Completa o email nos dados acima para confirmar as condições.'
                               : 'One or more services may require prepayment. Complete the email field above to check the terms.'}
                             {prepaymentPreviewStatus === 'loading' && (
-                              <span className="mt-2 flex items-center gap-2 text-emerald-200">
+                              <span className="mt-2 flex items-center gap-2 text-[var(--bk-text)]">
                                 <Loader2
                                   className="size-3.5 animate-spin"
                                   aria-hidden="true"
@@ -4081,7 +3898,7 @@ export function BookingDrawerCanonical({
                               </span>
                             )}
                             {prepaymentPreviewStatus === 'error' && (
-                              <span className="mt-2 block text-amber-300">
+                              <span className="mt-2 block text-[var(--bk-warn)]">
                                 {locale === 'pt'
                                   ? 'Não foi possível verificar as condições. Atualiza os contactos e tenta novamente.'
                                   : 'Could not verify the terms. Update the contact details and try again.'}
@@ -4097,10 +3914,10 @@ export function BookingDrawerCanonical({
                               onClick={() =>
                                 setPrepaymentSelected((value) => !value)
                               }
-                              className={`flex min-h-14 w-full items-start gap-3 p-4 text-left transition-colors ${prepaymentActionSelected ? 'bg-emerald-400/[.08]' : 'hover:bg-white/[.025]'} ${prepaymentIsMandatory ? 'cursor-default' : ''}`}
+                              className={`flex min-h-14 w-full items-start gap-3 p-4 text-left transition-colors ${prepaymentActionSelected ? 'bg-[var(--bk-surface)]' : 'hover:bg-[var(--bk-surface)]'} ${prepaymentIsMandatory ? 'cursor-default' : ''}`}
                             >
                               <span
-                                className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border ${prepaymentActionSelected ? 'border-emerald-300 bg-primary text-[#101010]' : 'border-white/20 bg-white/[.03]'}`}
+                                className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border ${prepaymentActionSelected ? 'border-[var(--bk-text)] bg-[var(--bk-action)] text-[var(--bk-action-text)]' : 'border-[var(--bk-line)]'}`}
                               >
                                 {prepaymentActionSelected && (
                                   <Check
@@ -4110,14 +3927,14 @@ export function BookingDrawerCanonical({
                                 )}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-zinc-100">
+                                <span className="block text-base font-semibold text-[var(--bk-text)]">
                                   {prepaymentIsMandatory
                                     ? locale === 'pt'
                                       ? 'Pré-pagamento obrigatório'
                                       : 'Prepayment required'
                                     : t('bookingDrawer.prepaymentOption')}
                                 </span>
-                                <span className="mt-1 block text-xs leading-5 text-zinc-400">
+                                <span className="mt-1 block text-sm leading-relaxed text-[var(--bk-muted)]">
                                   {prepaymentIsMandatory
                                     ? locale === 'pt'
                                       ? 'Um ou mais serviços exigem pagamento MB WAY antes da confirmação da marcação.'
@@ -4127,7 +3944,7 @@ export function BookingDrawerCanonical({
                                       )}
                                 </span>
                               </span>
-                              <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-200">
+                              <span className="shrink-0 text-base font-semibold tabular-nums text-[var(--bk-text)]">
                                 {(prepaymentIsMandatory
                                   ? servicePrepaymentAmount
                                   : serviceTotalPrice
@@ -4136,12 +3953,12 @@ export function BookingDrawerCanonical({
                               </span>
                             </button>
                             {prepaymentActionSelected && (
-                              <div className="grid gap-2 border-t border-emerald-400/15 px-4 py-3 text-xs">
+                              <div className="grid gap-2 border-t border-[var(--bk-line)] px-4 py-3 text-sm">
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-zinc-500">
+                                  <span className="text-[var(--bk-muted)]">
                                     {t('bookingDrawer.prepaymentAmount')}
                                   </span>
-                                  <strong className="text-zinc-100">
+                                  <strong className="text-[var(--bk-text)]">
                                     {(prepaymentIsMandatory
                                       ? servicePrepaymentAmount
                                       : serviceTotalPrice
@@ -4150,10 +3967,10 @@ export function BookingDrawerCanonical({
                                   </strong>
                                 </div>
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-zinc-500">
+                                  <span className="text-[var(--bk-muted)]">
                                     {t('bookingDrawer.prepaymentNumber')}
                                   </span>
-                                  <strong className="text-zinc-100">
+                                  <strong className="text-[var(--bk-text)]">
                                     {manualPrepayment.mbwayPhone}
                                   </strong>
                                 </div>
@@ -4169,7 +3986,7 @@ export function BookingDrawerCanonical({
                     !manualPrepayment?.enabled && (
                       <div
                         role="alert"
-                        className="rounded-2xl border border-amber-400/20 bg-amber-400/[.05] p-4 text-xs leading-5 text-amber-100"
+                        className="rounded-2xl border border-[var(--bk-line)] p-4 text-sm leading-relaxed text-[var(--bk-warn)]"
                       >
                         {locale === 'pt'
                           ? 'Este serviço exige pré-pagamento, mas a barbearia ainda não tem o MB WAY configurado e disponível. Contacta a barbearia para concluir a reserva.'
@@ -4179,7 +3996,7 @@ export function BookingDrawerCanonical({
 
                   {!waitlistOnly && customerProfileReady && (
                     <>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-zinc-200">
+                      <label className="flex cursor-pointer items-start gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] p-3 text-sm leading-relaxed text-[var(--bk-text)]">
                         <input
                           type="checkbox"
                           checked={termsAccepted}
@@ -4187,7 +4004,7 @@ export function BookingDrawerCanonical({
                           onChange={(event) =>
                             setTermsAccepted(event.target.checked)
                           }
-                          className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                          className="mt-0.5 size-4 shrink-0 accent-[var(--bk-text)]"
                         />
                         <span>
                           {locale === 'en'
@@ -4197,7 +4014,7 @@ export function BookingDrawerCanonical({
                             href="/booking-terms"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-emerald-300 underline underline-offset-2 hover:text-emerald-200"
+                            className="font-medium text-[var(--bk-text)] underline underline-offset-2 hover:text-[var(--bk-text)]"
                           >
                             {locale === 'en'
                               ? 'Read the Booking Policy'
@@ -4222,7 +4039,7 @@ export function BookingDrawerCanonical({
                               !manualPrepayment?.enabled)))
                       }
                       onClick={continueToReview}
-                      className="min-h-12 w-full rounded-md text-sm font-semibold"
+                      className="min-h-12 w-full rounded-[var(--silentra-radius-control)] text-base font-semibold"
                     >
                       {submitting ? (
                         <Loader2
@@ -4245,16 +4062,16 @@ export function BookingDrawerCanonical({
                 aria-labelledby="booking-success-title"
               >
                 <div
-                  className={`flex size-16 items-center justify-center rounded-full border ${bookingConfirmed || waitlistOnly ? 'border-emerald-400/25 bg-emerald-400/10' : 'border-amber-400/25 bg-amber-400/10'}`}
+                  className={`flex size-16 items-center justify-center rounded-full border ${bookingConfirmed || waitlistOnly ? 'border-[var(--bk-line)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)]'}`}
                 >
                   {bookingConfirmed || waitlistOnly ? (
                     <CheckCircle2
-                      className="size-8 text-emerald-300"
+                      className="size-8 text-[var(--bk-text)]"
                       aria-hidden="true"
                     />
                   ) : (
                     <Clock3
-                      className="size-8 text-amber-300"
+                      className="size-8 text-[var(--bk-warn)]"
                       aria-hidden="true"
                     />
                   )}
@@ -4275,7 +4092,7 @@ export function BookingDrawerCanonical({
                           ? 'Request received — awaiting confirmation'
                           : 'Pedido recebido — aguarda confirmação'}
                 </h3>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">
+                <p className="mt-2 max-w-sm text-base leading-6 text-[var(--bk-muted)]">
                   {waitlistOnly ? (
                     locale === 'en' ? (
                       `Your request for ${service?.name} on ${currentDay?.fullDateFormatted} has been saved. The barbershop may contact you if a suitable opening becomes available.`
@@ -4299,12 +4116,12 @@ export function BookingDrawerCanonical({
                 {!waitlistOnly ? (
                   <>
                     <div
-                      className={`mt-5 w-full rounded-2xl border p-4 text-left ${bookingConfirmed ? 'border-emerald-400/20 bg-emerald-400/[.035]' : 'border-amber-400/20 bg-amber-400/[.045]'}`}
+                      className={`mt-5 w-full rounded-2xl border p-4 text-left ${bookingConfirmed ? 'border-[var(--bk-line)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)]'}`}
                       role="status"
                       aria-live="polite"
                     >
                       <p
-                        className={`text-sm font-semibold ${bookingConfirmed ? 'text-emerald-200' : 'text-amber-100'}`}
+                        className={`text-base font-semibold ${bookingConfirmed ? 'text-[var(--bk-text)]' : 'text-[var(--bk-warn)]'}`}
                       >
                         {paymentInstructions
                           ? locale === 'en'
@@ -4318,7 +4135,7 @@ export function BookingDrawerCanonical({
                               ? 'Waiting for the barbershop to confirm'
                               : 'À espera da confirmação da barbearia'}
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-zinc-400">
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--bk-muted)]">
                         {paymentInstructions
                           ? locale === 'en'
                             ? 'Pay within 15 minutes. After paying, open your customer area and select “I have made the payment”. Your time slot remains held while the barbershop reviews it.'
@@ -4332,7 +4149,7 @@ export function BookingDrawerCanonical({
                               : 'Recebemos o teu pedido. A marcação ainda não está confirmada. Podes acompanhar o estado na tua área de cliente.'}
                       </p>
                       {bookingReceipt?.id ? (
-                        <div className="mt-3 space-y-1 break-all border-t border-white/10 pt-3 text-xs text-zinc-500">
+                        <div className="mt-3 space-y-1 break-all border-t border-[var(--bk-line)] pt-3 text-sm text-[var(--bk-muted)]">
                           <p>
                             {specialHourMode
                               ? locale === 'en'
@@ -4342,7 +4159,7 @@ export function BookingDrawerCanonical({
                                 ? 'Booking reference'
                                 : 'Referência da marcação'}
                             :{' '}
-                            <span className="font-mono text-zinc-300">
+                            <span className="font-mono text-[var(--bk-text)]">
                               {bookingReceipt.id}
                             </span>
                           </p>
@@ -4359,42 +4176,42 @@ export function BookingDrawerCanonical({
                       }
                     >
                       <div className="silentra-tile">
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-sm text-[var(--bk-muted)]">
                           {locale === 'en' ? 'Date' : 'Data'}
                         </p>
-                        <p className="mt-1 text-sm font-medium text-zinc-100">
+                        <p className="mt-1 text-base font-medium text-[var(--bk-text)]">
                           {currentDay?.fullDateFormatted}
                         </p>
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-sm text-[var(--bk-muted)]">
                           {locale === 'en' ? 'Time' : 'Hora'}
                         </p>
-                        <p className="mt-1 text-sm font-medium text-zinc-100">
+                        <p className="mt-1 text-base font-medium text-[var(--bk-text)]">
                           {selectedSlot}
                         </p>
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-sm text-[var(--bk-muted)]">
                           {locale === 'en' ? 'Duration' : 'Duração'}
                         </p>
-                        <p className="mt-1 text-sm font-medium text-zinc-100">
+                        <p className="mt-1 text-base font-medium text-[var(--bk-text)]">
                           {serviceTotalDuration} min
                         </p>
                         {effectiveProfessionalBuffer > 0 ? (
-                          <p className="mt-1 text-xs text-amber-300">
+                          <p className="mt-1 text-sm text-[var(--bk-warn)]">
                             + {serviceTotalBuffer} min{' '}
                             {locale === 'pt' ? 'de preparação' : 'buffer'}
                           </p>
                         ) : null}
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-sm text-[var(--bk-muted)]">
                           {locale === 'en'
                             ? 'Service price'
                             : 'Preço do serviço'}
                         </p>
-                        <p className="mt-1 text-sm font-medium text-zinc-100">
+                        <p className="mt-1 text-base font-medium text-[var(--bk-text)]">
                           {selectedServices.length
                             ? serviceTotalPrice.toFixed(2)
                             : '—'}{' '}
@@ -4426,7 +4243,7 @@ export function BookingDrawerCanonical({
                             ? `/my-bookings?email=${encodeURIComponent(email.trim())}`
                             : '/my-bookings'
                         }
-                        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/[0.08]"
+                        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--bk-line)] px-4 py-3 text-base font-semibold text-[var(--bk-text)] transition hover:bg-[var(--bk-surface)]"
                       >
                         {paymentInstructions
                           ? locale === 'en'
@@ -4438,7 +4255,7 @@ export function BookingDrawerCanonical({
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </a>
                     ) : null}
-                    <p className="mt-2 text-center text-xs leading-5 text-zinc-500">
+                    <p className="mt-2 text-center text-sm leading-relaxed text-[var(--bk-muted)]">
                       {customerProfileLookupToken
                         ? locale === 'en'
                           ? 'Your booking details were sent to the email saved in your barbershop profile.'
@@ -4451,23 +4268,23 @@ export function BookingDrawerCanonical({
                 ) : null}
                 {paymentInstructions && (
                   <div className="silentra-panel mt-5 w-full space-y-3 text-left">
-                    <div className="flex items-center justify-between gap-3 text-sm">
-                      <span className="text-zinc-400">
+                    <div className="flex items-center justify-between gap-3 text-base">
+                      <span className="text-[var(--bk-muted)]">
                         {t('bookingDrawer.prepaymentAmount')}
                       </span>
-                      <strong className="text-lg tabular-nums text-zinc-100">
+                      <strong className="text-lg tabular-nums text-[var(--bk-text)]">
                         {paymentInstructions.amount.toFixed(2)} €
                       </strong>
                     </div>
-                    <div className="flex items-center justify-between gap-3 text-sm">
-                      <span className="text-zinc-400">
+                    <div className="flex items-center justify-between gap-3 text-base">
+                      <span className="text-[var(--bk-muted)]">
                         {t('bookingDrawer.prepaymentNumber')}
                       </span>
-                      <strong className="text-zinc-100">
+                      <strong className="text-[var(--bk-text)]">
                         {paymentInstructions.mbwayPhone}
                       </strong>
                     </div>
-                    <p className="text-xs leading-5 text-zinc-400">
+                    <p className="text-sm leading-relaxed text-[var(--bk-muted)]">
                       {t('bookingDrawer.prepaymentExpiry', {
                         time: new Date(
                           paymentInstructions.expiresAt,
@@ -4481,7 +4298,7 @@ export function BookingDrawerCanonical({
                         ),
                       })}
                     </p>
-                    <p className="text-xs leading-5 text-zinc-400">
+                    <p className="text-sm leading-relaxed text-[var(--bk-muted)]">
                       {t('bookingDrawer.prepaymentEmailNotice')}
                     </p>
                   </div>

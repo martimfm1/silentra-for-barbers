@@ -512,7 +512,7 @@ export const en = {
       'The essentials are ready. Now add services, professionals and opening hours.',
     prepareSpace: "Let's prepare your space",
     editLater: 'You can change these details later in Settings.',
-    startToday: 'Start with what you need today.',
+    startToday: 'How do you want to start?',
     startDescription:
       "In a few steps you'll have a space ready to accept bookings and manage your barbershop.",
     createMyShop: 'Create my barbershop',

@@ -79,9 +79,7 @@ export default function ConfirmEmailPage() {
     >
       <LightPanel>
         <p className="text-base leading-relaxed text-[#5C5C5C]">
-          {email
-            ? t('auth.confirmEmailSubtitle')
-            : t('auth.emailMissing')}
+          {email ? t('auth.confirmEmailSubtitle') : t('auth.emailMissing')}
         </p>
         {email ? (
           <p className="mt-4 break-words text-2xl font-semibold leading-tight tracking-[-0.03em]">

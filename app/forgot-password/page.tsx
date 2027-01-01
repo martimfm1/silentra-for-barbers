@@ -65,7 +65,9 @@ export default function ForgotPasswordPage() {
             ? 'Recupera a palavra-passe'
             : 'Recover your password'
       }
-      intro={isSent ? t('auth.resetEmailSent') : t('auth.resetPasswordSubtitle')}
+      intro={
+        isSent ? t('auth.resetEmailSent') : t('auth.resetPasswordSubtitle')
+      }
     >
       {isSent ? (
         <div className="border-t border-[var(--border-subtle)] pt-8">
