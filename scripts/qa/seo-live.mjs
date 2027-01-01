@@ -23,9 +23,10 @@ const get = (path) =>
   });
 const decode = (value) =>
   value
-    .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
-    .replace(/&#x27;|&#39;/g, "'");
+    .replace(/&#x27;|&#39;/g, "'")
+    // Last, so an escaped entity is not decoded twice.
+    .replace(/&amp;/g, '&');
 const meta = (html, key) => {
   const tag = html.match(
     new RegExp(`<meta[^>]+(?:name|property)="${key}"[^>]*>`),
