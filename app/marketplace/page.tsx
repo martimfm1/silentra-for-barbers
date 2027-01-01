@@ -1,24 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { SiteNavbar } from '@/components/site-navbar';
+import {
+  LightPanel,
+  PublicHero,
+  publicLink,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
 import { useLanguage } from '@/context/LanguageContext';
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowRight,
-  Check,
   ChevronDown,
-  Clock3,
   Minus,
-  PackageCheck,
   Plus,
   Search,
   ShoppingBag,
-  Sparkles,
-  Store,
   Trash2,
-  Truck,
   X,
 } from 'lucide-react';
 
@@ -406,153 +407,65 @@ export default function MarketplacePage() {
     }
   }
 
+  const fieldClass =
+    'min-h-13 w-full rounded-[var(--silentra-radius-control)] border border-[#5A5A5A] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none placeholder:text-[#8F8F8F] focus-visible:border-[var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]';
+  const selectClass =
+    'min-h-12 w-full appearance-none rounded-[var(--silentra-radius-control)] border border-[#B8B8B8] bg-white px-4 pr-10 text-base text-[#101010] outline-none focus-visible:border-[#101010] focus-visible:ring-2 focus-visible:ring-[#101010]';
+
   return (
-    <main className="min-h-screen bg-[#101010] text-zinc-50">
-      <header className="silentra-glass sticky top-0 z-40 border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-          <a
-            href="/"
-            className="flex shrink-0 items-center gap-2 font-heading text-lg font-semibold"
-          >
-            <span className="flex size-9 items-center justify-center rounded-md bg-primary text-[#101010]">
-              <Sparkles className="size-4" />
-            </span>
-            Silentra
-          </a>
-          <div className="mx-auto hidden max-w-xl flex-1 md:block">
-            <label className="relative block">
+    <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
+      <SiteNavbar />
+      <main className={publicMain}>
+        <PublicHero
+          title={
+            locale === 'pt'
+              ? 'Leva o teu estilo para casa.'
+              : 'Bring your style home.'
+          }
+          intro={t('storefront.catalogSubtitle')}
+        />
+
+        <LightPanel className="mt-10 !p-4 sm:mt-14 sm:!p-6">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_14rem_14rem]">
+            <label className="flex min-h-12 items-center rounded-[var(--silentra-radius-control)] border border-[#B8B8B8] bg-white px-4 focus-within:border-[#101010] focus-within:ring-2 focus-within:ring-[#101010]">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
+                className="size-5 shrink-0 text-[#5C5C5C]"
                 aria-hidden="true"
               />
               <input
+                type="search"
                 value={q}
                 onChange={(event) => setQ(event.target.value)}
                 aria-label={t('storefront.searchProductsLabel')}
-                placeholder={t('storefront.searchProductsShopsPlaceholder')}
-                className="h-11 w-full rounded-md border border-white/10 bg-[#202020] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-[#222222]"
+                placeholder={t('storefront.searchProductsLabel')}
+                className="ml-3 min-w-0 flex-1 bg-transparent py-3 text-base text-[#101010] outline-none placeholder:text-[#5C5C5C]"
               />
             </label>
-          </div>
-          <LanguageSwitcher />
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-semibold transition hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <ShoppingBag className="size-4" />
-            <span className="hidden sm:inline">{t('storefront.cart')}</span>
-            {count > 0 && (
-              <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-[#101010]">
-                {count}
-              </span>
-            )}
-          </button>
-        </div>
-        <div className="px-4 pb-3 md:hidden sm:px-6">
-          <label className="relative block">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
-              aria-hidden="true"
-            />
-            <input
-              value={q}
-              onChange={(event) => setQ(event.target.value)}
-              aria-label={t('storefront.searchProductsLabel')}
-              placeholder={t('storefront.searchProductsShopsPlaceholder')}
-              className="h-11 w-full rounded-md border border-white/10 bg-[#202020] pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/40 focus:bg-[#292929]"
-            />
-          </label>
-        </div>
-      </header>
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="max-w-3xl">
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-6xl">
-              {locale === 'pt' ? (
-                <>
-                  Leva o teu estilo{' '}
-                  <span className="text-white">para casa.</span>
-                </>
-              ) : (
-                <>
-                  Bring your style <span className="text-white">home.</span>
-                </>
-              )}
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
-              {t('storefront.catalogSubtitle')}
-            </p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  icon: ShoppingBag,
-                  title: t('storefront.onlineOrder'),
-                  text: t('storefront.buyWithoutMessages'),
-                },
-                {
-                  icon: PackageCheck,
-                  title: t('storefront.realStock'),
-                  text: t('storefront.onlyAvailable'),
-                },
-                {
-                  icon: Truck,
-                  title: t('storefront.deliveryByShop'),
-                  text: t('storefront.noShippingLogistics'),
-                },
-              ].map((item) => (
-                <div key={item.title} className="silentra-panel">
-                  <item.icon className="size-4 text-zinc-400" />
-                  <p className="mt-3 text-sm font-semibold">{item.title}</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">
-                    {item.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            className="silentra-mask-fade-x flex gap-2 overflow-x-auto pb-1"
-            role="group"
-            aria-label={t('storefront.filterByCategory')}
-          >
-            <FilterPill active={!category} onClick={() => setCategory('')}>
-              {t('storefront.allProducts')}
-            </FilterPill>
-            {categories.map((item) => (
-              <FilterPill
-                key={item}
-                active={category === item}
-                onClick={() => setCategory(item)}
+            <div className="relative">
+              <select
+                value={shopId}
+                onChange={(event) => setShopId(event.target.value)}
+                aria-label={t('storefront.filterByShop')}
+                className={selectClass}
               >
-                {item}
-              </FilterPill>
-            ))}
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <select
-              value={shopId}
-              onChange={(event) => setShopId(event.target.value)}
-              aria-label={t('storefront.filterByShop')}
-              className="min-h-11 rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/40"
-            >
-              <option value="">{t('storefront.allShops')}</option>
-              {shops.map((shop) => (
-                <option key={shop.id} value={shop.id}>
-                  {shop.name}
-                </option>
-              ))}
-            </select>
+                <option value="">{t('storefront.allShops')}</option>
+                {shops.map((shop) => (
+                  <option key={shop.id} value={shop.id}>
+                    {shop.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#5C5C5C]"
+                aria-hidden="true"
+              />
+            </div>
             <div className="relative">
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
                 aria-label={t('storefront.sortProducts')}
-                className="min-h-11 w-full appearance-none rounded-md border border-white/10 bg-[#101010] px-3 pr-9 text-sm outline-none focus:border-emerald-400/40"
+                className={selectClass}
               >
                 <option value="featured">
                   {t('storefront.featuredProducts')}
@@ -565,196 +478,209 @@ export default function MarketplacePage() {
                   {t('storefront.priceHighLow')}
                 </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+              <ChevronDown
+                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#5C5C5C]"
+                aria-hidden="true"
+              />
             </div>
           </div>
-        </div>
-        {error && !checkoutOpen && (
-          <div
-            role="alert"
-            className="mt-5 rounded-2xl border border-rose-400/20 bg-rose-400/[0.05] p-4 text-sm text-rose-200"
-          >
-            {error}
-          </div>
-        )}
+        </LightPanel>
+
         {submitted && (
-          <div className="silentra-panel mt-5 flex gap-3" role="status">
-            <Check className="mt-0.5 size-5 shrink-0 text-emerald-300" />
-            <div className="min-w-0">
-              <p className="font-semibold">{t('storefront.orderCreated')}</p>
-              <p className="mt-1 text-sm text-zinc-400">
-                {t('storefront.orderReceived')}{' '}
-                <strong className="text-zinc-200">
-                  #{submitted.slice(0, 8)}
-                </strong>{' '}
-                recebido.{' '}
-                {emailSent === false
-                  ? t('storefront.orderEmailFailed')
-                  : t('storefront.receiptSent')}
-              </p>
+          <section
+            className="mt-10 border-t border-[var(--border-strong)] pt-6"
+            role="status"
+          >
+            <h2 className="text-2xl font-semibold tracking-[-0.035em]">
+              {t('storefront.orderCreated')}{' '}
+              <span className="tabular-nums">#{submitted.slice(0, 8)}</span>
+            </h2>
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+              {emailSent === false
+                ? t('storefront.orderEmailFailed')
+                : t('storefront.receiptSent')}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
               {trackingToken && (
                 <a
                   href={
                     '/marketplace/track#token=' +
                     encodeURIComponent(trackingToken)
                   }
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#202020] px-3 text-sm font-semibold text-zinc-100 transition hover:bg-[#202020]"
+                  className={publicPrimary}
                 >
-                  {t('storefront.trackOrder')} <ArrowRight className="size-4" />
+                  {t('storefront.trackOrder')}
                 </a>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(null);
+                  setTrackingToken(null);
+                }}
+                className={`${publicLink} min-h-11`}
+              >
+                {t('storefront.closeConfirmation')}
+              </button>
             </div>
+          </section>
+        )}
+
+        <section className="mt-14 sm:mt-20" aria-labelledby="shop-results">
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="shop-results"
+              className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl"
+              aria-live="polite"
+            >
+              {loading
+                ? t('storefront.loading')
+                : t(
+                    products.length === 1
+                      ? 'storefront.productCountOne'
+                      : 'storefront.productCountMany',
+                    { count: products.length },
+                  )}
+            </h2>
             <button
               type="button"
-              onClick={() => {
-                setSubmitted(null);
-                setTrackingToken(null);
-              }}
-              className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-[#292929] hover:text-white"
-              aria-label={t('storefront.closeConfirmation')}
+              onClick={() => setCartOpen(true)}
+              className={count > 0 ? publicPrimary : publicOutline}
             >
-              <X className="size-5" aria-hidden="true" />
+              {t('storefront.cart')}
+              {count > 0 && (
+                <span className="tabular-nums">&nbsp;({count})</span>
+              )}
             </button>
           </div>
-        )}
-        <div className="mt-8 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="mt-1 text-2xl font-semibold">
-              {t('storefront.availableProducts')}
-            </h2>
-          </div>
-          <span className="text-xs text-zinc-400">
-            {loading
-              ? t('storefront.loading')
-              : `${products.length} produto${products.length === 1 ? '' : 's'}`}
-          </span>
-        </div>
-        {loading ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-80 animate-pulse rounded-3xl border border-white/10 bg-[#202020]"
-              />
+          <div
+            className="silentra-mask-fade-x mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="group"
+            aria-label={t('storefront.filterByCategory')}
+          >
+            <CategoryTab active={!category} onClick={() => setCategory('')}>
+              {t('storefront.allProducts')}
+            </CategoryTab>
+            {categories.map((item) => (
+              <CategoryTab
+                key={item}
+                active={category === item}
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </CategoryTab>
             ))}
           </div>
-        ) : products.length === 0 ? (
-          <div className="silentra-empty mt-6">
-            <Search className="mx-auto size-7 text-zinc-400" />
-            <p className="mt-4 text-sm text-zinc-400">
-              {t('storefront.noFilteredProducts')}
-            </p>
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => {
-              const productShop = getShop(product);
-              const discounted =
-                product.compare_at_price != null &&
-                product.compare_at_price > product.unit_price;
-              return (
-                <motion.article
-                  key={product.id}
-                  layout
-
-                  className="group overflow-hidden rounded-3xl border border-white/10 bg-[#191919] transition-colors hover:border-emerald-400/20"
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-8">
+            {error && !checkoutOpen ? (
+              <div role="alert" className="max-w-xl">
+                <p className="text-xl font-semibold tracking-[-0.03em]">
+                  {error}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void load()}
+                  className={`${publicOutline} mt-6`}
                 >
-                  <div className="relative aspect-square overflow-hidden bg-[#202020]">
-                    {product.image_url ? (
-                      <div
-                        className="absolute inset-0 bg-cover bg-center transition duration-300 ease-out group-hover:scale-105"
-                        style={{ backgroundImage: `url(${product.image_url})` }}
-                        role="img"
-                        aria-label={product.name}
-                      />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex size-16 items-center justify-center rounded-3xl border border-white/10 bg-[#202020]">
-                          <ShoppingBag className="size-7 text-zinc-400" />
-                        </span>
-                      </div>
-                    )}
-                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-                      {product.marketplace_featured && (
-                        <span className="text-xs font-semibold text-amber-200">
-                          {t('storefront.featuredProducts')}
-                        </span>
-                      )}
-                      {discounted && (
-                        <span className="text-xs font-semibold text-zinc-950">
-                          -{' '}
-                          {Math.round(
-                            (1 -
-                              product.unit_price / product.compare_at_price!) *
-                              100,
-                          )}
-                          %
-                        </span>
-                      )}
-                    </div>
-                    <div className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-[#101010]/75 px-2.5 py-1 text-xs font-medium text-zinc-300 ">
-                      {t('storefront.inStockBadge')}
-                    </div>
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs font-semibold text-zinc-400">
-                      {product.category || t('storefront.product')}
-                    </p>
-                    <h3 className="mt-2 min-h-12 text-base font-semibold text-zinc-100">
+                  {t('storefront.retry')}
+                </button>
+              </div>
+            ) : loading ? (
+              <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="aspect-square animate-pulse rounded-2xl bg-[#191919] motion-reduce:animate-none"
+                  />
+                ))}
+              </div>
+            ) : products.length === 0 ? (
+              <p className="max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
+                {t('storefront.noFilteredProducts')}
+              </p>
+            ) : (
+              <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+                {products.map((product) => {
+                  const productShop = getShop(product);
+                  const discounted =
+                    product.compare_at_price != null &&
+                    product.compare_at_price > product.unit_price;
+                  return (
+                    <article key={product.id} className="flex flex-col">
                       <Link
                         href={`/marketplace/${product.id}`}
-                        className="transition hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                        className="group rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-4 focus-visible:ring-offset-[#101010]"
                       >
-                        {product.name}
+                        <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#191919]">
+                          {product.image_url ? (
+                            <div
+                              className="absolute inset-0 bg-cover bg-center"
+                              style={{
+                                backgroundImage: `url(${product.image_url})`,
+                              }}
+                              role="img"
+                              aria-label={product.name}
+                            />
+                          ) : (
+                            <ShoppingBag
+                              className="absolute left-1/2 top-1/2 size-8 -translate-x-1/2 -translate-y-1/2 text-[#6F6F6F]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <h3 className="mt-4 text-lg font-semibold leading-snug tracking-[-0.025em] decoration-[#6F6F6F] underline-offset-4 group-hover:underline">
+                          {product.name}
+                        </h3>
                       </Link>
-                    </h3>
-                    <p className="mt-2 min-h-11 line-clamp-2 text-xs leading-5 text-zinc-400">
-                      {product.description ||
-                        (locale === 'pt'
-                          ? 'Produto selecionado pela tua barbearia.'
-                          : 'A product selected by your barbershop.')}
-                    </p>
-                    <Link
-                      href={`/marketplace/${product.id}`}
-                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-emerald-300 transition hover:text-emerald-200"
-                    >
-                      {t('storefront.details')}
-                    </Link>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {productShop?.name || t('storefront.barbershop')}
-                    </p>
-                    <div className="mt-4 flex items-end justify-between gap-3">
-                      <div>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-xl font-semibold text-white">
-                            {money(product.unit_price, formatLocale)}
-                          </span>
+                      <p className="mt-1 text-base text-[var(--text-secondary)]">
+                        {productShop?.name || t('storefront.barbershop')}
+                      </p>
+                      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                        <p className="text-xl font-semibold tabular-nums tracking-[-0.03em]">
+                          {money(product.unit_price, formatLocale)}
                           {discounted && (
-                            <span className="text-xs text-zinc-400 line-through">
+                            <span className="ml-2 text-base font-normal text-[var(--text-secondary)] line-through">
                               {money(product.compare_at_price!, formatLocale)}
                             </span>
                           )}
-                        </div>
-                        <span className="text-xs text-zinc-400">
-                          {t('storefront.pickupOrDelivery')}
-                        </span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => add(product)}
+                          aria-label={`${t('storefront.add')}: ${product.name}`}
+                          className={`${publicOutline} !min-h-11 !px-4`}
+                        >
+                          {t('storefront.add')}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => add(product)}
-                        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-[#101010] transition hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                      >
-                        <Plus className="size-4" />
-                        {t('storefront.add')}
-                      </button>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </section>
+        </section>
+
+        <dl className="mt-20 grid gap-8 border-t border-[var(--border-subtle)] pt-8 sm:grid-cols-3">
+          {[
+            [t('storefront.onlineOrder'), t('storefront.buyWithoutMessages')],
+            [t('storefront.realStock'), t('storefront.onlyAvailable')],
+            [
+              t('storefront.deliveryByShop'),
+              t('storefront.noShippingLogistics'),
+            ],
+          ].map(([title, text]) => (
+            <div key={title}>
+              <dt className="text-lg font-semibold tracking-[-0.025em]">
+                {title}
+              </dt>
+              <dd className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
+                {text}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </main>
       <AnimatePresence>
         {cartOpen && (
           <motion.div
@@ -765,7 +691,7 @@ export default function MarketplacePage() {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-black/70 "
+              className="absolute inset-0 bg-[#000000b3]"
               onClick={() => setCartOpen(false)}
               aria-label={t('storefront.cart')}
             />
@@ -773,19 +699,22 @@ export default function MarketplacePage() {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 35 }}
-              className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col border-l border-white/10 bg-[#101010]"
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col bg-[#101010] sm:border-l sm:border-[var(--border-subtle)]"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('storefront.yourOrder')}
             >
-              <div className="flex items-center justify-between border-b border-white/10 p-5">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] p-5 sm:p-7">
                 <div>
-                  <h2 className="mt-1 text-xl font-semibold">
+                  <h2 className="text-2xl font-semibold tracking-[-0.04em]">
                     {t('storefront.yourOrder')}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setCartOpen(false)}
-                  className="flex size-11 items-center justify-center rounded-md text-zinc-400 hover:bg-[#202020] hover:text-white"
+                  className="flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] text-[var(--text-secondary)] hover:bg-[#202020] hover:text-[#F5F5F5]"
                   aria-label={t('storefront.cart')}
                 >
                   <X className="size-5" />
@@ -793,21 +722,20 @@ export default function MarketplacePage() {
               </div>
               {!checkoutOpen ? (
                 <>
-                  <div className="flex-1 overflow-auto p-5">
+                  <div className="flex-1 overflow-auto p-5 sm:p-7">
                     {cart.length === 0 ? (
-                      <div className="py-16 text-center">
-                        <ShoppingBag className="mx-auto size-8 text-zinc-400" />
-                        <p className="mt-4 text-sm text-zinc-400">
+                      <div className="py-4">
+                        <p className="text-lg text-[var(--text-secondary)]">
                           {t('storefront.emptyCart')}
                         </p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="divide-y divide-[var(--border-subtle)]">
                         {cart.map((item) => (
-                          <div key={item.id} className="silentra-panel">
+                          <div key={item.id} className="py-5 first:pt-0">
                             <div className="flex gap-3">
                               <div
-                                className="size-16 shrink-0 rounded-md bg-[#202020] bg-cover bg-center"
+                                className="size-16 shrink-0 rounded-[var(--silentra-radius-control)] bg-[#202020] bg-cover bg-center"
                                 style={
                                   item.image_url
                                     ? {
@@ -817,40 +745,39 @@ export default function MarketplacePage() {
                                 }
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold">
+                                <p className="truncate text-base font-semibold">
                                   {item.name}
                                 </p>
-                                <p className="mt-1 text-xs text-zinc-400">
-                                  {money(item.unit_price, formatLocale)} ·{' '}
-                                  {getShop(item)?.name}
+                                <p className="mt-1 text-base tabular-nums text-[var(--text-secondary)]">
+                                  {money(item.unit_price, formatLocale)}
                                 </p>
                                 <div className="mt-2 flex items-center gap-2">
                                   <button
                                     type="button"
                                     onClick={() => change(item.id, -1)}
-                                    className="flex size-11 items-center justify-center rounded-lg border border-white/10 hover:bg-[#292929]"
+                                    className="flex size-11 items-center justify-center rounded-full border border-[var(--border-subtle)] hover:bg-[#202020]"
                                     aria-label={
                                       locale === 'pt'
                                         ? `Diminuir quantidade de ${item.name}`
                                         : `Decrease quantity of ${item.name}`
                                     }
                                   >
-                                    <Minus className="size-3" />
+                                    <Minus className="size-4" />
                                   </button>
-                                  <span className="w-5 text-center text-xs font-semibold">
+                                  <span className="w-6 text-center text-base tabular-nums font-semibold">
                                     {item.quantity}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => change(item.id, 1)}
-                                    className="flex size-11 items-center justify-center rounded-lg border border-white/10 hover:bg-[#292929]"
+                                    className="flex size-11 items-center justify-center rounded-full border border-[var(--border-subtle)] hover:bg-[#202020]"
                                     aria-label={
                                       locale === 'pt'
                                         ? `Aumentar quantidade de ${item.name}`
                                         : `Increase quantity of ${item.name}`
                                     }
                                   >
-                                    <Plus className="size-3" />
+                                    <Plus className="size-4" />
                                   </button>
                                   <button
                                     type="button"
@@ -861,7 +788,7 @@ export default function MarketplacePage() {
                                         ),
                                       )
                                     }
-                                    className="ml-auto flex size-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-rose-400/10 hover:text-rose-300"
+                                    className="ml-auto flex size-11 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[#202020] hover:text-[#F5F5F5]"
                                     aria-label={t('storefront.removeProduct', {
                                       product: item.name,
                                     })}
@@ -876,9 +803,9 @@ export default function MarketplacePage() {
                       </div>
                     )}
                   </div>
-                  <div className="border-t border-white/10 p-5">
+                  <div className="border-t border-[var(--border-subtle)] p-5 sm:p-7">
                     <div className="flex items-end justify-between">
-                      <span className="text-sm text-zinc-400">
+                      <span className="text-base text-[var(--text-secondary)]">
                         {t('orderTracking.total')}
                       </span>
                       <span className="text-2xl font-semibold">
@@ -886,9 +813,8 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     {cartShop && (
-                      <div className="silentra-panel mt-3 text-xs leading-5 text-zinc-400">
-                        <div className="flex items-center gap-2 text-zinc-200">
-                          <Store className="size-3.5 text-zinc-400" />
+                      <div className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                        <div className="text-[var(--text-primary)]">
                           {cartShop.name}
                         </div>
                         <p className="mt-1">
@@ -900,25 +826,18 @@ export default function MarketplacePage() {
                       type="button"
                       disabled={!cart.length}
                       onClick={openCheckout}
-                      className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-40"
+                      className={`${publicPrimary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
                     >
                       {t('storefront.continue')}
-                      <ArrowRight className="size-4" />
                     </button>
                   </div>
                 </>
               ) : (
-                <div className="flex-1 overflow-auto p-5">
+                <div className="flex-1 overflow-auto p-5 sm:p-7">
                   <form onSubmit={submitOrder} className="space-y-4">
-                    <div className="silentra-panel">
-                      <div className="flex items-center gap-2 text-sm font-semibold">
-                        <Clock3 className="size-4 text-zinc-400" />
-                        {t('storefront.quickOrder')}
-                      </div>
-                      <p className="mt-1 text-xs leading-5 text-zinc-400">
-                        {t('storefront.quickOrderNotice')}
-                      </p>
-                    </div>
+                    <p className="text-base leading-relaxed text-[var(--text-secondary)]">
+                      {t('storefront.quickOrderNotice')}
+                    </p>
                     {[
                       [
                         'name',
@@ -935,9 +854,9 @@ export default function MarketplacePage() {
                       ['phone', t('storefront.phone'), 'tel', '912 345 678'],
                     ].map(([key, label, type, placeholder]) => (
                       <label key={key} className="grid gap-1.5">
-                        <span className="text-xs font-medium text-zinc-300">
+                        <span className="text-base font-medium text-[var(--text-primary)]">
                           {label}
-                          <span className="text-rose-300"> *</span>
+                          <span aria-hidden="true"> *</span>
                         </span>
                         <input
                           required
@@ -950,17 +869,17 @@ export default function MarketplacePage() {
                             }))
                           }
                           placeholder={placeholder}
-                          className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm outline-none focus:border-emerald-400/40"
+                          className={fieldClass}
                         />
                       </label>
                     ))}
                     <fieldset className="grid gap-2">
-                      <legend className="text-xs font-semibold text-zinc-300">
+                      <legend className="text-base font-medium text-[var(--text-primary)]">
                         {t('storefront.receiveHow')}
                       </legend>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <label
-                          className={`cursor-pointer rounded-2xl border p-3 transition ${customer.fulfillmentMethod === 'pickup' ? 'border-emerald-400/25 bg-emerald-400/[0.05]' : 'border-white/10 bg-[#202020]'}`}
+                          className={`cursor-pointer rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--color-primary)] ${customer.fulfillmentMethod === 'pickup' ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)]'}`}
                         >
                           <input
                             type="radio"
@@ -976,17 +895,16 @@ export default function MarketplacePage() {
                             className="sr-only"
                           />
                           <div className="flex items-center gap-2">
-                            <Store className="size-4 text-zinc-400" />
-                            <span className="text-sm font-semibold">
+                            <span className="text-base font-semibold">
                               {t('storefront.pickup')}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                          <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
                             {t('storefront.pickupDescription')}
                           </p>
                         </label>
                         <label
-                          className={`cursor-pointer rounded-2xl border p-3 transition ${customer.fulfillmentMethod === 'delivery' ? 'border-emerald-400/25 bg-emerald-400/[0.05]' : 'border-white/10 bg-[#202020]'}`}
+                          className={`cursor-pointer rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--color-primary)] ${customer.fulfillmentMethod === 'delivery' ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)]'}`}
                         >
                           <input
                             type="radio"
@@ -1002,29 +920,28 @@ export default function MarketplacePage() {
                             className="sr-only"
                           />
                           <div className="flex items-center gap-2">
-                            <Truck className="size-4 text-zinc-400" />
-                            <span className="text-sm font-semibold">
+                            <span className="text-base font-semibold">
                               {t('storefront.delivery')}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                          <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
                             {t('storefront.deliveryDescription')}
                           </p>
                         </label>
                       </div>
                     </fieldset>
                     {customer.fulfillmentMethod === 'delivery' && (
-                      <div className="silentra-panel space-y-3">
+                      <div className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
                         <div>
-                          <p className="text-sm font-semibold">
+                          <p className="text-base font-semibold">
                             {t('storefront.deliveryAddress')}
                           </p>
-                          <p className="mt-1 text-xs leading-5 text-zinc-400">
+                          <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
                             {t('storefront.shippingNoRates')}
                           </p>
                         </div>
                         <label className="grid gap-1.5">
-                          <span className="text-xs font-medium text-zinc-300">
+                          <span className="text-base font-medium text-[var(--text-primary)]">
                             {t('storefront.addressRequired')}
                           </span>
                           <input
@@ -1036,13 +953,13 @@ export default function MarketplacePage() {
                                 address: event.target.value,
                               }))
                             }
-                            className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm outline-none focus:border-emerald-400/40"
+                            className={fieldClass}
                             placeholder={t('storefront.streetAddress')}
                           />
                         </label>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <label className="grid gap-1.5">
-                            <span className="text-xs font-medium text-zinc-300">
+                            <span className="text-base font-medium text-[var(--text-primary)]">
                               {t('storefront.postalCodeRequired')}
                             </span>
                             <input
@@ -1054,12 +971,12 @@ export default function MarketplacePage() {
                                   postalCode: event.target.value,
                                 }))
                               }
-                              className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm outline-none focus:border-emerald-400/40"
+                              className={fieldClass}
                               placeholder="1000-001"
                             />
                           </label>
                           <label className="grid gap-1.5">
-                            <span className="text-xs font-medium text-zinc-300">
+                            <span className="text-base font-medium text-[var(--text-primary)]">
                               {t('storefront.cityRequired')}
                             </span>
                             <input
@@ -1071,7 +988,7 @@ export default function MarketplacePage() {
                                   city: event.target.value,
                                 }))
                               }
-                              className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-3 text-sm outline-none focus:border-emerald-400/40"
+                              className={fieldClass}
                               placeholder={t('storefront.cityExample')}
                             />
                           </label>
@@ -1079,9 +996,9 @@ export default function MarketplacePage() {
                       </div>
                     )}
                     <label className="grid gap-1.5">
-                      <span className="text-xs font-medium text-zinc-300">
+                      <span className="text-base font-medium text-[var(--text-primary)]">
                         {t('storefront.note')}{' '}
-                        <span className="text-zinc-400">
+                        <span className="text-[var(--text-secondary)]">
                           ({t('storefront.optional')})
                         </span>
                       </span>
@@ -1093,33 +1010,25 @@ export default function MarketplacePage() {
                             notes: event.target.value,
                           }))
                         }
-                        className="min-h-24 rounded-md border border-white/10 bg-[#202020] p-3 text-sm outline-none focus:border-emerald-400/40"
+                        className={`${fieldClass} min-h-28 py-3`}
                         placeholder={t('storefront.noteExample')}
                       />
                     </label>
                     {error && (
-                      <p
-                        role="alert"
-                        className="rounded-md border border-rose-400/20 bg-rose-400/[0.05] p-3 text-xs text-rose-200"
-                      >
+                      <p role="alert" className="text-base text-[#FDA4A4]">
                         {error}
                       </p>
                     )}
-                    <div className="silentra-panel">
+                    <div className="border-t border-[var(--border-subtle)] pt-5">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-zinc-400">
+                        <span className="text-base text-[var(--text-secondary)]">
                           {t('orderTracking.total')}
                         </span>
                         <strong className="text-xl">
                           {money(total, formatLocale)}
                         </strong>
                       </div>
-                      <div className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
-                        {customer.fulfillmentMethod === 'delivery' ? (
-                          <Truck className="size-3.5" />
-                        ) : (
-                          <Store className="size-3.5" />
-                        )}
+                      <div className="mt-1 text-base text-[var(--text-secondary)]">
                         {customer.fulfillmentMethod === 'delivery'
                           ? t('storefront.shippingByShop')
                           : t('storefront.pickupAtShop')}
@@ -1128,17 +1037,16 @@ export default function MarketplacePage() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-[#101010] transition hover:bg-primary/85 disabled:opacity-50"
+                      className={`${publicPrimary} w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
                     >
                       {saving
                         ? t('storefront.creatingOrder')
                         : t('storefront.confirmOrder')}
-                      <Check className="size-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setCheckoutOpen(false)}
-                      className="min-h-11 w-full text-xs font-semibold text-zinc-400 hover:text-white"
+                      className="min-h-11 w-full text-base font-medium text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--text-primary)]"
                     >
                       {t('storefront.backToCart')}
                     </button>
@@ -1149,11 +1057,11 @@ export default function MarketplacePage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </main>
+    </div>
   );
 }
 
-function FilterPill({
+function CategoryTab({
   active,
   onClick,
   children,
@@ -1166,7 +1074,8 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-semibold transition ${active ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#202020] text-zinc-400 hover:border-white/20 hover:text-zinc-200'}`}
+      aria-pressed={active}
+      className={`inline-flex min-h-11 shrink-0 items-center border-b-2 text-base font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${active ? 'border-[var(--color-primary)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
     >
       {children}
     </button>

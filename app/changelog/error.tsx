@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPrimary } from '@/components/marketing/public-ui';
 export default function ChangelogError({
   reset,
 }: {
@@ -7,19 +8,18 @@ export default function ChangelogError({
   reset: () => void;
 }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#101010] px-5 py-16 text-zinc-100">
-      <section className="w-full max-w-md text-center">
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
+    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
+      <section className="mx-auto w-full max-w-7xl px-4 py-32 sm:px-6 lg:px-8">
+        <h1 className="max-w-4xl text-balance text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
           Não foi possível abrir o histórico.
         </h1>
-        <p className="mt-3 text-sm leading-6 text-zinc-400">
-          Ocorreu um problema inesperado. Tenta novamente — as atualizações
-          continuam guardadas.
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">
+          Ocorreu um problema inesperado. Tenta novamente.
         </p>
         <button
           type="button"
           onClick={reset}
-          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] transition-colors hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
+          className={`${publicPrimary} mt-8`}
         >
           Tentar novamente
         </button>

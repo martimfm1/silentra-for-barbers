@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, Share2 } from 'lucide-react';
+import { publicLink, publicOutline } from '@/components/marketing/public-ui';
 
 type Props = {
   title: string;
@@ -77,25 +77,19 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
   }[feedback];
 
   return (
-    <div className="mt-8 flex flex-wrap items-center gap-2.5">
+    <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2">
       <button
         type="button"
         onClick={() => void share()}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition-colors duration-100 hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
+        className={publicOutline}
       >
-        <Share2 aria-hidden="true" size={15} />
         {isEnglish ? 'Share update' : 'Partilhar atualização'}
       </button>
       <button
         type="button"
         onClick={() => void copyLink()}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-zinc-300 transition-colors duration-100 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
+        className={`${publicLink} min-h-11`}
       >
-        {feedback === 'copied' ? (
-          <Check aria-hidden="true" size={15} className="text-emerald-300" />
-        ) : (
-          <Copy aria-hidden="true" size={15} />
-        )}
         {feedback === 'copied'
           ? isEnglish
             ? 'Copied'
@@ -108,7 +102,7 @@ export function ChangelogArticleShare({ title, text, url, isEnglish }: Props) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className="basis-full text-xs text-zinc-400"
+        className="basis-full text-base text-[var(--text-secondary)]"
       >
         {feedbackText}
       </span>

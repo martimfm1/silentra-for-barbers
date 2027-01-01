@@ -1,15 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowRight,
-  CalendarDays,
-  CalendarPlus,
-  CheckCircle2,
-  Clock3,
-  MapPin,
-  Wallet,
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { LightPanel, publicDark } from '@/components/marketing/public-ui';
+import { StatItem } from '@/components/ui/stat-item';
 
 export type CustomerPortalAppointment = {
   id: string;
@@ -53,7 +47,6 @@ const formatDate = (value: string, locale: 'pt' | 'en') =>
   }).format(new Date(value));
 
 export function CustomerHomePanel({
-  email,
   loading,
   upcoming,
   past,
@@ -92,13 +85,9 @@ export function CustomerHomePanel({
   const copy =
     locale === 'en'
       ? {
-          eyebrow: 'YOUR SPACE',
-          greeting: 'Welcome back',
-          subtitle: 'Your bookings and barbershop experience, in one place.',
           next: 'Next appointment',
           noNext: 'Nothing booked yet',
           noNextHint: 'Find a barbershop and book the time that suits you.',
-          explore: 'Explore barbershops',
           viewBookings: 'View bookings',
           total: 'Bookings',
           completed: 'Completed',
@@ -116,15 +105,10 @@ export function CustomerHomePanel({
           account: 'Account and preferences',
         }
       : {
-          eyebrow: 'O TEU ESPAÇO',
-          greeting: 'Bem-vindo de volta',
-          subtitle:
-            'As tuas marcações e a tua experiência nas barbearias, num só lugar.',
           next: 'Próxima marcação',
           noNext: 'Ainda não tens marcações',
           noNextHint:
             'Descobre uma barbearia e escolhe o horário ideal para ti.',
-          explore: 'Explorar barbearias',
           viewBookings: 'Ver marcações',
           total: 'Marcações',
           completed: 'Concluídas',
@@ -143,202 +127,121 @@ export function CustomerHomePanel({
           account: 'Conta e preferências',
         };
 
+  const isMbwayPending =
+    nextAppointment?.paymentMethod === 'mbway' &&
+    nextAppointment.paymentStatus === 'awaiting_review';
+
   return (
-    <section className="space-y-6" aria-labelledby="customer-home-title">
-      <header className="space-y-2">
+    <section className="space-y-12" aria-labelledby="customer-home-title">
+      <LightPanel>
         <h2
           id="customer-home-title"
-          className="text-2xl font-semibold tracking-[-0.045em] text-white sm:text-3xl"
+          className="text-lg font-medium text-[#5C5C5C]"
         >
-          {copy.greeting}
+          {nextAppointment ? copy.next : copy.noNext}
         </h2>
-        <p className="max-w-2xl text-sm leading-6 text-zinc-400">
-          {copy.subtitle}
-        </p>
-        <p className="truncate text-xs text-zinc-500">{email}</p>
-      </header>
-
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-        {[
-          {
-            label: copy.total,
-            value: upcoming.length + past.length,
-            icon: CalendarDays,
-          },
-          { label: copy.completed, value: completed, icon: CheckCircle2 },
-          { label: copy.pending, value: pendingPayments, icon: Wallet },
-        ].map(({ label, value, icon: Icon }) => (
-          <article key={label} className="silentra-panel">
-            <div className="flex items-center gap-2 text-zinc-400">
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              <p className="text-xs font-medium leading-4 sm:text-sm">
-                {label}
-              </p>
-            </div>
-            <p className="mt-3 text-2xl font-semibold tabular-nums text-white sm:text-3xl">
-              {loading ? '—' : value}
-            </p>
-          </article>
-        ))}
-      </div>
-
-      {nextAppointment ? (
-        <article className="silentra-panel silentra-panel-flush">
-          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-6">
-            <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-md border border-white/[0.08] bg-[#202020]">
-              <span className="text-xs font-semibold text-zinc-400">
+        {nextAppointment ? (
+          <>
+            <div className="mt-5 grid gap-6 lg:grid-cols-[auto_1fr] lg:gap-14">
+              <p className="text-[clamp(5rem,16vw,9rem)] font-semibold leading-[0.85] tabular-nums tracking-[-0.07em]">
                 {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
-                  month: 'short',
-                })
-                  .format(new Date(nextAppointment.dateHour))
-                  .replace('.', '')}
-              </span>
-              <span className="mt-0.5 text-2xl font-semibold leading-none tabular-nums text-white">
-                {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
-                  day: '2-digit',
+                  day: 'numeric',
                 }).format(new Date(nextAppointment.dateHour))}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="mt-2 text-lg font-semibold tracking-[-0.03em] text-white sm:text-xl">
-                {nextAppointment.serviceName}
-              </h3>
-              <p className="mt-1 truncate text-sm text-zinc-300">
-                {nextAppointment.barbershopName}
               </p>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="size-3.5" aria-hidden="true" />
+              <div className="min-w-0 self-end">
+                <h3 className="text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
+                  {nextAppointment.serviceName}
+                </h3>
+                <p className="mt-2 text-lg">
                   {formatDate(nextAppointment.dateHour, locale)}
-                </span>
-                <span>
-                  {nextAppointment.durationMinutes} {copy.duration} ·{' '}
+                </p>
+                <p className="mt-3 text-base leading-relaxed text-[#5C5C5C]">
+                  {nextAppointment.barbershopName}
+                  {nextAppointment.barbershopAddress
+                    ? `, ${nextAppointment.barbershopAddress}`
+                    : ''}
+                  <br />
+                  {nextAppointment.durationMinutes} {copy.duration},{' '}
                   {nextAppointment.professionalName || copy.anyBarber}
-                </span>
-                {nextAppointment.barbershopAddress ? (
-                  <span className="inline-flex items-start gap-1.5">
-                    <MapPin
-                      className="mt-0.5 size-3.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    {nextAppointment.barbershopAddress}
-                  </span>
-                ) : null}
+                </p>
               </div>
             </div>
-          </div>
 
-          {nextAppointment.paymentMethod === 'mbway' &&
-          nextAppointment.paymentStatus === 'awaiting_review' ? (
-            <div className="border-t border-white/[0.07] bg-[#202020] p-4 sm:px-6">
-              {nextAppointment.paymentReportedAt ? (
-                <p
-                  className="flex items-start gap-2 text-sm leading-6 text-zinc-200"
-                  role="status"
-                >
-                  <Clock3
-                    className="mt-0.5 size-4 shrink-0 text-[#36E6A0]"
-                    aria-hidden="true"
-                  />
-                  {copy.paymentReported}
-                </p>
-              ) : canReportPayment(nextAppointment) ? (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-2">
-                    <Wallet
-                      className="mt-0.5 size-4 shrink-0 text-[#36E6A0]"
-                      aria-hidden="true"
-                    />
+            {isMbwayPending &&
+            (nextAppointment.paymentReportedAt ||
+              canReportPayment(nextAppointment)) ? (
+              <div className="mt-8 flex flex-col gap-4 border-t border-[#D4D4D4] pt-6 sm:flex-row sm:items-center sm:justify-between">
+                {nextAppointment.paymentReportedAt ? (
+                  <p className="text-lg" role="status">
+                    {copy.paymentReported}
+                  </p>
+                ) : (
+                  <>
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-lg font-semibold">
                         {copy.paymentPending}
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-zinc-400">
+                      <p className="mt-1 max-w-xl text-base leading-relaxed text-[#5C5C5C]">
                         {copy.paymentHint}
                       </p>
                     </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onReportPayment(nextAppointment)}
-                    disabled={paymentReportingId === nextAppointment.id}
-                    className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#36E6A0] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                  >
-                    {paymentReportingId === nextAppointment.id
-                      ? copy.reporting
-                      : copy.report}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-2 border-t border-white/[0.07] p-4 sm:px-6">
-            <Link
-              href="/my-bookings/appointments"
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-white/[0.1] bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition-colors hover:bg-[#29292d] sm:flex-none"
-            >
-              {copy.viewBookings}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/barbershops"
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition-colors hover:bg-[#36E6A0] sm:flex-none"
-            >
-              <CalendarPlus className="size-4" aria-hidden="true" />
-              {copy.explore}
-            </Link>
-          </div>
-        </article>
-      ) : (
-        <article className="silentra-panel">
-          <h3 className="mt-4 text-lg font-semibold text-white">
-            {copy.noNext}
-          </h3>
-          <p className="mt-1 max-w-lg text-sm leading-6 text-zinc-400">
+                    <button
+                      type="button"
+                      onClick={() => onReportPayment(nextAppointment)}
+                      disabled={paymentReportingId === nextAppointment.id}
+                      className={`${publicDark} shrink-0 disabled:opacity-60`}
+                    >
+                      {paymentReportingId === nextAppointment.id
+                        ? copy.reporting
+                        : copy.report}
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <p className="mt-3 max-w-xl text-2xl font-semibold leading-snug tracking-[-0.04em] sm:text-3xl">
             {copy.noNextHint}
           </p>
-          <Link
-            href="/barbershops"
-            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#36E6A0]"
-          >
-            {copy.explore}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </article>
-      )}
+        )}
+      </LightPanel>
 
-      <section
-        aria-labelledby="customer-quick-links-title"
-        className="space-y-3"
+      <div className="silentra-stats">
+        <StatItem
+          label={copy.total}
+          value={loading ? '…' : upcoming.length + past.length}
+        />
+        <StatItem label={copy.completed} value={loading ? '…' : completed} />
+        <StatItem
+          label={copy.pending}
+          value={loading ? '…' : pendingPayments}
+          attention={pendingPayments > 0 ? 'warning' : undefined}
+        />
+      </div>
+
+      <nav
+        aria-label={copy.quick}
+        className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
       >
-        <h3
-          id="customer-quick-links-title"
-          className="text-sm font-semibold text-white"
-        >
-          {copy.quick}
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          ['/my-bookings/appointments', copy.viewBookings],
+          ['/my-bookings/points', copy.points],
+          ['/my-bookings/account', copy.account],
+        ].map(([href, label]) => (
           <Link
-            href="/my-bookings/points"
-            className="flex min-h-16 items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 transition-colors hover:bg-[#202020]"
+            key={href}
+            href={href}
+            className="flex min-h-16 items-center justify-between gap-4 text-xl font-semibold tracking-[-0.03em] outline-none transition-colors hover:text-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           >
-            <span className="min-w-0 flex-1 text-sm font-medium text-white">
-              {copy.points}
-            </span>
-            <ArrowRight className="size-4 text-zinc-500" aria-hidden="true" />
+            {label}
+            <ChevronRight
+              className="size-5 text-[var(--text-secondary)]"
+              aria-hidden="true"
+            />
           </Link>
-          <Link
-            href="/my-bookings/account"
-            className="flex min-h-16 items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#191919] p-4 transition-colors hover:bg-[#202020]"
-          >
-            <span className="min-w-0 flex-1 text-sm font-medium text-white">
-              {copy.account}
-            </span>
-            <ArrowRight className="size-4 text-zinc-500" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+        ))}
+      </nav>
     </section>
   );
 }

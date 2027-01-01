@@ -37,7 +37,11 @@ const KNOWN_HEADINGS = new Set([
 
 function parseContent(content: string): ContentBlock[] {
   const blocks: ContentBlock[] = [];
-  const lines = content.replace(/\r/g, '').split('\n');
+  const lines = content
+    // Some entries were stored with escaped line breaks.
+    .replace(/\\n/g, '\n')
+    .replace(/\r/g, '')
+    .split('\n');
   let paragraph: string[] = [];
   let list: string[] = [];
 
@@ -132,7 +136,10 @@ function renderInlineMarkdown(value: string): ReactNode {
   return tokens.map((token, index) => {
     if (token.startsWith('**') && token.endsWith('**')) {
       return (
-        <strong key={index} className="font-semibold text-zinc-100">
+        <strong
+          key={index}
+          className="font-semibold text-[var(--text-primary)]"
+        >
           {token.slice(2, -2)}
         </strong>
       );
@@ -144,7 +151,7 @@ function renderInlineMarkdown(value: string): ReactNode {
       return (
         <code
           key={index}
-          className="rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-emerald-200"
+          className="rounded bg-[#202020] px-1.5 py-0.5 font-mono text-[0.9em] text-[var(--text-primary)]"
         >
           {token.slice(1, -1)}
         </code>
@@ -169,29 +176,16 @@ export function ChangelogArticleContent({
   const hasHeadings = blocks.some((block) => block.type === 'heading');
 
   return (
-    <div
-      className={
-        compact ? 'w-full max-w-none' : 'mx-auto mt-10 w-full max-w-[42rem]'
-      }
-    >
-      {!compact ? (
-        <div className="mb-6 flex items-center gap-3">
-          <span aria-hidden="true" className="h-px w-8 bg-emerald-300/55" />
-          <p className="text-xs font-semibold text-zinc-400">
-            {isEnglish ? 'The details' : 'Os detalhes'}
-          </p>
-        </div>
-      ) : null}
-
+    <div className={compact ? 'w-full max-w-none' : 'w-full max-w-2xl'}>
       <div
         className={
           compact
-            ? 'space-y-4 text-sm leading-7 text-zinc-300'
-            : 'space-y-6 text-[15px] leading-[1.9] text-zinc-300 sm:text-base'
+            ? 'space-y-4 text-base leading-relaxed text-[var(--text-secondary)]'
+            : 'space-y-5 text-lg leading-relaxed text-[#D0D0D0]'
         }
       >
         {!hasHeadings ? (
-          <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[var(--text-primary)]">
             {isEnglish ? 'What changed?' : 'O que mudou?'}
           </h2>
         ) : null}
@@ -203,8 +197,8 @@ export function ChangelogArticleContent({
                 key={index}
                 className={
                   compact
-                    ? 'pt-2 text-base font-semibold leading-snug tracking-tight text-white'
-                    : 'pt-4 text-xl font-semibold leading-snug tracking-tight text-white sm:pt-6 sm:text-2xl'
+                    ? 'pt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--text-primary)]'
+                    : 'pt-6 text-2xl font-semibold leading-snug tracking-[-0.04em] text-[var(--text-primary)] first:pt-0'
                 }
               >
                 {block.text}
@@ -227,7 +221,7 @@ export function ChangelogArticleContent({
                   <li key={itemIndex} className="flex gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-[0.82em] size-1.5 shrink-0 rounded-full bg-primary"
+                      className="mt-[0.82em] h-px w-3 shrink-0 bg-[#6F6F6F]"
                     />
                     <span>{renderInlineMarkdown(item)}</span>
                   </li>
@@ -240,7 +234,7 @@ export function ChangelogArticleContent({
             return (
               <blockquote
                 key={index}
-                className="border-l-2 border-emerald-300/55 py-1 pl-5 text-lg leading-8 text-zinc-200"
+                className="text-2xl font-semibold leading-snug tracking-[-0.035em] text-[var(--text-primary)]"
               >
                 {block.text}
               </blockquote>
@@ -251,13 +245,13 @@ export function ChangelogArticleContent({
             <aside
               key={index}
               aria-label={block.label}
-              className="rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.045] px-5 py-4 sm:px-6"
+              className="border-y border-[var(--border-subtle)] py-5"
             >
-              <p className="text-xs font-semibold text-zinc-400">
+              <p className="text-base font-semibold text-[var(--text-primary)]">
                 {block.label}
               </p>
               {block.text ? (
-                <p className="mt-2 text-sm leading-7 text-zinc-200">
+                <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
                   {block.text}
                 </p>
               ) : null}

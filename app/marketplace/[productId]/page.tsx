@@ -2,19 +2,18 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { SiteNavbar } from '@/components/site-navbar';
 import {
-  ArrowLeft,
-  Minus,
-  PackageCheck,
-  Plus,
-  ShoppingBag,
-  Sparkles,
-  Store,
-  Truck,
-} from 'lucide-react';
+  LightPanel,
+  PublicHero,
+  publicDark,
+  publicLink,
+  publicMain,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
+import { Minus, Plus, ShoppingBag } from 'lucide-react';
 
 type Shop = {
   id?: string;
@@ -108,248 +107,187 @@ export default function MarketplaceProductPage() {
     product?.compare_at_price != null &&
     product.compare_at_price > product.unit_price;
 
+  const frame = (children: ReactNode) => (
+    <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
+      <SiteNavbar />
+      <main className={publicMain}>{children}</main>
+    </div>
+  );
+
   if (loading) {
-    return (
-      <main className="min-h-screen bg-[#101010] px-4 py-16 text-zinc-100">
-        <div className="mx-auto max-w-6xl animate-pulse">
-          <div className="h-5 w-40 rounded bg-[#292929]" />
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
-            <div className="aspect-square rounded-3xl bg-[#202020]" />
-            <div className="space-y-4 py-4">
-              <div className="h-4 w-24 rounded bg-[#292929]" />
-              <div className="h-10 w-3/4 rounded bg-[#292929]" />
-              <div className="h-20 rounded bg-[#202020]" />
-              <div className="h-12 w-48 rounded bg-[#292929]" />
-            </div>
-          </div>
+    return frame(
+      <div
+        className="grid animate-pulse gap-8 motion-reduce:animate-none md:grid-cols-2 lg:gap-16"
+        aria-busy="true"
+      >
+        <div className="aspect-square rounded-3xl bg-[#191919]" />
+        <div className="space-y-5 py-4">
+          <div className="h-12 w-3/4 rounded-lg bg-[#191919]" />
+          <div className="h-8 w-32 rounded-lg bg-[#191919]" />
+          <div className="h-24 rounded-lg bg-[#191919]" />
         </div>
-      </main>
+      </div>,
     );
   }
 
   if (error || !product) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#101010] px-4 py-16 text-zinc-100">
-        <div className="silentra-panel w-full max-w-lg text-center">
-          <ShoppingBag className="mx-auto size-9 text-zinc-400" />
-          <h1 className="mt-4 text-2xl font-semibold">
-            {t('storefront.unavailable')}
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-zinc-400">
-            {error || t('storefront.unavailableDescription')}
-          </p>
-          <Link
-            href="/marketplace"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85"
-          >
-            <ArrowLeft className="size-4" />
-            {t('storefront.backToMarketplace')}
-          </Link>
-        </div>
-      </main>
+    return frame(
+      <PublicHero
+        title={t('storefront.unavailable')}
+        intro={error || t('storefront.unavailableDescription')}
+      >
+        <Link href="/marketplace" className={`${publicPrimary} mt-8`}>
+          {t('storefront.backToMarketplace')}
+        </Link>
+      </PublicHero>,
     );
   }
 
-  return (
-    <main className="min-h-screen bg-[#101010] text-zinc-100">
-      <header className="border-b border-white/10 bg-[#101010]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link
-            href="/marketplace"
-            className="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
-          >
-            <ArrowLeft className="size-4" />
-            {t('storefront.marketplace')}
-          </Link>
-          <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400">
-            <Store className="size-4" />
-            Silentra Marketplace
-          </span>
-          <LanguageSwitcher />
+  const stepper =
+    'flex size-11 items-center justify-center rounded-full text-[#101010] outline-none transition-colors hover:bg-[#E2E2E2] focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-30';
+
+  return frame(
+    <>
+      <Link href="/marketplace" className={publicLink}>
+        {t('storefront.backToMarketplace')}
+      </Link>
+
+      <section className="mt-8 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="relative aspect-square overflow-hidden rounded-3xl bg-[#191919]">
+          {product.image_url ? (
+            <div
+              className="absolute inset-0 bg-contain bg-center bg-no-repeat"
+              style={{ backgroundImage: `url("${product.image_url}")` }}
+              role="img"
+              aria-label={product.name}
+            />
+          ) : (
+            <ShoppingBag
+              className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[#6F6F6F]"
+              aria-hidden="true"
+            />
+          )}
         </div>
-      </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
-        <nav
-          aria-label={t('storefront.marketplace')}
-          className="mb-7 text-xs text-zinc-400"
-        >
-          <Link href="/marketplace" className="transition hover:text-zinc-300">
-            {t('storefront.marketplace')}
-          </Link>
-          <span className="px-2">/</span>
-          <span className="text-zinc-400">
-            {product.category || t('storefront.description')}
-          </span>
-        </nav>
-
-        <section className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
-          <div className="silentra-panel silentra-panel-flush relative aspect-square">
-            {product.image_url ? (
-              <div
-                className="absolute inset-0 bg-contain bg-center bg-no-repeat p-6"
-                style={{ backgroundImage: `url("${product.image_url}")` }}
-                role="img"
-                aria-label={product.name}
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="flex size-24 items-center justify-center rounded-3xl border border-white/10 bg-[#202020]">
-                  <ShoppingBag className="size-10 text-zinc-400" />
-                </span>
-              </div>
-            )}
-            {product.marketplace_featured && (
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-[#101010] px-3 py-1.5 text-xs font-semibold text-amber-200 ">
-                <Sparkles className="size-3.5" />
-                {t('storefront.featured')}
+        <div className="min-w-0">
+          <h1 className="text-balance text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.03] tracking-[-0.055em]">
+            {product.name}
+          </h1>
+          {shop && (
+            <p className="mt-4 text-lg text-[var(--text-secondary)]">
+              {t('storefront.soldBy')}{' '}
+              <span className="text-[var(--text-primary)]">{shop.name}</span>
+            </p>
+          )}
+          <p className="mt-8 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-4xl font-semibold tabular-nums tracking-[-0.045em]">
+              {money(product.unit_price, formatLocale)}
+            </span>
+            {discounted && (
+              <span className="text-lg text-[var(--text-secondary)]">
+                <span className="line-through">
+                  {money(product.compare_at_price!, formatLocale)}
+                </span>{' '}
+                {t('storefront.save', {
+                  amount: money(
+                    product.compare_at_price! - product.unit_price,
+                    formatLocale,
+                  ),
+                })}
               </span>
             )}
-          </div>
+          </p>
 
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-zinc-400">
-              {product.category || t('storefront.categoryCollection')}
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              {product.name}
-            </h1>
-            {shop && (
-              <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Store className="size-4" />
-                {t('storefront.soldBy')}{' '}
-                <span className="font-medium text-zinc-300">{shop.name}</span>
-              </p>
-            )}
-
-            <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              <span className="text-3xl font-semibold text-white">
-                {money(product.unit_price, formatLocale)}
-              </span>
-              {discounted && (
-                <>
-                  <span className="text-base text-zinc-400 line-through">
-                    {money(product.compare_at_price!, formatLocale)}
+          {product.stock_status === 'available' ? (
+            <LightPanel className="mt-8 !p-5 sm:!p-6">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-lg font-semibold tracking-[-0.025em]">
+                  {t('storefront.quantity')}
+                </p>
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQuantity((value) => Math.max(1, value - 1))
+                    }
+                    disabled={quantity <= 1}
+                    className={stepper}
+                    aria-label={t('storefront.decreaseQuantity')}
+                  >
+                    <Minus className="size-5" aria-hidden="true" />
+                  </button>
+                  <span
+                    className="w-10 text-center text-xl font-semibold tabular-nums"
+                    aria-live="polite"
+                  >
+                    {quantity}
                   </span>
-                  <span className="text-xs font-semibold text-rose-200">
-                    {t('storefront.save', {
-                      amount: money(
-                        product.compare_at_price! - product.unit_price,
-                        formatLocale,
-                      ),
-                    })}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="mt-6 h-px bg-[#292929]" />
-            <h2 className="mt-6 text-sm font-semibold text-white">
-              {t('storefront.description')}
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-zinc-400">
-              {product.description || t('storefront.noDescription')}
-            </p>
-
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <div className="silentra-panel flex gap-3">
-                <PackageCheck className="mt-0.5 size-5 shrink-0 text-zinc-400" />
-                <div>
-                  <p className="text-sm font-semibold text-zinc-200">
-                    {t('storefront.stockAvailable')}
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {product.stock_status === 'available'
-                      ? t('storefront.availabilityMessage')
-                      : t('storefront.soldOutTemporarily')}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQuantity((value) =>
+                        Math.min(MAX_PUBLIC_ORDER_QUANTITY, value + 1),
+                      )
+                    }
+                    disabled={quantity >= MAX_PUBLIC_ORDER_QUANTITY}
+                    className={stepper}
+                    aria-label={t('storefront.increaseQuantity')}
+                  >
+                    <Plus className="size-5" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
-              <div className="silentra-panel flex gap-3">
-                <Truck className="mt-0.5 size-5 shrink-0 text-zinc-400" />
-                <div>
-                  <p className="text-sm font-semibold text-zinc-200">
-                    {t('storefront.shopDelivery')}
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {t('storefront.deliveryOptions')}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {product.stock_status === 'available' ? (
-              <div className="silentra-panel mt-7">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {t('storefront.quantity')}
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {t('storefront.maxUnits', {
-                        count: MAX_PUBLIC_ORDER_QUANTITY,
-                      })}
-                    </p>
-                  </div>
-                  <div className="inline-flex items-center rounded-md border border-white/10 bg-[#202020] p-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setQuantity((value) => Math.max(1, value - 1))
-                      }
-                      disabled={quantity <= 1}
-                      className="flex size-11 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-[#292929] disabled:opacity-30"
-                      aria-label={t('storefront.decreaseQuantity')}
-                    >
-                      <Minus className="size-4" />
-                    </button>
-                    <span className="w-10 text-center text-sm font-semibold tabular-nums">
-                      {quantity}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setQuantity((value) =>
-                          Math.min(MAX_PUBLIC_ORDER_QUANTITY, value + 1),
-                        )
-                      }
-                      disabled={quantity >= MAX_PUBLIC_ORDER_QUANTITY}
-                      className="flex size-11 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-[#292929] disabled:opacity-30"
-                      aria-label={t('storefront.increaseQuantity')}
-                    >
-                      <Plus className="size-4" />
-                    </button>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={addToCart}
-                  className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                >
-                  <ShoppingBag className="size-4" />
-                  {t('storefront.addToCart')} ·{' '}
+              <button
+                type="button"
+                onClick={addToCart}
+                className={`${publicDark} mt-5 w-full justify-between gap-4`}
+              >
+                <span>{t('storefront.addToCart')}</span>
+                <span className="tabular-nums">
                   {money(product.unit_price * quantity, formatLocale)}
-                </button>
-              </div>
-            ) : (
-              <div className="silentra-panel mt-7 text-sm text-zinc-400">
-                {t('storefront.outOfStock')}
-              </div>
-            )}
+                </span>
+              </button>
+            </LightPanel>
+          ) : (
+            <p className="mt-8 border-t border-[var(--border-subtle)] pt-5 text-lg leading-relaxed">
+              {t('storefront.outOfStock')}
+            </p>
+          )}
 
-            <Link
-              href={`/marketplace?shop=${encodeURIComponent(product.barbershop_id)}`}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
-            >
-              {t('storefront.moreFromShop')}
-            </Link>
-          </div>
-        </section>
+          <dl className="mt-10 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+            {[
+              [
+                t('storefront.description'),
+                product.description || t('storefront.noDescription'),
+              ],
+              [
+                t('storefront.stockAvailable'),
+                product.stock_status === 'available'
+                  ? t('storefront.availabilityMessage')
+                  : t('storefront.soldOutTemporarily'),
+              ],
+              [t('storefront.shopDelivery'), t('storefront.deliveryOptions')],
+            ].map(([title, text]) => (
+              <div key={title} className="py-5">
+                <dt className="text-base font-semibold">{title}</dt>
+                <dd className="mt-1 whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
+                  {text}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-        <footer className="mt-14 border-t border-white/10 pt-6 text-xs text-zinc-400">
-          {t('storefront.sellerFulfillmentNotice')}
-        </footer>
-      </div>
-    </main>
+          <p className="mt-6 text-base leading-relaxed text-[var(--text-secondary)]">
+            {t('storefront.sellerFulfillmentNotice')}
+          </p>
+          <Link
+            href={`/marketplace?shop=${encodeURIComponent(product.barbershop_id)}`}
+            className={`${publicLink} mt-5 inline-block`}
+          >
+            {t('storefront.moreFromShop')}
+          </Link>
+        </div>
+      </section>
+    </>,
   );
 }

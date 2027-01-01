@@ -115,10 +115,10 @@ export function CustomerCommunicationPreferences() {
     <section className="space-y-4" aria-label="Preferências de comunicação">
       <div className="silentra-panel flex items-start gap-3">
         <ShieldCheck
-          className="mt-0.5 size-5 shrink-0 text-emerald-200"
+          className="mt-0.5 size-5 shrink-0 text-[var(--text-primary)]"
           aria-hidden="true"
         />
-        <p className="text-sm leading-6 text-zinc-300">
+        <p className="text-sm leading-6 text-[var(--text-primary)]">
           Estas opções controlam apenas campanhas e mensagens promocionais.
           Confirmações, alterações, cancelamentos e lembretes das tuas marcações
           continuam a seguir as respetivas definições.
@@ -126,23 +126,23 @@ export function CustomerCommunicationPreferences() {
       </div>
 
       {loading ? (
-        <div className="silentra-panel text-sm text-zinc-400">
+        <div className="silentra-panel text-sm text-[var(--text-secondary)]">
           A carregar preferências…
         </div>
       ) : loadError ? (
-        <div className="rounded-2xl border border-rose-300/20 bg-rose-300/[0.05] p-4">
-          <p className="text-sm text-zinc-200">{loadError}</p>
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[#202020] p-4">
+          <p className="text-sm text-[var(--text-primary)]">{loadError}</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-sm text-white hover:bg-[#202020]"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm text-[var(--text-primary)] hover:bg-[#202020]"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             Tentar novamente
           </button>
         </div>
       ) : shops.length === 0 ? (
-        <div className="silentra-panel text-sm leading-6 text-zinc-400">
+        <div className="silentra-panel text-sm leading-6 text-[var(--text-secondary)]">
           Ainda não existem preferências de comunicação associadas às tuas
           barbearias.
         </div>
@@ -153,22 +153,22 @@ export function CustomerCommunicationPreferences() {
               key={shop.barbershopId}
               className="silentra-panel space-y-4"
             >
-              <h4 className="text-sm font-semibold text-white">
+              <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                 {shop.barbershopName}
               </h4>
 
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <Mail
-                    className="mt-1 size-4 shrink-0 text-emerald-300"
+                    className="mt-1 size-4 shrink-0 text-[var(--text-primary)]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-zinc-100">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       Campanhas por email
                     </p>
                     {shop.emails.length === 0 ? (
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Não existe um email confirmado associado a esta
                         barbearia.
                       </p>
@@ -180,9 +180,9 @@ export function CustomerCommunicationPreferences() {
                           return (
                             <div
                               key={preference.email}
-                              className="flex items-center justify-between gap-3 rounded-md border border-white/5 bg-[#191919] px-3 py-2"
+                              className="flex items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 py-2"
                             >
-                              <span className="min-w-0 break-all text-xs text-zinc-400">
+                              <span className="min-w-0 break-all text-sm text-[var(--text-secondary)]">
                                 {preference.email}
                               </span>
                               <button
@@ -204,13 +204,13 @@ export function CustomerCommunicationPreferences() {
                                 className={
                                   'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ' +
                                   (preference.enabled
-                                    ? 'border-emerald-200/40 bg-emerald-300/30'
-                                    : 'border-white/15 bg-[#202020]')
+                                    ? 'border-[var(--border-subtle)] bg-[#202020]'
+                                    : 'border-[var(--border-subtle)] bg-[#202020]')
                                 }
                               >
                                 <span
                                   className={
-                                    'size-5 rounded-full bg-white shadow transition-transform ' +
+                                    'size-5 rounded-full bg-white transition-transform ' +
                                     (preference.enabled
                                       ? 'translate-x-6'
                                       : 'translate-x-1')
@@ -230,16 +230,16 @@ export function CustomerCommunicationPreferences() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 border-t border-white/5 pt-3">
+                <div className="flex items-start gap-3 border-t border-[var(--border-subtle)] pt-3">
                   <MessageSquareText
-                    className="mt-1 size-4 shrink-0 text-emerald-200"
+                    className="mt-1 size-4 shrink-0 text-[var(--text-primary)]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-zinc-100">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       Campanhas por SMS
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-zinc-400">
+                    <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                       {!smsAvailable
                         ? 'O envio de SMS promocional não está configurado.'
                         : shop.smsPhoneChanged
@@ -269,13 +269,13 @@ export function CustomerCommunicationPreferences() {
                     className={
                       'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35 ' +
                       (shop.smsEnabled
-                        ? 'border-emerald-200/40 bg-emerald-300/30'
-                        : 'border-white/15 bg-[#202020]')
+                        ? 'border-[var(--border-subtle)] bg-[#202020]'
+                        : 'border-[var(--border-subtle)] bg-[#202020]')
                     }
                   >
                     <span
                       className={
-                        'size-5 rounded-full bg-white shadow transition-transform ' +
+                        'size-5 rounded-full bg-white transition-transform ' +
                         (shop.smsEnabled ? 'translate-x-6' : 'translate-x-1')
                       }
                     />
@@ -292,10 +292,10 @@ export function CustomerCommunicationPreferences() {
 
       <div className="silentra-panel flex items-start gap-3">
         <BellRing
-          className="mt-0.5 size-4 shrink-0 text-zinc-400"
+          className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]"
           aria-hidden="true"
         />
-        <p className="text-xs leading-5 text-zinc-400">
+        <p className="text-sm leading-5 text-[var(--text-secondary)]">
           As notificações push de marcações são geridas em “Lembretes e
           calendário”. O WhatsApp ainda não dispõe de um canal de envio ativo.
         </p>

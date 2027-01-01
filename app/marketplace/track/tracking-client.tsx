@@ -8,19 +8,18 @@ declare global {
 
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { SiteNavbar } from '@/components/site-navbar';
 import {
-  ArrowLeft,
-  CheckCircle2,
-  CircleAlert,
-  Clock3,
-  MapPin,
-  PackageCheck,
-  RefreshCw,
-  Store,
-  Truck,
-} from 'lucide-react';
+  LightPanel,
+  PublicHero,
+  RuledSection,
+  publicLink,
+  publicMain,
+  publicOutline,
+  publicPrimary,
+} from '@/components/marketing/public-ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 
 type OrderStatus =
   | 'pending'
@@ -362,375 +361,232 @@ export default function MarketplaceOrderTrackingClient() {
   const activeStep = order ? steps.indexOf(order.status) : -1;
   const cancelled = order?.status === 'cancelled';
 
+  const pageTitle = order
+    ? statusLabel(order.status, t)
+    : t('orderTracking.title');
+
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-50">
-      <header className="border-b border-white/10 bg-zinc-950/85">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link
-            href="/marketplace"
-            className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm text-zinc-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <ArrowLeft className="size-4" />
-            {t('orderTracking.marketplace')}
-          </Link>
-          <span className="text-xs font-semibold text-zinc-600">SILENTRA</span>
-          <LanguageSwitcher />
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t('orderTracking.title')}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">
-              {t('orderTracking.subtitle')}
-            </p>
-          </div>
-
-          {token && (
-            <button
-              type="button"
-              onClick={() => void loadOrder(token, true)}
-              disabled={loading || refreshing}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`size-4 ${refreshing || loading ? 'animate-spin' : ''}`}
-              />
-              {t('orderTracking.refreshStatus')}
-            </button>
-          )}
+    <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
+      <SiteNavbar />
+      <main className={publicMain}>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <PublicHero
+            title={pageTitle}
+            intro={
+              order
+                ? statusDescription(order.status, t)
+                : loading
+                  ? t('orderTracking.loading')
+                  : error || t('orderTracking.unavailable')
+            }
+          />
         </div>
 
-        {loading && (
-          <div className="silentra-panel mt-8" aria-live="polite">
-            <div className="flex items-center gap-3 text-sm text-zinc-400">
-              <RefreshCw className="size-4 animate-spin text-emerald-300" />
-              {t('orderTracking.loading')}
-            </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
-              <div className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
-              <div className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
-            </div>
+        {!order && !loading && (
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {token && (
+              <button
+                type="button"
+                onClick={() => void loadOrder(token)}
+                className={publicPrimary}
+              >
+                {t('orderTracking.retry')}
+              </button>
+            )}
+            <Link href="/marketplace" className={publicLink}>
+              {t('storefront.backToMarketplace')}
+            </Link>
           </div>
-        )}
-
-        {error && !loading && (
-          <section
-            role="alert"
-            className="mt-8 rounded-3xl border border-rose-400/20 bg-rose-400/[0.04] p-6 sm:p-8"
-          >
-            <div className="flex items-start gap-3">
-              <CircleAlert className="mt-0.5 size-5 shrink-0 text-rose-300" />
-              <div>
-                <h2 className="font-semibold text-rose-100">
-                  {t('orderTracking.loadError')}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-rose-100/75">
-                  {error}
-                </p>
-                {token && (
-                  <button
-                    type="button"
-                    onClick={() => void loadOrder(token)}
-                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md border border-rose-300/20 px-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-300/10"
-                  >
-                    <RefreshCw className="size-4" />
-                    {t('orderTracking.retry')}
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
         )}
 
         {order && !loading && (
-          <div className="mt-8 space-y-5">
-            <section className="silentra-panel silentra-panel-flush">
-              <div className="border-b border-white/10 p-5 sm:p-7">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-500">
-                      {t('orderTracking.reference')}
-                    </p>
-                    <p className="mt-2 font-mono text-lg font-semibold tracking-wide text-white">
-                      #{order.reference}
-                    </p>
-                    <div className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
-                      <Store className="size-4 text-emerald-300" />
-                      {order.shopName}
-                    </div>
-                  </div>
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    aria-atomic="true"
-                    className={`inline-flex items-center gap-2 self-start rounded-full border px-3 py-2 text-sm font-semibold ${
-                      cancelled
-                        ? 'border-rose-300/20 bg-rose-300/[0.06] text-rose-200'
-                        : order.status === 'completed' ||
-                            order.status === 'delivered'
-                          ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200'
-                          : 'border-white/10 bg-[#202020] text-zinc-200'
-                    }`}
-                  >
-                    {cancelled ? (
-                      <CircleAlert className="size-4" />
-                    ) : (
-                      <PackageCheck className="size-4" />
-                    )}
-                    {statusLabel(order.status, t)}
-                  </div>
-                </div>
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-zinc-400">
-                  {statusDescription(order.status, t)}
+          <>
+            {error && (
+              <p role="alert" className="mt-6 text-base text-[#FDA4A4]">
+                {error}
+              </p>
+            )}
+            <LightPanel className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+              <div>
+                <p className="text-base text-[#5C5C5C]">
+                  {t('orderTracking.reference')}
+                </p>
+                <p className="mt-1 break-all text-3xl font-semibold tracking-[-0.045em]">
+                  #{order.reference}
+                </p>
+                <p className="mt-4 text-lg">{order.shopName}</p>
+                <p className="mt-1 text-base text-[#5C5C5C]">
+                  {t('orderTracking.createdAt', {
+                    date: dateTime(order.createdAt, formatLocale),
+                  })}
                 </p>
               </div>
+              <div>
+                <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+                  {t('orderTracking.summary')}
+                </h2>
+                <ul className="mt-4 divide-y divide-[#D4D4D4] border-y border-[#D4D4D4]">
+                  {order.items.map((item, index) => (
+                    <li
+                      key={item.name + '-' + index}
+                      className="flex items-baseline justify-between gap-4 py-4 text-lg"
+                    >
+                      <span className="min-w-0 break-words">
+                        {item.name}
+                        <span className="block text-base text-[#5C5C5C]">
+                          {t('orderTracking.quantity', {
+                            quantity: item.quantity,
+                          })}
+                        </span>
+                      </span>
+                      <span className="shrink-0 tabular-nums">
+                        {money(item.total, formatLocale)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 flex items-baseline justify-between gap-4 text-lg">
+                  {t('orderTracking.total')}
+                  <strong className="text-3xl font-semibold tabular-nums tracking-[-0.045em]">
+                    {money(order.total, formatLocale)}
+                  </strong>
+                </p>
+              </div>
+            </LightPanel>
 
+            <div className="mt-12 lg:mt-20">
               {!cancelled && (
-                <div className="p-5 sm:p-7">
-                  <h2 className="text-sm font-semibold text-white">
-                    {t('orderTracking.progress')}
-                  </h2>
-                  <ol className="mt-5 space-y-3">
+                <RuledSection title={t('orderTracking.progress')}>
+                  <ol className="divide-y divide-[var(--border-subtle)]">
                     {steps.map((step, index) => {
                       const isDone = index <= activeStep;
                       const isCurrent = step === order.status;
                       return (
                         <li
                           key={step}
-                          className={`flex items-center gap-3 rounded-xl border p-3 ${
-                            isCurrent
-                              ? 'border-emerald-300/20 bg-emerald-300/[0.04]'
-                              : 'border-white/[0.06] bg-white/[0.015]'
-                          }`}
+                          className="flex min-h-14 items-center justify-between gap-4 py-3 text-lg first:pt-0"
                           aria-current={isCurrent ? 'step' : undefined}
                         >
                           <span
-                            className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${
-                              isDone
-                                ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-                                : 'border-white/10 bg-white/[0.02] text-zinc-600'
-                            }`}
+                            className={
+                              isCurrent
+                                ? 'font-semibold'
+                                : 'text-[var(--text-secondary)]'
+                            }
                           >
-                            {isDone ? (
-                              <CheckCircle2 className="size-4" />
-                            ) : (
-                              <Clock3 className="size-4" />
-                            )}
+                            {statusLabel(step, t)}
                           </span>
-                          <div className="min-w-0 flex-1">
-                            <p
-                              className={`text-sm font-medium ${
-                                isCurrent
-                                  ? 'text-emerald-200'
-                                  : isDone
-                                    ? 'text-zinc-200'
-                                    : 'text-zinc-600'
-                              }`}
-                            >
-                              {statusLabel(step, t)}
-                            </p>
-                            {isCurrent && (
-                              <p className="mt-1 text-xs text-zinc-500">
-                                {t('orderTracking.currentStatus')}
-                              </p>
-                            )}
-                          </div>
-                          {isCurrent && (
-                            <span className="shrink-0 text-xs font-semibold text-emerald-200">
+                          {isCurrent ? (
+                            <span className="text-base font-medium text-[var(--color-primary)]">
                               {t('orderTracking.current')}
                             </span>
-                          )}
+                          ) : isDone ? (
+                            <Check
+                              className="size-5 text-[var(--text-secondary)]"
+                              aria-hidden="true"
+                            />
+                          ) : null}
                         </li>
                       );
                     })}
                   </ol>
-                </div>
+                </RuledSection>
               )}
-            </section>
 
-            <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
-              <section className="silentra-panel">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-base font-semibold">
-                    {t('orderTracking.history')}
-                  </h2>
-                  <span className="text-xs text-zinc-600">
-                    {order.history.length}{' '}
-                    {order.history.length === 1
-                      ? t('orderTracking.historyCountOne')
-                      : t('orderTracking.historyCountMany')}
-                  </span>
+              <RuledSection
+                title={
+                  order.fulfillmentMethod === 'delivery'
+                    ? t('orderTracking.deliveryDetails')
+                    : t('orderTracking.pickup')
+                }
+              >
+                <div className="text-lg leading-relaxed">
+                  {order.fulfillmentMethod === 'delivery' ? (
+                    order.shipping?.address ? (
+                      <address className="not-italic">
+                        {order.shipping.address}
+                        <br />
+                        {[order.shipping.postalCode, order.shipping.city]
+                          .filter(Boolean)
+                          .join(' ')}
+                        {countryLabel(order.shipping.country) && (
+                          <>
+                            <br />
+                            {countryLabel(order.shipping.country)}
+                          </>
+                        )}
+                      </address>
+                    ) : (
+                      <p>{t('orderTracking.shopHandlesDelivery')}</p>
+                    )
+                  ) : (
+                    <p>{t('orderTracking.pickupPending')}</p>
+                  )}
+                  <p className="mt-3 text-base text-[var(--text-secondary)]">
+                    {t('orderTracking.fulfillmentNotice')}
+                  </p>
                 </div>
+              </RuledSection>
 
+              <RuledSection title={t('orderTracking.history')}>
                 {order.history.length === 0 ? (
-                  <p className="mt-5 rounded-2xl border border-white/10 p-4 text-sm leading-6 text-zinc-500">
+                  <p className="text-lg text-[var(--text-secondary)]">
                     {t('orderTracking.noHistory')}
                   </p>
                 ) : (
-                  <ol className="mt-6 space-y-0">
-                    {order.history.map((event, index) => {
-                      const isLatest = index === order.history.length - 1;
-                      return (
-                        <li
-                          key={event.id}
-                          className="relative flex gap-4 pb-6 last:pb-0"
+                  <ol className="divide-y divide-[var(--border-subtle)]">
+                    {order.history.map((event) => (
+                      <li
+                        key={event.id}
+                        className="grid gap-1 py-5 first:pt-0 sm:grid-cols-[11rem_1fr] sm:gap-6"
+                      >
+                        <time
+                          dateTime={event.createdAt}
+                          className="text-base text-[var(--text-secondary)]"
                         >
-                          <div className="relative flex w-5 shrink-0 justify-center">
-                            {index < order.history.length - 1 && (
-                              <span className="absolute bottom-0 top-5 w-px bg-white/10" />
-                            )}
-                            <span
-                              className={`relative z-10 mt-0.5 flex size-5 items-center justify-center rounded-full ${
-                                isLatest
-                                  ? 'bg-primary text-[#101010]'
-                                  : 'border border-white/15 bg-zinc-900 text-zinc-500'
-                              }`}
-                            >
-                              <CheckCircle2 className="size-3" />
-                            </span>
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-zinc-100">
-                              {statusLabel(event.status, t)}
-                            </p>
-                            <p className="mt-1 text-sm leading-6 text-zinc-400">
-                              {event.message ||
-                                statusDescription(event.status, t)}
-                            </p>
-                            <time
-                              dateTime={event.createdAt}
-                              className="mt-2 block text-xs text-zinc-600"
-                            >
-                              {dateTime(event.createdAt, formatLocale)}
-                            </time>
-                          </div>
-                        </li>
-                      );
-                    })}
+                          {dateTime(event.createdAt, formatLocale)}
+                        </time>
+                        <div>
+                          <p className="text-lg font-semibold tracking-[-0.02em]">
+                            {statusLabel(event.status, t)}
+                          </p>
+                          <p className="mt-1 text-base leading-relaxed text-[var(--text-secondary)]">
+                            {event.message ||
+                              statusDescription(event.status, t)}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
                   </ol>
                 )}
-              </section>
-
-              <div className="space-y-5">
-                <section className="silentra-panel">
-                  <div className="flex items-center gap-2">
-                    {order.fulfillmentMethod === 'delivery' ? (
-                      <Truck className="size-4 text-emerald-300" />
-                    ) : (
-                      <Store className="size-4 text-emerald-300" />
-                    )}
-                    <h2 className="text-base font-semibold">
-                      {order.fulfillmentMethod === 'delivery'
-                        ? t('orderTracking.deliveryDetails')
-                        : t('orderTracking.pickup')}
-                    </h2>
-                  </div>
-                  {order.fulfillmentMethod === 'delivery' ? (
-                    order.shipping?.address ? (
-                      <div className="mt-4 flex gap-3 text-sm leading-6 text-zinc-300">
-                        <MapPin className="mt-1 size-4 shrink-0 text-zinc-500" />
-                        <div>
-                          <p>{order.shipping.address}</p>
-                          <p>
-                            {[order.shipping.postalCode, order.shipping.city]
-                              .filter(Boolean)
-                              .join(' ')}
-                          </p>
-                          {countryLabel(order.shipping.country) && (
-                            <p>{countryLabel(order.shipping.country)}</p>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="mt-4 text-sm leading-6 text-zinc-500">
-                        {t('orderTracking.shopHandlesDelivery')}
-                      </p>
-                    )
-                  ) : (
-                    <p className="mt-4 text-sm leading-6 text-zinc-400">
-                      {t('orderTracking.pickupPending')}
-                    </p>
-                  )}
-                </section>
-
-                <section className="silentra-panel">
-                  <h2 className="text-base font-semibold">
-                    {t('orderTracking.summary')}
-                  </h2>
-                  <div className="mt-4 space-y-3">
-                    {order.items.map((item, index) => (
-                      <div
-                        key={item.name + '-' + index}
-                        className="flex items-start justify-between gap-3 text-sm"
-                      >
-                        <div className="min-w-0">
-                          <p className="break-words text-zinc-200">
-                            {item.name}
-                          </p>
-                          <p className="mt-1 text-xs text-zinc-600">
-                            {t('orderTracking.quantity', {
-                              quantity: item.quantity,
-                            })}
-                          </p>
-                        </div>
-                        <p className="shrink-0 font-medium tabular-nums text-zinc-200">
-                          {money(item.total, formatLocale)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
-                    <span className="text-sm text-zinc-500">
-                      {t('orderTracking.total')}
-                    </span>
-                    <span className="text-xl font-semibold tabular-nums text-white">
-                      {money(order.total, formatLocale)}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-xs leading-5 text-zinc-600">
-                    {t('orderTracking.fulfillmentNotice')}
-                  </p>
-                </section>
-              </div>
+              </RuledSection>
             </div>
 
-            <div className="flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between">
-              <p>
-                {t('orderTracking.createdAt', {
-                  date: dateTime(order.createdAt, formatLocale),
-                })}
-              </p>
-              <p>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-8">
+              <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
                 {lastUpdated
                   ? t('orderTracking.lastChecked', {
                       date: dateTime(lastUpdated, formatLocale),
                     })
                   : t('orderTracking.lastChanged', {
                       date: dateTime(order.updatedAt, formatLocale),
-                    })}
+                    })}{' '}
+                {t('orderTracking.privacyNotice')}
               </p>
+              {token && (
+                <button
+                  type="button"
+                  onClick={() => void loadOrder(token, true)}
+                  disabled={refreshing}
+                  className={`${publicOutline} disabled:opacity-60`}
+                >
+                  {t('orderTracking.refreshStatus')}
+                </button>
+              )}
             </div>
-            <p className="text-xs leading-5 text-zinc-700">
-              {t('orderTracking.privacyNotice')}
-            </p>
-          </div>
+          </>
         )}
-
-        {!loading && !error && !order && (
-          <div className="silentra-panel mt-8 text-sm text-zinc-500">
-            {t('orderTracking.unavailable')}
-          </div>
-        )}
-
-        <footer className="mt-12 border-t border-white/10 pt-5 text-xs leading-5 text-zinc-700">
-          SILENTRA · You think. We do.
-        </footer>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

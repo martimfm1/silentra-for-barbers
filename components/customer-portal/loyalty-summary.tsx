@@ -21,7 +21,7 @@ function LoyaltyProgressFill({ progress }: { progress: number }) {
   return (
     <div
       ref={progressRef}
-      className="h-full rounded-full bg-emerald-400"
+      className="h-full rounded-full bg-[#36E6A0]"
       aria-hidden="true"
     />
   );
@@ -44,12 +44,12 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
     <section ref={enterRef} className="silentra-panel">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="mt-2 text-xl font-semibold text-white">
+          <h2 className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
             {data.barbershop.name}
           </h2>
-          <div className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
+          <div className="mt-2 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             <Star
-              className="size-4 fill-emerald-300 text-emerald-300"
+              className="size-4 fill-[#36E6A0] text-[var(--text-primary)]"
               aria-hidden="true"
             />
             <span>
@@ -62,7 +62,7 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
         </div>
         <Link
           href={href}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101010]"
         >
           <Gift className="size-4" aria-hidden="true" />
           Ver recompensas
@@ -72,20 +72,22 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
       {data.nextReward ? (
         <div className="silentra-panel mt-5">
           <div className="flex items-center justify-between gap-3 text-sm">
-            <div className="flex items-center gap-2 text-zinc-300">
+            <div className="flex items-center gap-2 text-[var(--text-primary)]">
               <Sparkles
-                className="size-4 text-emerald-300"
+                className="size-4 text-[var(--text-primary)]"
                 aria-hidden="true"
               />
               <span>Próxima recompensa</span>
             </div>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-[var(--text-primary)]">
               {data.nextReward.points_cost} pts
             </span>
           </div>
-          <p className="mt-2 font-medium text-white">{data.nextReward.name}</p>
+          <p className="mt-2 font-medium text-[var(--text-primary)]">
+            {data.nextReward.name}
+          </p>
           <div
-            className="mt-3 h-2 overflow-hidden rounded-full bg-[#292929]"
+            className="mt-3 h-2 overflow-hidden rounded-full bg-[#202020]"
             role="progressbar"
             aria-label={`Progresso para ${data.nextReward.name}`}
             aria-valuemin={0}
@@ -95,12 +97,12 @@ function LoyaltySummaryContent({ data }: { data: LoyaltyData }) {
           >
             <LoyaltyProgressFill progress={progress} />
           </div>
-          <p className="mt-2 text-xs text-zinc-400">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Faltam {Math.max(0, data.nextReward.points_cost - points)} pontos.
           </p>
         </div>
       ) : (
-        <div className="silentra-panel mt-5 text-sm text-emerald-100">
+        <div className="silentra-panel mt-5 text-sm text-[var(--text-primary)]">
           Tens pontos suficientes para desbloquear uma recompensa.
         </div>
       )}

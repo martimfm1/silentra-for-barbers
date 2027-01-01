@@ -117,7 +117,7 @@ export function CustomerBookingPreferences() {
   if (loading) {
     return (
       <div
-        className="flex min-h-24 items-center justify-center gap-2 text-base text-zinc-300"
+        className="flex min-h-24 items-center justify-center gap-2 text-base text-[var(--text-primary)]"
         role="status"
       >
         <Loader2 className="size-5 animate-spin" aria-hidden="true" />A carregar
@@ -127,18 +127,18 @@ export function CustomerBookingPreferences() {
   }
 
   const inputClassName =
-    'mt-2 min-h-14 w-full rounded-md border-2 border-white/15 bg-[#202020] px-4 text-base text-white placeholder:text-zinc-400 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-300/15';
+    'mt-2 min-h-14 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]';
 
   return (
     <div className="space-y-5">
-      <p className="text-base leading-6 text-zinc-300">
+      <p className="text-base leading-6 text-[var(--text-primary)]">
         Guarda os teus dados uma vez. Nas próximas marcações, o formulário pode
         ficar preenchido automaticamente.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block min-w-0 sm:col-span-2">
-          <span className="text-base font-semibold text-zinc-100">
+          <span className="text-base font-semibold text-[var(--text-primary)]">
             Nome completo
           </span>
           <input
@@ -151,7 +151,7 @@ export function CustomerBookingPreferences() {
           />
         </label>
         <label className="block min-w-0">
-          <span className="text-base font-semibold text-zinc-100">
+          <span className="text-base font-semibold text-[var(--text-primary)]">
             Telemóvel
           </span>
           <input
@@ -165,7 +165,7 @@ export function CustomerBookingPreferences() {
           />
         </label>
         <label className="block min-w-0">
-          <span className="text-base font-semibold text-zinc-100">
+          <span className="text-base font-semibold text-[var(--text-primary)]">
             Data de nascimento
           </span>
           <input
@@ -186,13 +186,13 @@ export function CustomerBookingPreferences() {
             onChange={(event) =>
               update('autoFillEnabled', event.target.checked)
             }
-            className="mt-1 size-5 shrink-0 accent-emerald-300"
+            className="mt-1 size-5 shrink-0 accent-[#36E6A0]"
           />
           <span>
-            <span className="block text-base font-semibold text-zinc-100">
+            <span className="block text-base font-semibold text-[var(--text-primary)]">
               Preencher automaticamente nas marcações
             </span>
-            <span className="mt-1 block text-sm leading-5 text-zinc-300">
+            <span className="mt-1 block text-sm leading-5 text-[var(--text-primary)]">
               Podes sempre alterar os dados antes de confirmar uma marcação.
             </span>
           </span>
@@ -200,11 +200,13 @@ export function CustomerBookingPreferences() {
       </div>
 
       <div className="silentra-tile">
-        <p className="text-sm font-semibold text-zinc-300">Email da conta</p>
-        <p className="mt-1 break-all text-base text-zinc-100">
+        <p className="text-sm font-semibold text-[var(--text-primary)]">
+          Email da conta
+        </p>
+        <p className="mt-1 break-all text-base text-[var(--text-primary)]">
           {preferences.email || 'Não disponível'}
         </p>
-        <p className="mt-1 text-sm leading-5 text-zinc-400">
+        <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
           O email é confirmado através da tua sessão e não precisa de ser
           preenchido em cada reserva.
         </p>
@@ -214,7 +216,7 @@ export function CustomerBookingPreferences() {
         type="button"
         onClick={() => void save()}
         disabled={saving}
-        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-emerald-200 px-5 text-base font-semibold text-zinc-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200/40 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-5 text-base font-semibold text-[#101010] transition hover:bg-[#9AF2C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
         {saving ? (
           <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -226,7 +228,7 @@ export function CustomerBookingPreferences() {
         {saving ? 'A guardar…' : saved ? 'Guardado' : 'Guardar dados'}
       </button>
       <p
-        className="text-sm leading-5 text-zinc-400"
+        className="text-sm leading-5 text-[var(--text-secondary)]"
         role="status"
         aria-live="polite"
       >

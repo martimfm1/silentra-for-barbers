@@ -93,22 +93,22 @@ export function CustomerBookingsNavigation({
       <aside
         aria-label={en ? 'Customer navigation' : 'Navegação do cliente'}
         className={cn(
-          'fixed inset-y-16 left-0 z-30 hidden flex-col border-r border-white/[0.07] bg-[#101010] px-3 py-5 transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
+          'fixed inset-y-16 left-0 z-30 hidden flex-col border-r border-[var(--border-subtle)] bg-[#101010] px-3 py-5 transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
           collapsed ? 'w-20' : 'w-64',
         )}
       >
         <div
           className={cn(
-            'flex items-center border-b border-white/[0.07] px-2 pb-5',
+            'flex items-center border-b border-[var(--border-subtle)] px-2 pb-5',
             collapsed ? 'justify-center' : 'gap-3',
           )}
         >
           {!collapsed ? (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                 Silentra
               </p>
-              <p className="truncate text-xs text-zinc-500">
+              <p className="truncate text-sm text-[var(--text-secondary)]">
                 {en ? 'Customer area' : 'Área do cliente'}
               </p>
             </div>
@@ -136,7 +136,7 @@ export function CustomerBookingsNavigation({
             }
             aria-expanded={!collapsed}
             aria-controls="customer-sidebar-sections"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]"
+            className="flex size-9 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] text-[var(--text-secondary)] transition-colors hover:bg-[#202020] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           >
             {collapsed ? (
               <PanelLeftOpen className="size-4" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function CustomerBookingsNavigation({
           aria-label={en ? 'Sections' : 'Secções'}
         >
           {!collapsed ? (
-            <p className="mb-2 px-3 text-xs font-semibold text-zinc-500">
+            <p className="mb-2 px-3 text-sm font-semibold text-[var(--text-secondary)]">
               {en ? 'Your space' : 'O teu espaço'}
             </p>
           ) : null}
@@ -164,17 +164,17 @@ export function CustomerBookingsNavigation({
               aria-label={label}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex min-h-11 items-center gap-3 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]',
+                'flex min-h-11 items-center gap-3 rounded-[var(--silentra-radius-control)] border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
                 collapsed && 'justify-center px-0',
                 active
-                  ? 'border-white/10 bg-[#202020] text-white'
-                  : 'border-transparent text-zinc-400 hover:bg-[#191919] hover:text-white',
+                  ? 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-secondary)] hover:bg-[#191919] hover:text-[var(--text-primary)]',
               )}
             >
               <Icon
                 className={cn(
                   'size-4 shrink-0',
-                  active ? 'text-[#36E6A0]' : 'text-zinc-500',
+                  active ? 'text-[#36E6A0]' : 'text-[var(--text-secondary)]',
                 )}
                 aria-hidden="true"
               />
@@ -186,7 +186,7 @@ export function CustomerBookingsNavigation({
 
       <nav
         aria-label={en ? 'Customer navigation' : 'Navegação do cliente'}
-        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 transform-gpu grid-cols-5 items-center gap-1 rounded-2xl border border-white/10 bg-[#101010]/95 p-2 shadow-[0_4px_18px_rgba(0,0,0,0.22)] lg:hidden"
+        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 transform-gpu grid-cols-5 items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[#101010]/95 p-2 lg:hidden"
       >
         {items.map(({ href, label, icon: Icon, active }, index) => (
           <Link
@@ -194,12 +194,12 @@ export function CustomerBookingsNavigation({
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-1 text-xs font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36E6A0]',
+              'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-[var(--silentra-radius-control)] px-1 text-sm font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
               active
-                ? 'bg-white/[0.09] text-white'
-                : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+                ? 'bg-[#202020] text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[#202020] hover:text-[var(--text-primary)]',
               index === 2 &&
-                'border border-[#36E6A0]/25 bg-[#36E6A0] font-semibold text-[#101010] shadow-none hover:bg-[#36E6A0] hover:text-[#101010]',
+                'border border-[var(--border-subtle)] bg-[#36E6A0] font-semibold text-[#101010] shadow-none hover:bg-[#9AF2C7] hover:text-[#101010]',
             )}
           >
             <Icon
@@ -209,7 +209,7 @@ export function CustomerBookingsNavigation({
               )}
               aria-hidden="true"
             />
-            <span className="max-w-full truncate text-xs">{label}</span>
+            <span className="max-w-full truncate text-sm">{label}</span>
           </Link>
         ))}
       </nav>
