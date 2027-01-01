@@ -257,17 +257,25 @@ function limitsLabel(
   const barbers = resolveLimit(tier, 'barbers', limits);
   const locations = resolveLimit(tier, 'locations', limits);
 
-  if (!Number.isFinite(barbers)) {
-    if (!Number.isFinite(locations))
-      return pt
-        ? 'Barbeiros e localizações ilimitados'
-        : 'Unlimited barbers and locations';
-    return pt ? 'Barbeiros ilimitados' : 'Unlimited barbers';
-  }
-  if (barbers === 1) return pt ? '1 barbeiro' : '1 barber';
-  return pt
-    ? `Até ${barbers} barbeiros, com convites para a equipa`
-    : `Up to ${barbers} barbers, with team invites`;
+  if (!Number.isFinite(barbers) && !Number.isFinite(locations))
+    return pt
+      ? 'Barbeiros e localizações ilimitados'
+      : 'Unlimited barbers and locations';
+
+  let label: string;
+  if (!Number.isFinite(barbers))
+    label = pt ? 'Barbeiros ilimitados' : 'Unlimited barbers';
+  else if (barbers === 1) label = pt ? '1 barbeiro' : '1 barber';
+  else
+    label = pt
+      ? `Até ${barbers} barbeiros, com convites para a equipa`
+      : `Up to ${barbers} barbers, with team invites`;
+
+  // One location is the norm; only say it when the plan allows more.
+  if (locations === 1) return label;
+  if (!Number.isFinite(locations))
+    return `${label}. ${pt ? 'Localizações ilimitadas' : 'Unlimited locations'}`;
+  return `${label}. ${pt ? `Até ${locations} localizações` : `Up to ${locations} locations`}`;
 }
 
 export function getPlanCardHeading(tier: BillingPlan, locale: Locale): string {

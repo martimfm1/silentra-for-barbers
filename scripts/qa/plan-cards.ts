@@ -55,4 +55,16 @@ assert.deepEqual(getPlanCardFeatures('enterprise', { locale: 'pt', catalog }), [
   'Gestor dedicado',
 ]);
 
+// A location limit changed in Silentra Admin must reach the card.
+assert.equal(
+  getPlanCardFeatures('pro', {
+    locale: 'pt',
+    limits: [
+      ...limits,
+      { tier: 'pro', limit_key: 'locations', limit_value: 2 },
+    ],
+  })[0],
+  'Até 8 barbeiros, com convites para a equipa. Até 2 localizações',
+);
+
 console.log('✓ Plan cards list only what each plan adds');
