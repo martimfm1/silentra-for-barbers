@@ -366,6 +366,7 @@ export function DashboardSidebar() {
     const iconOnly = surface === 'desktop' && isSidebarCollapsed;
     const link = (
       <Link
+        prefetch={false}
         key={item.href}
         href={item.href}
         onClick={closeMore}
@@ -423,6 +424,7 @@ export function DashboardSidebar() {
     const Icon = item.icon;
     return (
       <Link
+        prefetch={false}
         key={item.href}
         href={item.href}
         aria-current={active ? 'page' : undefined}
@@ -524,6 +526,7 @@ export function DashboardSidebar() {
         >
           {!isSidebarCollapsed ? (
             <Link
+              prefetch={false}
               href="/dashboard"
               aria-label={
                 locale === 'en'
@@ -623,6 +626,7 @@ export function DashboardSidebar() {
         <div className="shrink-0 border-t border-white/[0.07] bg-[#101010] p-3">
           {navigation.plan === 'free' && !planLoading && !isSidebarCollapsed ? (
             <Link
+              prefetch={false}
               href="/dashboard/billing"
               className="mb-2 flex min-h-9 items-center rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-100 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
@@ -685,6 +689,7 @@ export function DashboardSidebar() {
                       className="min-h-10 cursor-pointer rounded-md"
                     >
                       <Link
+                        prefetch={false}
                         href={item.href}
                         aria-current={isActive(item) ? 'page' : undefined}
                       >

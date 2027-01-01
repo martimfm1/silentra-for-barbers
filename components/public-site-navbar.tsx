@@ -270,6 +270,7 @@ export function PublicSiteNavbar({
 
   const logo = (onLight = false) => (
     <Link
+      prefetch={false}
       href="/"
       aria-label="Silentra"
       onClick={() => {
@@ -309,6 +310,7 @@ export function PublicSiteNavbar({
           >
             {barLinks.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 aria-current={active(item.href) ? 'page' : undefined}
@@ -354,6 +356,7 @@ export function PublicSiteNavbar({
                     {customerItems.map((item) => (
                       <li key={item.href}>
                         <Link
+                          prefetch={false}
                           href={item.href}
                           onClick={() => setCustomerOpen(false)}
                           aria-current={active(item.href) ? 'page' : undefined}
@@ -428,6 +431,7 @@ export function PublicSiteNavbar({
                 )}
               >
                 <Link
+                  prefetch={false}
                   href="/login"
                   className={cn(
                     action,
@@ -437,7 +441,7 @@ export function PublicSiteNavbar({
                 >
                   {pt ? 'Entrar' : 'Sign in'}
                 </Link>
-                <Link href="/registo" className={cta}>
+                <Link prefetch={false} href="/registo" className={cta}>
                   {pt ? 'Criar barbearia grátis' : 'Create a free barbershop'}
                 </Link>
               </div>
@@ -545,6 +549,7 @@ export function PublicSiteNavbar({
                         )}
                       >
                         <Link
+                          prefetch={false}
                           href={item.href}
                           onClick={() => setOpen(false)}
                           aria-current={active(item.href) ? 'page' : undefined}
@@ -576,6 +581,7 @@ export function PublicSiteNavbar({
                     sit underneath this modal menu. */}
                 {navLinks.some((item) => item.href === '/instalar') ? null : (
                   <Link
+                    prefetch={false}
                     href="/instalar"
                     onClick={() => setOpen(false)}
                     className={cn(
@@ -602,6 +608,7 @@ export function PublicSiteNavbar({
             ) : !account ? (
               <div className={cn('flex gap-2', loading && 'invisible')}>
                 <Link
+                  prefetch={false}
                   href="/login"
                   onClick={() => setOpen(false)}
                   className={cn(
@@ -613,6 +620,7 @@ export function PublicSiteNavbar({
                   {pt ? 'Entrar' : 'Sign in'}
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/registo"
                   onClick={() => setOpen(false)}
                   className={cn(

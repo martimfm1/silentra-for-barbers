@@ -253,6 +253,7 @@ export function PricingSection({
               : 'Um plano que acompanha o crescimento da tua barbearia.'}
           </h2>
           <Link
+            prefetch={false}
             href="#comparacao"
             className={'mt-4 inline-flex min-h-11 items-center ' + publicLink}
           >
@@ -473,6 +474,7 @@ export function PricingSection({
                   ))}
                 </ul>
                 <Link
+                  prefetch={false}
                   href={`mailto:support@silentra.me?subject=${encodeURIComponent((english ? 'Custom offer: ' : 'Oferta personalizada: ') + offer.name)}`}
                   className={publicOutline + ' mt-6 self-start'}
                 >
@@ -516,6 +518,7 @@ export function PricingSection({
               ? 'Enterprise includes the landing page and a public address on the Silentra domain. A custom website has a one-time €50 activation fee, with no additional monthly charge.'
               : 'O Enterprise inclui a landing page e um endereço público no domínio Silentra. O site próprio tem uma ativação única de 50 €, sem mensalidade adicional.'}
             <Link
+              prefetch={false}
               href={`mailto:support@silentra.me?subject=${encodeURIComponent(english ? 'Enterprise custom website' : 'Site próprio Enterprise')}`}
               className={'mt-2 flex min-h-11 w-fit items-center ' + publicLink}
             >

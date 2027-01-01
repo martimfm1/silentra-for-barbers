@@ -4,6 +4,13 @@ import {
   getPlatformMaintenanceState,
   isPlatformAdminRequest,
 } from '@/lib/internal/platform-maintenance';
+import {
+  PUBLIC_PAGE_CACHE_PREFIX,
+  PUBLIC_PAGE_RENDER_HEADER,
+  isPublicPageCacheEnabled,
+  isPublicPageCacheable,
+  servesDefaultPublicPage,
+} from '@/lib/public-page-cache';
 
 const PROTECTED_API_EXACT = new Set([
   '/api/stripe/subscription',
@@ -182,6 +189,41 @@ export async function proxy(request: NextRequest) {
     return await proxySupabase(request);
   }
 
+  // The cache route is internal. Send direct visits to the canonical page.
+  if (
+    pathname === PUBLIC_PAGE_CACHE_PREFIX ||
+    pathname.startsWith(`${PUBLIC_PAGE_CACHE_PREFIX}/`)
+  ) {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.pathname =
+      pathname.slice(PUBLIC_PAGE_CACHE_PREFIX.length) || '/';
+    return NextResponse.redirect(canonicalUrl, 308);
+  }
+
+  const publicPageCacheable =
+    isPublicPageCacheEnabled() && isPublicPageCacheable(pathname);
+
+  // The cache route renders the page once, without a nonce: it replaces the
+  // per-request nonce with the hashes of the exact inline scripts it stored.
+  // This branch exposes nothing private, so the header needs no secret.
+  if (
+    publicPageCacheable &&
+    request.headers.get(PUBLIC_PAGE_RENDER_HEADER) === '1'
+  ) {
+    const headers = new Headers(request.headers);
+    headers.delete('cookie');
+    headers.delete('x-nonce');
+    headers.delete('content-security-policy');
+    headers.set('x-silentra-maintenance-bypass', 'false');
+    const renderResponse = NextResponse.next({ request: { headers } });
+    renderResponse.headers.set('Cache-Control', 'private, no-store');
+    renderResponse.headers.set(
+      'Content-Security-Policy',
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+    return renderResponse;
+  }
+
   let maintenanceActive = false;
   let platformAdmin = false;
   try {
@@ -230,6 +272,20 @@ export async function proxy(request: NextRequest) {
     return maintenanceResponse;
   }
 
+  // Visitors without a session, English locale or optional tracking all get the
+  // same HTML, so it comes from the cache instead of a new render.
+  if (
+    publicPageCacheable &&
+    !maintenanceActive &&
+    servesDefaultPublicPage(request)
+  ) {
+    const cachedUrl = request.nextUrl.clone();
+    cachedUrl.pathname =
+      PUBLIC_PAGE_CACHE_PREFIX + (pathname === '/' ? '' : pathname);
+    cachedUrl.search = '';
+    return NextResponse.rewrite(cachedUrl);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce, pathname);
   const securityRequestHeaders = new Headers();
@@ -263,7 +319,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: '/((?!api/|_ph/|_next/static|_next/image|favicon.ico|.*\\.).*)',
+      source: '/((?!api/|_ph/|monitoring(?:/|$)|_next/static|_next/image|favicon.ico|.*\\.).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

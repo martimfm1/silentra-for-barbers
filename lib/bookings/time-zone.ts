@@ -16,16 +16,46 @@ type CalendarParts = {
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-function getCalendarParts(value: Date, timeZone: string): CalendarParts {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+// Building an Intl formatter costs far more CPU than using it, and one
+// availability request converts hundreds of instants. Only valid IANA zones are
+// stored, and the size cap keeps untrusted input from growing the maps.
+const MAX_CACHED_TIME_ZONES = 64;
+const calendarFormatters = new Map<string, Intl.DateTimeFormat>();
+const weekdayFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getCachedFormatter(
+  cache: Map<string, Intl.DateTimeFormat>,
+  timeZone: string,
+  create: () => Intl.DateTimeFormat,
+): Intl.DateTimeFormat {
+  const cached = cache.get(timeZone);
+  if (cached) return cached;
+  // Throws RangeError for an unknown zone, before anything is stored.
+  const formatter = create();
+  if (cache.size >= MAX_CACHED_TIME_ZONES) cache.clear();
+  cache.set(timeZone, formatter);
+  return formatter;
+}
+
+function getCalendarFormatter(timeZone: string): Intl.DateTimeFormat {
+  return getCachedFormatter(
+    calendarFormatters,
     timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(value);
+    () =>
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }),
+  );
+}
+
+function getCalendarParts(value: Date, timeZone: string): CalendarParts {
+  const parts = getCalendarFormatter(timeZone).formatToParts(value);
   const values = Object.fromEntries(
     parts.map((part) => [part.type, part.value]),
   );
@@ -57,7 +87,7 @@ function asUtcMilliseconds(value: CalendarParts): number {
 export function isValidTimeZone(timeZone: string): boolean {
   if (!timeZone || timeZone.length > 64) return false;
   try {
-    new Intl.DateTimeFormat('en', { timeZone }).format(new Date(0));
+    getCalendarFormatter(timeZone);
     return true;
   } catch {
     return false;
@@ -169,10 +199,11 @@ export function getZonedDateTimeParts(
 export function getZonedWeekday(date: string, timeZone: string): number | null {
   const localNoon = toZonedDateTimeUtc(date, '12:00', timeZone);
   if (!localNoon) return null;
-  const weekday = new Intl.DateTimeFormat('en-US', {
+  const weekday = getCachedFormatter(
+    weekdayFormatters,
     timeZone,
-    weekday: 'short',
-  }).format(localNoon);
+    () => new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }),
+  ).format(localNoon);
   return (
     { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[
       weekday as 'Sun' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat'
