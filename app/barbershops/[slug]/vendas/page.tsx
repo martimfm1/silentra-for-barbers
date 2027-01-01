@@ -9,6 +9,7 @@ import {
   publicLink,
   publicPrimary,
 } from '@/components/marketing/public-ui';
+import { absoluteUrl } from '@/lib/seo/site';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   getPublicProfileBySlug,
@@ -48,7 +49,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/barbershops/${encodeURIComponent(slug)}/vendas`,
+      // Same services as the profile, which is the page to show in search.
+      canonical: absoluteUrl(`/barbershops/${encodeURIComponent(slug)}`),
     },
   };
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { SeoTopicPage } from '@/components/marketing/seo-topic-page';
 
 const SITE_URL = 'https://barbers.silentra.me';
@@ -6,41 +6,7 @@ const path = '/marcacoes-online-barbearia';
 const description =
   'Sistema de marcações online para barbearias: página de reservas, calendário, serviços, equipa e gestão de clientes. Sem conta para o cliente e sem comissão por marcação.';
 
-export const metadata: Metadata = {
-  title: 'Marcações Online para Barbearias',
-  description,
-  keywords: [
-    'marcações online para barbearias',
-    'sistema de marcações barbearia',
-    'reservas online barbearia',
-    'programa de marcações para barbeiros',
-    'marcação de clientes barbearia',
-  ],
-  alternates: { canonical: SITE_URL + path },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: 'website',
-    title: 'Sistema de Marcações Online para Barbearias | Silentra',
-    description,
-    url: SITE_URL + path,
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Sistema de marcações online para barbearias — Silentra',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Marcações Online para Barbearias | Silentra',
-    description,
-    images: ['/og-image.png'],
-  },
-};
+export const metadata = pageMetadata('/marcacoes-online-barbearia');
 
 export default function OnlineBarbershopBookingsPage() {
   return (

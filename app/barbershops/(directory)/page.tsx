@@ -13,10 +13,10 @@ import {
   publicPrimary,
 } from '@/components/marketing/public-ui';
 import { useLanguage } from '@/context/LanguageContext';
-import { SearchFilterBar } from './components/search-filter-bar';
-import { MobileSearchFilterBar } from './components/mobile-search-filter-bar';
-import { ShopCard } from './components/shop-card';
-import { BookingDrawer } from './components/booking-drawer';
+import { SearchFilterBar } from '@/app/barbershops/components/search-filter-bar';
+import { MobileSearchFilterBar } from '@/app/barbershops/components/mobile-search-filter-bar';
+import { ShopCard } from '@/app/barbershops/components/shop-card';
+import { BookingDrawer } from '@/app/barbershops/components/booking-drawer';
 import { LocationRequest } from '@/components/location/location-request';
 import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 import type {
@@ -28,7 +28,7 @@ import type { MarketplaceShop } from '@/types/marketplace/shops';
 import { fetchShops } from '@/lib/api';
 
 const MapPreview = dynamic(
-  () => import('./components/map-preview').then((module) => module.MapPreview),
+  () => import('@/app/barbershops/components/map-preview').then((module) => module.MapPreview),
   {
     ssr: false,
     loading: () => (

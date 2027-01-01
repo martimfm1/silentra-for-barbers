@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -14,23 +14,7 @@ import {
 import { PricingSection } from '@/components/hero/pricing-section';
 import { PlanComparison } from '@/components/billing/plan-comparison';
 
-export const metadata: Metadata = {
-  title: 'Planos para Barbearias | Preços Transparentes | Silentra for Barbers',
-  description:
-    'Compara os planos da Silentra for Barbers: começa grátis, recebe marcações sem comissão e escolhe as ferramentas certas para a tua equipa.',
-  alternates: {
-    canonical: 'https://barbers.silentra.me/plans',
-  },
-  openGraph: {
-    title: 'Planos para Barbearias | Silentra for Barbers',
-    description:
-      'Planos transparentes para barbearias: reservas sem conta, sem comissão por marcação e ferramentas para fazer os clientes voltar.',
-    url: 'https://barbers.silentra.me/plans',
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-};
+export const metadata = pageMetadata('/plans');
 
 const faqs = [
   [

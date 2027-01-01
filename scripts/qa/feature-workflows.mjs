@@ -142,7 +142,7 @@ assert.match(websiteMigration, /custom_website_requests_one_active_per_shop/);
 assert.match(websiteMigration, /enable row level security/i);
 assert.match(
   sitemap,
-  /customWebsiteRoutes\.push\([\s\S]*url: `\$\{SITE_URL\}\/\$\{encodeURIComponent\(slug\)\}`/,
+  /custom_website_requests[\s\S]*`\/site\/\$\{encodeURIComponent\(slug\)\}`/,
 );
 
 assert.match(publicApi, /const PUBLIC_API_ENABLED = false/);
@@ -208,7 +208,10 @@ assert.match(
   /colorScheme=\{agendaHeroLayout \? pageTheme : 'light'\}/,
 );
 assert.match(proBookingPage, /colorScheme="light"/);
-assert.match(bookingApi, /create_multi_service_booking_for_integration_with_quantities_atomic/);
+assert.match(
+  bookingApi,
+  /create_multi_service_booking_for_integration_with_quantities_atomic/,
+);
 assert.match(
   locationBookingMigration,
   /v_appointment := public\.create_booking_atomic\(/,
@@ -240,7 +243,10 @@ assert.match(mbwayMigration, /MBWAY_PREPAYMENT_PRO_REQUIRED/);
 assert.match(mbwayMigration, /expire_manual_mbway_prepayments/);
 assert.match(mbwayMigration, /silentra-mbway-prepayment-expiry/);
 assert.match(mbwayMigration, /<> 'prepayment_pending'/);
-assert.match(mbwayCronOptimizationMigration, /silentra-mbway-prepayment-expiry/);
+assert.match(
+  mbwayCronOptimizationMigration,
+  /silentra-mbway-prepayment-expiry/,
+);
 assert.match(mbwayCronOptimizationMigration, /net\.http_post/);
 assert.doesNotMatch(
   mbwayCronOptimizationMigration,

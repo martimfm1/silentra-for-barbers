@@ -32,7 +32,9 @@ const [
   pullRequestTemplate,
 ] = await Promise.all([
   read('supabase/migrations/20261212090000_public_platform_changelog.sql'),
-  read('supabase/migrations/20261225201000_platform_ui_ux_refresh_changelog_draft.sql'),
+  read(
+    'supabase/migrations/20261225201000_platform_ui_ux_refresh_changelog_draft.sql',
+  ),
   read(
     'supabase/migrations/20261212120000_enterprise_booking_integrations_changelog.sql',
   ),
@@ -93,7 +95,7 @@ assert.match(publicDetail, /cookies\(\)/);
 assert.match(publicDetail, /generateMetadata/);
 assert.match(publicDetail, /SiteNavbar/);
 assert.match(publicDetail, /type: 'article'/);
-assert.match(publicDetail, /twitter:/);
+assert.match(publicDetail, /entityMetadata\(\{/);
 assert.match(publicDetail, /'@type': 'Article'/);
 assert.match(publicDetail, /BreadcrumbList/);
 assert.match(publicDetail, /ChangelogArticleShare/);
@@ -177,7 +179,7 @@ assert.match(editor, /Guardar rascunho/);
 assert.match(editor, /Agendar/);
 assert.match(editor, /Arquivar/);
 assert.match(editor, /Nenhum\s+commit é publicado automaticamente/);
-assert.match(sitemap, /\/changelog/);
+assert.match(sitemap, /seoPages\.map/);
 
 assert.match(sitemap, /\.from\('platform_changelog_entries'\)/);
 assert.match(sitemap, /\.eq\('status', 'published'\)/);
@@ -191,7 +193,10 @@ assert.match(latestPlatformUiChangelog, /'platform-ui-ux-navigation-refresh'/);
 assert.match(latestPlatformUiChangelog, /'draft'/);
 assert.match(latestPlatformUiChangelog, /on conflict \(slug\) do nothing/iu);
 assert.doesNotMatch(latestPlatformUiChangelog, /status = 'draft'/);
-assert.match(latestPlatformUiChangelog, /Esta atualização permanece em rascunho/);
+assert.match(
+  latestPlatformUiChangelog,
+  /Esta atualização permanece em rascunho/,
+);
 assert.match(integrationChangelog, /'feature',\s*'published'/);
 assert.match(integrationChangelog, /booking-integrations-on-existing-websites/);
 assert.match(

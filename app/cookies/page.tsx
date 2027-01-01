@@ -1,26 +1,10 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { cookiePolicy } from '@/lib/legal/cookie-policy';
 import { CookiePreferencesLink } from '@/components/privacy/cookie-preferences-link';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/cookies';
 
-export const metadata: Metadata = {
-  title: 'Política de Cookies',
-  description:
-    'Categorias de cookies, tecnologias de medição, consentimento e gestão de preferências na Silentra for Barbers.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Política de Cookies | Silentra for Barbers',
-    description:
-      'Categorias de cookies, tecnologias de medição, consentimento e gestão de preferências na Silentra for Barbers.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/cookies');
 
 export default function CookiePolicyPage() {
   return (

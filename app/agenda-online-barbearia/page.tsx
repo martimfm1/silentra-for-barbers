@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { SeoTopicPage } from '@/components/marketing/seo-topic-page';
 
 const SITE_URL = 'https://barbers.silentra.me';
@@ -6,41 +6,7 @@ const path = '/agenda-online-barbearia';
 const description =
   'Agenda online para barbearias: recebe marcações pelo browser, organiza horários, serviços e equipa num só painel. Os clientes reservam sem criar conta. Começa grátis com a Silentra.';
 
-export const metadata: Metadata = {
-  title: 'Agenda Online para Barbearias',
-  description,
-  keywords: [
-    'agenda online para barbearia',
-    'agenda digital para barbeiro',
-    'agenda de marcações barbearia',
-    'agenda online barbeiros',
-    'marcação online barbearia',
-  ],
-  alternates: { canonical: SITE_URL + path },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: 'website',
-    title: 'Agenda Online para Barbearias | Silentra for Barbers',
-    description,
-    url: SITE_URL + path,
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Agenda online para barbearias — Silentra for Barbers',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Agenda Online para Barbearias | Silentra',
-    description,
-    images: ['/og-image.png'],
-  },
-};
+export const metadata = pageMetadata('/agenda-online-barbearia');
 
 export default function OnlineBarbershopAgendaPage() {
   return (

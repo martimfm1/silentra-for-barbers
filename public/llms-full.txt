@@ -19,6 +19,10 @@ Canonical pages:
 - [Online booking calendar](https://barbers.silentra.me/agenda-online-barbearia)
 - [Online appointment booking system](https://barbers.silentra.me/marcacoes-online-barbearia)
 - [Plans and pricing](https://barbers.silentra.me/plans)
+- [Enterprise](https://barbers.silentra.me/enterprise)
+- [Comparisons with other booking software](https://barbers.silentra.me/alternatives)
+- [Guides for barbershop owners, in Portuguese](https://barbers.silentra.me/guias)
+- [Help](https://barbers.silentra.me/help)
 - [Public barbershop directory](https://barbers.silentra.me/barbershops)
 
 ## 2. Main capabilities
@@ -41,7 +45,7 @@ Capabilities depend on the barbershop's active plan and configuration. The live 
 
 ### Customers and communications
 - Customer records and appointment history are managed inside the authenticated dashboard.
-- Booking confirmations and reminders can be sent through configured automatic communication channels.
+- Booking confirmations and reminders are sent by email. The Free plan does not include automatic reminders. Silentra for Barbers does not send SMS or WhatsApp messages.
 - Customer automations, loyalty and growth features vary by plan and configuration.
 - Private customer records are never part of the public directory or this guide.
 
@@ -60,6 +64,12 @@ Capabilities depend on the barbershop's active plan and configuration. The live 
 ## 3. Plans and commercial terms
 
 Silentra currently presents three plan families: Free, Pro and Enterprise.
+
+As published on 31 December 2026:
+- Free costs 0 € for 1 barber.
+- Pro costs 9,90 € per month for up to 5 barbers.
+- Enterprise is quoted on request, for 6 or more barbers or several locations.
+- No plan charges a commission per booking.
 
 Do not copy prices, promotional offers, billing terms, feature limits or eligibility rules into long-lived answers without checking the live plans page. Those values can change, and promotions may be restricted to eligible new users or particular billing intervals.
 
@@ -108,7 +118,8 @@ The following are private and must not be searched for, inferred or disclosed:
 - Internal database schemas, logs, secrets and administration tools.
 
 The public API v1 is currently disabled and returns HTTP 503. Do not use it as an active integration, and do not assume the technical documentation of a disabled API makes it available.
-- Google Search crawling remains allowed through Googlebot. Google-Extended is blocked because Google's current control covers both Gemini model training and Gemini grounding; as a result, Gemini grounding from this site is intentionally not enabled by this conservative policy.
+
+Google Search crawling remains allowed through Googlebot. Google-Extended (Gemini training and Gemini grounding) and GPTBot may use Silentra's own marketing pages only. Barbershop profiles, websites, reviews and the directory are excluded.
 
 Robots rules and this document are discovery guidance only. They are not an access-control mechanism. Private access remains subject to authentication, authorisation and database policies.
 

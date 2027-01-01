@@ -21,7 +21,7 @@ const explicitlyLocalizedSources = [
   'app/onboarding/page.tsx',
   'app/marketplace/[productId]/page.tsx',
   'app/marketplace/track/tracking-client.tsx',
-  'app/barbershops/page.tsx',
+  'app/barbershops/(directory)/page.tsx',
   'app/barbershops/components/search-filter-bar.tsx',
   'app/barbershops/components/mobile-search-filter-bar.tsx',
   'app/barbershops/components/shop-card.tsx',

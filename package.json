@@ -49,6 +49,7 @@
     "qa:new-year-2027-campaign": "tsx scripts/qa/new-year-2027-campaign.ts",
     "qa:enterprise-landing-pages": "node scripts/qa/enterprise-landing-pages.mjs",
     "qa:seo": "node scripts/qa/seo-foundation.mjs",
+    "qa:seo-live": "node scripts/qa/seo-live.mjs",
     "qa:marketing-conversion": "node scripts/qa/marketing-conversion.mjs",
     "qa:ai-search": "node scripts/qa/ai-search-visibility.mjs",
     "qa:status": "node scripts/qa/status-page.mjs",
