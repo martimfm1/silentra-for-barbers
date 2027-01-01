@@ -162,7 +162,7 @@ assert.match(billingHub, /\/api\/stripe\/customer-portal/);
 assert.ok(
   billingPage.includes('/checkout/success?session_id=') &&
     billingPage.includes('/checkout/error?reason=confirmation_pending') &&
-    billingPage.includes("body.success === true && body.stripeSubscriptionId"),
+    /body\.success === true\s*&&\s*body\.stripeSubscriptionId/.test(billingPage),
   'Billing return redirects must verify the Stripe result before showing success.',
 );
 assert.ok(
