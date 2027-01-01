@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 import { cn } from '@/lib/utils';
 
 type Tab = 'overview' | 'rules' | 'periods' | 'history';
@@ -250,7 +251,8 @@ export default function EnterpriseCommissionsPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [from, setFrom] = useState(dateDaysAgo(29));
   const [to, setTo] = useState(today());
-  const [filterLocationId, setFilterLocationId] = useState('');
+  const [filterLocationId, setFilterLocationId, locationReady] =
+    useLocationFilter();
   const [filterProfessionalId, setFilterProfessionalId] = useState('');
   const [metrics, setMetrics] = useState<Metrics>(EMPTY_METRICS);
   const [commissions, setCommissions] = useState<Commission[]>([]);
@@ -285,7 +287,7 @@ export default function EnterpriseCommissionsPage() {
   });
 
   const load = useCallback(async () => {
-    if (!allowed) return;
+    if (!allowed || !locationReady) return;
     setLoading(true);
     setError('');
     try {
@@ -347,7 +349,15 @@ export default function EnterpriseCommissionsPage() {
     } finally {
       setLoading(false);
     }
-  }, [allowed, from, to, filterLocationId, filterProfessionalId, text]);
+  }, [
+    allowed,
+    from,
+    to,
+    filterLocationId,
+    filterProfessionalId,
+    locationReady,
+    text,
+  ]);
 
   useEffect(() => {
     void load();

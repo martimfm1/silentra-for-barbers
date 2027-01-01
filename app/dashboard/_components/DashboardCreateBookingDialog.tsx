@@ -5,6 +5,7 @@ import { getZonedNow } from '@/lib/bookings/time-zone';
 import { toast } from 'sonner';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import type {
   BookingFormData,
   BookingRecurrence,
@@ -63,6 +64,7 @@ const EMPTY_FORM: BookingFormData = {
 export function DashboardCreateBookingDialog() {
   const { barbershopId, loading: barbershopLoading } = useBarbershop();
   const { locale, t } = useLanguage();
+  const { activeLocationId } = useDashboardLocation();
   const [open, setOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
@@ -119,6 +121,7 @@ export function DashboardCreateBookingDialog() {
       setClients(clientsResult.data ?? []);
       setLocations(nextLocations);
       const defaultLocation =
+        nextLocations.find((location) => location.id === activeLocationId) ??
         nextLocations.find((location) => location.is_default) ??
         (nextLocations.length === 1 ? nextLocations[0] : null);
       if (defaultLocation) {
@@ -138,7 +141,7 @@ export function DashboardCreateBookingDialog() {
     } finally {
       setLoadingData(false);
     }
-  }, [barbershopId, locale]);
+  }, [activeLocationId, barbershopId, locale]);
 
   const selectedLocationTimeZone =
     locations.find((location) => location.id === formData.location_id)

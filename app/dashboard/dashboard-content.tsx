@@ -12,6 +12,7 @@ import { SubscriptionExpiryBanner } from '@/components/billing/subscription-expi
 import { DashboardTabMotionEnhancer } from '@/components/dashboard/dashboard-tab-motion-enhancer';
 import { DashboardConfirmProvider } from '@/components/dashboard/dashboard-confirm-provider';
 import { useLanguage } from '@/context/LanguageContext';
+import { DashboardLocationProvider } from '@/context/DashboardLocationContext';
 import { captureProductEvent } from '@/lib/observability/posthog';
 import { DashboardPageTransition } from '@/components/dashboard/dashboard-page-transition';
 import {
@@ -526,9 +527,11 @@ export default function DashboardContentLayout({
   return (
     <DashboardCustomizationProvider>
       <BarbershopProvider>
-        <DashboardConfirmProvider>
-          <DashboardContent>{children}</DashboardContent>
-        </DashboardConfirmProvider>
+        <DashboardLocationProvider>
+          <DashboardConfirmProvider>
+            <DashboardContent>{children}</DashboardContent>
+          </DashboardConfirmProvider>
+        </DashboardLocationProvider>
       </BarbershopProvider>
     </DashboardCustomizationProvider>
   );

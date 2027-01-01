@@ -25,7 +25,9 @@ const apiAudit = read('scripts/qa/api-audit.mjs');
 const documentationPage = read('app/documentation/page.tsx');
 const apiDocumentation = read('docs/API_PUBLICA.md');
 const navbar = read('components/site-navbar.tsx');
-const dashboardSidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const dashboardSidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 const sitemap = read('app/sitemap.ts');
 
 assert.match(

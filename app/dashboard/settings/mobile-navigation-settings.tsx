@@ -2,11 +2,14 @@
 
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { usePlanNavigation } from '@/hooks/usePlanNavigation';
+import { resolveMobileNavigation } from '@/app/dashboard/_components/dashboard-plan-navigation';
 import { Button } from '@/components/ui/button';
 import {
   DASHBOARD_MOBILE_NAVIGATION_OPTIONS,
   DEFAULT_DASHBOARD_MOBILE_NAVIGATION,
   MAX_DASHBOARD_MOBILE_NAVIGATION_ITEMS,
+  isDashboardMobileNavigationHref,
   type DashboardNavigationHref,
 } from '@/app/dashboard/_components/dashboard-navigation';
 
@@ -19,7 +22,7 @@ const GROUP_LABELS = {
 } as const;
 
 export function MobileNavigationSettings({
-  selectedItems,
+  selectedItems: savedItems,
   onChange,
   disabled = false,
 }: {
@@ -29,6 +32,24 @@ export function MobileNavigationSettings({
 }) {
   const { t, locale } = useLanguage();
   const isEnglish = locale === 'en';
+  const { navigation } = usePlanNavigation();
+  // Only offer what the plan includes, and show what the bar really displays.
+  const availableHrefs = new Set<string>(
+    [
+      ...navigation.groups.flatMap((group) => group.items),
+      ...navigation.account,
+      navigation.settings,
+    ].map((item) => item.href),
+  );
+  const selectedItems = resolveMobileNavigation(savedItems, navigation)
+    .map((item) => item.href)
+    .filter(isDashboardMobileNavigationHref);
+  const defaultItems = resolveMobileNavigation(
+    DEFAULT_DASHBOARD_MOBILE_NAVIGATION,
+    navigation,
+  )
+    .map((item) => item.href)
+    .filter(isDashboardMobileNavigationHref);
   const selectedOptions = selectedItems
     .map((href) =>
       DASHBOARD_MOBILE_NAVIGATION_OPTIONS.find((item) => item.href === href),
@@ -159,8 +180,9 @@ export function MobileNavigationSettings({
           ['main', 'management', 'relationships', 'growth', 'account'] as const
         ).map((group) => {
           const options = DASHBOARD_MOBILE_NAVIGATION_OPTIONS.filter(
-            (item) => item.group === group,
+            (item) => item.group === group && availableHrefs.has(item.href),
           );
+          if (options.length === 0) return null;
           return (
             <section key={group} className="min-w-0">
               <h5 className="mb-2 break-words text-xs font-semibold text-zinc-500 sm:">
@@ -215,14 +237,12 @@ export function MobileNavigationSettings({
           size="sm"
           disabled={
             disabled ||
-            (selectedItems.length ===
-              DEFAULT_DASHBOARD_MOBILE_NAVIGATION.length &&
+            (selectedItems.length === defaultItems.length &&
               selectedItems.every(
-                (item, index) =>
-                  item === DEFAULT_DASHBOARD_MOBILE_NAVIGATION[index],
+                (item, index) => item === defaultItems[index],
               ))
           }
-          onClick={() => onChange([...DEFAULT_DASHBOARD_MOBILE_NAVIGATION])}
+          onClick={() => onChange(defaultItems)}
           className="min-h-11 w-full rounded-md border-white/10 bg-white/[.025] text-xs text-zinc-200 hover:bg-white/[.07] sm:w-auto"
         >
           {t('settingsPage.mobileNavigationReset')}

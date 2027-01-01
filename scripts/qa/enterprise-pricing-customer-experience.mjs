@@ -26,7 +26,10 @@ const [
   read('app/dashboard/enterprise/commercial/page.tsx'),
   read('app/dashboard/enterprise/commercial/enterprise-commercial-portal.tsx'),
   read('app/api/enterprise/commercial-portal/route.ts'),
-  read('app/dashboard/_components/DashboardSidebar.tsx'),
+  Promise.all([
+    read('app/dashboard/_components/DashboardSidebar.tsx'),
+    read('app/dashboard/_components/dashboard-plan-navigation.ts'),
+  ]).then((files) => files.join('\n')),
   read('app/plans/page.tsx'),
 ]);
 

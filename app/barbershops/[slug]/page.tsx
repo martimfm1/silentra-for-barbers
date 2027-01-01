@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '@/components/seo/json-ld';
 import { barbershopNode, breadcrumbs } from '@/lib/seo/json-ld';
@@ -20,7 +19,6 @@ import BarbershopPublicPage from './public-barbershop-page';
 import ProBookingPage from './pro-booking-page';
 import type { PublicProfileRecord } from '@/lib/barbershops/public-profile';
 import type { BarbershopPublicDetails } from './services/public-barbershop.service';
-import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 
 type BarbershopSearchParams = {
   booking?: string;
@@ -148,14 +146,6 @@ function PublicBusinessJsonLd({
         ]),
       ]}
     />
-  );
-}
-
-function wrapCustomerNavigation(content: ReactNode, embedMode: boolean) {
-  return embedMode ? (
-    content
-  ) : (
-    <CustomerPortalNavigationGate>{content}</CustomerPortalNavigationGate>
   );
 }
 
@@ -464,7 +454,7 @@ export default async function BarbershopPage({
         : profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID
           ? '/agendadovictor'
           : getResolvedProfileUrl(profile);
-    return wrapCustomerNavigation(
+    return (
       <>
         <PublicBusinessJsonLd
           profile={initialData}
@@ -497,8 +487,7 @@ export default async function BarbershopPage({
           embedAppearance={embedAppearance}
           agendaHeroLayout={profile.plan === 'pro'}
         />
-      </>,
-      embedMode,
+      </>
     );
   }
 
@@ -510,7 +499,7 @@ export default async function BarbershopPage({
     profile.avatar_url ||
     absoluteUrl(DEFAULT_BARBERSHOP_BANNER);
 
-  return wrapCustomerNavigation(
+  return (
     <>
       <PublicBusinessJsonLd
         profile={initialData}
@@ -524,7 +513,6 @@ export default async function BarbershopPage({
         loyaltyEnabled={loyaltyEnabled}
         initialData={initialData}
       />
-    </>,
-    embedMode,
+    </>
   );
 }

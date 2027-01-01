@@ -22,7 +22,9 @@ const bookingDrawer = read(
   'app/barbershops/components/booking-drawer-canonical.tsx',
 );
 const proBookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
-const sidebar = read('app/dashboard/_components/DashboardSidebar.tsx');
+const sidebar =
+  read('app/dashboard/_components/DashboardSidebar.tsx') +
+  read('app/dashboard/_components/dashboard-plan-navigation.ts');
 
 assert.match(migration, /create table if not exists public\.booking_waitlist/i);
 assert.match(

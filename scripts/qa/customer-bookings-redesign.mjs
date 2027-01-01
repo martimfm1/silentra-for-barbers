@@ -6,10 +6,17 @@ const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 const page = read('app/my-bookings/page.tsx');
 const component = read('components/customer-portal/my-bookings-page.tsx');
-const bookingDrawer = read('app/barbershops/components/booking-drawer-canonical.tsx');
-const navigation = read('components/customer-portal/customer-bookings-navigation.tsx');
+const bookingDrawer = read(
+  'app/barbershops/components/booking-drawer-canonical.tsx',
+);
+const navigation = read(
+  'components/customer-portal/customer-bookings-navigation.tsx',
+);
 const home = read('components/customer-portal/customer-home-panel.tsx');
-const navigationGate = read('components/customer-portal/customer-portal-navigation-gate.tsx');
+const barbershopPages = [
+  read('app/barbershops/(directory)/page.tsx'),
+  read('app/barbershops/[slug]/page.tsx'),
+].join('\n');
 const sessionRoute = read('app/api/customer-portal/session/route.ts');
 const portalShell = read('components/customer-portal/customer-portal-page.tsx');
 const appointmentPage = read('app/my-bookings/appointments/page.tsx');
@@ -82,7 +89,11 @@ assert.ok(pointsPage.includes('section=\"points\"'));
 assert.ok(accountPage.includes('section=\"account\"'));
 assert.ok(home.includes('onReportPayment'));
 assert.ok(home.includes('Já efetuei o pagamento'));
-assert.ok(navigationGate.includes("fetch('/api/customer-portal/session'"));
+// A signed-in customer browses /barbershops without the customer area navigation.
+assert.doesNotMatch(
+  barbershopPages,
+  /CustomerBookingsNavigation|CustomerPortalNavigationGate/,
+);
 assert.ok(sessionRoute.includes('getPortalSession(request)'));
 assert.match(sessionRoute, /export const GET = withApiObservability/);
 assert.ok(
@@ -104,7 +115,10 @@ assert.ok(component.includes('id="customer-loyalty"'));
 assert.ok(component.includes('lg:pl-[var(--customer-sidebar-width,16rem)]'));
 assert.ok(component.includes("sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10'"));
 assert.match(navigation, /fixed inset-y-16 left-0[\s\S]*?lg:flex/);
-assert.match(navigation, /fixed[\s\S]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][\s\S]*lg:hidden/);
+assert.match(
+  navigation,
+  /fixed[\s\S]*bottom-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\][\s\S]*lg:hidden/,
+);
 assert.match(navigation, /silentra:customer-sidebar-collapsed/);
 assert.match(navigation, /--customer-sidebar-width/);
 assert.match(navigation, /PanelLeftClose/);

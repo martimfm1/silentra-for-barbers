@@ -34,6 +34,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import { cn } from '@/lib/utils';
 import { useAnimeHeight } from '@/hooks/use-anime-height';
 import { PeriodReportsHistory } from '@/components/dashboard/periodic-business-reports';
@@ -302,6 +303,11 @@ function downloadUrl(
 export default function AnalyticsPage() {
   const { hasFeature, plan, loading: accessLoading } = useFeatureAccess();
   const { t, locale } = useLanguage();
+  const {
+    activeLocation,
+    activeLocationId,
+    ready: locationReady,
+  } = useDashboardLocation();
   const allowed = hasFeature('advanced_analytics');
   const today = dateInput(new Date());
   const initialFrom = dateInput(shiftDate(new Date(), -29));
@@ -317,7 +323,7 @@ export default function AnalyticsPage() {
   const requestControllerRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
-    if (!allowed) return;
+    if (!allowed || !locationReady) return;
     requestControllerRef.current?.abort();
     const controller = new AbortController();
     requestControllerRef.current = controller;
@@ -328,7 +334,10 @@ export default function AnalyticsPage() {
         '/api/analytics?from=' +
           encodeURIComponent(from) +
           '&to=' +
-          encodeURIComponent(to),
+          encodeURIComponent(to) +
+          (activeLocationId
+            ? '&locationId=' + encodeURIComponent(activeLocationId)
+            : ''),
         { cache: 'no-store', signal: controller.signal },
       );
       const json = await response.json();
@@ -349,7 +358,7 @@ export default function AnalyticsPage() {
         setLoading(false);
       }
     }
-  }, [allowed, from, to, t]);
+  }, [activeLocationId, allowed, from, locationReady, to, t]);
 
   useEffect(() => {
     void load();
@@ -614,6 +623,13 @@ export default function AnalyticsPage() {
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
               {t('analyticsPage.description')}
             </p>
+            {activeLocation ? (
+              <p className="mt-1.5 max-w-2xl text-sm leading-6 text-zinc-300">
+                {locale === 'en'
+                  ? `Showing bookings and revenue for ${activeLocation.name}. New clients and reviews cover every barbershop.`
+                  : `A mostrar marcações e receita de ${activeLocation.name}. Os novos clientes e as avaliações são de todas as barbearias.`}
+              </p>
+            ) : null}
           </div>
           <Button
             type="button"
