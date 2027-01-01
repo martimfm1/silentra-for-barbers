@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { bookingPolicy } from '@/lib/legal/additional-policies';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/booking-terms';
 
-export const metadata: Metadata = {
-  title: 'Política de Reservas',
-  description:
-    'Informação sobre reservas, confirmação, cancelamentos, pré-pagamento MB WAY e dados utilizados na marcação.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Política de Reservas | Silentra for Barbers',
-    description:
-      'Informação sobre reservas, confirmação, cancelamentos, pré-pagamento MB WAY e dados utilizados na marcação.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/booking-terms');
 
 export default function BookingTermsPage() {
   return (

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -12,21 +12,7 @@ import {
   publicH2,
 } from '@/components/marketing/public-ui';
 
-export const metadata: Metadata = {
-  title: 'Centro de Ajuda | Silentra for Barbers',
-  description:
-    'Guias práticos para configurar a barbearia, gerir profissionais, reservas, clientes e faturação na Silentra for Barbers.',
-  alternates: { canonical: 'https://barbers.silentra.me/help' },
-  openGraph: {
-    title: 'Centro de Ajuda | Silentra for Barbers',
-    description:
-      'Ajuda para a configuração, agenda, clientes, reservas, pagamentos e segurança da plataforma.',
-    url: 'https://barbers.silentra.me/help',
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-};
+export const metadata = pageMetadata('/help');
 
 const copy = {
   pt: {

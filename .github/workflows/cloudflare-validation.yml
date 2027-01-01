@@ -149,6 +149,13 @@ jobs:
             exit 1
           fi
 
+          echo "Checking a generated share image..."
+          OG_STATUS=$(curl --silent --max-time 20 --dump-header /tmp/cloudflare-og.headers --output /tmp/cloudflare-og.png --write-out '%{http_code}' http://127.0.0.1:8787/og/home.png || true)
+          if [ "$OG_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/png' /tmp/cloudflare-og.headers || ! file /tmp/cloudflare-og.png | grep -q '1200 x 630'; then
+            print_preview_failure "share image" "$OG_STATUS" /tmp/cloudflare-og.headers /dev/null
+            exit 1
+          fi
+
           echo "Checking Next.js image optimization through the Images binding..."
           IMAGE_STATUS=$(curl --silent --max-time 20 -H 'Accept: image/webp' --dump-header /tmp/cloudflare-next-image.headers --output /tmp/cloudflare-next-image.webp --write-out '%{http_code}' 'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75' || true)
           if [ "$IMAGE_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then

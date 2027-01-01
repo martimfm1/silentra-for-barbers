@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { JsonLd } from '@/components/seo/json-ld';
+import { normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
+import { barbershopNode } from '@/lib/seo/json-ld';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
 import { UUID_PATTERN } from '@/lib/validation';
@@ -9,12 +12,13 @@ const SLUG = 'silveira-salon-6f1e9637';
 
 export const dynamic = 'force-dynamic';
 
-const SEO_TITLE = 'Agenda do Victor';
+const SEO_NAME = 'Agenda do Victor';
+const SEO_TITLE = `${SEO_NAME} | Marcações em São João da Madeira`;
 const SEO_DESCRIPTION =
   'Faz a tua marcação online na Agenda do Victor. Escolhe o serviço e encontra o melhor horário para ti.';
 
 export const metadata: Metadata = {
-  title: SEO_TITLE,
+  title: { absolute: SEO_TITLE },
   description: SEO_DESCRIPTION,
   alternates: { canonical: 'https://barbers.silentra.me/agendadovictor' },
   openGraph: {
@@ -22,7 +26,7 @@ export const metadata: Metadata = {
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
     url: 'https://barbers.silentra.me/agendadovictor',
-    siteName: SEO_TITLE,
+    siteName: SEO_NAME,
     locale: 'pt_PT',
     images: [
       {
@@ -135,24 +139,44 @@ export default async function AgendaDoVictorRoute({
   }
 
   const { owner_user_id: _ownerUserId, ...publicProfile } = profile;
+  const url = 'https://barbers.silentra.me/agendadovictor';
   return (
-    <AgendaDoVictorPage
-      profile={publicProfile}
-      bookingDefaults={bookingDefaults}
-      shop={{
-        ...shop,
-        opening_time: hours.opening_time,
-        closing_time: hours.closing_time,
-        closed_days: hours.closed_days,
-        time_limit_cancellation_hours: hours.time_limit_cancellation_hours,
-        minimum_booking_notice_minutes: hours.minimum_booking_notice_minutes,
-      }}
-      services={services.map((service) => ({
-        id: service.id,
-        name: service.name,
-        price: Number(service.price ?? 0),
-        duration: Number(service.duration ?? 30),
-      }))}
-    />
+    <>
+      <JsonLd
+        graph={[
+          barbershopNode({
+            name: profile.name,
+            url,
+            bookingUrl: url,
+            address: shop.address,
+            city: shop.city,
+            phone: profile.phone,
+            image: 'https://barbers.silentra.me/images/agenda-do-victor-og.png',
+            latitude: shop.lat,
+            longitude: shop.lng,
+            schedule: normalizeWeeklySchedule(null, hours),
+            services,
+          }),
+        ]}
+      />
+      <AgendaDoVictorPage
+        profile={publicProfile}
+        bookingDefaults={bookingDefaults}
+        shop={{
+          ...shop,
+          opening_time: hours.opening_time,
+          closing_time: hours.closing_time,
+          closed_days: hours.closed_days,
+          time_limit_cancellation_hours: hours.time_limit_cancellation_hours,
+          minimum_booking_notice_minutes: hours.minimum_booking_notice_minutes,
+        }}
+        services={services.map((service) => ({
+          id: service.id,
+          name: service.name,
+          price: Number(service.price ?? 0),
+          duration: Number(service.duration ?? 30),
+        }))}
+      />
+    </>
   );
 }

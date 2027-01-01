@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { cookies } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ChangelogJournal } from './changelog-journal';
@@ -19,33 +19,7 @@ type Entry = {
   published_at: string;
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const isEnglish = (await cookies()).get('locale')?.value === 'en';
-  const title = isEnglish
-    ? 'The Silentra Journal — Product updates'
-    : 'The Silentra Journal — Novidades e atualizações';
-  const description = isEnglish
-    ? 'Discover the latest features, improvements and fixes shaping the Silentra experience.'
-    : 'Descobre as novidades, melhorias e correções que fazem a Silentra evoluir todos os dias.';
-
-  return {
-    title,
-    description,
-    alternates: { canonical: 'https://barbers.silentra.me/changelog' },
-    openGraph: {
-      title,
-      description,
-      url: 'https://barbers.silentra.me/changelog',
-      type: 'website',
-      siteName: 'Silentra for Barbers',
-    },
-    twitter: {
-      card: 'summary',
-      title,
-      description,
-    },
-  };
-}
+export const metadata = pageMetadata('/changelog');
 
 export default async function ChangelogPage() {
   const isEnglish = (await cookies()).get('locale')?.value === 'en';

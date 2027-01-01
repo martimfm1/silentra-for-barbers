@@ -1,21 +1,23 @@
 import type { Metadata } from 'next';
+import { getPublicProducts } from '@/lib/seo/public-data';
+import { entityMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'Loja Online de Produtos para Barbearias',
-  description:
-    'Descobre produtos de barbearia disponíveis no marketplace Silentra. Consulta produtos e opções de compra das lojas participantes.',
-  alternates: { canonical: 'https://barbers.silentra.me/marketplace' },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: 'Marketplace de Produtos para Barbearias | Silentra for Barbers',
+/** An empty shop is not a useful search result: index it once it has products. */
+export async function generateMetadata(): Promise<Metadata> {
+  let hasProducts = false;
+  try {
+    hasProducts = (await getPublicProducts()).length > 0;
+  } catch {
+    console.error('[MARKETPLACE_METADATA_LOOKUP_FAILED]');
+  }
+  return entityMetadata({
+    path: '/marketplace',
+    title: 'Produtos para barba e cabelo | Silentra',
     description:
-      'Explora produtos publicados por lojas de barbearia no marketplace Silentra.',
-    url: 'https://barbers.silentra.me/marketplace',
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-};
+      'Produtos de barba e cabelo vendidos por barbearias em Portugal. Vê preços e disponibilidade e encomenda diretamente à barbearia.',
+    index: hasProducts,
+  });
+}
 
 export default function MarketplaceLayout({
   children,

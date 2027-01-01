@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { acceptableUsePolicy } from '@/lib/legal/acceptable-use';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/acceptable-use';
 
-export const metadata: Metadata = {
-  title: 'Política de Utilização Aceitável',
-  description:
-    'Regras de acesso, segurança, privacidade, conteúdo e utilização da plataforma Silentra for Barbers.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Política de Utilização Aceitável | Silentra for Barbers',
-    description:
-      'Regras de acesso, segurança, privacidade, conteúdo e utilização da plataforma Silentra for Barbers.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/acceptable-use');
 
 export default function AcceptableUsePage() {
   return (

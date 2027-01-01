@@ -101,6 +101,7 @@ assert.match(workerSource, /fetchWithSitemapCache\(/);
 assert.match(workerSource, /cache\.match\(cacheKey\)/);
 assert.match(workerSource, /cache\.put\(cacheKey, cacheable\.clone\(\)\)/);
 assert.match(workerSource, /x-silentra-sitemap-cache/);
+assert.match(workerSource, /isWorkersDevHost\(url\.hostname\) \? withNoIndex\(response\)/);
 assert.match(workerSource, /public, max-age=0, s-maxage=\$\{SITEMAP_CACHE_TTL_SECONDS\}/, 'Sitemap responses must be cached by Cloudflare for one hour without browser caching.');
 assert.doesNotMatch(workerSource, /DOQueueHandler|DOShardedTagCache/);
 assert.match(workerSource, /async scheduled\(/);

@@ -55,6 +55,7 @@ export async function FooterSection() {
       title: pt ? 'Ajuda' : 'Help',
       links: [
         { label: pt ? 'Centro de ajuda' : 'Help centre', href: '/help' },
+        { label: pt ? 'Guias para barbearias' : 'Guides (Portuguese)', href: '/guias' },
         { label: pt ? 'Contactar suporte' : 'Contact support', href: 'mailto:support@silentra.me', external: true },
         { label: pt ? 'Estado da plataforma' : 'Platform status', href: 'https://status.silentra.me', external: true },
         { label: pt ? 'Segurança' : 'Security', href: '/security' },

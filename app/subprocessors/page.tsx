@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { subprocessorsPolicy } from '@/lib/legal/additional-policies';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/subprocessors';
 
-export const metadata: Metadata = {
-  title: 'Lista de Subprocessadores',
-  description:
-    'Fornecedores tecnológicos conhecidos que podem tratar dados pessoais ao prestar serviços à Silentra for Barbers.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Lista de Subprocessadores | Silentra for Barbers',
-    description:
-      'Fornecedores tecnológicos conhecidos que podem tratar dados pessoais ao prestar serviços à Silentra for Barbers.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/subprocessors');
 
 export default function SubprocessorsPage() {
   return (

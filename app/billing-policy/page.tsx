@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { billingPolicy } from '@/lib/legal/additional-policies';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/billing-policy';
 
-export const metadata: Metadata = {
-  title: 'Política de Faturação',
-  description:
-    'Regras de planos, pagamentos, renovações, cancelamentos, promoções e pedidos de reembolso da Silentra for Barbers.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Política de Faturação | Silentra for Barbers',
-    description:
-      'Regras de planos, pagamentos, renovações, cancelamentos, promoções e pedidos de reembolso da Silentra for Barbers.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/billing-policy');
 
 export default function BillingPolicyPage() {
   return (

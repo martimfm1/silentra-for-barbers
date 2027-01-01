@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { SiteNavbar } from '@/components/site-navbar';
@@ -18,44 +18,7 @@ import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-l
 const SITE_URL = 'https://barbers.silentra.me';
 const PAGE_URL = SITE_URL + '/software-gestao-barbearia';
 
-export const metadata: Metadata = {
-  title: 'Software de Gestão para Barbearias',
-  description:
-    'Gere a tua barbearia com agenda e marcações online, equipa, clientes, lembretes e fidelização. Os clientes reservam sem conta. Começa gratuitamente.',
-  keywords: [
-    'software de gestão para barbearias',
-    'programa para barbearia',
-    'agendamento online barbearia',
-    'gestão de marcações para barbeiros',
-    'software para barbeiros em Portugal',
-  ],
-  alternates: { canonical: PAGE_URL },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: 'website',
-    title: 'Software de Gestão para Barbearias | Silentra for Barbers',
-    description:
-      'Agenda, clientes, equipa e marcações online num único painel. Dá aos teus clientes uma forma simples de reservar, sem conta nem aplicação.',
-    url: PAGE_URL,
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Silentra for Barbers — software de gestão para barbearias',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Software de Gestão para Barbearias | Silentra',
-    description:
-      'Agenda, clientes e marcações online num único painel. Começa com o plano gratuito.',
-    images: ['/og-image.png'],
-  },
-};
+export const metadata = pageMetadata('/software-gestao-barbearia');
 
 const content = {
   pt: {

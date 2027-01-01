@@ -39,6 +39,7 @@ const bookingPage = read('app/barbershops/[slug]/pro-booking-page.tsx');
 const loginPage = read('app/login/page.tsx');
 const footer = read('components/hero/footer-section.tsx');
 const sitemap = read('app/sitemap.ts');
+const seoPages = read('lib/seo/pages.ts');
 
 assert.match(terms, /TERMS_LAST_UPDATED = '30 de dezembro de 2026'/);
 assert.match(terms, /lastUpdated: 'December 30, 2026'/);
@@ -56,13 +57,13 @@ for (const source of [privacy, cookies, extraPolicies, acceptableUse]) {
     'Every policy must include English copy.',
   );
 }
-assert.match(privacy, /pedidos de exercício de direitos|data-subject requests/i);
-assert.match(privacy, /um mês|one-month period/i);
-assert.match(privacy, /CNPD/);
 assert.match(
   privacy,
-  /decisões automatizadas|solely automated decisions/i,
+  /pedidos de exercício de direitos|data-subject requests/i,
 );
+assert.match(privacy, /um mês|one-month period/i);
+assert.match(privacy, /CNPD/);
+assert.match(privacy, /decisões automatizadas|solely automated decisions/i);
 assert.match(
   privacy,
   /prazo único para todas as categorias|A single retention period is not used/i,
@@ -94,7 +95,10 @@ assert.match(
   /terms_version: TERMS_VERSION/,
 );
 assert.match(privacy, /Sentry/);
-assert.match(privacy, /PostHog pode recolher interações|PostHog may collect interactions/i);
+assert.match(
+  privacy,
+  /PostHog pode recolher interações|PostHog may collect interactions/i,
+);
 assert.match(terms, /modo predefinido|default mode/i);
 assert.match(terms, /MB WAY/);
 assert.match(acceptableUse, /scraping abusivo|abusive scraping/i);
@@ -117,11 +121,12 @@ assert.match(loginPage, /acceptedTerms/);
 assert.match(footer, /href: '\/help'/);
 assert.match(footer, /href: '\/security'/);
 assert.match(footer, /href: '\/legal'/);
-assert.match(sitemap, /\/booking-terms/);
-assert.match(sitemap, /\/billing-policy/);
-assert.match(sitemap, /\/acceptable-use/);
-assert.match(sitemap, /\/dpa/);
-assert.match(sitemap, /\/subprocessors/);
+assert.match(sitemap, /seoPages\.map/);
+assert.match(seoPages, /\/booking-terms/);
+assert.match(seoPages, /\/billing-policy/);
+assert.match(seoPages, /\/acceptable-use/);
+assert.match(seoPages, /\/dpa/);
+assert.match(seoPages, /\/subprocessors/);
 assert.match(read('app/help/page.tsx'), /\/booking-terms/);
 assert.match(read('app/help/page.tsx'), /\/billing-policy/);
 assert.match(read('app/security/page.tsx'), /Row Level Security/);

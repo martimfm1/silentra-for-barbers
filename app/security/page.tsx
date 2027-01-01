@@ -1,24 +1,10 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { SiteNavbar } from '@/components/site-navbar';
 import { legalLink } from '@/components/legal/legal-styles';
 
-export const metadata: Metadata = {
-  title: 'Segurança | Silentra for Barbers',
-  description:
-    'Como a Silentra for Barbers protege contas, dados de barbearias, reservas e infraestrutura.',
-  alternates: { canonical: 'https://barbers.silentra.me/security' },
-  openGraph: {
-    title: 'Segurança | Silentra for Barbers',
-    description:
-      'Princípios técnicos, controlo de acessos, isolamento de dados e reporte responsável de vulnerabilidades.',
-    url: 'https://barbers.silentra.me/security',
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-};
+export const metadata = pageMetadata('/security');
 
 const copy = {
   pt: {

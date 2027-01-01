@@ -24,6 +24,17 @@ type CronWorkerEnvironment = CloudflareCronEnvironment &
     IMAGES?: CloudflareImagesBinding;
   };
 
+/** The workers.dev release candidate must never compete with the real domain. */
+function isWorkersDevHost(hostname: string) {
+  return hostname.endsWith('.workers.dev');
+}
+
+function withNoIndex(response: Response) {
+  const copy = new Response(response.body, response);
+  copy.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return copy;
+}
+
 const LOCAL_IMAGES_SMOKE_CRON = '0 12 * * *';
 
 async function runLocalImagesSmokeTest(env: CronWorkerEnvironment) {
@@ -292,7 +303,8 @@ const cloudflareWorker = {
       }
     }
 
-    return fetchWithSitemapCache(request, env, ctx);
+    const response = await fetchWithSitemapCache(request, env, ctx);
+    return isWorkersDevHost(url.hostname) ? withNoIndex(response) : response;
   },
 
   async scheduled(

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { clipDescription, entityMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarDays, MapPin, Scissors, ArrowUpRight } from 'lucide-react';
@@ -45,25 +46,23 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const website = await getPublishedWebsite(slug);
-  if (!website) return { title: 'Site não encontrado | Silentra' };
+  if (!website)
+    return {
+      title: { absolute: 'Site não encontrado | Silentra' },
+      robots: { index: false, follow: false },
+    };
   const title = website.site_title || website.shop_name;
   const description =
     website.site_description ||
     `Conhece ${website.shop_name} e marca o teu próximo serviço.`;
-  return {
+  return entityMetadata({
+    path: `/site/${encodeURIComponent(slug)}`,
     title,
-    description,
-    alternates: {
-      canonical: `https://barbers.silentra.me/site/${encodeURIComponent(slug)}`,
-    },
-    openGraph: {
-      title,
-      description,
-      images: website.hero_image_url ? [website.hero_image_url] : undefined,
-      type: 'website',
-      siteName: website.shop_name,
-    },
-  };
+    description: clipDescription(description),
+    siteName: website.shop_name,
+    image: website.hero_image_url,
+    imageAlt: website.shop_name,
+  });
 }
 
 export default async function CustomBarbershopWebsitePage({

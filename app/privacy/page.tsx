@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { privacyPolicy } from '@/lib/legal/privacy-policy';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/privacy';
 
-export const metadata: Metadata = {
-  title: 'Política de Privacidade | Silentra for Barbers',
-  description:
-    'Como a Silentra for Barbers trata dados de conta, barbearias, clientes, reservas, faturação, segurança e analytics.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Privacidade | Silentra for Barbers',
-    description:
-      'Dados pessoais, finalidades, fundamentos jurídicos, fornecedores, conservação e direitos dos titulares.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/privacy');
 
 export default function PrivacyPage() {
   return (

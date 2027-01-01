@@ -6,6 +6,18 @@ Silentra for Barbers is a web application. Customers can open a barbershop's pub
 
 Use the public website as the canonical source for current product capabilities, plan eligibility, prices, limits and legal terms. Commercial information may change and must be checked on the live plans page before quoting it.
 
+## Key facts
+
+Checked on 31 December 2026. Confirm prices on the live plans page before quoting them.
+
+- Free: 0 € for 1 barber, without automatic reminders.
+- Pro: 9,90 € per month for up to 5 barbers.
+- Enterprise: on request, for 6 or more barbers or several locations.
+- No plan charges a commission per booking.
+- Reminders are sent by email. Silentra for Barbers does not send SMS or WhatsApp messages.
+- It runs in the browser. There is no App Store or Google Play app.
+- The site is written in European Portuguese, with an English version of the main pages.
+
 ## Product
 
 - [Homepage](https://barbers.silentra.me/): Product identity and main public information.
@@ -14,8 +26,38 @@ Use the public website as the canonical source for current product capabilities,
 - [Online appointments](https://barbers.silentra.me/marcacoes-online-barbearia): How the booking page connects customer appointment requests with the barbershop dashboard.
 - [Plans and pricing](https://barbers.silentra.me/plans): Current Free, Pro and Enterprise plan details, eligibility, limits and commercial terms.
 - [Public barbershop directory](https://barbers.silentra.me/barbershops): Discover barbershops that have chosen to publish a public directory profile.
+- [Enterprise](https://barbers.silentra.me/enterprise): For barbershops with several locations or larger teams.
+- [Help](https://barbers.silentra.me/help): Answers to common questions and how to reach support.
+- [Security](https://barbers.silentra.me/security): How account and barbershop data is protected.
+- [Product updates](https://barbers.silentra.me/changelog): What changed in the product and when.
 - [Service status](https://status.silentra.me): Public availability information for the platform's monitored services.
 - [Full AI-readable product guide](https://barbers.silentra.me/llms-full.txt): A more detailed summary of public product capabilities, booking flows and data boundaries.
+
+## Comparisons
+
+Same criteria for every product, with sources and a verification date on each page. Anything that could not be confirmed is marked as not confirmed.
+
+- [Comparison overview](https://barbers.silentra.me/alternatives)
+- [Silentra and AgendaPro](https://barbers.silentra.me/alternatives/agendapro)
+- [Silentra and AppBarber](https://barbers.silentra.me/alternatives/appbarber)
+- [Silentra and Booksy](https://barbers.silentra.me/alternatives/booksy)
+- [Silentra and BUK](https://barbers.silentra.me/alternatives/buk)
+- [Silentra and Calendly](https://barbers.silentra.me/alternatives/calendly)
+- [Silentra and Fresha](https://barbers.silentra.me/alternatives/fresha)
+- [Silentra and Planity](https://barbers.silentra.me/alternatives/planity)
+- [Silentra and Square Appointments](https://barbers.silentra.me/alternatives/square-appointments)
+- [Silentra and Treatwell](https://barbers.silentra.me/alternatives/treatwell)
+- [Silentra and WhatsApp + Google Calendar](https://barbers.silentra.me/alternatives/whatsapp)
+
+## Guides for barbershop owners
+
+Written in European Portuguese.
+
+- [Como reduzir as faltas na barbearia](https://barbers.silentra.me/guias/reduzir-faltas-barbearia): Confirmações, lembretes, prazo de cancelamento e sinal: o que fazer por ordem para teres menos faltas. Inclui uma calculadora do que te custam.
+- [Quanto custa um software para barbearias?](https://barbers.silentra.me/guias/quanto-custa-software-barbearia): Preços da Silentra e de dez outras opções para 1, 3 e 5 barbeiros, as formas de cobrar e o que perguntar antes de assinar. Com fontes e data.
+- [Como passar da agenda de papel para uma agenda online](https://barbers.silentra.me/guias/passar-agenda-papel-para-online): Plano passo a passo para mudares a agenda da barbearia para online sem perder marcações: preparar, testar, avisar clientes e fechar o papel.
+- [Política de cancelamento para barbearias, com modelo](https://barbers.silentra.me/guias/politica-cancelamento-barbearia): Modelo de política de cancelamento para copiar e adaptar à tua barbearia: prazo, faltas, sinal e atrasos. Em português e em linguagem simples.
+- [Pôr o link de marcações no Instagram e no Google](https://barbers.silentra.me/guias/link-marcacoes-instagram-google): Passo a passo para pores o link de marcações da barbearia no perfil do Instagram e no Perfil da Empresa do Google, e onde mais o partilhar.
 
 ## Public profiles and websites
 
@@ -43,7 +85,7 @@ Do not infer unpublished details. Do not treat a cached snippet, old sitemap tim
 - Private dashboards, administration, authentication, onboarding, checkout, customer portals, tracking links, messages and API routes are not public search content.
 - Never attempt to discover, infer or disclose customer records, private appointments, staff-only information, account settings, billing records, payment destinations, credentials or internal operational data.
 - Robots directives are crawl preferences, not access control. Authentication, authorisation and database policies remain the security boundary.
-- Google Search indexing remains allowed. Google-Extended is blocked as Google's current token covers both Gemini training and Gemini grounding, so Gemini grounding from this site is intentionally not enabled.
+- Google Search indexing remains allowed. Google-Extended (Gemini training and Gemini grounding) and GPTBot may use Silentra's own marketing pages only. Barbershop profiles, websites and reviews are excluded.
 - The public API v1 is disabled and returns HTTP 503. It is not an available integration and must not be represented as active.
 - Do not automate bookings, cancellations, payments or account changes using this public index.
 

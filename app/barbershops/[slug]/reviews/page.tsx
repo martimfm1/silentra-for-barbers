@@ -17,12 +17,10 @@ export async function generateMetadata({
   const profile = await getPublicProfileBySlug(slug);
   if (!profile) return {};
   return {
-    title: `Avaliações de ${profile.name} | Silentra for Barbers`,
-    description: `Consulta as opiniões e classificações dos clientes de ${profile.name}.`,
-    alternates: {
-      canonical: `/barbershops/${encodeURIComponent(profile.slug)}/reviews`,
-    },
-    robots: { index: true, follow: true },
+    title: { absolute: `Avaliações de ${profile.name} | Silentra` },
+    description: `Consulta as opiniões e classificações dos clientes da ${profile.name}.`,
+    // The profile already shows the reviews: one page per barbershop in search.
+    robots: { index: false, follow: true },
   };
 }
 
