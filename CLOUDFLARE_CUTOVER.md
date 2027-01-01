@@ -46,7 +46,7 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
 | `HCAPTCHA_SECRET_KEY`, `MAPBOX_ACCESS_TOKEN` | Same as Vercel. |
 | `RATE_LIMIT_SECRET` | Same as Vercel. |
 | `CRON_SECRET`, `BOOKING_OUTBOX_CRON_SECRET` | Same as Vercel; Supabase cron sends these values from Vault. |
-| `VAPID_PRIVATE_KEY` | Same as Vercel, or existing push subscriptions stop working. |
+| `VAPID_PRIVATE_KEY` | New pair; the public half is in both Wrangler files and must match in Vercel and Cloudflare Builds. Existing push subscriptions must be enabled again. |
 | `MANUAL_PROMO_CODES_JSON` | Same as Vercel, or promotion codes are rejected. |
 | `SILENTRA_PLATFORM_ADMIN_EMAIL`, `SILENTRA_PLATFORM_ADMIN_USER_ID` | Same as Vercel, or the admin panel stays closed. |
 | `LOYALTY_REDEMPTION_SECRET` | New random value of 32+ characters. It does not exist on Vercel, and on 31 December 2026 the database had no pending redemptions. Set the same value on Vercel. |

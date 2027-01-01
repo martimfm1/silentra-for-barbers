@@ -62,7 +62,7 @@
     "STRIPE_PRICE_ENTERPRISE_MONTHLY": "price_1U1QYhFMDqdhes45s346Ju6H",
     "STRIPE_PRICE_ENTERPRISE_YEARLY": "price_1U1QZDFMDqdhes45zjlGWknO",
     "VAPID_SUBJECT": "mailto:support@silentra.me",
-    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BGHaP8u0mVNbYQU1Z0pQX7hS4VqP5JbojkkXa5aArbduYlT2ABy6X7HmNboc0REo69TIgF_k0d5bd8nkDv6SIDk",
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BE1LVzn6yvY7eCTUw3yhcpq7xxPT2FvadV7QyDHOpmQp_IvQuT0RTmKpkdvcsIDFpEcmUyR1xVypfISfIDmAKdI",
     "SMS_ENABLED": "false"
   },
   "keep_vars": true
