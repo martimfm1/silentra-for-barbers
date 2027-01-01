@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 
 type PlanKey = 'free' | 'pro' | 'enterprise';
@@ -94,8 +94,8 @@ export function PricingCta({ locale, plan, featured }: Props) {
           : 'Start for free'
         : plan === 'pro'
           ? pt
-            ? 'Testar Pro grátis'
-            : 'Try Pro free'
+            ? 'Escolher o Pro'
+            : 'Choose Pro'
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';
@@ -126,8 +126,8 @@ export function PricingCta({ locale, plan, featured }: Props) {
               ? 'Mudar para Pro'
               : 'Switch to Pro'
             : pt
-              ? 'Testar Pro grátis'
-              : 'Try Pro free'
+              ? 'Escolher o Pro'
+              : 'Choose Pro'
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';
@@ -141,12 +141,12 @@ export function PricingCta({ locale, plan, featured }: Props) {
   }
 
   const className =
-    'mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ' +
+    'mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ' +
     (disabled
       ? 'border border-white/10 bg-white/[0.03] text-zinc-500 disabled:cursor-default'
       : featured
-        ? 'bg-white text-zinc-950 hover:bg-zinc-100'
-        : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.07]');
+        ? 'bg-[var(--color-primary)] text-[var(--bg-canvas)] hover:bg-[var(--color-light)]'
+        : 'border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-white/[0.06]');
 
   if (disabled) {
     return (
@@ -166,7 +166,6 @@ export function PricingCta({ locale, plan, featured }: Props) {
   return (
     <Link href={href} className={className}>
       {label}
-      <ArrowRight className="size-4" />
     </Link>
   );
 }

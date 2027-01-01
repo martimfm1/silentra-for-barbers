@@ -24,6 +24,7 @@ const trustpilot = read(
 const growthAttributionRoute = read('app/api/growth/attribution/route.ts');
 const legalAddendum = read('lib/legal/current-legal-addendum.ts');
 const sitemap = read('app/sitemap.ts');
+const siteFooter = read('components/hero/footer-section.tsx');
 const legalPage = read('components/legal/legal-document-page.tsx');
 
 assert.match(
@@ -197,8 +198,8 @@ assert.match(
 assert.match(legalAddendum, /birthday messages|mensagens de aniversário/i);
 assert.match(legalAddendum, /API pública v1/);
 assert.match(legalAddendum, /silentra_cookie_consent/);
-assert.match(legalPage, /href: '\/cookies'/);
-assert.match(legalPage, /href: '\/legal'/);
+assert.match(siteFooter, /href: '\/cookies'/);
+assert.match(legalPage, /href="\/legal"/);
 assert.match(sitemap, /\$\{SITE_URL\}\/cookies/);
 
 console.log('Cookie consent and legal-document contracts passed.');

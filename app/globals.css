@@ -1949,3 +1949,11 @@ body[data-dashboard-theme='true']
   transform-box: fill-box;
   transform-origin: center;
 }
+
+/* Homepage demo: a confirmed booking settles into the calendar. */
+@keyframes booking-land {
+  from {
+    transform: scale(0.94);
+    opacity: 0.4;
+  }
+}

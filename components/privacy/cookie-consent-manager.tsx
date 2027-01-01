@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Cookie, Settings2, ShieldCheck, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 import { updateGoogleConsent } from '@/lib/privacy/google-consent';
@@ -204,66 +204,56 @@ export function CookieConsentManager() {
         <aside
           aria-label={t.bannerTitle}
           aria-live="polite"
-          className="fixed inset-x-2 bottom-2 z-[120] mx-auto max-w-3xl rounded-2xl border border-white/15 bg-zinc-950/95 p-3 text-zinc-100 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:inset-x-5 sm:bottom-5 sm:p-4"
+          className="fixed inset-x-2 bottom-2 z-[120] mx-auto max-w-3xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] shadow-2xl shadow-black/50 sm:inset-x-5 sm:bottom-5 sm:p-6"
         >
-          <div className="flex items-start gap-2.5 sm:gap-3">
-            <span className="mt-0.5 rounded-lg border border-white/10 bg-white/[0.06] p-1.5 text-emerald-200 sm:rounded-xl sm:p-2">
-              <Cookie className="size-4 sm:size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold sm:text-base">
-                {t.bannerTitle}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-zinc-300 sm:text-sm sm:leading-6">
-                {t.bannerBody}
-              </p>
-              <p className="mt-1 text-[11px] text-zinc-500 sm:text-xs">
-                {t.footer}{' '}
-                <Link
-                  className="underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                  href="/cookies"
-                >
-                  {t.policy}
-                </Link>
-                .
-              </p>
-              <div className="mt-3 grid grid-cols-1 gap-1.5 sm:mt-3 sm:grid-cols-3 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    saveChoices({ analytics: true, marketing: true })
-                  }
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:min-h-11 sm:px-4 sm:text-sm"
-                >
-                  {t.accept}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    saveChoices({ analytics: false, marketing: false })
-                  }
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                >
-                  {t.reject}
-                </button>
-                <button
-                  ref={configureButtonRef}
-                  type="button"
-                  onClick={openPreferences}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold transition hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                >
-                  <Settings2 className="size-4" aria-hidden="true" />
-                  {t.configure}
-                </button>
-              </div>
-            </div>
+          <h2 className="text-lg font-semibold tracking-[-0.03em] sm:text-xl">
+            {t.bannerTitle}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base sm:leading-relaxed">
+            {t.bannerBody}
+          </p>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            {t.footer}{' '}
+            <Link
+              className="underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              href="/cookies"
+            >
+              {t.policy}
+            </Link>
+            .
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => saveChoices({ analytics: true, marketing: true })}
+              className="inline-flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] bg-white/[0.08] px-2 text-base font-semibold outline-none transition-colors hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            >
+              {t.accept}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                saveChoices({ analytics: false, marketing: false })
+              }
+              className="inline-flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] bg-white/[0.08] px-2 text-base font-semibold outline-none transition-colors hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            >
+              {t.reject}
+            </button>
+            <button
+              ref={configureButtonRef}
+              type="button"
+              onClick={openPreferences}
+              className="col-span-2 sm:col-span-1 inline-flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-strong)] px-4 text-base font-semibold outline-none transition-colors hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            >
+              {t.configure}
+            </button>
           </div>
         </aside>
       ) : null}
 
       {preferencesOpen ? (
         <div
-          className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-5"
+          className="fixed inset-0 z-[230] flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-5"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && saved) {
               setPreferencesOpen(false);
@@ -276,17 +266,13 @@ export function CookieConsentManager() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cookie-preferences-title"
-            className="max-h-[min(90dvh,760px)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-zinc-950 p-5 text-zinc-100 shadow-2xl shadow-black/60 outline-none sm:p-7"
+            className="max-h-[min(90dvh,760px)] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#F5F5F5] p-5 [color-scheme:light] text-[#101010] shadow-2xl shadow-black/60 outline-none sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                  Silentra for Barbers
-                </div>
                 <h2
                   id="cookie-preferences-title"
-                  className="mt-3 text-2xl font-semibold tracking-tight"
+                  className="pt-1 text-2xl font-semibold tracking-[-0.04em] sm:text-[2rem]"
                 >
                   {t.title}
                 </h2>
@@ -295,40 +281,42 @@ export function CookieConsentManager() {
                 type="button"
                 onClick={() => setPreferencesOpen(false)}
                 aria-label={t.close}
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] outline-none transition-colors hover:bg-[#101010]/[0.07] focus-visible:ring-2 focus-visible:ring-[#101010]"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-6 text-zinc-400">{t.intro}</p>
+            <p className="mt-3 text-base leading-relaxed text-[#4A4A4A]">
+              {t.intro}
+            </p>
 
-            <div className="mt-5 space-y-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
-                <div className="flex items-start gap-3">
+            <div className="mt-6">
+              <div className="border-t border-[#101010]/15 py-5">
+                <div className="flex items-start gap-4">
                   <input
                     id="cookie-necessary"
                     type="checkbox"
                     checked
                     disabled
                     aria-label={t.necessary}
-                    className="mt-1 size-4 accent-emerald-300"
+                    className="mt-0.5 size-6 shrink-0 accent-[#174B37] outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2"
                   />
                   <div>
                     <label
                       htmlFor="cookie-necessary"
-                      className="font-medium text-zinc-100"
+                      className="text-lg font-semibold tracking-[-0.02em]"
                     >
                       {t.necessary}
                     </label>
-                    <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    <p className="mt-1 text-base leading-relaxed text-[#4A4A4A]">
                       {t.necessaryDesc}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
-                <div className="flex items-start gap-3">
+              <div className="border-t border-[#101010]/15 py-5">
+                <div className="flex items-start gap-4">
                   <input
                     id="cookie-analytics"
                     type="checkbox"
@@ -339,24 +327,24 @@ export function CookieConsentManager() {
                         analytics: event.target.checked,
                       }))
                     }
-                    className="mt-1 size-4 accent-emerald-300"
+                    className="mt-0.5 size-6 shrink-0 accent-[#174B37] outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2"
                   />
                   <div className="min-w-0">
                     <label
                       htmlFor="cookie-analytics"
-                      className="font-medium text-zinc-100"
+                      className="text-lg font-semibold tracking-[-0.02em]"
                     >
                       {t.analytics}
                     </label>
-                    <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    <p className="mt-1 text-base leading-relaxed text-[#4A4A4A]">
                       {t.analyticsDesc}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4">
-                <div className="flex items-start gap-3">
+              <div className="border-t border-[#101010]/15 py-5">
+                <div className="flex items-start gap-4">
                   <input
                     id="cookie-marketing"
                     type="checkbox"
@@ -367,16 +355,16 @@ export function CookieConsentManager() {
                         marketing: event.target.checked,
                       }))
                     }
-                    className="mt-1 size-4 accent-emerald-300"
+                    className="mt-0.5 size-6 shrink-0 accent-[#174B37] outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2"
                   />
                   <div className="min-w-0">
                     <label
                       htmlFor="cookie-marketing"
-                      className="font-medium text-zinc-100"
+                      className="text-lg font-semibold tracking-[-0.02em]"
                     >
                       {t.marketing}
                     </label>
-                    <p className="mt-1 text-sm leading-6 text-zinc-400">
+                    <p className="mt-1 text-base leading-relaxed text-[#4A4A4A]">
                       {t.marketingDesc}
                     </p>
                   </div>
@@ -384,21 +372,21 @@ export function CookieConsentManager() {
               </div>
             </div>
 
-            <p className="mt-4 text-xs leading-5 text-zinc-500">
+            <p className="border-t border-[#101010]/15 pt-5 text-sm leading-relaxed text-[#4A4A4A]">
               {t.settingsSaved}
             </p>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => saveChoices(draft)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] px-4 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] bg-[#101010] text-[#F5F5F5] hover:bg-[#333333]"
               >
                 {t.save}
               </button>
               <button
                 type="button"
                 onClick={() => setPreferencesOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="inline-flex min-h-12 items-center justify-center rounded-[var(--silentra-radius-control)] px-4 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] bg-[#101010]/[0.08] hover:bg-[#101010]/[0.14]"
               >
                 {t.cancel}
               </button>
