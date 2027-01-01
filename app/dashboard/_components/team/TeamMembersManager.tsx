@@ -2,6 +2,7 @@
 
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Trash2, UserRoundCheck, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
 type Role = 'owner' | 'admin' | 'manager' | 'barber' | 'receptionist' | 'staff';
+type TeamRole = Exclude<Role, 'owner'>;
 type Permissions = Record<string, boolean>;
 type Member = {
   user_id: string;
@@ -26,6 +28,7 @@ type Member = {
   email: string | null;
   num_phone: string | null;
   role: Role;
+  team_role: TeamRole;
   joined_via_code: boolean;
   joined_at: string | null;
   permissions: Permissions;
@@ -36,6 +39,14 @@ type Member = {
     commission_percentage: number | null;
   } | null;
 };
+
+const OWNER_TEAM_ROLES: TeamRole[] = [
+  'barber',
+  'admin',
+  'manager',
+  'receptionist',
+  'staff',
+];
 
 type TeamMembersManagerProps = {
   onMembershipChanged?: () => Promise<void> | void;
@@ -53,7 +64,8 @@ export function TeamMembersManager({
     unlimited: boolean;
   }>({ used: 0, limit: 1, unlimited: false });
   const [loading, setLoading] = useState(true);
-  const [barbershopId, setBarbershopId] = useState<string | null>(null);
+  const [viewerIsOwner, setViewerIsOwner] = useState(false);
+  const [canChangeOwnerRole, setCanChangeOwnerRole] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -63,9 +75,8 @@ export function TeamMembersManager({
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || t('teamMembers.loadError'));
-      setBarbershopId(
-        typeof data.barbershopId === 'string' ? data.barbershopId : null,
-      );
+      setViewerIsOwner(data.viewerIsOwner === true);
+      setCanChangeOwnerRole(data.canChangeOwnerRole === true);
       setMembers(data.members ?? []);
       setSeats(data.seats ?? { used: 0, limit: 1, unlimited: false });
     } catch (error) {
@@ -113,34 +124,41 @@ export function TeamMembersManager({
     }
   }
 
-  async function addOwnerAsProfessional(member: Member) {
-    if (!barbershopId || member.role !== 'owner' || member.professional) return;
+  async function changeOwnerRole(member: Member, role: TeamRole) {
+    if (member.role !== 'owner' || role === member.team_role) return;
+    const roleName = t(`teamMembers.roles.${role}`);
+    if (member.team_role === 'barber') {
+      const description = t('teamMembers.ownerRoleDescription', {
+        role: roleName,
+      });
+      const confirmed = await confirm({
+        title: t('teamMembers.ownerRoleTitle'),
+        description:
+          seats.used <= 1
+            ? `${description} ${t('teamMembers.ownerRoleLastBarber')}`
+            : description,
+        confirmLabel: t('teamMembers.ownerRoleConfirm'),
+      });
+      if (!confirmed) return;
+    }
     setSavingId(member.user_id);
     try {
-      const response = await fetch(
-        `/api/barbershops/${barbershopId}/professionals`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name:
-              member.name_complete?.trim() ||
-              member.email ||
-              t('teamMembers.member'),
-            commission_percentage: 100,
-            active: true,
-          }),
-        },
-      );
+      const response = await fetch('/api/team/members', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: member.user_id, role }),
+      });
       const data = await response.json().catch(() => ({}));
       if (!response.ok)
-        throw new Error(data.error || t('teamMembers.saveError'));
-      toast.success('O teu perfil foi adicionado à equipa de barbeiros.');
+        throw new Error(data.error || t('teamMembers.ownerRoleError'));
+      toast.success(t('teamMembers.ownerRoleUpdated', { role: roleName }));
       await load();
       await onMembershipChanged?.();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : t('teamMembers.saveError'),
+        error instanceof Error
+          ? error.message
+          : t('teamMembers.ownerRoleError'),
       );
     } finally {
       setSavingId(null);
@@ -248,12 +266,9 @@ export function TeamMembersManager({
                           {t('teamMembers.ownerPlan')}
                         </span>
                       )}
-                      {isOwner && member.professional && (
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-xs ${member.professional.active ? 'border-[#F5F5F5] bg-[#202020] text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
-                        >
-                          Barbeiro ·{' '}
-                          {member.professional.active ? 'Ativo' : 'Inativo'}
+                      {isOwner && (
+                        <span className="rounded-full border border-white/10 bg-[#202020] px-2 py-0.5 text-xs text-zinc-200">
+                          {t(`teamMembers.roles.${member.team_role}`)}
                         </span>
                       )}
                       {member.role === 'barber' && member.professional && (
@@ -273,25 +288,56 @@ export function TeamMembersManager({
                     </p>
                   </div>
 
-                  {isOwner && !member.professional && (
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52">
-                      <p className="text-xs leading-5 text-zinc-500">
-                        Podes associar o teu próprio perfil à equipa sem alterar
-                        a tua função de proprietário.
-                      </p>
-                      <Button
-                        type="button"
-                        onClick={() => void addOwnerAsProfessional(member)}
-                        disabled={savingId === member.user_id || !barbershopId}
-                        className="min-h-11 bg-primary text-[#101010] shadow-sm hover:bg-primary/85"
+                  {isOwner && viewerIsOwner && (
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-52 sm:max-w-72">
+                      <label
+                        htmlFor={
+                          canChangeOwnerRole ? 'owner-team-role' : undefined
+                        }
+                        className="text-xs font-medium text-zinc-400"
                       >
-                        {savingId === member.user_id ? (
-                          <Loader2 className="mr-2 size-4 animate-spin" />
-                        ) : (
-                          <UserRoundCheck className="mr-2 size-4" />
-                        )}
-                        Adicionar-me como barbeiro
-                      </Button>
+                        {t('teamMembers.ownerRole')}
+                      </label>
+                      {canChangeOwnerRole ? (
+                        <>
+                          <Select
+                            value={member.team_role}
+                            disabled={savingId === member.user_id}
+                            onValueChange={(value) =>
+                              void changeOwnerRole(member, value as TeamRole)
+                            }
+                          >
+                            <SelectTrigger
+                              id="owner-team-role"
+                              className="min-h-11 w-full border-white/10 bg-white/[0.04] text-white"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {OWNER_TEAM_ROLES.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                  {t(`teamMembers.roles.${value}`)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <p className="text-xs leading-5 text-zinc-400">
+                            {t('teamMembers.ownerRoleHint')}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm text-zinc-100">
+                            {t('teamMembers.ownerRoleFree')}
+                          </p>
+                          <Link
+                            href="/plans"
+                            className="inline-flex min-h-11 items-center text-sm text-emerald-400 underline-offset-4 hover:underline"
+                          >
+                            {t('teamMembers.ownerRolePlans')}
+                          </Link>
+                        </>
+                      )}
                     </div>
                   )}
                   {!isOwner && (

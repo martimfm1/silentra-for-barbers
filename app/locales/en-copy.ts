@@ -184,6 +184,18 @@ export const enCopy = {
     loading: 'Loading team members…',
     planFeaturesNote:
       'Features included in the plan remain available to the barbershop.',
+    ownerRole: 'Your role in the team',
+    ownerRoleHint: 'You keep owner access whatever role you choose.',
+    ownerRoleFree: 'On Free, the owner is always a barber.',
+    ownerRolePlans: 'Choose another role with Pro',
+    ownerRoleTitle: 'Stop being a barber?',
+    ownerRoleDescription:
+      'Your role becomes {role} and you stop receiving new bookings. Existing bookings are not cancelled and you keep owner access.',
+    ownerRoleLastBarber:
+      'You are the only active barber: clients cannot book until there is another one.',
+    ownerRoleConfirm: 'Change role',
+    ownerRoleUpdated: 'Your role in the team is now {role}.',
+    ownerRoleError: 'Unable to change your role.',
     member: 'Member',
     permission: 'Permission',
     noEmail: 'No email',
@@ -980,6 +992,7 @@ export const enCopy = {
     namePlaceholder: 'e.g. Haircut + beard',
   },
   professionalsListCard: {
+    owner: 'Owner',
     title: 'Your team',
     limitReached: 'Limit reached',
     close: 'Close',
