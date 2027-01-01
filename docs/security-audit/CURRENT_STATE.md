@@ -666,3 +666,9 @@ Auth/session e refresh-token revocation exaustivos, configuração MFA global, t
 
 ### Limitações
 Não foi possível confirmar a configuração efetiva de schemas PostgREST via SQL/Management API. A configuração versionada exclui net, mas não é prova isolada da configuração live. Não foram reexecutados testes Auth/session revocation, Storage cross-tenant completos, webhooks/replay, backups/PITR, revisão integral de rotas/IDOR, Dependabot/secret scanning ou reconciliação de migrations.
+
+### Secrets — metadados Vercel, 2027-01-01 10:52 UTC
+
+Consulta `filter_project_envs(decrypt=false)`; não foram lidos valores.
+- `SENTRY_AUTH_TOKEN`: tipo encrypted, targets Production/Preview, securityIssues contém `readable-secret`. F-009 permanece bloqueado à espera de autorização para corrigir o tipo/visibilidade e, se necessário, rodar a credencial.
+- `CRON_SECRET`: tipo sensitive, visibility secret, targets Production/Preview, sem securityIssues. A execução agendada de 01/01 foi bem-sucedida.
