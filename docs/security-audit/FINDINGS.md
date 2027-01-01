@@ -900,3 +900,12 @@ O `supabase/config.toml` atual na main expõe `public` e `graphql_public`, exclu
 
 ### Snapshot Supabase
 178 tabelas públicas com RLS; 456 migrations live; 108 notices RLS-sem-policy e 1 warning SECURITY DEFINER para authenticated. Estes números são fotografia de 2027-01-01 e não substituem a revisão individual de grants/policies.
+
+### F-009 — revalidação de metadados Vercel — 2027-01-01 10:52 UTC
+- **Severidade:** Alta (mantida; scope do token não foi consultado).
+- **Estado:** BLOQUEADO À ESPERA DE AUTORIZAÇÃO.
+- **Confiança:** Alta quanto ao finding de metadata.
+- **Ambiente/data:** Vercel Production e Preview, 2027-01-01 10:52 UTC.
+- **Método/evidência:** `filter_project_envs(decrypt=false)`; `SENTRY_AUTH_TOKEN` continua `type=encrypted` e securityIssues inclui `readable-secret`. Não foi consultado qualquer valor.
+- **Impacto:** pessoas com permissões adequadas de leitura de configuração podem ter acesso a uma credencial que deve ser write-only; impacto real depende do scope do token, não consultado.
+- **Próximo passo:** autorização específica para alterar o tipo/visibilidade para Secret e, após isso, avaliar rotação do token Sentry e validar upload de source maps. Não alterar configuração/secret sem autorização.
