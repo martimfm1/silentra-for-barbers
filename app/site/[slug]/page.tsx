@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { SILENTRA_DEMO_PUBLIC_SLUG } from '@/lib/demo/public-slug';
+import { clipDescription, entityMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { cache, type CSSProperties } from 'react';
 import SilentraDemoBarbershop from '@/app/silentra/silentra-demo-barbershop';
@@ -81,7 +83,6 @@ const SITE_ORIGIN = (
   process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://barbers.silentra.me'
 ).replace(/\/$/, '');
 
-const SILENTRA_DEMO_PUBLIC_SLUG = 'barbearia-silentra-ecf1da6c';
 
 function safeHttpsUrl(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -403,32 +404,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   if (slug === SILENTRA_DEMO_PUBLIC_SLUG) {
-    const canonicalPath =
-      '/site/' + encodeURIComponent(SILENTRA_DEMO_PUBLIC_SLUG);
-    const title = 'Silentra Barbershop — Barbearia de Demonstração';
-    const description =
-      'Conhece a experiência digital de uma barbearia criada com a Silentra: serviços, equipa, galeria e uma simulação de marcação online.';
-    return {
-      title,
-      description,
-      alternates: { canonical: SITE_ORIGIN + canonicalPath },
-      robots: { index: true, follow: true },
-      openGraph: {
-        type: 'website',
-        title: 'Silentra Barbershop — Uma experiência de barbearia',
-        description:
-          'Uma página de demonstração para mostrar como a tua barbearia pode estar online com a Silentra.',
-        url: SITE_ORIGIN + canonicalPath,
-        siteName: 'Silentra for Barbers',
-        locale: 'pt_PT',
-      },
-      twitter: {
-        card: 'summary',
-        title,
-        description:
-          'Serviços, equipa, galeria e uma simulação de marcação online.',
-      },
-    };
+    return entityMetadata({
+      path: '/site/' + encodeURIComponent(SILENTRA_DEMO_PUBLIC_SLUG),
+      title: 'Demonstração: site de uma barbearia | Silentra',
+      description:
+        'Vê como pode ficar o site da tua barbearia: serviços, equipa, galeria e uma simulação de marcação online. Barbearia de demonstração.',
+    });
   }
   const customWebsite = await getPurchasedCustomWebsite(slug);
   if (customWebsite) {
@@ -436,26 +417,14 @@ export async function generateMetadata({
     const description =
       customWebsite.site_description?.trim() ||
       'Conhece os serviços e marca o teu próximo horário online.';
-    return {
+    return entityMetadata({
+      path: '/site/' + encodeURIComponent(customWebsite.public_slug),
       title,
-      description,
-      alternates: {
-        canonical:
-          SITE_ORIGIN +
-          '/site/' +
-          encodeURIComponent(customWebsite.public_slug),
-      },
-      robots: { index: true, follow: true },
-      openGraph: {
-        type: 'website',
-        title,
-        description,
-        siteName: customWebsite.shop_name,
-        ...(customWebsite.hero_image_url
-          ? { images: [customWebsite.hero_image_url] }
-          : {}),
-      },
-    };
+      description: clipDescription(description),
+      siteName: customWebsite.shop_name,
+      image: customWebsite.hero_image_url,
+      imageAlt: customWebsite.shop_name,
+    });
   }
   const data = await getLandingPageData(slug);
   if (!data) return { robots: { index: false, follow: false } };
@@ -469,33 +438,13 @@ export async function generateMetadata({
     'Conhece os serviços, preços e horários da ' +
       data.profile.name +
       ' e agenda a tua próxima visita online.';
-  const image =
-    safeHttpsUrl(data.profile.og_image_url) ||
-    data.coverUrl ||
-    data.avatarUrl ||
-    undefined;
-
-  return {
+  return entityMetadata({
+    path: canonicalPath,
     title,
-    description,
-    alternates: { canonical: canonicalPath },
-    robots: { index: true, follow: true },
-    openGraph: {
-      type: 'website',
-      title,
-      description,
-      url: SITE_ORIGIN + canonicalPath,
-      siteName: 'Silentra for Barbers',
-      locale: 'pt_PT',
-      ...(image ? { images: [{ url: image, alt: data.profile.name }] } : {}),
-    },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      ...(image ? { images: [image] } : {}),
-    },
-  };
+    description: clipDescription(description),
+    image: safeHttpsUrl(data.profile.og_image_url),
+    imageAlt: data.profile.name,
+  });
 }
 
 const WEEKDAY_LABELS: Record<WeekdayKey, { pt: string; en: string }> = {
@@ -637,7 +586,7 @@ async function EnterpriseLandingStructuredData({
   );
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Barbershop',
+    '@type': 'HairSalon',
     '@id': canonicalUrl + '#business',
     name: profile.name,
     url: canonicalUrl,

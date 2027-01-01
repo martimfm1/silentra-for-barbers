@@ -39,15 +39,30 @@ const AI_SEARCH_AGENTS = [
   'Google-GeminiNotebook',
 ];
 
-const AI_TRAINING_AND_GROUNDING_AGENTS = [
-  // ClaudeBot and GPTBot are training crawlers.
-  'ClaudeBot',
-  'GPTBot',
-  // Google-Extended controls both Gemini training and Gemini grounding.
-  // Blocking it does not block Google Search indexing, but it does opt out of
-  // Gemini grounding. This is the conservative no-training choice.
-  'Google-Extended',
+/**
+ * Silentra's own marketing pages. Barbershop profiles, websites, reviews and
+ * the directory are deliberately absent: that content belongs to the shops.
+ */
+const MARKETING_PATHS = [
+  '/$',
+  '/software-gestao-barbearia',
+  '/agenda-online-barbearia',
+  '/marcacoes-online-barbearia',
+  '/plans',
+  '/enterprise',
+  '/alternatives',
+  '/guias',
+  '/help',
+  '/security',
+  '/llms.txt',
+  '/llms-full.txt',
 ];
+
+// Gemini (training and grounding) and ChatGPT training may use the marketing
+// pages and nothing else. Google Search does not depend on Google-Extended.
+const AI_MARKETING_ONLY_AGENTS = ['Google-Extended', 'GPTBot'];
+
+const AI_TRAINING_AGENTS = ['ClaudeBot'];
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -63,11 +78,17 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_PATHS,
       },
       {
-        userAgent: AI_TRAINING_AND_GROUNDING_AGENTS,
+        // The longest matching rule wins, so these paths override the block.
+        userAgent: AI_MARKETING_ONLY_AGENTS,
+        allow: MARKETING_PATHS,
         disallow: '/',
       },
       {
-        // Emerging AIPREF policy token: express a site-wide no-training preference
+        userAgent: AI_TRAINING_AGENTS,
+        disallow: '/',
+      },
+      {
+        // Emerging AIPREF policy token: express a default no-training preference
         // in addition to vendor-specific crawler rules. This is an Internet-Draft,
         // not yet a universally adopted standard.
         userAgent: '__usage_ai-training',

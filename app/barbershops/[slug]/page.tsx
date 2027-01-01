@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { JsonLd } from '@/components/seo/json-ld';
+import { barbershopNode, breadcrumbs } from '@/lib/seo/json-ld';
+import { clipDescription, entityMetadata } from '@/lib/seo/metadata';
+import { countActiveServices } from '@/lib/seo/public-data';
+import { normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -87,82 +91,62 @@ export async function generateMetadata({
       canonicalPath = `/site/${encodeURIComponent(profile.slug)}`;
     }
   }
-  const title =
-    profile.seo_title?.trim() ||
-    `${profile.name} — Barbearia${profile.city ? ` em ${profile.city}` : ''} | Agendamento Online`;
-  const description =
-    profile.seo_description?.trim() ||
-    `Consulta serviços, preços, horário e localização da ${profile.name}. Marca o teu próximo serviço online em poucos segundos.`;
-  const image =
-    profile.og_image_url ||
-    profile.cover_url ||
-    profile.avatar_url ||
-    absoluteUrl(DEFAULT_BARBERSHOP_BANNER);
-  return {
-    title,
-    description,
-    alternates: { canonical: canonicalPath },
-    robots: { index: true, follow: true },
-    openGraph: {
-      type: 'website',
-      title,
-      description,
-      url: absoluteUrl(canonicalPath),
-      siteName: 'Silentra for Barbers',
-      ...(image ? { images: [{ url: image, alt: profile.name }] } : {}),
-      locale: 'pt_PT',
-    },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      ...(image ? { images: [image] } : {}),
-    },
-  };
+  const services = await countActiveServices(
+    profile.barbershop_id ?? profile.id,
+  );
+  return entityMetadata({
+    path: canonicalPath,
+    title:
+      profile.seo_title?.trim() ||
+      `${profile.name}, barbearia${profile.city ? ` em ${profile.city}` : ''} | Marcar online`,
+    description: clipDescription(
+      profile.seo_description?.trim() ||
+        `Consulta serviços, preços, horário e localização da ${profile.name}${profile.city ? `, em ${profile.city}` : ''}. Marca online, sem criar conta.`,
+    ),
+    image: profile.og_image_url,
+    imageAlt: `${profile.name}, marcações online`,
+    // Nothing to book yet: keep it reachable, but out of search results.
+    index: services !== 0,
+  });
 }
 
-async function PublicBusinessJsonLd({
-  name,
-  url,
-  address,
-  city,
-  phone,
+function PublicBusinessJsonLd({
+  profile,
+  path,
   image,
 }: {
-  name: string;
-  url: string;
-  address: string | null;
-  city: string | null;
-  phone: string | null;
+  profile: BarbershopPublicDetails;
+  path: string;
   image: string | null;
 }) {
-  const requestHeaders = await headers();
-  const nonce = requestHeaders.get('x-nonce') ?? undefined;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Barbershop',
-    name,
-    url,
-    ...(phone ? { telephone: phone } : {}),
-    ...(image ? { image: [image] } : {}),
-    ...(address || city
-      ? {
-          address: {
-            '@type': 'PostalAddress',
-            ...(address ? { streetAddress: address } : {}),
-            ...(city ? { addressLocality: city } : {}),
-            addressCountry: 'PT',
-          },
-        }
-      : {}),
-  };
+  const url = absoluteUrl(path);
   return (
-    <script
-      nonce={nonce}
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
-      }}
+    <JsonLd
+      graph={[
+        barbershopNode({
+          name: profile.name,
+          url,
+          bookingUrl: url,
+          address: profile.address,
+          city: profile.city,
+          phone: profile.phone,
+          image,
+          schedule: normalizeWeeklySchedule(profile.weekly_schedule, {
+            opening_time: profile.opening_time,
+            closing_time: profile.closing_time,
+            lunch_start: profile.lunch_start,
+            lunch_end: profile.lunch_end,
+            closed_days: profile.closed_days,
+          }),
+          services: profile.services,
+          rating: profile.rating,
+          reviewsCount: profile.reviewsCount,
+        }),
+        breadcrumbs([
+          { name: 'Barbearias', path: '/barbershops' },
+          { name: profile.name, path },
+        ]),
+      ]}
     />
   );
 }
@@ -479,11 +463,8 @@ export default async function BarbershopPage({
     return wrapCustomerNavigation(
       <>
         <PublicBusinessJsonLd
-          name={profile.name}
-          url={absoluteUrl(canonicalPath)}
-          address={profile.address}
-          city={profile.city}
-          phone={profile.phone}
+          profile={initialData}
+          path={canonicalPath}
           image={
             profile.og_image_url ||
             profile.cover_url ||
@@ -519,7 +500,6 @@ export default async function BarbershopPage({
 
   const loyaltyEnabled = await getPublicLoyaltyEnabled(profile);
   logPublicProfile('info', 'render', slug, { loyaltyEnabled });
-  const canonicalUrl = absoluteUrl(getResolvedProfileUrl(profile));
   const image =
     profile.og_image_url ||
     profile.cover_url ||
@@ -529,11 +509,8 @@ export default async function BarbershopPage({
   return wrapCustomerNavigation(
     <>
       <PublicBusinessJsonLd
-        name={profile.name}
-        url={canonicalUrl}
-        address={profile.address}
-        city={profile.city}
-        phone={profile.phone}
+        profile={initialData}
+        path={getResolvedProfileUrl(profile)}
         image={image}
       />
       <BarbershopPublicPage

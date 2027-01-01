@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { dataProcessingAddendum } from '@/lib/legal/additional-policies';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/dpa';
 
-export const metadata: Metadata = {
-  title: 'Adenda de Tratamento de Dados (DPA)',
-  description:
-    'Adenda de tratamento de dados pessoais entre uma barbearia responsável pelo tratamento e a Silentra enquanto subcontratante.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Adenda de Tratamento de Dados (DPA) | Silentra for Barbers',
-    description:
-      'Adenda de tratamento de dados pessoais entre uma barbearia responsável pelo tratamento e a Silentra enquanto subcontratante.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/dpa');
 
 export default function DataProcessingPage() {
   return (

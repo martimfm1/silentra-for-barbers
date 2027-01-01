@@ -1,4 +1,9 @@
 import type { Metadata } from 'next';
+import {
+  clipDescription,
+  entityMetadata,
+  withBrand,
+} from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
@@ -135,28 +140,15 @@ export async function generateMetadata({
 
   const title = localizedTitle(data as Entry, isEnglish);
   const description = localizedExcerpt(data as Entry, isEnglish);
-  const canonical = SITE_URL + '/changelog/' + encodeURIComponent(slug);
-
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      type: 'article',
-      siteName: 'Silentra for Barbers',
-      locale: isEnglish ? 'en_GB' : 'pt_PT',
-      publishedTime: data.published_at,
-      modifiedTime: data.updated_at || data.published_at,
-    },
-    twitter: {
-      card: 'summary',
-      title,
-      description,
-    },
-  };
+  return entityMetadata({
+    path: `/changelog/${encodeURIComponent(slug)}`,
+    title: withBrand(title),
+    description: clipDescription(description),
+    type: 'article',
+    locale: isEnglish ? 'en_GB' : 'pt_PT',
+    publishedTime: data.published_at,
+    modifiedTime: data.updated_at || data.published_at,
+  });
 }
 
 function ArticleCategory({

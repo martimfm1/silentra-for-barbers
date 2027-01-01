@@ -1,25 +1,9 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { LegalDocumentPage } from '@/components/legal/legal-document-page';
 import { currentTerms } from '@/lib/legal/current-terms';
 
-const CANONICAL_URL = 'https://barbers.silentra.me/terms';
 
-export const metadata: Metadata = {
-  title: 'Termos e Condições | Silentra for Barbers',
-  description:
-    'Regras de utilização da plataforma, contas, planos, reservas, faturação, dados pessoais e responsabilidades.',
-  alternates: { canonical: CANONICAL_URL },
-  openGraph: {
-    title: 'Termos e Condições | Silentra for Barbers',
-    description:
-      'Condições de utilização da plataforma de gestão e reservas para barbearias.',
-    url: CANONICAL_URL,
-    siteName: 'Silentra for Barbers',
-    locale: 'pt_PT',
-    type: 'website',
-  },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata('/terms');
 
 export default function TermsPage() {
   return (

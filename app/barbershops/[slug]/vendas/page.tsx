@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, MapPin, Scissors, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
+import { absoluteUrl } from '@/lib/seo/site';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   getPublicProfileBySlug,
@@ -41,7 +42,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/barbershops/${encodeURIComponent(slug)}/vendas`,
+      // Same services as the profile, which is the page to show in search.
+      canonical: absoluteUrl(`/barbershops/${encodeURIComponent(slug)}`),
     },
   };
 }

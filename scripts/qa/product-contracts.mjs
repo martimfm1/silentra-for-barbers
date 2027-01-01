@@ -1181,7 +1181,7 @@ const checks = [
     test: (source) =>
       source.includes("from('custom_website_requests')") &&
       source.includes(".eq('status', 'published')") &&
-      source.includes('customWebsiteRoutes.push') &&
+      source.includes('optional(customWebsiteEntries)') &&
       source.includes('/site/'),
   },
   {
@@ -1302,7 +1302,7 @@ const checks = [
     name: 'Agenda do Victor replaces the old shop URL in the public sitemap',
     file: 'app/sitemap.ts',
     test: (source) =>
-      source.includes('url: `${SITE_URL}/agendadovictor`') &&
+      source.includes("entry('/agendadovictor'") &&
       source.includes('slug === AGENDA_DO_VICTOR_SHOP_SLUG'),
   },
   {
@@ -1590,15 +1590,12 @@ const checks = [
     name: 'Silentra demo barbershop is rendered by its public barbershop route with canonical metadata',
     file: 'app/site/[slug]/page.tsx',
     test: (source) =>
-      source.includes(
-        "SILENTRA_DEMO_PUBLIC_SLUG = 'barbearia-silentra-ecf1da6c'",
-      ) &&
+      source.includes("from '@/lib/demo/public-slug'") &&
       source.includes('if (slug === SILENTRA_DEMO_PUBLIC_SLUG)') &&
       source.includes('return <SilentraDemoBarbershop />') &&
       source.includes(
-        'alternates: { canonical: SITE_ORIGIN + canonicalPath }',
-      ) &&
-      source.includes('robots: { index: true, follow: true }'),
+        "path: '/site/' + encodeURIComponent(SILENTRA_DEMO_PUBLIC_SLUG)",
+      ),
   },
   {
     name: 'Legacy /silentra route permanently redirects to the public barbershop page',

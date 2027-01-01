@@ -127,17 +127,19 @@ for (const path of [
   const source = read(path);
   assert.match(
     source,
-    /nonce=\{nonce\}/,
+    /nonce=\{nonce\}|<JsonLd\b/,
     path + ' structured data must receive the request nonce.',
   );
 }
+// Pages that use <JsonLd> get the nonce from the component itself.
+assert.match(read('components/seo/json-ld.tsx'), /x-nonce[\s\S]*nonce=\{nonce\}/);
 assert.match(
   read('app/site/[slug]/page.tsx'),
   /async function EnterpriseLandingStructuredData/,
 );
 assert.match(
   read('app/barbershops/[slug]/page.tsx'),
-  /async function PublicBusinessJsonLd/,
+  /function PublicBusinessJsonLd/,
 );
 
 // Public JSON-LD must escape HTML's script-closing delimiter characters.

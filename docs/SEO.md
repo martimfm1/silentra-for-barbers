@@ -13,6 +13,17 @@
 - Evento GA4 recomendado `sign_up` quando o backend confirma criação de conta; evento personalizado `silentra_subscription_activated` apenas depois de a página de sucesso confirmar uma subscrição `active`/`trialing` via API. A ativação não significa necessariamente pagamento liquidado.
 - Teste de contratos SEO integrado no QA/CI.
 
+## Como funciona
+
+- **Registo único:** `lib/seo/pages.ts` guarda título, descrição, data da última alteração real e cartão de partilha de cada página fixa. `pageMetadata('/caminho')`, o sitemap e as imagens OG leem daí. Uma página indexável nova entra nesse ficheiro.
+- **Conteúdo dinâmico:** perfis, sites, produtos e novidades usam `entityMetadata()`. Uma imagem carregada pela barbearia tem prioridade sobre o cartão gerado.
+- **Imagens OG:** `/og/home.png` e `/og/{caminho}.png`, 1200 x 630, geradas em `app/og/[...path]/route.ts`. Não é preciso desenhar imagens à mão.
+- **O que não é indexado:** perfis sem serviços ativos, a página de avaliações (já estão no perfil) e a loja enquanto não tiver produtos.
+- **Dados estruturados:** `lib/seo/json-ld.ts`. As barbearias usam `HairSalon`, porque o Schema.org não tem um tipo para barbearia.
+- **Guias:** `data/guides.ts`. Cada guia responde a uma pergunta real, indica fontes e não usa estatísticas sem origem. Atualiza `updated` só quando o conteúdo muda.
+- **IA:** os motores de pesquisa com IA leem as páginas públicas. O Gemini (`Google-Extended`) e o ChatGPT (`GPTBot`) podem aprender só com as páginas de marketing listadas em `app/robots.ts`. Perfis, sites e avaliações das barbearias ficam de fora. Ao mudar preços ou limites, atualiza também `public/llms.txt` e `public/llms-full.txt`.
+- **Verificação:** `pnpm qa:seo` e `pnpm qa:ai-search` leem o código. `QA_BASE_URL=https://barbers.silentra.me pnpm qa:seo-live` percorre o sitemap do site publicado e confirma estado, título, descrição, canonical, H1, JSON-LD e imagem de cada página. Só faz leituras.
+
 ## Ativação obrigatória após o merge/deploy
 
 1. **Google Search Console:** adiciona a propriedade de domínio `silentra.me` por DNS (recomendado) ou a propriedade URL-prefix `https://barbers.silentra.me/`. No caso do método HTML tag, define `GOOGLE_SITE_VERIFICATION` nas variáveis de ambiente de produção com o token de verificação fornecido pelo Google. Não coloques o token no repositório.

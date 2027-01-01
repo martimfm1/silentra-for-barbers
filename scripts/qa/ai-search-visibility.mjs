@@ -50,7 +50,21 @@ const privatePaths = [
 ];
 
 assert.match(robots, /userAgent: AI_SEARCH_AGENTS/);
-assert.match(robots, /userAgent: AI_TRAINING_AND_GROUNDING_AGENTS/);
+assert.match(robots, /userAgent: AI_TRAINING_AGENTS,\s*disallow: '\/'/);
+assert.match(
+  robots,
+  /userAgent: AI_MARKETING_ONLY_AGENTS,\s*allow: MARKETING_PATHS,\s*disallow: '\/'/,
+  'Gemini and GPTBot may only use the marketing pages.',
+);
+const marketingPaths = robots.match(
+  /const MARKETING_PATHS = \[([\s\S]*?)\];/,
+)?.[1];
+assert.ok(marketingPaths);
+assert.doesNotMatch(
+  marketingPaths,
+  /barbershops|'\/site|marketplace|agendadovictor|'\/'/,
+  'Barbershop content must stay closed to AI training.',
+);
 assert.match(robots, /userAgent: '__usage_ai-training'/);
 assert.match(
   robots,
@@ -117,7 +131,7 @@ assert.match(
   llmsFull,
   /\[Current plans and prices\]\(https:\/\/barbers\.silentra\.me\/plans\)/,
 );
-assert.match(llmsFull, /Google-Extended is blocked[\s\S]*Gemini grounding/);
+assert.match(llmsFull, /marketing pages only[\s\S]*are excluded/);
 assert.match(
   llms,
   /Google Search indexing remains allowed[\s\S]*Gemini grounding/,

@@ -14,6 +14,7 @@ const PUBLIC_FOOTER_PATHS = new Set([
   '/instalar',
   '/changelog',
   '/help',
+  '/guias',
   '/security',
   '/legal',
   '/terms',
@@ -30,7 +31,7 @@ const PUBLIC_FOOTER_PATHS = new Set([
 export function PublicSiteFooter({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isPublicRoute =
-    PUBLIC_FOOTER_PATHS.has(pathname) || pathname.startsWith('/changelog/') || pathname.startsWith('/alternatives/');
+    PUBLIC_FOOTER_PATHS.has(pathname) || pathname.startsWith('/changelog/') || pathname.startsWith('/alternatives/') || pathname.startsWith('/guias/');
 
   if (!isPublicRoute) return null;
   return <>{children}</>;

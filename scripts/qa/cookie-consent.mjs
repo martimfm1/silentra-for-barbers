@@ -18,12 +18,11 @@ const googleConsent = read('lib/privacy/google-consent.ts');
 const cookiePolicy = read('lib/legal/cookie-policy.ts');
 const termsPage = read('app/terms/page.tsx');
 const privacyPage = read('app/privacy/page.tsx');
-const trustpilot = read(
-  'components/marketing/trustpilot-review-collector.tsx',
-);
+const trustpilot = read('components/marketing/trustpilot-review-collector.tsx');
 const growthAttributionRoute = read('app/api/growth/attribution/route.ts');
 const legalAddendum = read('lib/legal/current-legal-addendum.ts');
 const sitemap = read('app/sitemap.ts');
+const seoPages = read('lib/seo/pages.ts');
 const siteFooter = read('components/hero/footer-section.tsx');
 const legalPage = read('components/legal/legal-document-page.tsx');
 
@@ -153,7 +152,10 @@ assert.match(
   'Optional analytics must be mounted only through the consent-aware dynamic loader.',
 );
 assert.match(consentManager, /updateGoogleConsent\(choices\)/);
-assert.match(consentManager, /setPostHogAnalyticsConsent\(choices\.analytics\)/);
+assert.match(
+  consentManager,
+  /setPostHogAnalyticsConsent\(choices\.analytics\)/,
+);
 assert.match(consentManager, /setSentryAnalyticsConsent\(choices\.analytics\)/);
 assert.match(consentManager, /silentra:analytics-consent-changed/);
 assert.match(clientShell, /const showCookieConsent = true/);
@@ -195,6 +197,7 @@ assert.match(legalAddendum, /API pública v1/);
 assert.match(legalAddendum, /silentra_cookie_consent/);
 assert.match(siteFooter, /href: '\/cookies'/);
 assert.match(legalPage, /href="\/legal"/);
-assert.match(sitemap, /\$\{SITE_URL\}\/cookies/);
+assert.match(sitemap, /seoPages\.map/);
+assert.match(seoPages, /\/cookies/);
 
 console.log('Cookie consent and legal-document contracts passed.');

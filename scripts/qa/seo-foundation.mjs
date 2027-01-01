@@ -12,6 +12,10 @@ const [
   agendaPage,
   bookingsPage,
   sitemap,
+  seoPages,
+  seoMetadata,
+  jsonLd,
+  ogRoute,
   robots,
   trackedLink,
   analytics,
@@ -25,6 +29,10 @@ const [
   read('app/agenda-online-barbearia/page.tsx'),
   read('app/marcacoes-online-barbearia/page.tsx'),
   read('app/sitemap.ts'),
+  read('lib/seo/pages.ts'),
+  read('lib/seo/metadata.ts'),
+  read('lib/seo/json-ld.ts'),
+  read('app/og/[...path]/route.ts'),
   read('app/robots.ts'),
   read('components/marketing/tracked-marketing-link.tsx'),
   read('lib/analytics/marketing.ts'),
@@ -39,19 +47,32 @@ assert.match(metadata, /msvalidate\.01/);
 assert.match(envExample, /GOOGLE_SITE_VERIFICATION=/);
 assert.match(envExample, /BING_SITE_VERIFICATION=/);
 assert.doesNotMatch(metadata, /canonical: SITE_URL/);
-assert.match(homepage, /SoftwareApplication/);
-assert.match(homepage, /#organization/);
+assert.match(homepage, /siteGraph\(\)/);
+assert.match(jsonLd, /SoftwareApplication/);
+assert.match(jsonLd, /#organization/);
+assert.doesNotMatch(
+  jsonLd,
+  /'@type': 'Barber-?[Ss]hop'/,
+  'Schema.org has no Barbershop type: use HairSalon.',
+);
+// One registry feeds titles, sitemap and share images, so they cannot drift.
+assert.match(seoMetadata, /alternates:\s*\{\s*canonical/);
+assert.match(sitemap, /seoPages\.map/);
+assert.match(ogRoute, /seoPages/);
 assert.match(landingPage, /Software de Gestão para Barbearias/);
-assert.match(landingPage, /alternates:\s*\{\s*canonical: PAGE_URL\s*\}/);
+assert.match(
+  landingPage,
+  /pageMetadata\(\s*'\/software-gestao-barbearia',?\s*\)/,
+);
 assert.match(landingPage, /FAQPage/);
 assert.match(landingPage, /href="\/registo"/);
-assert.match(sitemap, /software-gestao-barbearia/);
-assert.match(agendaPage, /Agenda Online para Barbearias/);
-assert.match(agendaPage, /canonical: SITE_URL \+ path/);
-assert.match(bookingsPage, /Marcações Online para Barbearias/);
-assert.match(bookingsPage, /canonical: SITE_URL \+ path/);
-assert.match(sitemap, /agenda-online-barbearia/);
-assert.match(sitemap, /marcacoes-online-barbearia/);
+assert.match(seoPages, /software-gestao-barbearia/);
+assert.match(seoPages, /agenda online para barbearia/i);
+assert.match(agendaPage, /pageMetadata\(/);
+assert.match(seoPages, /marcações online para barbearia/i);
+assert.match(bookingsPage, /pageMetadata\(/);
+assert.match(seoPages, /agenda-online-barbearia/);
+assert.match(seoPages, /marcacoes-online-barbearia/);
 assert.match(sitemap, /barbershop_landing_pages/);
 assert.match(sitemap, /status', 'active'/);
 assert.match(robots, /sitemap\.xml/);
