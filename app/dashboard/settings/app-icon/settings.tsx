@@ -133,7 +133,7 @@ export function AppIconSettings() {
               disabled={saving}
               onClick={() => void save('barbers')}
               aria-pressed={selected === 'barbers'}
-              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'barbers' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'}`}
+              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'barbers' ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'}`}
             >
               <img
                 src="/icon-192.png"
@@ -157,7 +157,7 @@ export function AppIconSettings() {
               disabled={saving || !preference?.canChoose}
               onClick={() => void save('silentra')}
               aria-pressed={selected === 'silentra'}
-              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'silentra' ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}
+              className={`flex min-h-24 min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected === 'silentra' ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#202020] hover:bg-[#292929]'} ${!preference?.canChoose ? 'cursor-not-allowed opacity-55' : ''}`}
             >
               <img
                 src="/icons/silentra-192.webp"

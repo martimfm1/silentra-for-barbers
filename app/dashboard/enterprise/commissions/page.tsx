@@ -777,7 +777,7 @@ export default function EnterpriseCommissionsPage() {
             className={cn(
               'inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm transition',
               tab === id
-                ? 'bg-emerald-300/10 text-emerald-200'
+                ? 'bg-[#202020] text-emerald-200'
                 : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200',
             )}
           >
@@ -911,7 +911,7 @@ export default function EnterpriseCommissionsPage() {
                     );
                   })
                 ) : (
-                  <p className="py-10 text-center text-sm text-zinc-400">
+                  <p className="py-10 text-left text-sm text-zinc-400">
                     {text(
                       'Sem movimentos no período selecionado.',
                       'No movements in the selected period.',
@@ -947,7 +947,7 @@ export default function EnterpriseCommissionsPage() {
                   </div>
                 ))}
                 {!metrics.professionals.length ? (
-                  <p className="py-8 text-center text-sm text-zinc-400">
+                  <p className="py-8 text-left text-sm text-zinc-400">
                     {text(
                       'Ainda não existem comissões atribuídas.',
                       'No commissions have been assigned yet.',
@@ -1274,7 +1274,7 @@ export default function EnterpriseCommissionsPage() {
                           className={cn(
                             'rounded-full border px-2 py-0.5 text-xs',
                             rule.active
-                              ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
+                              ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200'
                               : 'border-white/10 bg-[#202020] text-zinc-400',
                           )}
                         >
@@ -1347,7 +1347,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!rules.length ? (
-                <p className="py-10 text-center text-sm text-zinc-400">
+                <p className="py-10 text-left text-sm text-zinc-400">
                   {text(
                     'Ainda não existem regras personalizadas. Será usada a comissão base do profissional.',
                     'There are no custom rules yet. The professional default commission will be used.',
@@ -1533,7 +1533,7 @@ export default function EnterpriseCommissionsPage() {
                 </div>
               ))}
               {!periods.length ? (
-                <p className="py-10 text-center text-sm text-zinc-400">
+                <p className="py-10 text-left text-sm text-zinc-400">
                   {text(
                     'Ainda não existem apuramentos.',
                     'No settlements yet.',
@@ -1643,7 +1643,7 @@ export default function EnterpriseCommissionsPage() {
                 </tbody>
               </table>
               {!commissions.length ? (
-                <p className="py-10 text-center text-sm text-zinc-400">
+                <p className="py-10 text-left text-sm text-zinc-400">
                   {text(
                     'Não existem comissões para este período.',
                     'There are no commissions in this period.',

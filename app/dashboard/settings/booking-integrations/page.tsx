@@ -698,7 +698,7 @@ export default function BookingIntegrationsPage() {
                         {integration.name}
                       </h3>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${integration.active ? 'bg-emerald-400/10 text-emerald-300' : 'bg-[#292929] text-zinc-400'}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${integration.active ? 'bg-[#202020] text-emerald-300' : 'bg-[#292929] text-zinc-400'}`}
                       >
                         {integration.active
                           ? isEnglish
@@ -758,7 +758,7 @@ export default function BookingIntegrationsPage() {
                   </div>
                 </div>
                 {editingIntegrationId === integration.id && (
-                  <div className="space-y-3 rounded-md border border-emerald-400/20 bg-emerald-400/[.03] p-3">
+                  <div className="space-y-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3">
                     <label className="block space-y-1.5 text-xs text-zinc-300">
                       {isEnglish
                         ? 'Allowed HTTPS origins'

@@ -107,7 +107,7 @@ export default function CRMClientPage({ params }: Props) {
     return (
       <div className="">
         <Card className="mx-auto max-w-2xl border-white/10 bg-[#191919]">
-          <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
+          <CardContent className="flex flex-col items-start gap-5 py-16 text-left">
             <Lock className="h-8 w-8 text-primary" />
             <h1 className="silentra-page-title">{t('crmDetail.title')}</h1>
             <FeaturePlanBadge feature="advanced_crm" />

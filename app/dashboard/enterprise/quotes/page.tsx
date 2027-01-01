@@ -893,7 +893,7 @@ export default function EnterpriseQuotesPage() {
         </div>
       </div>
       {history && (
-        <Card className="border-emerald-300/15 bg-[#191919]">
+        <Card className="border-[var(--border-subtle)] bg-[#191919]">
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-white">
               <span>Histórico · #{history.quote.id.slice(0, 8)}</span>

@@ -173,11 +173,13 @@ function Panel({
   return (
     <section className="silentra-panel min-w-0">
       <div className="mb-5">
-        <h2 className="text-sm font-semibold text-white sm:text-base">
+        <h2 className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-xs leading-5 text-zinc-400">{description}</p>
+          <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
+            {description}
+          </p>
         ) : null}
       </div>
       {children}
@@ -211,14 +213,14 @@ function MiniBars({
         {keys.map((item) => (
           <span
             key={item.key}
-            className="inline-flex items-center gap-2 text-xs text-zinc-400"
+            className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)]"
           >
-            <span className="size-2 rounded-full bg-emerald-300" />
+            <span className="size-2 rounded-full bg-[#36E6A0]" />
             {item.label}
           </span>
         ))}
       </div>
-      <div className="flex h-40 items-end gap-1 border-b border-white/10 pb-1 sm:h-52">
+      <div className="flex h-40 items-end gap-1 border-b border-[var(--border-subtle)] pb-1 sm:h-52">
         {visible.map((row) => (
           <div
             key={row.date}
@@ -228,7 +230,7 @@ function MiniBars({
             {keys.map((item, index) => (
               <div
                 key={item.key}
-                className={`min-w-0 flex-1 rounded-t-sm ${index === 0 ? 'bg-emerald-300/80' : index === 1 ? 'bg-zinc-400/70' : 'bg-zinc-400/70'}`}
+                className={`min-w-0 flex-1 rounded-t-sm ${index === 0 ? 'bg-[#202020]' : index === 1 ? 'bg-zinc-400/70' : 'bg-zinc-400/70'}`}
                 style={{
                   height: `${Math.max(row[item.key] ? 4 : 0, (row[item.key] / max) * 100)}%`,
                 }}
@@ -237,7 +239,7 @@ function MiniBars({
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-xs text-zinc-400">
+      <div className="mt-2 flex justify-between text-sm text-[var(--text-secondary)]">
         <span>{rows[0] ? date(rows[0].date) : '—'}</span>
         <span>{rows.at(-1) ? date(rows.at(-1)!.date) : '—'}</span>
       </div>
@@ -253,20 +255,20 @@ function StatusBars({ title, rows }: { title: string; rows: StatusCount[] }) {
         <div className="space-y-4">
           {rows.map((row) => (
             <div key={row.status}>
-              <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                <span className="truncate text-zinc-300">
+              <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                <span className="truncate text-[var(--text-primary)]">
                   {statusLabels[row.status] ?? row.status}
                 </span>
-                <span className="shrink-0 tabular-nums text-zinc-400">
+                <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
                   {number(row.count)}{' '}
-                  <span className="text-zinc-400">
+                  <span className="text-[var(--text-secondary)]">
                     ({percent(row.count, total)}%)
                   </span>
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-[#202020]">
                 <div
-                  className="h-full rounded-full bg-emerald-300/80"
+                  className="h-full rounded-full bg-[#202020]"
                   style={{ width: `${percent(row.count, total)}%` }}
                 />
               </div>
@@ -274,7 +276,9 @@ function StatusBars({ title, rows }: { title: string; rows: StatusCount[] }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-zinc-400">Sem dados para apresentar.</p>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Sem dados para apresentar.
+        </p>
       )}
     </Panel>
   );
@@ -364,31 +368,31 @@ export default function PlatformReportsPage() {
   const totals = report?.totals;
 
   return (
-    <main className="min-h-screen bg-[#101010] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#101010] px-4 py-6 text-[var(--text-primary)] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link
               href="/silentra-admin"
-              className="mb-4 inline-flex items-center gap-2 text-xs text-zinc-400 transition hover:text-white"
+              className="mb-4 inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
             >
               <ArrowLeft className="size-4" />
               Voltar ao painel admin
             </Link>
             <h1 className="silentra-page-title">Relatórios da plataforma</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
               Visão global da utilização, crescimento, faturação registada,
               marcações, marketplace, marketing, automações, suporte e saúde da
               API.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="flex rounded-md border border-white/10 bg-[#191919] p-1">
+            <div className="silentra-tile flex">
               {[7, 30, 90].map((value) => (
                 <button
                   key={value}
                   onClick={() => setDays(value)}
-                  className={`rounded-lg px-3 py-2 text-xs font-medium transition ${days === value ? 'bg-white text-zinc-950' : 'text-zinc-400 hover:text-white'}`}
+                  className={`rounded-[var(--silentra-radius-control)] px-3 py-2 text-sm font-medium transition ${days === value ? 'bg-white text-[#101010]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   {value} dias
                 </button>
@@ -397,7 +401,7 @@ export default function PlatformReportsPage() {
             <button
               onClick={exportCsv}
               disabled={!report || loading}
-              className="inline-flex items-center gap-2 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#202020] disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[#202020] disabled:opacity-40"
             >
               <Download className="size-4" />
               Exportar CSV
@@ -406,7 +410,7 @@ export default function PlatformReportsPage() {
               onClick={() => void load()}
               disabled={loading}
               aria-label="Atualizar relatórios"
-              className="rounded-md border border-white/10 p-2.5 text-zinc-300 hover:bg-[#202020] disabled:opacity-40"
+              className="rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] p-2.5 text-[var(--text-primary)] hover:bg-[#202020] disabled:opacity-40"
             >
               <RefreshCw
                 className={`size-4 ${loading ? 'animate-spin' : ''}`}
@@ -418,7 +422,7 @@ export default function PlatformReportsPage() {
         {error ? (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-md border border-rose-400/20 bg-rose-400/[0.06] p-4 text-sm text-rose-200"
+            className="silentra-tile flex items-start gap-3 text-sm text-[#FDA4A4]"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <div>
@@ -437,7 +441,7 @@ export default function PlatformReportsPage() {
             {Array.from({ length: 8 }, (_, i) => (
               <div
                 key={i}
-                className="h-32 animate-pulse rounded-2xl border border-white/10 bg-[#191919]"
+                className="h-32 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[#191919]"
               />
             ))}
           </div>
@@ -445,7 +449,7 @@ export default function PlatformReportsPage() {
 
         {report ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
               <span>
                 Período: últimos {report.days} dias · totais de utilização
                 acumulados desde o início
@@ -524,7 +528,7 @@ export default function PlatformReportsPage() {
                 title="Receita diária registada"
                 description="Pedidos de subscrição pagos registados + vendas POS concluídas/pagas. Não representa receita Stripe reconciliada."
               >
-                <div className="flex h-40 items-end gap-1 border-b border-white/10 pb-1 sm:h-52">
+                <div className="flex h-40 items-end gap-1 border-b border-[var(--border-subtle)] pb-1 sm:h-52">
                   {report.daily.map((row) => {
                     const max = Math.max(
                       1,
@@ -537,7 +541,7 @@ export default function PlatformReportsPage() {
                         className="flex h-full min-w-0 flex-1 items-end"
                       >
                         <div
-                          className="w-full rounded-t-sm bg-emerald-300/80"
+                          className="w-full rounded-t-sm bg-[#202020]"
                           style={{
                             height: `${Math.max(row.revenue ? 3 : 0, (row.revenue / max) * 100)}%`,
                           }}
@@ -546,7 +550,7 @@ export default function PlatformReportsPage() {
                     );
                   })}
                 </div>
-                <div className="mt-2 flex justify-between text-xs text-zinc-400">
+                <div className="mt-2 flex justify-between text-sm text-[var(--text-secondary)]">
                   <span>
                     {report.daily[0] ? date(report.daily[0].date) : '—'}
                   </span>
@@ -661,9 +665,9 @@ export default function PlatformReportsPage() {
             >
               {report.recentActivity.length ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[520px] text-left text-xs">
+                  <table className="w-full min-w-[520px] text-left text-sm">
                     <thead>
-                      <tr className="border-b border-white/10 text-zinc-400">
+                      <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                         <th className="pb-3 pr-4 font-medium">Ação</th>
                         <th className="pb-3 pr-4 font-medium">Área</th>
                         <th className="pb-3 text-right font-medium">Data</th>
@@ -673,15 +677,15 @@ export default function PlatformReportsPage() {
                       {report.recentActivity.map((item, index) => (
                         <tr
                           key={`${item.createdAt}-${index}`}
-                          className="border-b border-white/[0.05] last:border-0"
+                          className="border-b border-[var(--border-subtle)] last:border-0"
                         >
-                          <td className="py-3 pr-4 font-medium text-zinc-200">
+                          <td className="py-3 pr-4 font-medium text-[var(--text-primary)]">
                             {item.action.replace(/[._-]+/g, ' ')}
                           </td>
-                          <td className="py-3 pr-4 text-zinc-400">
+                          <td className="py-3 pr-4 text-[var(--text-secondary)]">
                             {item.entityType}
                           </td>
-                          <td className="py-3 text-right text-zinc-400">
+                          <td className="py-3 text-right text-[var(--text-secondary)]">
                             {dateTime(item.createdAt)}
                           </td>
                         </tr>
@@ -690,12 +694,12 @@ export default function PlatformReportsPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-[var(--text-secondary)]">
                   Ainda não existem eventos de auditoria.
                 </p>
               )}
             </Panel>
-            <p className="text-xs leading-5 text-zinc-400">
+            <p className="text-sm leading-5 text-[var(--text-secondary)]">
               Os valores dependem dos registos disponíveis na base de dados e da
               instrumentação ativa. Os totais de receita apresentados não
               substituem a reconciliação contabilística/Stripe. Última

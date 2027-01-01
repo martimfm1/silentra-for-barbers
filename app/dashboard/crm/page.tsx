@@ -237,8 +237,8 @@ export default function CRMPage() {
       <div className="">
         <div className="max-w-2xl">
           <Card className="border-white/10 bg-[#191919]">
-            <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
-              <div className="rounded-2xl bg-primary/10 p-4 text-primary">
+            <CardContent className="flex flex-col items-start gap-5 py-16 text-left">
+              <div className="rounded-2xl bg-[#202020] p-4 text-primary">
                 <Lock className="h-7 w-7" />
               </div>
               <div>
@@ -281,10 +281,10 @@ export default function CRMPage() {
         </header>
 
         {!loading && clients.length === 0 && !hasSearch && (
-          <section className="overflow-hidden rounded-3xl border border-primary/20 bg-primary/[0.05] p-5 sm:p-7">
+          <section className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#202020] p-5 sm:p-7">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-start gap-4">
-                <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+                <div className="rounded-2xl bg-[#202020] p-3 text-primary">
                   <Sparkles className="h-6 w-6" />
                 </div>
                 <div>
@@ -369,7 +369,7 @@ export default function CRMPage() {
                   <div className="h-14 animate-pulse rounded-md bg-[#191919]" />
                 </div>
               ) : clients.length === 0 ? (
-                <div className="py-12 text-center">
+                <div className="py-12 text-left">
                   <Users className="mx-auto h-7 w-7 text-muted-foreground/50" />
                   <p className="mt-3 font-medium">{emptyTitle}</p>
                   <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
@@ -394,7 +394,7 @@ export default function CRMPage() {
                       className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition hover:bg-[#222222] md:px-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#202020] text-sm font-semibold text-primary">
                           {client.name_complete.slice(0, 1).toUpperCase()}
                         </div>
                         <div className="min-w-0">

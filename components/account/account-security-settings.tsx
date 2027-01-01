@@ -730,7 +730,7 @@ export function AccountSecuritySettings({
                 className={
                   'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold leading-4 ' +
                   (verifiedFactors.length > 0
-                    ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
+                    ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200'
                     : pendingFactors.length > 0
                       ? 'border-amber-300/20 bg-amber-300/10 text-amber-200'
                       : 'border-white/10 bg-[#202020] text-zinc-400')
@@ -761,9 +761,9 @@ export function AccountSecuritySettings({
               <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center">
                 <span
                   className={
-                    'flex size-10 shrink-0 items-center justify-center rounded-md' +
+                    'flex size-10 shrink-0 items-center justify-center rounded-md ' +
                     (verifiedFactors.length
-                      ? 'bg-emerald-300/10 text-emerald-200'
+                      ? 'bg-[#202020] text-emerald-200'
                       : 'bg-[#292929] text-zinc-400')
                   }
                 >

@@ -1568,7 +1568,7 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-400">
+                  <p className="py-8 text-left text-sm text-zinc-400">
                     {text(
                       'Sem serviços concluídos neste período.',
                       'No completed services in this period.',
@@ -1664,7 +1664,7 @@ export default function EnterpriseDashboardPage() {
                     )}
                   </>
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-400">
+                  <p className="py-8 text-left text-sm text-zinc-400">
                     {text(
                       'Dados de vendas POS indisponíveis para este relatório.',
                       'POS product sales data is unavailable for this report.',
@@ -1707,7 +1707,7 @@ export default function EnterpriseDashboardPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-400">
+                  <p className="py-8 text-left text-sm text-zinc-400">
                     {text(
                       'Sem profissionais com atividade neste período.',
                       'No professionals with activity in this period.',
@@ -1761,7 +1761,7 @@ export default function EnterpriseDashboardPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="py-8 text-center text-sm text-zinc-400">
+                  <p className="py-8 text-left text-sm text-zinc-400">
                     {text(
                       'Sem horários de trabalho configurados para o período.',
                       'No working hours configured for this period.',

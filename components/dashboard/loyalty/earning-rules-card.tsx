@@ -234,7 +234,7 @@ export function EarningRulesCard() {
                     <span
                       className={
                         rule.active
-                          ? 'rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300'
+                          ? 'rounded-full bg-[#202020] px-2.5 py-1 text-xs font-medium text-emerald-300'
                           : 'rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-500'
                       }
                     >

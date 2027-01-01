@@ -47,7 +47,7 @@ export default function LoyaltyPointsPage() {
           </div>
         </header>
 
-        <Card className="border-primary/15 bg-primary/[0.035]">
+        <Card className="border-[var(--border-subtle)] bg-[#202020]">
           <CardContent className="flex items-start gap-3 p-4 sm:p-5">
             <p className="text-sm leading-6 text-muted-foreground">
               {t('loyaltyPointsPage.earningHint')}

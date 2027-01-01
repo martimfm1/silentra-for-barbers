@@ -132,10 +132,7 @@ export function LoyaltyOverview() {
     <section className="space-y-4" aria-labelledby="loyalty-overview-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold text-zinc-400">
-            {english ? 'Program overview' : 'Resumo do programa'}
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2
               id="loyalty-overview-title"
               className="text-xl font-semibold tracking-tight text-white"
@@ -148,7 +145,7 @@ export function LoyaltyOverview() {
               <span
                 className={
                   data.programEnabled
-                    ? 'rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-xs font-semibold text-emerald-200'
+                    ? 'rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 py-1 text-xs font-semibold text-emerald-200'
                     : 'rounded-full border border-white/10 bg-white/[.04] px-2.5 py-1 text-xs font-semibold text-zinc-400'
                 }
               >

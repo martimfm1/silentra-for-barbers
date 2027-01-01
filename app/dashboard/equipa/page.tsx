@@ -428,7 +428,7 @@ export default function EquipaPage() {
           <InviteCodeCard seats={currentTeamSeats} />
         )}
         {activeTab === 'invite' && !currentTeamSeats && (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-10 text-center">
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-10 text-left">
             {teamLoading ? (
               <div
                 role="status"
@@ -498,7 +498,7 @@ export default function EquipaPage() {
                 ))}
               </div>
             ) : !hasCurrentProfessionals && currentProfessionalsError ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
+              <div className="flex flex-col items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-left">
                 <div role="alert" className="flex flex-col items-center gap-2">
                   <AlertTriangle
                     className="size-7 text-amber-200"

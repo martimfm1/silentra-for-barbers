@@ -114,7 +114,7 @@ function AnimatedRevenueBar({
         className={cn(
           'w-full rounded-t-sm transition-colors duration-200',
           item.value > 0
-            ? 'bg-primary/85 group-hover:bg-primary'
+            ? 'bg-[#202020] group-hover:bg-primary'
             : 'bg-muted/70',
         )}
         style={item.value > 0 ? undefined : { height: '2px' }}
@@ -575,7 +575,7 @@ export default function AnalyticsPage() {
         <PeriodReportsHistory />
         <div className="max-w-xl">
           <Card className={cn(GLASS_PANEL, 'overflow-hidden')}>
-            <CardContent className="flex flex-col items-center gap-4 py-10 text-center sm:py-12">
+            <CardContent className="flex flex-col items-start gap-4 py-10 text-left sm:py-12">
               <h2 className="text-xl font-semibold tracking-tight">
                 {t('analyticsPage.advancedTitle')}
               </h2>
@@ -724,7 +724,7 @@ export default function AnalyticsPage() {
                 </button>
               ))}
               {preset === 'custom' ? (
-                <span className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-primary/25 bg-primary/10 px-3 text-xs font-semibold text-primary">
+                <span className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3 text-xs font-semibold text-primary">
                   {copy(locale, 'Personalizado', 'Custom')}
                 </span>
               ) : null}
@@ -804,7 +804,7 @@ export default function AnalyticsPage() {
           </div>
         ) : loadError && !data ? (
           <Card className={GLASS_PANEL}>
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               <XCircle className="size-8 text-destructive" aria-hidden="true" />
               <p className="font-semibold">{t('analyticsPage.loadError')}</p>
               <p className="text-sm text-muted-foreground">
@@ -1822,7 +1822,7 @@ export default function AnalyticsPage() {
 
             {noBookings ? (
               <Card className={cn(GLASS_PANEL, 'border-dashed')}>
-                <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
+                <CardContent className="flex flex-col items-start gap-3 py-8 text-left">
                   <CalendarDays
                     className="size-8 text-muted-foreground"
                     aria-hidden="true"
@@ -2087,7 +2087,7 @@ function RevenueMix({
 function Empty() {
   const { t } = useLanguage();
   return (
-    <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+    <div className="flex min-h-36 flex-col items-start gap-2 px-4 py-8 text-left">
       <BarChart3
         className="size-6 text-muted-foreground/60"
         aria-hidden="true"

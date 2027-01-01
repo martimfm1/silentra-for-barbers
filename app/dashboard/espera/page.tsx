@@ -434,7 +434,7 @@ export default function WaitlistPage() {
               ))}
             </div>
           ) : !hasLoadedEntries ? null : visibleEntries.length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center px-5 py-10 text-center">
+            <div className="flex min-h-64 flex-col items-start px-5 py-10 text-left">
               <h2 className="mt-4 text-base font-semibold text-zinc-100">
                 {search || statusFilter !== 'active'
                   ? en
@@ -461,7 +461,7 @@ export default function WaitlistPage() {
                           {entry.customer_name}
                         </h2>
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${entry.status === 'waiting' ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-200' : entry.status === 'booked' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-200' : 'border-white/10 bg-[#202020] text-zinc-400'}`}
                         >
                           {statusLabel(entry.status)}
                         </span>
@@ -510,7 +510,7 @@ export default function WaitlistPage() {
                       {entry.status === 'offered' &&
                         entry.offered_date &&
                         entry.offered_time && (
-                          <p className="mt-3 rounded-md border border-emerald-300/15 bg-emerald-300/[0.045] px-3 py-2.5 text-xs leading-5 text-emerald-100">
+                          <p className="mt-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3 py-2.5 text-xs leading-5 text-emerald-100">
                             <span className="font-semibold">
                               {en ? 'Proposed opening:' : 'Vaga proposta:'}
                             </span>{' '}

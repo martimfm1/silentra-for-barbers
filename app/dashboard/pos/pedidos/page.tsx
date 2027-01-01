@@ -98,7 +98,7 @@ const statusMeta: Record<
   ready: {
     label: 'Pronta',
     icon: PackageCheck,
-    classes: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/20',
+    classes: 'bg-[#202020] text-emerald-300 border-[var(--border-subtle)]',
   },
   shipped: {
     label: 'Enviada',

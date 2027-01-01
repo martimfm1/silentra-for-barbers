@@ -1463,7 +1463,7 @@ export function AppointmentDetailDialog({
                           type="button"
                           variant="outline"
                           onClick={() => setIsEditingSchedule(true)}
-                          className="min-h-11 w-full shrink-0 border-emerald-200/25 bg-emerald-300/[0.08] text-emerald-100 focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
+                          className="min-h-11 w-full shrink-0 border-[var(--border-subtle)] bg-[#202020] text-emerald-100 focus-visible:ring-4 focus-visible:ring-emerald-200/20 sm:w-auto"
                         >
                           <CalendarClock
                             className="mr-2 size-4"
@@ -1495,7 +1495,7 @@ export function AppointmentDetailDialog({
                                     ? 'Edit booking details'
                                     : 'Editar dados da marcação'}
                               </h3>
-                              <span className="inline-flex min-h-6 items-center rounded-full border border-emerald-200/25 bg-emerald-300/10 px-2.5 text-xs font-semibold text-emerald-100">
+                              <span className="inline-flex min-h-6 items-center rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 text-xs font-semibold text-emerald-100">
                                 {isEnglish ? 'EDITING' : 'EM EDIÇÃO'}
                               </span>
                             </div>
@@ -2508,7 +2508,7 @@ export function AppointmentDetailDialog({
                             aria-hidden="true"
                           />
                         ) : null}
-                        <span className="relative mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10">
+                        <span className="relative mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#202020]">
                           <span className="size-1.5 rounded-full bg-emerald-300" />
                         </span>
                         <div className="min-w-0 flex-1">

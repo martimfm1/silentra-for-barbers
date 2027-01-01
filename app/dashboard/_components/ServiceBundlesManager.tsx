@@ -219,7 +219,8 @@ export function ServiceBundlesManager({ services }: { services: Service[] }) {
           <Button
             onClick={startCreate}
             disabled={activeServices.length < 2}
-            className="min-h-10 shrink-0 bg-zinc-50 text-zinc-950 hover:bg-zinc-200"
+            variant="outline"
+            className="min-h-11 shrink-0"
           >
             <Plus className="mr-2 size-4" />
             {pt ? 'Criar bundle' : 'Create bundle'}
@@ -262,7 +263,7 @@ export function ServiceBundlesManager({ services }: { services: Service[] }) {
                       <span
                         className={
                           bundle.is_active
-                            ? 'rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-300'
+                            ? 'rounded-full bg-[#202020] px-2 py-0.5 text-xs text-emerald-300'
                             : 'rounded-full bg-zinc-700/40 px-2 py-0.5 text-xs text-zinc-400'
                         }
                       >

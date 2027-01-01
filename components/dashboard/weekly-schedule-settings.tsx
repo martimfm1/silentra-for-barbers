@@ -69,7 +69,7 @@ function IntervalRows({
       className={cn(
         'space-y-2 rounded-md border p-3',
         kind === 'work_intervals'
-          ? 'border-emerald-400/25 bg-emerald-400/[.055]'
+          ? 'border-[#F5F5F5] bg-[#202020]'
           : 'border-amber-300/25 bg-amber-300/[.045]',
       )}
     >
@@ -520,7 +520,7 @@ export function WeeklyScheduleSettings({ barbershopId, locale }: Props) {
                           'rounded-full px-2 py-0.5 text-xs font-medium',
                           day.day_off
                             ? 'bg-amber-300/10 text-amber-200'
-                            : 'bg-emerald-300/10 text-emerald-200',
+                            : 'bg-[#202020] text-emerald-200',
                         )}
                       >
                         {day.day_off

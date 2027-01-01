@@ -2329,7 +2329,7 @@ export default function POSPage() {
       <div className="">
         <div className="max-w-xl">
           <Card>
-            <CardContent className="flex flex-col items-center gap-5 py-16 text-center">
+            <CardContent className="flex flex-col items-start gap-5 py-16 text-left">
               <Lock className="h-8 w-8 text-primary" />
               <h1 className="silentra-page-title">
                 {t('posPage.enterpriseTitle')}
@@ -2352,11 +2352,6 @@ export default function POSPage() {
       <div className="space-y-8">
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-primary">
-                {t('posPage.kicker')}
-              </p>
-            </div>
             <h1 className="silentra-page-title">{t('posPage.title')}</h1>
             <p className="mt-2 text-muted-foreground">
               {t('posPage.subtitle')}
@@ -2422,7 +2417,7 @@ export default function POSPage() {
               onClick={() => setActiveView('sale')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'sale'
-                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  ? 'border-[#F5F5F5] bg-[#202020] text-foreground'
                   : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
@@ -2435,7 +2430,7 @@ export default function POSPage() {
               onClick={() => setActiveView('cash')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'cash'
-                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  ? 'border-[#F5F5F5] bg-[#202020] text-foreground'
                   : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
@@ -2448,7 +2443,7 @@ export default function POSPage() {
               onClick={() => setActiveView('history')}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeView === 'history'
-                  ? 'border-primary/30 bg-primary/10 text-foreground'
+                  ? 'border-[#F5F5F5] bg-[#202020] text-foreground'
                   : 'border-transparent text-muted-foreground hover:bg-[#202020] hover:text-foreground'
               }`}
             >
@@ -2461,7 +2456,7 @@ export default function POSPage() {
             aria-live="polite"
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm sm:justify-start ${
               cashSession
-                ? 'bg-emerald-500/10 text-emerald-300'
+                ? 'bg-[#202020] text-emerald-300'
                 : 'bg-amber-500/10 text-amber-300'
             }`}
           >
@@ -2532,7 +2527,7 @@ export default function POSPage() {
                             {money(Number(cashSession.opening_float), locale)}
                           </p>
                         </div>
-                        <div className="rounded-md border border-primary/20 bg-primary/[0.06] p-3">
+                        <div className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3">
                           <p className="text-xs text-muted-foreground">
                             {locale === 'pt'
                               ? 'Numerário esperado na gaveta'
@@ -2855,7 +2850,7 @@ export default function POSPage() {
               </CardHeader>
               <CardContent>
                 {cashSessionLoading ? (
-                  <p className="py-8 text-center text-sm text-muted-foreground">
+                  <p className="py-8 text-left text-sm text-muted-foreground">
                     {locale === 'pt'
                       ? 'A carregar histórico de caixa…'
                       : 'Loading cash session history…'}
@@ -3233,7 +3228,7 @@ export default function POSPage() {
                     <p
                       role="status"
                       aria-live="polite"
-                      className="py-10 text-center text-muted-foreground"
+                      className="py-10 text-left text-muted-foreground"
                     >
                       {t('posPage.loadingCatalog')}
                     </p>
@@ -3292,7 +3287,7 @@ export default function POSPage() {
                         <p
                           role="status"
                           aria-live="polite"
-                          className="col-span-full py-10 text-center text-muted-foreground"
+                          className="col-span-full py-10 text-left text-muted-foreground"
                         >
                           {t('posPage.noResults')}
                         </p>
@@ -3685,7 +3680,7 @@ export default function POSPage() {
             <CardContent>
               {historyLoading ? (
                 <p
-                  className="py-10 text-center text-muted-foreground"
+                  className="py-10 text-left text-muted-foreground"
                   role="status"
                   aria-live="polite"
                 >
@@ -3694,7 +3689,7 @@ export default function POSPage() {
                     : 'Loading transaction history…'}
                 </p>
               ) : visibleTransactions.length === 0 ? (
-                <p className="py-10 text-center text-muted-foreground">
+                <p className="py-10 text-left text-muted-foreground">
                   {t('posPage.noTransactions')}
                 </p>
               ) : (

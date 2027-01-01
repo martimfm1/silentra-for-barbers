@@ -162,7 +162,7 @@ function formatDate(value?: string | null) {
 
 function statusClass(status: string) {
   if (status === 'completed' || status === 'sent')
-    return 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300';
+    return 'border-[var(--border-subtle)] bg-[#202020] text-emerald-300';
   if (status === 'scheduled')
     return 'border-white/10 bg-[#202020] text-zinc-200';
   if (status === 'sending')
@@ -619,7 +619,7 @@ export function MarketingWorkspace({
     return (
       <div className="">
         <Card className="mx-auto max-w-xl border-white/10 bg-[#191919]">
-          <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+          <CardContent className="flex flex-col items-start gap-4 py-16 text-left">
             <Sparkles className="size-8 text-primary" aria-hidden="true" />
             <h1 className="silentra-page-title">Automações avançadas</h1>
             <FeaturePlanBadge feature="marketing_campaigns" />
@@ -898,7 +898,7 @@ export function MarketingWorkspace({
               </Card>
             ) : !hasLoaded && loadError ? (
               <Card className="border-amber-300/20 bg-amber-300/[0.04]">
-                <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+                <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
                   <AlertTriangle
                     className="size-7 text-amber-200"
                     aria-hidden="true"
@@ -922,7 +922,7 @@ export function MarketingWorkspace({
               </Card>
             ) : filtered.length === 0 ? (
               <Card className="silentra-empty">
-                <CardContent className="flex flex-col items-center py-16 text-center">
+                <CardContent className="flex flex-col items-start py-16 text-left">
                   <Sparkles
                     className="size-7 text-zinc-500"
                     aria-hidden="true"
@@ -1080,7 +1080,7 @@ export function MarketingWorkspace({
 
         {view === 'automation' && !hasLoaded && (
           <Card className="border-white/10 bg-[#191919]">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               {loadError ? (
                 <>
                   <AlertTriangle
@@ -1227,7 +1227,7 @@ export function MarketingWorkspace({
             </section>
             {birthdayAudience && (
               <Card
-                className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-emerald-300/15 bg-emerald-300/[0.035]' : birthdayAudience.birthdayReady > 0 ? 'border-white/10 bg-[#202020]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}
+                className={`border ${birthdayAudience.birthdaysToday > 0 ? 'border-[#F5F5F5] bg-[#202020]' : birthdayAudience.birthdayReady > 0 ? 'border-white/10 bg-[#202020]' : 'border-amber-300/20 bg-amber-300/[0.04]'}`}
               >
                 <CardContent className="flex items-start gap-3 p-4 sm:p-5">
                   {birthdayAudience.birthdaysToday > 0 ? (
@@ -1268,7 +1268,7 @@ export function MarketingWorkspace({
             <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
               {!selected ? (
                 <Card className="border-white/10 bg-[#191919]">
-                  <CardContent className="py-16 text-center">
+                  <CardContent className="py-16 text-left">
                     <p className="font-medium">
                       Ainda não tens automações configuradas.
                     </p>
@@ -1804,7 +1804,7 @@ export function MarketingWorkspace({
                   </select>
                 </div>
 
-                <div className="rounded-md border border-emerald-400/15 bg-emerald-400/[0.045] p-3 text-xs leading-5 text-zinc-300">
+                <div className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-xs leading-5 text-zinc-300">
                   <p className="font-medium text-emerald-200">
                     Audiência autorizada
                   </p>

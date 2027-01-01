@@ -98,7 +98,7 @@ export function MobileNavigationSettings({
           {selectedOptions.map((item, index) => (
             <li
               key={item.href}
-              className="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[.045] px-2 py-2 sm:px-2.5"
+              className="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[#202020] px-2 py-2 sm:px-2.5"
             >
               <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#202020] text-xs font-semibold tabular-nums text-zinc-300">
                 {index + 1}
@@ -177,7 +177,7 @@ export function MobileNavigationSettings({
                   return (
                     <label
                       key={item.href}
-                      className={`!flex !w-full !min-w-0 !flex-row items-center gap-2.5 rounded-xl border px-3 py-3 transition-colors sm:gap-3 ${checked ? 'border-emerald-400/25 bg-emerald-400/[.06]' : 'border-white/[.07] bg-white/[.018]'} ${disabled || limitReached || lastSelected ? 'cursor-not-allowed opacity-55' : 'cursor-pointer hover:border-white/15 hover:bg-white/[.04]'}`}
+                      className={`!flex !w-full !min-w-0 !flex-row items-center gap-2.5 rounded-xl border px-3 py-3 transition-colors sm:gap-3 ${checked ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/[.07] bg-white/[.018]'} ${disabled || limitReached || lastSelected ? 'cursor-not-allowed opacity-55' : 'cursor-pointer hover:border-white/15 hover:bg-white/[.04]'}`}
                     >
                       <input
                         type="checkbox"

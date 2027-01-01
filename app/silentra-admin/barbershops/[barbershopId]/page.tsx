@@ -29,7 +29,10 @@ export default async function SilentraAdminBarbershopPage({
     } = await supabase.auth.getUser();
 
     if (!user)
-      redirect('/login?redirect=%2Fsilentra-admin%2Fbarbershops%2F' + encodeURIComponent(barbershopId));
+      redirect(
+        '/login?redirect=%2Fsilentra-admin%2Fbarbershops%2F' +
+          encodeURIComponent(barbershopId),
+      );
     notFound();
   }
 

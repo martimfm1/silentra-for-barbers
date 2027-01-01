@@ -231,7 +231,7 @@ export default function LoyaltyValidationPage() {
         </header>
 
         {result ? (
-          <Card className="mt-8 overflow-hidden border-emerald-400/20 bg-emerald-400/[0.06]">
+          <Card className="mt-8 overflow-hidden border-[var(--border-subtle)] bg-[#202020]">
             <CardContent className="p-6 sm:p-8">
               <h2 className="mt-2 text-2xl font-semibold">
                 {result.rewardName}
@@ -282,7 +282,7 @@ export default function LoyaltyValidationPage() {
               </CardHeader>
               <CardContent>
                 {cameraOpen ? (
-                  <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-black">
+                  <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black">
                     <video
                       ref={videoRef}
                       autoPlay

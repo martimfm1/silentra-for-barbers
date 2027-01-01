@@ -246,10 +246,10 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="relative isolate overflow-hidden rounded-[1.5rem] border border-primary/20 bg-[#191919] p-4 sm:rounded-[1.75rem] sm:p-6">
+      <section className="relative isolate overflow-hidden rounded-[1.5rem] border border-[var(--border-subtle)] bg-[#191919] p-4 sm:rounded-[1.75rem] sm:p-6">
         <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/35 px-3 py-1.5 text-xs font-semibold text-primary ">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-background/35 px-3 py-1.5 text-xs font-semibold text-primary ">
               <PeriodIcon type={report.period_type} className="size-3.5" />
               {periodName(report.period_type, locale)}
             </div>
@@ -277,7 +277,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                 className={
                   'mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ' +
                   (change >= 0
-                    ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                    ? 'border-[#F5F5F5] bg-[#202020] text-emerald-600 dark:text-emerald-300'
                     : 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300')
                 }
               >
@@ -368,7 +368,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                 </strong>
               </div>
             ) : null}
-            <div className="flex items-center justify-between gap-3 rounded-md border border-primary/15 bg-[#191919] px-3.5 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[#191919] px-3.5 py-3">
               <strong className="text-sm">
                 {copy(locale, 'Total', 'Total')}
               </strong>
@@ -473,7 +473,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
             {recommendations.map((item) => (
               <div key={item.title} className="silentra-panel">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/[0.10] text-primary">
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-primary">
                     <Sparkles className="size-3.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -644,9 +644,9 @@ export function DashboardClosingReports({
                   onClick={() => setSelectedId(report.id)}
                   aria-pressed={report.id === selectedId}
                   className={
-                    'inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' +
+                    'inline-flex min-h-10 items-center gap-2 rounded-md border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' +
                     (report.id === selectedId
-                      ? 'border-primary/40 bg-[#191919] text-primary-foreground shadow-lg shadow-primary/20'
+                      ? 'border-[#F5F5F5] bg-[#191919] text-primary-foreground shadow-lg shadow-primary/20'
                       : 'border-border/70 bg-card/45 text-muted-foreground hover:border-primary/25 hover:bg-primary/[0.06] hover:text-foreground')
                   }
                 >
@@ -703,7 +703,7 @@ export function DashboardClosingReports({
               type="button"
               disabled={completing}
               onClick={() => void completeReports()}
-              className="col-span-2 min-h-10 rounded-md bg-[#191919] font-semibold text-primary-foreground shadow-lg shadow-primary/20 sm:col-span-1"
+              className="col-span-2 min-h-10 rounded-md bg-primary font-semibold text-primary-foreground hover:bg-[#9AF2C7] sm:col-span-1"
             >
               <CheckCircle2 className="mr-1.5 size-4" aria-hidden="true" />
               {completing

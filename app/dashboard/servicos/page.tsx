@@ -95,7 +95,7 @@ export default function ServicosPage() {
         {loadingInitial ? (
           <ServicesSkeletonGrid />
         ) : loadError && !hasLoadedServices ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-center">
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] px-5 py-12 text-left">
             <div role="alert" className="flex flex-col items-center gap-2">
               <AlertTriangle
                 className="size-7 text-amber-200"
@@ -400,7 +400,7 @@ function EditServiceDialog({
             </p>
           </div>
 
-          <div className="rounded-md border border-emerald-400/15 bg-emerald-400/[0.035] p-3">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3">
             <label className="flex items-start gap-3 text-sm text-zinc-200">
               <input
                 type="checkbox"

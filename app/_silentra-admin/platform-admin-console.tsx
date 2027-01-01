@@ -780,21 +780,21 @@ export default function PlatformAdminConsole({
   };
 
   return (
-    <main className="min-h-screen bg-[#101010] text-zinc-100">
+    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
       <div className="mx-auto w-full max-w-[1680px] px-3 pb-10 pt-4 sm:px-5 lg:px-7 lg:pt-6">
         <div className="grid min-w-0 gap-4 lg:grid-cols-[248px_minmax(0,1fr)] xl:gap-6">
           <aside className="silentra-panel h-fit min-w-0 lg:sticky lg:top-5">
             <div className="px-3 py-3">
               <div className="flex items-center gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold tracking-tight text-white">
+                  <p className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                     Silentra
                   </p>
-                  <p className="text-xs font-semibold text-zinc-400">
+                  <p className="text-sm font-semibold text-[var(--text-secondary)]">
                     Centro de controlo
                   </p>
                 </div>
-                <span className="ml-auto text-xs font-semibold text-zinc-400">
+                <span className="ml-auto text-sm font-semibold text-[var(--text-secondary)]">
                   Administração
                 </span>
               </div>
@@ -802,7 +802,7 @@ export default function PlatformAdminConsole({
 
             <Link
               href="/silentra-admin"
-              className="mx-2 flex min-h-9 items-center gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[0.05] px-3 text-xs font-semibold text-emerald-200/90 transition-colors hover:bg-emerald-400/[0.09]"
+              className="mx-2 flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#202020]"
             >
               <ChevronRight className="size-3 rotate-180" />
               Voltar ao novo centro de controlo
@@ -814,7 +814,7 @@ export default function PlatformAdminConsole({
             >
               {navigationGroups.map((group) => (
                 <div key={group.label} className="min-w-0">
-                  <p className="mb-1 px-2 text-xs font-semibold text-zinc-400">
+                  <p className="mb-1 px-2 text-sm font-semibold text-[var(--text-secondary)]">
                     {group.label}
                   </p>
                   <div className="flex min-w-0 flex-col gap-1">
@@ -836,16 +836,16 @@ export default function PlatformAdminConsole({
                             setTab(id);
                             if (id === 'api_health') void loadObservability();
                           }}
-                          className={`flex min-h-10 min-w-0 w-full items-center gap-2 rounded-xl border px-2.5 text-left text-xs font-medium transition sm:px-3 sm:text-xs ${selected ? 'border-emerald-400/20 bg-emerald-400/[0.09] text-emerald-100 shadow-sm' : 'border-transparent text-zinc-400 hover:border-white/[0.06] hover:bg-[#191919] hover:text-zinc-200'}`}
+                          className={`flex min-h-11 min-w-0 w-full items-center gap-2 rounded-xl border px-2.5 text-left text-sm font-medium transition sm:px-3 sm:text-sm ${selected ? 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[#191919] hover:text-[var(--text-primary)]'}`}
                         >
                           <Icon
-                            className={`size-4 shrink-0 ${selected ? 'text-emerald-300' : 'text-zinc-400'}`}
+                            className={`size-4 shrink-0 ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                           />
                           <span className="min-w-0 whitespace-normal break-words leading-4">
                             {item.label}
                           </span>
                           {selected ? (
-                            <span className="ml-auto hidden size-1.5 rounded-full bg-emerald-300 lg:block" />
+                            <span className="ml-auto hidden size-1.5 rounded-full bg-[#36E6A0] lg:block" />
                           ) : null}
                         </button>
                       );
@@ -855,48 +855,51 @@ export default function PlatformAdminConsole({
               ))}
               <Link
                 href="/silentra-admin/manutencao"
-                className="flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-amber-300/10 bg-amber-300/[0.035] px-2.5 text-xs font-medium text-amber-200 transition hover:bg-amber-300/[0.08] sm:text-xs"
+                className="flex min-h-11 min-w-0 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-2.5 text-sm font-medium text-[#FCD58A] transition hover:bg-[#202020] sm:text-sm"
               >
                 <Wrench className="size-4 shrink-0" /> Aviso de manutenção
                 <ArrowUpRight className="ml-auto size-3 opacity-60" />
               </Link>
             </nav>
 
-            <div className="mt-4 border-t border-white/[0.07] pt-3">
-              <p className="mb-1 hidden px-3 text-xs font-semibold text-zinc-400 lg:block">
+            <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
+              <p className="mb-1 hidden px-3 text-sm font-semibold text-[var(--text-secondary)] lg:block">
                 Ferramentas
               </p>
               <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2 lg:flex lg:flex-col">
                 <Link
                   href="/silentra-admin/reports"
-                  className="flex min-h-10 min-w-0 items-center gap-2.5 rounded-md px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
+                  className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
                 >
-                  <BarChart3 className="size-4 text-zinc-400" /> Relatórios
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
+                  <BarChart3 className="size-4 text-[var(--text-secondary)]" />{' '}
+                  Relatórios
+                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
                 </Link>
                 <Link
                   href="/silentra-admin/websites"
-                  className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
+                  className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
                 >
-                  <Globe2 className="size-4 text-zinc-400" /> Sites Enterprise
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
+                  <Globe2 className="size-4 text-[var(--text-secondary)]" />{' '}
+                  Sites Enterprise
+                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
                 </Link>
                 <Link
                   href="/silentra-admin/loyalty"
-                  className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 text-xs font-medium text-zinc-400 transition hover:bg-[#202020] hover:text-zinc-100"
+                  className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[#202020] hover:text-[var(--text-primary)]"
                 >
-                  <Gift className="size-4 text-zinc-400" /> Programa de pontos
-                  <ArrowUpRight className="ml-auto hidden size-3 text-zinc-400 lg:block" />
+                  <Gift className="size-4 text-[var(--text-secondary)]" />{' '}
+                  Programa de pontos
+                  <ArrowUpRight className="ml-auto hidden size-3 text-[var(--text-secondary)] lg:block" />
                 </Link>
               </div>
             </div>
 
             <div className="silentra-panel mt-4 hidden lg:block">
-              <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
-                <ShieldCheck className="size-3.5 text-emerald-300" /> Acesso
-                restrito
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
+                <ShieldCheck className="size-3.5 text-[var(--text-primary)]" />{' '}
+                Acesso restrito
               </div>
-              <p className="mt-1.5 text-xs leading-4 text-zinc-400">
+              <p className="mt-1.5 text-sm leading-4 text-[var(--text-secondary)]">
                 Ferramentas internas da plataforma. As ações são validadas no
                 servidor.
               </p>
@@ -907,7 +910,7 @@ export default function PlatformAdminConsole({
             <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="silentra-page-title">{activeTab.label}</h1>
-                <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+                <p className="mt-1 max-w-2xl text-sm leading-5 text-[var(--text-secondary)]">
                   {tabDescriptions[tab]}
                 </p>
               </div>
@@ -919,7 +922,7 @@ export default function PlatformAdminConsole({
                   if (tab === 'payment_requests' || tab === 'subscriptions')
                     setRequestsRefreshKey((value) => value + 1);
                 }}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-xs font-semibold text-zinc-200 transition hover:bg-[#292929]"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020]"
               >
                 <RefreshCw
                   className={`size-4 ${loading || observabilityLoading ? 'animate-spin' : ''}`}
@@ -931,7 +934,7 @@ export default function PlatformAdminConsole({
             {message ? (
               <div
                 role="status"
-                className="mb-4 rounded-md border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-sm text-emerald-200"
+                className="mb-4 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 py-3 text-sm text-[var(--text-primary)]"
               >
                 {message}
               </div>
@@ -939,7 +942,7 @@ export default function PlatformAdminConsole({
             {error ? (
               <div
                 role="alert"
-                className="mb-4 rounded-md border border-red-400/20 bg-red-400/[0.06] px-4 py-3 text-sm text-red-200"
+                className="mb-4 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 py-3 text-sm text-[#FDA4A4]"
               >
                 {error}
               </div>
@@ -952,20 +955,22 @@ export default function PlatformAdminConsole({
             {tab === 'overview' && data ? (
               <section className="min-w-0 space-y-5">
                 <div className="silentra-panel">
-                  <h2 className="mt-1 text-base font-semibold tracking-tight text-white sm:text-lg">
+                  <h2 className="mt-1 text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg">
                     A tua plataforma, num só lugar
                   </h2>
-                  <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+                  <p className="mt-1 max-w-2xl text-sm leading-5 text-[var(--text-secondary)]">
                     Acompanha a utilização, o desempenho comercial e os pontos
                     que precisam da tua atenção.
                   </p>
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <h2 className="text-xs font-semibold text-zinc-400">
+                    <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
                       Utilização da plataforma
                     </h2>
-                    <span className="text-xs text-zinc-400">Totais atuais</span>
+                    <span className="text-sm text-[var(--text-secondary)]">
+                      Totais atuais
+                    </span>
                   </div>
                   <div className="silentra-stats">
                     <StatCard
@@ -995,10 +1000,12 @@ export default function PlatformAdminConsole({
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <h2 className="text-xs font-semibold text-zinc-400">
+                    <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
                       Distribuição de planos
                     </h2>
-                    <span className="text-xs text-zinc-400">Plano efetivo</span>
+                    <span className="text-sm text-[var(--text-secondary)]">
+                      Plano efetivo
+                    </span>
                   </div>
                   <div className="silentra-stats">
                     <StatCard
@@ -1027,10 +1034,10 @@ export default function PlatformAdminConsole({
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <h2 className="text-xs font-semibold text-zinc-400">
+                    <h2 className="text-sm font-semibold text-[var(--text-secondary)]">
                       Desempenho financeiro
                     </h2>
-                    <span className="text-xs text-zinc-400">
+                    <span className="text-sm text-[var(--text-secondary)]">
                       Últimos 30 dias
                     </span>
                   </div>
@@ -1085,52 +1092,60 @@ export default function PlatformAdminConsole({
                 <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
                   <section className="silentra-panel">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="size-4 text-emerald-300" />
+                      <TrendingUp className="size-4 text-[var(--text-primary)]" />
                       <h2 className="font-semibold">Operação e crescimento</h2>
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       <div className="silentra-tile">
-                        <p className="text-xs first-letter:uppercase text-zinc-400">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           Novas barbearias
                         </p>
                         <p className="mt-1 text-lg font-semibold">
                           {data.operations.newShops7d}
                         </p>
-                        <p className="text-xs text-zinc-400">últimos 7 dias</p>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          últimos 7 dias
+                        </p>
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs first-letter:uppercase text-zinc-400">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           Novos utilizadores
                         </p>
                         <p className="mt-1 text-lg font-semibold">
                           {data.operations.newUsers7d}
                         </p>
-                        <p className="text-xs text-zinc-400">últimos 7 dias</p>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          últimos 7 dias
+                        </p>
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs first-letter:uppercase text-zinc-400">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           Marcações próximas
                         </p>
                         <p className="mt-1 text-lg font-semibold">
                           {data.operations.appointmentsNext7d}
                         </p>
-                        <p className="text-xs text-zinc-400">próximos 7 dias</p>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          próximos 7 dias
+                        </p>
                       </div>
                       <div className="silentra-tile">
-                        <p className="text-xs first-letter:uppercase text-zinc-400">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           Cancelamentos
                         </p>
                         <p className="mt-1 text-lg font-semibold">
                           {data.operations.canceledSubscriptions30d}
                         </p>
-                        <p className="text-xs text-zinc-400">últimos 30 dias</p>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          últimos 30 dias
+                        </p>
                       </div>
                     </div>
                   </section>
 
                   <section className="silentra-panel">
                     <div className="flex items-center gap-2">
-                      <ShieldAlert className="size-4 text-amber-300" />
+                      <ShieldAlert className="size-4 text-[#FCD58A]" />
                       <h2 className="font-semibold">Atenção</h2>
                     </div>
                     <div className="mt-4 space-y-2">
@@ -1140,19 +1155,19 @@ export default function PlatformAdminConsole({
                           setManualRequestFilter('PAYMENT_SENT');
                           setTab('payment_requests');
                         }}
-                        className="flex w-full items-center justify-between rounded-md border border-white/8 bg-[#101010] p-3 text-left hover:border-white/15"
+                        className="flex w-full items-center justify-between rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] p-3 text-left hover:border-[var(--border-subtle)]"
                       >
-                        <span className="flex items-center gap-2 text-xs text-zinc-300">
-                          <WalletCards className="size-4 text-amber-300" />
+                        <span className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
+                          <WalletCards className="size-4 text-[#FCD58A]" />
                           Pagamentos aguardam confirmação
                         </span>
-                        <span className="font-semibold text-amber-200">
+                        <span className="font-semibold text-[#FCD58A]">
                           {data.operations.paymentSentRequests}
                         </span>
                       </button>
                       <div className="silentra-tile flex items-center justify-between">
-                        <span className="flex items-center gap-2 text-xs text-zinc-300">
-                          <TimerReset className="size-4 text-amber-300" />
+                        <span className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
+                          <TimerReset className="size-4 text-[#FCD58A]" />
                           Manuais a expirar em 7d
                         </span>
                         <span className="font-semibold">
@@ -1160,11 +1175,11 @@ export default function PlatformAdminConsole({
                         </span>
                       </div>
                       <div className="silentra-tile flex items-center justify-between">
-                        <span className="flex items-center gap-2 text-xs text-zinc-300">
-                          <MailWarning className="size-4 text-red-300" />
+                        <span className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
+                          <MailWarning className="size-4 text-[#FDA4A4]" />
                           Pedidos com erro de email
                         </span>
-                        <span className="font-semibold text-red-200">
+                        <span className="font-semibold text-[#FDA4A4]">
                           {data.operations.emailFailures}
                         </span>
                       </div>
@@ -1177,34 +1192,34 @@ export default function PlatformAdminConsole({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h2 className="font-semibold">Atividade recente</h2>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           Últimas ações registadas na plataforma.
                         </p>
                       </div>
-                      <ServerCog className="size-4 text-zinc-400" />
+                      <ServerCog className="size-4 text-[var(--text-secondary)]" />
                     </div>
                     <div className="mt-4 space-y-1">
                       {data.activity.map((event) => (
                         <div
                           key={`${event.createdAt}-${event.action}`}
-                          className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-[#191919]"
+                          className="flex items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] px-2 py-2 hover:bg-[#191919]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-zinc-200">
+                            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                               {event.label}
                             </p>
-                            <p className="truncate text-xs text-zinc-400">
+                            <p className="truncate text-sm text-[var(--text-secondary)]">
                               {event.entityLabel}
                               {event.detail ? ` · ${event.detail}` : ''}
                             </p>
                           </div>
-                          <span className="shrink-0 text-xs text-zinc-400">
+                          <span className="shrink-0 text-sm text-[var(--text-secondary)]">
                             {formatDate(event.createdAt)}
                           </span>
                         </div>
                       ))}
                       {data.activity.length === 0 ? (
-                        <p className="py-6 text-center text-xs text-zinc-400">
+                        <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
                           Ainda não existem eventos.
                         </p>
                       ) : null}
@@ -1213,7 +1228,7 @@ export default function PlatformAdminConsole({
 
                   <section className="silentra-panel">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="size-4 text-emerald-300" />
+                      <ShieldCheck className="size-4 text-[var(--text-primary)]" />
                       <h2 className="font-semibold">Estado da plataforma</h2>
                     </div>
                     <div className="mt-4 space-y-2">
@@ -1234,9 +1249,11 @@ export default function PlatformAdminConsole({
                           key={String(label)}
                           className="silentra-tile flex items-center justify-between"
                         >
-                          <span className="text-xs text-zinc-400">{label}</span>
+                          <span className="text-sm text-[var(--text-secondary)]">
+                            {label}
+                          </span>
                           <span
-                            className={`rounded-full px-2 py-1 text-xs font-semibold ${ok ? 'bg-emerald-400/10 text-emerald-200' : 'bg-red-400/10 text-red-200'}`}
+                            className={`rounded-full px-2 py-1 text-sm font-semibold ${ok ? 'bg-[#202020] text-[var(--text-primary)]' : 'bg-[#202020] text-[#FDA4A4]'}`}
                           >
                             {ok ? 'OK' : 'Atenção'}
                           </span>
@@ -1251,14 +1268,14 @@ export default function PlatformAdminConsole({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h2 className="font-semibold">Barbearias recentes</h2>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           Pesquisa por nome, endereço público ou ID.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setTab('shops')}
-                        className="text-xs text-zinc-400 hover:text-white"
+                        className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       >
                         Ver todas <ChevronRight className="inline size-3" />
                       </button>
@@ -1272,18 +1289,18 @@ export default function PlatformAdminConsole({
                             setSelectedShop(shop);
                             setTab('plans');
                           }}
-                          className="flex w-full items-center justify-between gap-3 rounded-md border border-white/8 bg-[#101010] px-3 py-3 text-left hover:border-white/15"
+                          className="flex w-full items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 py-3 text-left hover:border-[var(--border-subtle)]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-zinc-200">
+                            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                               {shop.name}
                             </p>
-                            <p className="mt-1 truncate text-xs text-zinc-400">
+                            <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                               {shop.slug || shop.id}
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold first-letter:uppercase ${shop.plan === 'enterprise' ? 'bg-[#202020] text-zinc-200' : shop.plan === 'pro' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-[#202020] text-zinc-400'}`}
+                            className={`shrink-0 rounded-full px-2 py-1 text-sm font-semibold  ${shop.plan === 'enterprise' ? 'bg-[#202020] text-[var(--text-primary)]' : shop.plan === 'pro' ? 'bg-[#202020] text-[var(--text-primary)]' : 'bg-[#202020] text-[var(--text-secondary)]'}`}
                           >
                             {shop.plan}
                           </span>
@@ -1293,16 +1310,16 @@ export default function PlatformAdminConsole({
                   </div>
                   <div className="silentra-panel">
                     <div className="flex items-center gap-2">
-                      <Database className="size-4 text-emerald-300" />
+                      <Database className="size-4 text-[var(--text-primary)]" />
                       <h2 className="font-semibold">Estado do sistema</h2>
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       Health endpoint público de baixo risco.
                     </p>
                     <button
                       type="button"
                       onClick={() => void runHealth()}
-                      className="mt-4 min-h-10 w-full rounded-md border border-white/10 bg-[#202020] text-sm hover:bg-[#292929]"
+                      className="mt-4 min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] text-sm hover:bg-[#202020]"
                     >
                       Testar /api/health
                     </button>
@@ -1311,12 +1328,14 @@ export default function PlatformAdminConsole({
                         <div className="flex items-center justify-between">
                           <span
                             className={
-                              health.ok ? 'text-emerald-300' : 'text-red-300'
+                              health.ok
+                                ? 'text-[var(--text-primary)]'
+                                : 'text-[#FDA4A4]'
                             }
                           >
                             {health.ok ? 'Operacional' : 'Erro'}
                           </span>
-                          <span className="font-mono text-xs text-zinc-400">
+                          <span className="font-mono text-sm text-[var(--text-secondary)]">
                             {health.status} · {health.latencyMs}ms
                           </span>
                         </div>
@@ -1324,7 +1343,7 @@ export default function PlatformAdminConsole({
                     ) : null}
                   </div>
                 </div>
-                <p className="text-right text-xs text-zinc-400">
+                <p className="text-right text-sm text-[var(--text-secondary)]">
                   Atualizado {formatDate(data.generatedAt)}
                 </p>
               </section>
@@ -1335,13 +1354,13 @@ export default function PlatformAdminConsole({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <h2 className="text-lg font-semibold">Barbearias</h2>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       Pesquisa operacional por tenant.
                     </p>
                   </div>
                   <div className="flex w-full gap-2 sm:max-w-xl">
                     <div className="relative min-w-0 flex-1">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                       <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
@@ -1349,13 +1368,13 @@ export default function PlatformAdminConsole({
                           if (e.key === 'Enter') void load(query);
                         }}
                         placeholder="Nome, endereço público ou ID…"
-                        className="h-11 w-full rounded-md border border-white/10 bg-[#101010] pl-9 pr-3 text-sm outline-none focus:border-emerald-400/30"
+                        className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] pl-9 pr-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => void load(query)}
-                      className="min-h-11 shrink-0 rounded-md bg-white px-4 text-sm font-semibold text-zinc-950"
+                      className="min-h-11 shrink-0 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                     >
                       Pesquisar
                     </button>
@@ -1370,27 +1389,27 @@ export default function PlatformAdminConsole({
                         setSelectedShop(shop);
                         setTab('plans');
                       }}
-                      className="flex w-full items-center justify-between gap-4 rounded-md border border-white/8 bg-[#101010] px-4 py-3 text-left hover:border-white/15"
+                      className="flex w-full items-center justify-between gap-4 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-4 py-3 text-left hover:border-[var(--border-subtle)]"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-medium">{shop.name}</p>
-                        <p className="mt-1 truncate text-xs text-zinc-400">
+                        <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                           {shop.slug || shop.id}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           Criada {formatDate(shop.created_at)}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="text-xs first-letter:uppercase text-zinc-400">
+                        <span className="text-sm text-[var(--text-secondary)]">
                           {shop.plan}
                         </span>
-                        <ChevronRight className="size-4 text-zinc-400" />
+                        <ChevronRight className="size-4 text-[var(--text-secondary)]" />
                       </div>
                     </button>
                   ))}
                   {!loading && searchResults.length === 0 ? (
-                    <div className="silentra-empty text-sm text-zinc-400">
+                    <div className="silentra-empty text-sm text-[var(--text-secondary)]">
                       Nenhuma barbearia encontrada.
                     </div>
                   ) : null}
@@ -1402,10 +1421,10 @@ export default function PlatformAdminConsole({
               <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
                 <div className="silentra-panel">
                   <div className="flex items-center gap-2">
-                    <KeyRound className="size-4 text-emerald-300" />
+                    <KeyRound className="size-4 text-[var(--text-primary)]" />
                     <h2 className="font-semibold">Atribuição de plano</h2>
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-zinc-400">
+                  <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                     Concede acesso efetivo à barbearia sem alterar a subscrição
                     Stripe. Pode ter expiração automática.
                   </p>
@@ -1415,12 +1434,10 @@ export default function PlatformAdminConsole({
                         key={item}
                         type="button"
                         onClick={() => setPlan(item)}
-                        className={`rounded-xl border px-4 py-4 text-left ${plan === item ? 'border-emerald-400/30 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#101010]'}`}
+                        className={`rounded-xl border px-4 py-4 text-left ${plan === item ? 'border-[#F5F5F5] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#101010]'}`}
                       >
-                        <div className="text-sm font-semibold first-letter:uppercase">
-                          {item}
-                        </div>
-                        <div className="mt-1 text-xs text-zinc-400">
+                        <div className="text-sm font-semibold">{item}</div>
+                        <div className="mt-1 text-sm text-[var(--text-secondary)]">
                           {item === 'free'
                             ? 'Acesso base'
                             : item === 'pro'
@@ -1432,7 +1449,7 @@ export default function PlatformAdminConsole({
                   </div>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="space-y-2">
-                      <span className="text-xs font-medium text-zinc-400">
+                      <span className="text-sm font-medium text-[var(--text-secondary)]">
                         Motivo
                       </span>
                       <input
@@ -1440,18 +1457,18 @@ export default function PlatformAdminConsole({
                         onChange={(e) => setReason(e.target.value)}
                         maxLength={500}
                         placeholder="Beta, compensação, suporte…"
-                        className="h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
+                        className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                       />
                     </label>
                     <label className="space-y-2">
-                      <span className="text-xs font-medium text-zinc-400">
+                      <span className="text-sm font-medium text-[var(--text-secondary)]">
                         Expira em
                       </span>
                       <input
                         type="datetime-local"
                         value={expiresAt}
                         onChange={(e) => setExpiresAt(e.target.value)}
-                        className="h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30"
+                        className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                       />
                     </label>
                   </div>
@@ -1460,7 +1477,7 @@ export default function PlatformAdminConsole({
                       type="button"
                       disabled={!selectedShop || saving}
                       onClick={() => void assignPlan()}
-                      className="min-h-11 rounded-md bg-white px-4 text-sm font-semibold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="min-h-11 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                     >
                       {saving ? 'A guardar…' : 'Atribuir plano'}
                     </button>
@@ -1468,7 +1485,7 @@ export default function PlatformAdminConsole({
                       type="button"
                       disabled={!selectedShop || saving}
                       onClick={() => void clearPlan()}
-                      className="min-h-11 rounded-md border border-red-400/15 bg-red-400/[0.05] px-4 text-sm font-semibold text-red-200 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[#FDA4A4] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Remover atribuição
                     </button>
@@ -1480,20 +1497,20 @@ export default function PlatformAdminConsole({
                     <>
                       <div className="silentra-tile mt-4">
                         <p className="font-medium">{selectedShop.name}</p>
-                        <p className="mt-1 break-all text-xs text-zinc-400">
+                        <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                           {selectedShop.id}
                         </p>
                         <div className="mt-4 grid grid-cols-2 gap-2">
-                          <div className="rounded-lg bg-[#191919] p-3">
-                            <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <div className="silentra-tile">
+                            <p className="text-sm text-[var(--text-secondary)]">
                               Plano efetivo
                             </p>
-                            <p className="mt-1 text-sm font-semibold first-letter:uppercase">
+                            <p className="mt-1 text-sm font-semibold">
                               {selectedShop.plan}
                             </p>
                           </div>
-                          <div className="rounded-lg bg-[#191919] p-3">
-                            <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <div className="silentra-tile">
+                            <p className="text-sm text-[var(--text-secondary)]">
                               Override
                             </p>
                             <p className="mt-1 text-sm font-semibold">
@@ -1504,20 +1521,20 @@ export default function PlatformAdminConsole({
                         <button
                           type="button"
                           onClick={() => void copy(selectedShop.id)}
-                          className="mt-3 inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-zinc-200"
+                          className="mt-3 inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           <Copy className="size-3.5" />
                           Copiar ID
                         </button>
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-zinc-400">
+                      <p className="mt-4 text-sm leading-5 text-[var(--text-secondary)]">
                         A atribuição administrativa tem precedência enquanto
                         estiver válida. Quando expirar ou for removida, a
                         resolução volta para a subscrição normal.
                       </p>
                     </>
                   ) : (
-                    <div className="silentra-empty mt-4 text-sm text-zinc-400">
+                    <div className="silentra-empty mt-4 text-sm text-[var(--text-secondary)]">
                       Seleciona uma barbearia em Overview ou Barbearias.
                     </div>
                   )}
@@ -1531,18 +1548,18 @@ export default function PlatformAdminConsole({
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <CreditCard className="size-4 text-emerald-300" />
+                        <CreditCard className="size-4 text-[var(--text-primary)]" />
                         <h2 className="text-lg font-semibold">
                           Método de pagamento
                         </h2>
                       </div>
-                      <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-400">
+                      <p className="mt-1 max-w-2xl text-sm leading-5 text-[var(--text-secondary)]">
                         Controla qual método é usado por novas subscrições.
                         Mudar esta opção não migra nem cancela subscrições
                         existentes.
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-zinc-400">
+                    <span className="text-sm font-semibold text-[var(--text-secondary)]">
                       Atual: {paymentMode === 'MANUAL' ? 'Manual' : 'Stripe'}
                     </span>
                   </div>
@@ -1569,8 +1586,8 @@ export default function PlatformAdminConsole({
                         onClick={() => void changePaymentMode(item.mode)}
                         className={`rounded-2xl border p-5 text-left transition ${
                           paymentMode === item.mode
-                            ? 'border-emerald-400/30 bg-emerald-400/[0.07]'
-                            : 'border-white/10 bg-[#101010] hover:border-white/20'
+                            ? 'border-[#F5F5F5] bg-[#202020]'
+                            : 'border-[var(--border-subtle)] bg-[#101010] hover:border-[var(--border-subtle)]'
                         } disabled:cursor-wait disabled:opacity-60`}
                       >
                         <div className="flex items-center justify-between gap-3">
@@ -1579,16 +1596,16 @@ export default function PlatformAdminConsole({
                               className={`flex size-9 items-center justify-center rounded-xl border ${
                                 paymentMode === item.mode
                                   ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-                                  : 'border-white/10 bg-[#191919] text-zinc-400'
+                                  : 'border-[var(--border-subtle)] bg-[#191919] text-[var(--text-secondary)]'
                               }`}
                             >
                               <CreditCard className="size-4" />
                             </span>
                             <div>
-                              <p className="text-sm font-semibold text-zinc-100">
+                              <p className="text-sm font-semibold text-[var(--text-primary)]">
                                 {item.title}
                               </p>
-                              <p className="mt-1 text-xs text-zinc-400">
+                              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                                 {paymentMode === item.mode
                                   ? 'Método atual'
                                   : 'Selecionar método'}
@@ -1596,17 +1613,17 @@ export default function PlatformAdminConsole({
                             </div>
                           </div>
                           {paymentMode === item.mode ? (
-                            <CheckCircle2 className="size-4 text-emerald-300" />
+                            <CheckCircle2 className="size-4 text-[var(--text-primary)]" />
                           ) : null}
                         </div>
-                        <p className="mt-4 text-xs leading-5 text-zinc-400">
+                        <p className="mt-4 text-sm leading-5 text-[var(--text-secondary)]">
                           {item.description}
                         </p>
                       </button>
                     ))}
                   </div>
 
-                  <div className="mt-4 rounded-md border border-amber-400/10 bg-amber-400/[0.025] p-4 text-xs leading-5 text-amber-100/70">
+                  <div className="silentra-tile mt-4 text-sm leading-5 text-[#FCD58A]">
                     O método é aplicado apenas a novas subscrições. Uma
                     subscrição manual continua manual e uma subscrição Stripe
                     continua Stripe, mesmo depois de esta opção mudar.
@@ -1621,17 +1638,17 @@ export default function PlatformAdminConsole({
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <MailCheck className="size-4 text-emerald-300" />
+                        <MailCheck className="size-4 text-[var(--text-primary)]" />
                         <h2 className="text-lg font-semibold">
                           Pedidos de pagamento abertos
                         </h2>
                       </div>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Define o link de pagamento e envia-o diretamente para o
                         email do responsável pela barbearia.
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-amber-200">
+                    <span className="text-sm font-semibold text-[#FCD58A]">
                       {
                         manualRequests.filter(
                           (item) =>
@@ -1649,7 +1666,7 @@ export default function PlatformAdminConsole({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h3 className="font-semibold">Fila de pedidos</h3>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           Apenas pedidos que ainda precisam de tratamento.
                         </p>
                       </div>
@@ -1658,7 +1675,7 @@ export default function PlatformAdminConsole({
                         onClick={() =>
                           setRequestsRefreshKey((value) => value + 1)
                         }
-                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 bg-[#191919] px-3 text-xs text-zinc-300 hover:bg-[#202020]"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 text-sm text-[var(--text-primary)] hover:bg-[#202020]"
                       >
                         <RefreshCw className="size-3.5" />
                         Atualizar
@@ -1683,31 +1700,31 @@ export default function PlatformAdminConsole({
                             }}
                             className={`w-full rounded-2xl border px-4 py-4 text-left transition ${
                               selectedRequest?.id === request.id
-                                ? 'border-emerald-400/30 bg-emerald-400/[0.06]'
-                                : 'border-white/8 bg-[#101010] hover:border-white/15'
+                                ? 'border-[#F5F5F5] bg-[#202020]'
+                                : 'border-[var(--border-subtle)] bg-[#101010] hover:border-[var(--border-subtle)]'
                             }`}
                           >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-zinc-100">
+                                <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                                   {request.customer?.name_complete ||
                                     request.customer?.email ||
                                     'Cliente'}
                                 </p>
-                                <p className="mt-1 truncate text-xs text-zinc-400">
+                                <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                                   {request.barbershop?.name ||
                                     request.barbershop_id}
                                 </p>
                               </div>
                               <div className="flex shrink-0 items-center gap-2">
-                                <span className="text-sm font-semibold text-zinc-200">
+                                <span className="text-sm font-semibold text-[var(--text-primary)]">
                                   {formatMoney(request.price, request.currency)}
                                 </span>
                                 <span
-                                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                  className={`rounded-full px-2.5 py-1 text-sm font-semibold ${
                                     request.status === 'PAYMENT_SENT'
-                                      ? 'bg-[#202020] text-zinc-200'
-                                      : 'bg-amber-400/10 text-amber-200'
+                                      ? 'bg-[#202020] text-[var(--text-primary)]'
+                                      : 'bg-[#202020] text-[#FCD58A]'
                                   }`}
                                 >
                                   {request.status === 'PAYMENT_SENT'
@@ -1716,7 +1733,7 @@ export default function PlatformAdminConsole({
                                 </span>
                               </div>
                             </div>
-                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-secondary)]">
                               <span>
                                 {request.plan === 'enterprise'
                                   ? 'Enterprise'
@@ -1732,7 +1749,7 @@ export default function PlatformAdminConsole({
                               <span>{formatDate(request.created_at)}</span>
                               {request.campaign_id === 'new-year-2027-pro' &&
                               request.campaign_cycle ? (
-                                <span className="font-semibold text-emerald-200">
+                                <span className="font-semibold text-[var(--text-primary)]">
                                   Ano Novo · ciclo {request.campaign_cycle}/3
                                 </span>
                               ) : null}
@@ -1746,11 +1763,11 @@ export default function PlatformAdminConsole({
                           request.status === 'PAYMENT_SENT',
                       ).length === 0 ? (
                         <div className="silentra-empty">
-                          <CheckCircle2 className="mx-auto size-8 text-emerald-300/60" />
-                          <p className="mt-3 text-sm font-medium text-zinc-300">
+                          <CheckCircle2 className="mx-auto size-8 text-[var(--text-primary)]" />
+                          <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
                             Não existem pedidos de pagamento abertos.
                           </p>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             Quando um cliente pedir uma subscrição manual, o
                             pedido aparece aqui.
                           </p>
@@ -1763,13 +1780,13 @@ export default function PlatformAdminConsole({
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h3 className="font-semibold">Enviar pagamento</h3>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           O email é enviado para o responsável associado ao
                           pedido.
                         </p>
                       </div>
                       {selectedRequest ? (
-                        <span className="text-xs font-medium text-zinc-400">
+                        <span className="text-sm font-medium text-[var(--text-secondary)]">
                           {selectedRequest.status}
                         </span>
                       ) : null}
@@ -1778,15 +1795,15 @@ export default function PlatformAdminConsole({
                     {selectedRequest ? (
                       <div className="mt-5 space-y-4">
                         <div className="silentra-panel">
-                          <p className="text-sm font-semibold text-zinc-100">
+                          <p className="text-sm font-semibold text-[var(--text-primary)]">
                             {selectedRequest.barbershop?.name ||
                               'Barbearia sem nome'}
                           </p>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             {selectedRequest.customer?.name_complete ||
                               'Responsável'}
                           </p>
-                          <p className="mt-1 break-all text-xs text-zinc-400">
+                          <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                             {selectedRequest.customer?.email || 'Sem email'}
                           </p>
                         </div>
@@ -1794,45 +1811,51 @@ export default function PlatformAdminConsole({
                         <div className="silentra-tile">
                           <div className="flex items-center justify-between gap-3">
                             <div>
-                              <p className="text-xs font-semibold text-zinc-200">
+                              <p className="text-sm font-semibold text-[var(--text-primary)]">
                                 Dados enviados no checkout
                               </p>
-                              <p className="mt-1 text-xs text-zinc-400">
+                              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                                 Snapshot preenchido pelo cliente no momento do
                                 pedido.
                               </p>
                             </div>
                             {selectedRequest.submitted_at ? (
-                              <span className="text-xs text-zinc-400">
+                              <span className="text-sm text-[var(--text-secondary)]">
                                 {formatDate(selectedRequest.submitted_at)}
                               </span>
                             ) : null}
                           </div>
                           <div className="mt-4 grid gap-3 sm:grid-cols-2">
                             <div>
-                              <p className="text-xs text-zinc-400">Faturação</p>
-                              <p className="mt-1 text-xs text-zinc-300">
+                              <p className="text-sm text-[var(--text-secondary)]">
+                                Faturação
+                              </p>
+                              <p className="mt-1 text-sm text-[var(--text-primary)]">
                                 {selectedRequest.billing_name || '—'}
                               </p>
-                              <p className="mt-0.5 break-all text-xs text-zinc-400">
+                              <p className="mt-0.5 break-all text-sm text-[var(--text-secondary)]">
                                 {selectedRequest.billing_email || '—'}
                               </p>
-                              <p className="mt-0.5 text-xs text-zinc-400">
+                              <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                                 {selectedRequest.tax_id || 'Sem NIF/VAT'}
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-zinc-400">Contacto</p>
-                              <p className="mt-1 text-xs text-zinc-300">
+                              <p className="text-sm text-[var(--text-secondary)]">
+                                Contacto
+                              </p>
+                              <p className="mt-1 text-sm text-[var(--text-primary)]">
                                 {selectedRequest.phone || '—'}
                               </p>
-                              <p className="mt-0.5 break-all text-xs text-zinc-400">
+                              <p className="mt-0.5 break-all text-sm text-[var(--text-secondary)]">
                                 {selectedRequest.website || 'Sem website'}
                               </p>
                             </div>
                             <div className="sm:col-span-2">
-                              <p className="text-xs text-zinc-400">Morada</p>
-                              <p className="mt-1 text-xs text-zinc-300">
+                              <p className="text-sm text-[var(--text-secondary)]">
+                                Morada
+                              </p>
+                              <p className="mt-1 text-sm text-[var(--text-primary)]">
                                 {[
                                   selectedRequest.address_line1,
                                   selectedRequest.address_line2,
@@ -1840,7 +1863,7 @@ export default function PlatformAdminConsole({
                                   .filter(Boolean)
                                   .join(', ') || '—'}
                               </p>
-                              <p className="mt-0.5 text-xs text-zinc-400">
+                              <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                                 {[
                                   selectedRequest.postal_code,
                                   selectedRequest.city,
@@ -1851,20 +1874,24 @@ export default function PlatformAdminConsole({
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-zinc-400">Operação</p>
-                              <p className="mt-1 text-xs text-zinc-300">
+                              <p className="text-sm text-[var(--text-secondary)]">
+                                Operação
+                              </p>
+                              <p className="mt-1 text-sm text-[var(--text-primary)]">
                                 {selectedRequest.business_type || '—'} ·{' '}
                                 {selectedRequest.location_count ?? '—'}{' '}
                                 localizações
                               </p>
-                              <p className="mt-0.5 text-xs text-zinc-400">
+                              <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                                 {selectedRequest.team_size ?? '—'} elementos na
                                 equipa
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-zinc-400">Mensagem</p>
-                              <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-zinc-400">
+                              <p className="text-sm text-[var(--text-secondary)]">
+                                Mensagem
+                              </p>
+                              <p className="mt-1 whitespace-pre-wrap text-sm leading-5 text-[var(--text-secondary)]">
                                 {selectedRequest.customer_message ||
                                   'Sem mensagem adicional.'}
                               </p>
@@ -1875,10 +1902,10 @@ export default function PlatformAdminConsole({
                         {selectedRequest.campaign_id === 'new-year-2027-pro' &&
                         selectedRequest.campaign_cycle ? (
                           <div className="silentra-tile">
-                            <p className="text-xs font-semibold text-emerald-200">
+                            <p className="text-sm font-semibold text-[var(--text-primary)]">
                               Campanha Ano Novo 2027
                             </p>
-                            <p className="mt-1 text-xs leading-5 text-zinc-300">
+                            <p className="mt-1 text-sm leading-5 text-[var(--text-primary)]">
                               Ciclo promocional {selectedRequest.campaign_cycle}{' '}
                               de 3 · preço normal após a campanha: 9,90 €/mês.
                             </p>
@@ -1886,14 +1913,18 @@ export default function PlatformAdminConsole({
                         ) : null}
                         <div className="grid grid-cols-2 gap-2">
                           <div className="silentra-tile">
-                            <p className="text-xs text-zinc-400">Plano</p>
-                            <p className="mt-1 text-sm font-semibold first-letter:uppercase text-zinc-200">
+                            <p className="text-sm text-[var(--text-secondary)]">
+                              Plano
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                               {selectedRequest.plan}
                             </p>
                           </div>
                           <div className="silentra-tile">
-                            <p className="text-xs text-zinc-400">Valor</p>
-                            <p className="mt-1 text-sm font-semibold text-zinc-200">
+                            <p className="text-sm text-[var(--text-secondary)]">
+                              Valor
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                               {formatMoney(
                                 selectedRequest.price,
                                 selectedRequest.currency,
@@ -1903,7 +1934,7 @@ export default function PlatformAdminConsole({
                         </div>
 
                         <label className="block space-y-2">
-                          <span className="text-xs font-medium text-zinc-300">
+                          <span className="text-sm font-medium text-[var(--text-primary)]">
                             Link de pagamento
                           </span>
                           <input
@@ -1916,16 +1947,16 @@ export default function PlatformAdminConsole({
                             autoComplete="off"
                             maxLength={2048}
                             disabled={paymentAction}
-                            className="h-12 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 disabled:opacity-50"
+                            className="h-12 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)] focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)] disabled:opacity-50"
                           />
-                          <p className="text-xs leading-5 text-zinc-400">
+                          <p className="text-sm leading-5 text-[var(--text-secondary)]">
                             O servidor valida o URL antes de o guardar e enviar.
                             O cliente nunca pode escolher o preço deste pedido.
                           </p>
                         </label>
 
                         <label className="block space-y-2">
-                          <span className="text-xs font-medium text-zinc-300">
+                          <span className="text-sm font-medium text-[var(--text-primary)]">
                             Nota interna para rejeição (opcional)
                           </span>
                           <textarea
@@ -1937,12 +1968,12 @@ export default function PlatformAdminConsole({
                             rows={3}
                             placeholder="Ex.: pagamento não identificado, dados incorretos…"
                             disabled={paymentAction}
-                            className="w-full resize-none rounded-md border border-white/10 bg-[#101010] px-3 py-2.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-400 focus:border-red-400/30 disabled:opacity-50"
+                            className="w-full resize-none rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)] focus:border-[var(--border-subtle)] disabled:opacity-50"
                           />
                         </label>
 
                         {selectedRequest.last_email_error ? (
-                          <div className="rounded-md border border-red-400/15 bg-red-400/[0.05] p-3 text-xs leading-5 text-red-200">
+                          <div className="silentra-tile text-sm leading-5 text-[#FDA4A4]">
                             Último erro de email:{' '}
                             {selectedRequest.last_email_error}
                           </div>
@@ -1965,7 +1996,7 @@ export default function PlatformAdminConsole({
                                 : 'send_payment',
                             )
                           }
-                          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                         >
                           <MailCheck className="size-4" />
                           {selectedRequest.status === 'PAYMENT_SENT'
@@ -1978,7 +2009,7 @@ export default function PlatformAdminConsole({
                             href={selectedRequest.payment_link}
                             target="_blank"
                             rel="noreferrer"
-                            className="block truncate text-xs text-zinc-400 hover:text-zinc-300"
+                            className="block truncate text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           >
                             Abrir link atual
                           </a>
@@ -1997,7 +2028,7 @@ export default function PlatformAdminConsole({
                                 'confirm_payment',
                               )
                             }
-                            className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-100 transition hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Confirmar pagamento
                           </button>
@@ -2015,7 +2046,7 @@ export default function PlatformAdminConsole({
                                 'reject',
                               )
                             }
-                            className="min-h-11 rounded-md border border-red-400/15 bg-red-400/[0.05] px-4 text-sm font-semibold text-red-200 transition hover:bg-red-400/[0.1] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[#FDA4A4] transition hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Rejeitar pedido
                           </button>
@@ -2023,11 +2054,11 @@ export default function PlatformAdminConsole({
                       </div>
                     ) : (
                       <div className="silentra-empty mt-5">
-                        <MailCheck className="mx-auto size-8 text-zinc-400" />
-                        <p className="mt-3 text-sm font-medium text-zinc-400">
+                        <MailCheck className="mx-auto size-8 text-[var(--text-secondary)]" />
+                        <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">
                           Seleciona um pedido na fila.
                         </p>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           Depois cola o link de pagamento e envia o email.
                         </p>
                       </div>
@@ -2042,10 +2073,10 @@ export default function PlatformAdminConsole({
                 <div className="silentra-panel">
                   <div className="flex items-start gap-3">
                     <div>
-                      <h2 className="text-lg font-semibold text-white">
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)]">
                         Renovação antecipada
                       </h2>
-                      <p className="mt-1 max-w-3xl text-xs leading-5 text-zinc-400">
+                      <p className="mt-1 max-w-3xl text-sm leading-5 text-[var(--text-secondary)]">
                         Cria pedidos de renovação para planos manuais antes da
                         data de fim. O pagamento é tratado em Pedidos de
                         pagamento e o novo período começa no fim do período já
@@ -2058,10 +2089,10 @@ export default function PlatformAdminConsole({
                 <div className="silentra-panel">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-white">
+                      <h3 className="font-semibold text-[var(--text-primary)]">
                         Subscrições elegíveis
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Apenas subscrições manuais ativas com uma data de fim
                         futura.
                       </p>
@@ -2070,7 +2101,7 @@ export default function PlatformAdminConsole({
                       type="button"
                       onClick={() => void loadRenewals()}
                       disabled={renewalsLoading}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 bg-[#191919] px-3 text-xs text-zinc-300 hover:bg-[#202020] disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 text-sm text-[var(--text-primary)] hover:bg-[#202020] disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`size-3.5 ${renewalsLoading ? 'animate-spin' : ''}`}
@@ -2085,15 +2116,15 @@ export default function PlatformAdminConsole({
                         className="silentra-panel flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-zinc-100">
+                          <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                             {subscription.barbershopName}
                           </p>
-                          <p className="mt-1 truncate text-xs text-zinc-400">
+                          <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                             {subscription.customerName} ·{' '}
                             {subscription.customerEmail}
                           </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                            <span className="font-semibold first-letter:uppercase text-emerald-200">
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
+                            <span className="font-semibold text-[var(--text-primary)]">
                               {subscription.plan}
                             </span>
                             <span>
@@ -2110,7 +2141,7 @@ export default function PlatformAdminConsole({
                         </div>
                         <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                           {subscription.hasPendingRequest ? (
-                            <span className="text-xs font-semibold text-amber-200">
+                            <span className="text-sm font-semibold text-[#FCD58A]">
                               Pedido pendente
                             </span>
                           ) : (
@@ -2120,7 +2151,7 @@ export default function PlatformAdminConsole({
                                 void createEarlyRenewal(subscription)
                               }
                               disabled={creatingRenewalFor !== null}
-                              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-xs font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-wait disabled:opacity-50"
+                              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-wait disabled:opacity-50"
                             >
                               {creatingRenewalFor === subscription.id ? (
                                 <RefreshCw className="size-3.5 animate-spin" />
@@ -2135,11 +2166,11 @@ export default function PlatformAdminConsole({
                     ))}
                     {!renewalsLoading && renewableSubscriptions.length === 0 ? (
                       <div className="silentra-empty">
-                        <CheckCircle2 className="mx-auto size-8 text-emerald-300/60" />
-                        <p className="mt-3 text-sm font-medium text-zinc-300">
+                        <CheckCircle2 className="mx-auto size-8 text-[var(--text-primary)]" />
+                        <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
                           Não existem subscrições elegíveis.
                         </p>
-                        <p className="mt-1 text-xs text-zinc-400">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           As subscrições manuais ativas aparecerão aqui.
                         </p>
                       </div>
@@ -2157,7 +2188,7 @@ export default function PlatformAdminConsole({
                       <h2 className="text-lg font-semibold">
                         Pedidos de subscrição
                       </h2>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Pedidos do fluxo de pagamento manual e respetivo
                         histórico.
                       </p>
@@ -2169,7 +2200,7 @@ export default function PlatformAdminConsole({
                           event.target.value as 'ALL' | ManualRequest['status'],
                         )
                       }
-                      className="h-10 rounded-md border border-white/10 bg-[#101010] px-3 text-xs text-zinc-200 outline-none"
+                      className="h-10 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none"
                     >
                       <option value="ALL">Todos</option>
                       <option value="PENDING">Pendentes</option>
@@ -2193,18 +2224,18 @@ export default function PlatformAdminConsole({
                         }}
                         className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
                           selectedRequest?.id === request.id
-                            ? 'border-emerald-400/30 bg-emerald-400/[0.06]'
-                            : 'border-white/8 bg-[#101010] hover:border-white/15'
+                            ? 'border-[#F5F5F5] bg-[#202020]'
+                            : 'border-[var(--border-subtle)] bg-[#101010] hover:border-[var(--border-subtle)]'
                         }`}
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-zinc-100">
+                            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                               {request.customer?.name_complete ||
                                 request.customer?.email ||
                                 'Cliente'}
                             </p>
-                            <p className="mt-1 truncate text-xs text-zinc-400">
+                            <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                               {request.barbershop?.name ||
                                 request.barbershop_id}{' '}
                               ·{' '}
@@ -2214,18 +2245,18 @@ export default function PlatformAdminConsole({
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            <span className="text-sm font-semibold text-zinc-200">
+                            <span className="text-sm font-semibold text-[var(--text-primary)]">
                               {formatMoney(request.price, request.currency)}
                             </span>
                             <span
-                              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                              className={`rounded-full px-2.5 py-1 text-sm font-semibold ${
                                 request.status === 'PAID' ||
                                 request.status === 'TRIAL'
-                                  ? 'bg-emerald-400/10 text-emerald-200'
+                                  ? 'bg-[#202020] text-[var(--text-primary)]'
                                   : request.status === 'REJECTED' ||
                                       request.status === 'EXPIRED'
-                                    ? 'bg-red-400/10 text-red-200'
-                                    : 'bg-amber-400/10 text-amber-200'
+                                    ? 'bg-[#202020] text-[#FDA4A4]'
+                                    : 'bg-[#202020] text-[#FCD58A]'
                               }`}
                             >
                               {request.status === 'TRIAL'
@@ -2234,14 +2265,14 @@ export default function PlatformAdminConsole({
                             </span>
                           </div>
                         </div>
-                        <p className="mt-2 text-xs text-zinc-400">
+                        <p className="mt-2 text-sm text-[var(--text-secondary)]">
                           {request.request_type} ·{' '}
                           {formatDate(request.created_at)}
                         </p>
                       </button>
                     ))}
                     {manualRequests.length === 0 ? (
-                      <div className="silentra-empty text-sm text-zinc-400">
+                      <div className="silentra-empty text-sm text-[var(--text-secondary)]">
                         Não existem pedidos neste filtro.
                       </div>
                     ) : null}
@@ -2253,13 +2284,13 @@ export default function PlatformAdminConsole({
                   {selectedRequest ? (
                     <div className="mt-4 space-y-4">
                       <div className="silentra-tile">
-                        <p className="text-sm font-semibold text-zinc-100">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">
                           {selectedRequest.customer?.name_complete || 'Cliente'}
                         </p>
-                        <p className="mt-1 break-all text-xs text-zinc-400">
+                        <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                           {selectedRequest.customer?.email || 'Sem email'}
                         </p>
-                        <p className="mt-3 text-xs text-zinc-400">
+                        <p className="mt-3 text-sm text-[var(--text-secondary)]">
                           {selectedRequest.barbershop?.name ||
                             selectedRequest.barbershop_id}
                         </p>
@@ -2267,15 +2298,15 @@ export default function PlatformAdminConsole({
 
                       <div className="grid grid-cols-2 gap-2">
                         <div className="silentra-tile">
-                          <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <p className="text-sm text-[var(--text-secondary)]">
                             Plano
                           </p>
-                          <p className="mt-1 text-sm font-semibold first-letter:uppercase">
+                          <p className="mt-1 text-sm font-semibold">
                             {selectedRequest.plan}
                           </p>
                         </div>
                         <div className="silentra-tile">
-                          <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <p className="text-sm text-[var(--text-secondary)]">
                             Estado
                           </p>
                           <p className="mt-1 text-sm font-semibold">
@@ -2283,7 +2314,7 @@ export default function PlatformAdminConsole({
                           </p>
                         </div>
                         <div className="silentra-tile">
-                          <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <p className="text-sm text-[var(--text-secondary)]">
                             Preço
                           </p>
                           <p className="mt-1 text-sm font-semibold">
@@ -2294,7 +2325,7 @@ export default function PlatformAdminConsole({
                           </p>
                         </div>
                         <div className="silentra-tile">
-                          <p className="text-xs first-letter:uppercase text-zinc-400">
+                          <p className="text-sm text-[var(--text-secondary)]">
                             Período
                           </p>
                           <p className="mt-1 text-sm font-semibold">
@@ -2306,7 +2337,7 @@ export default function PlatformAdminConsole({
                       </div>
 
                       <label className="block space-y-2">
-                        <span className="text-xs font-medium text-zinc-400">
+                        <span className="text-sm font-medium text-[var(--text-secondary)]">
                           Link de pagamento
                         </span>
                         <input
@@ -2322,12 +2353,12 @@ export default function PlatformAdminConsole({
                               selectedRequest.status,
                             )
                           }
-                          className="h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm outline-none focus:border-emerald-400/30 disabled:opacity-50"
+                          className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)] disabled:opacity-50"
                         />
                       </label>
 
                       {selectedRequest.last_email_error ? (
-                        <div className="rounded-md border border-red-400/15 bg-red-400/[0.05] p-3 text-xs leading-5 text-red-200">
+                        <div className="silentra-tile text-sm leading-5 text-[#FDA4A4]">
                           Último erro de email:{' '}
                           {selectedRequest.last_email_error}
                         </div>
@@ -2338,7 +2369,7 @@ export default function PlatformAdminConsole({
                           href={selectedRequest.payment_link}
                           target="_blank"
                           rel="noreferrer"
-                          className="block truncate text-xs text-zinc-400 hover:text-zinc-200"
+                          className="block truncate text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           {selectedRequest.payment_link}
                         </a>
@@ -2362,7 +2393,7 @@ export default function PlatformAdminConsole({
                                 : 'send_payment',
                             )
                           }
-                          className="min-h-11 rounded-md bg-white px-4 text-sm font-semibold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 bg-[#36E6A0] text-[#101010] hover:bg-[#9AF2C7]"
                         >
                           {selectedRequest.status === 'PAYMENT_SENT'
                             ? 'Reenviar pagamento'
@@ -2380,7 +2411,7 @@ export default function PlatformAdminConsole({
                               'confirm_payment',
                             )
                           }
-                          className="min-h-11 rounded-md border border-emerald-400/20 bg-emerald-400/[0.06] px-4 text-sm font-semibold text-emerald-200 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Confirmar pagamento
                         </button>
@@ -2405,7 +2436,7 @@ export default function PlatformAdminConsole({
                                 'create_renewal',
                               );
                           }}
-                          className="min-h-11 rounded-md border border-white/10 bg-[#202020] px-4 text-sm font-semibold text-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Criar renovação
                         </button>
@@ -2423,14 +2454,14 @@ export default function PlatformAdminConsole({
                               'reject',
                             )
                           }
-                          className="min-h-11 rounded-md border border-red-400/15 bg-red-400/[0.05] px-4 text-sm font-semibold text-red-200 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[#FDA4A4] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Rejeitar pedido
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="silentra-empty mt-4 text-sm text-zinc-400">
+                    <div className="silentra-empty mt-4 text-sm text-[var(--text-secondary)]">
                       Seleciona um pedido para gerir o pagamento.
                     </div>
                   )}
@@ -2443,12 +2474,12 @@ export default function PlatformAdminConsole({
                 <div className="silentra-panel flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Activity className="size-4 text-emerald-300" />
+                      <Activity className="size-4 text-[var(--text-primary)]" />
                       <h2 className="text-lg font-semibold">
                         Saúde operacional da API
                       </h2>
                       <span
-                        className={`rounded-full border px-2 py-1 text-xs font-semibold first-letter:uppercase ${observability?.overall === 'healthy' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : observability?.overall === 'unhealthy' ? 'border-red-400/20 bg-red-400/10 text-red-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200'}`}
+                        className={`rounded-full border px-2 py-1 text-sm font-semibold  ${observability?.overall === 'healthy' ? 'border-transparent bg-[#F5F5F5] text-[#101010]' : observability?.overall === 'unhealthy' ? 'border-[var(--border-subtle)] bg-[#202020] text-[#FDA4A4]' : 'border-[var(--border-subtle)] bg-[#202020] text-[#FCD58A]'}`}
                       >
                         {observability?.overall === 'healthy'
                           ? 'Operacional'
@@ -2457,12 +2488,12 @@ export default function PlatformAdminConsole({
                             : 'Atenção'}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-5 text-zinc-400">
+                    <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                       Tráfego, erros, latência, dependências e registos HTTP das
                       últimas 24 horas.
                     </p>
                     {observability ? (
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Atualizado: {formatDate(observability.generatedAt)} ·
                         modo de pagamentos:{' '}
                         {observability.paymentMode === 'STRIPE'
@@ -2475,7 +2506,7 @@ export default function PlatformAdminConsole({
                     type="button"
                     onClick={() => void loadObservability()}
                     disabled={observabilityLoading}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-white/10 bg-[#202020] px-4 text-sm hover:bg-[#292929] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm hover:bg-[#202020] disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`size-4 ${observabilityLoading ? 'animate-spin' : ''}`}
@@ -2485,7 +2516,7 @@ export default function PlatformAdminConsole({
                 </div>
 
                 {!observability && observabilityLoading ? (
-                  <div className="silentra-panel text-center text-sm text-zinc-400">
+                  <div className="silentra-panel text-center text-sm text-[var(--text-secondary)]">
                     A recolher métricas e a testar os serviços…
                   </div>
                 ) : null}
@@ -2540,13 +2571,13 @@ export default function PlatformAdminConsole({
                           <h3 className="font-semibold">
                             Verificações de serviços
                           </h3>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             Testes reais de ligação à base de dados e aos
                             fornecedores configurados. Não fazem alterações nem
                             cobranças.
                           </p>
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-sm text-[var(--text-secondary)]">
                           {
                             observability.checks.filter((check) => check.ok)
                               .length
@@ -2558,14 +2589,14 @@ export default function PlatformAdminConsole({
                         {observability.checks.map((check) => (
                           <div
                             key={check.id}
-                            className={`rounded-xl border p-3 ${check.ok ? 'border-emerald-400/15 bg-emerald-400/[0.035]' : check.critical ? 'border-red-400/20 bg-red-400/[0.04]' : 'border-amber-400/15 bg-amber-400/[0.035]'}`}
+                            className={`rounded-xl border p-3 ${check.ok ? 'border-[#F5F5F5] bg-[#202020]' : check.critical ? 'border-[var(--border-subtle)] bg-[#202020]' : 'border-[var(--border-subtle)] bg-[#202020]'}`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm font-medium text-zinc-200">
+                              <p className="text-sm font-medium text-[var(--text-primary)]">
                                 {check.label}
                               </p>
                               <span
-                                className={`shrink-0 text-xs font-semibold first-letter:uppercase ${check.ok ? 'text-emerald-300' : check.critical ? 'text-red-300' : 'text-amber-300'}`}
+                                className={`shrink-0 text-sm font-semibold  ${check.ok ? 'text-[var(--text-primary)]' : check.critical ? 'text-[#FDA4A4]' : 'text-[#FCD58A]'}`}
                               >
                                 {check.status === 'not_configured'
                                   ? 'Não configurado'
@@ -2574,20 +2605,20 @@ export default function PlatformAdminConsole({
                                     : 'Falha'}
                               </span>
                             </div>
-                            <p className="mt-2 text-xs text-zinc-400">
+                            <p className="mt-2 text-sm text-[var(--text-secondary)]">
                               {check.detail ||
                                 (check.ok
                                   ? 'Ligação verificada.'
                                   : 'Verificação falhou.')}
                             </p>
-                            <p className="mt-2 font-mono text-xs text-zinc-400">
+                            <p className="mt-2 font-mono text-sm text-[var(--text-secondary)]">
                               {check.durationMs} ms
                             </p>
                           </div>
                         ))}
                       </div>
                       {!observability.telemetryAvailable ? (
-                        <p className="mt-4 rounded-md border border-amber-400/20 bg-amber-400/[0.04] p-3 text-xs text-amber-200">
+                        <p className="silentra-tile mt-4 text-sm text-[#FCD58A]">
                           O armazenamento de logs API não está disponível.
                           Confirma a migração da tabela de telemetria na base de
                           dados.
@@ -2600,19 +2631,19 @@ export default function PlatformAdminConsole({
                           <h3 className="font-semibold">
                             Endpoints com tráfego
                           </h3>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             Agrupados pela rota e método, sem guardar query
                             strings, corpos de pedidos ou identificadores dos
                             clientes.
                           </p>
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-sm text-[var(--text-secondary)]">
                           {observability.routes.length} endpoints observados
                         </span>
                       </div>
                       <div className="mt-4 overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left text-xs">
-                          <thead className="text-xs text-zinc-400">
+                        <table className="w-full min-w-[760px] text-left text-sm">
+                          <thead className="text-sm text-[var(--text-secondary)]">
                             <tr>
                               <th className="pb-3 pr-4">Endpoint</th>
                               <th className="pb-3 pr-4">Pedidos</th>
@@ -2626,13 +2657,13 @@ export default function PlatformAdminConsole({
                             {observability.routes.map((route) => (
                               <tr
                                 key={`${route.method}-${route.route}`}
-                                className="border-t border-white/[0.06]"
+                                className="border-t border-[var(--border-subtle)]"
                               >
                                 <td className="py-3 pr-4">
-                                  <span className="mr-2 font-mono text-xs text-zinc-400">
+                                  <span className="mr-2 font-mono text-sm text-[var(--text-secondary)]">
                                     {route.method}
                                   </span>
-                                  <code className="text-zinc-200">
+                                  <code className="text-[var(--text-primary)]">
                                     {route.route}
                                   </code>
                                 </td>
@@ -2640,22 +2671,22 @@ export default function PlatformAdminConsole({
                                   {route.requests}
                                 </td>
                                 <td
-                                  className={`py-3 pr-4 tabular-nums ${route.errors ? 'text-red-300' : 'text-zinc-400'}`}
+                                  className={`py-3 pr-4 tabular-nums ${route.errors ? 'text-[#FDA4A4]' : 'text-[var(--text-secondary)]'}`}
                                 >
                                   {route.errors}
                                 </td>
                                 <td
-                                  className={`py-3 pr-4 tabular-nums ${route.errorRate > 0 ? 'text-amber-300' : 'text-emerald-300'}`}
+                                  className={`py-3 pr-4 tabular-nums ${route.errorRate > 0 ? 'text-[#FCD58A]' : 'text-[var(--text-primary)]'}`}
                                 >
                                   {route.errorRate.toLocaleString('pt-PT', {
                                     maximumFractionDigits: 1,
                                   })}
                                   %
                                 </td>
-                                <td className="py-3 pr-4 font-mono text-zinc-400">
+                                <td className="py-3 pr-4 font-mono text-[var(--text-secondary)]">
                                   {route.p95LatencyMs} ms
                                 </td>
-                                <td className="py-3 text-zinc-400">
+                                <td className="py-3 text-[var(--text-secondary)]">
                                   {formatDate(route.lastSeenAt)}
                                 </td>
                               </tr>
@@ -2664,7 +2695,7 @@ export default function PlatformAdminConsole({
                               <tr>
                                 <td
                                   colSpan={6}
-                                  className="py-8 text-center text-zinc-400"
+                                  className="py-8 text-center text-[var(--text-secondary)]"
                                 >
                                   Ainda não existem pedidos registados no
                                   período.
@@ -2681,12 +2712,12 @@ export default function PlatformAdminConsole({
                           <h3 className="font-semibold">
                             Logs de pedidos HTTP
                           </h3>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             Até 2.000 registos recentes, com data, endpoint,
                             estado, duração, request ID e código de erro seguro.
                           </p>
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-sm text-[var(--text-secondary)]">
                           {visibleApiLogs.length} apresentados ·{' '}
                           {observability.logs.length} carregados
                         </span>
@@ -2696,7 +2727,7 @@ export default function PlatformAdminConsole({
                           value={logSearch}
                           onChange={(event) => setLogSearch(event.target.value)}
                           placeholder="Pesquisar endpoint, request ID, estado ou código de erro"
-                          className="h-10 rounded-md border border-white/10 bg-[#101010] px-3 text-xs outline-none focus:border-emerald-400/30"
+                          className="h-10 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm outline-none focus:border-[var(--border-subtle)]"
                         />
                         <select
                           value={logLevelFilter}
@@ -2706,7 +2737,7 @@ export default function PlatformAdminConsole({
                                 'ALL' | 'info' | 'warn' | 'error',
                             )
                           }
-                          className="h-10 rounded-md border border-white/10 bg-[#101010] px-3 text-xs text-zinc-300 outline-none"
+                          className="h-10 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none"
                         >
                           <option value="ALL">Todos os níveis</option>
                           <option value="error">Erro</option>
@@ -2721,18 +2752,18 @@ export default function PlatformAdminConsole({
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span
-                                    className={`rounded px-1.5 py-1 font-mono text-xs ${log.statusCode >= 500 ? 'bg-red-400/10 text-red-200' : log.statusCode >= 400 ? 'bg-amber-400/10 text-amber-200' : 'bg-emerald-400/10 text-emerald-200'}`}
+                                    className={`rounded px-1.5 py-1 font-mono text-sm ${log.statusCode >= 500 ? 'bg-[#202020] text-[#FDA4A4]' : log.statusCode >= 400 ? 'bg-[#202020] text-[#FCD58A]' : 'bg-[#202020] text-[var(--text-primary)]'}`}
                                   >
                                     {log.statusCode}
                                   </span>
-                                  <span className="font-mono text-xs text-zinc-400">
+                                  <span className="font-mono text-sm text-[var(--text-secondary)]">
                                     {log.method}
                                   </span>
-                                  <code className="break-all text-xs text-zinc-200">
+                                  <code className="break-all text-sm text-[var(--text-primary)]">
                                     {log.route}
                                   </code>
                                 </div>
-                                <p className="mt-2 break-all font-mono text-xs text-zinc-400">
+                                <p className="mt-2 break-all font-mono text-sm text-[var(--text-secondary)]">
                                   ID: {log.requestId}
                                   {log.errorCode
                                     ? ` · Código: ${log.errorCode}`
@@ -2741,10 +2772,10 @@ export default function PlatformAdminConsole({
                                 </p>
                               </div>
                               <div className="shrink-0 text-right">
-                                <p className="font-mono text-xs text-zinc-300">
+                                <p className="font-mono text-sm text-[var(--text-primary)]">
                                   {log.durationMs} ms
                                 </p>
-                                <p className="mt-1 text-xs text-zinc-400">
+                                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                                   {formatDate(log.createdAt)}
                                 </p>
                               </div>
@@ -2752,7 +2783,7 @@ export default function PlatformAdminConsole({
                           </div>
                         ))}
                         {visibleApiLogs.length === 0 ? (
-                          <p className="silentra-empty text-xs text-zinc-400">
+                          <p className="silentra-empty text-sm text-[var(--text-secondary)]">
                             Não foram encontrados logs com estes filtros.
                           </p>
                         ) : null}
@@ -2767,14 +2798,14 @@ export default function PlatformAdminConsole({
               <section className="grid gap-5 lg:grid-cols-2">
                 <div className="silentra-panel">
                   <div className="flex items-center gap-2">
-                    <Activity className="size-4 text-emerald-300" />
+                    <Activity className="size-4 text-[var(--text-primary)]" />
                     <h2 className="font-semibold">Verificações rápidas</h2>
                   </div>
                   <div className="mt-4 space-y-2">
                     <button
                       type="button"
                       onClick={() => void runHealth()}
-                      className="flex min-h-11 w-full items-center justify-between rounded-md border border-white/10 bg-[#101010] px-4 text-sm hover:bg-[#202020]"
+                      className="flex min-h-11 w-full items-center justify-between rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-4 text-sm hover:bg-[#202020]"
                     >
                       <span>GET /api/health</span>
                       <span>
@@ -2786,41 +2817,47 @@ export default function PlatformAdminConsole({
                     <button
                       type="button"
                       onClick={() => void load(query)}
-                      className="flex min-h-11 w-full items-center justify-between rounded-md border border-white/10 bg-[#101010] px-4 text-sm hover:bg-[#202020]"
+                      className="flex min-h-11 w-full items-center justify-between rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-4 text-sm hover:bg-[#202020]"
                     >
                       <span>Resumo administrativo</span>
                       <span>{loading ? 'A executar…' : 'Executar'}</span>
                     </button>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-amber-400/10 bg-amber-400/[0.025] p-4 sm:p-5">
+                <div className="silentra-panel">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="size-4 text-amber-300" />
+                    <ShieldCheck className="size-4 text-[#FCD58A]" />
                     <h2 className="font-semibold">Segurança</h2>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-zinc-400">
+                  <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
                     Este painel não aparece na navbar, não é indexável e todas
                     as rotas internas repetem a validação do administrador no
                     servidor.
                   </p>
-                  <div className="mt-4 space-y-2 text-xs text-zinc-400">
+                  <div className="mt-4 space-y-2 text-sm text-[var(--text-secondary)]">
                     <p>
-                      <span className="text-zinc-300">Autenticação:</span>{' '}
+                      <span className="text-[var(--text-primary)]">
+                        Autenticação:
+                      </span>{' '}
                       sessão Supabase obrigatória
                     </p>
                     <p>
-                      <span className="text-zinc-300">
+                      <span className="text-[var(--text-primary)]">
                         Lista de permissões:
                       </span>{' '}
                       SILENTRA_PLATFORM_ADMIN_USER_ID / EMAIL
                     </p>
                     <p>
-                      <span className="text-zinc-300">Segredos:</span> nunca
-                      expostos ao browser
+                      <span className="text-[var(--text-primary)]">
+                        Segredos:
+                      </span>{' '}
+                      nunca expostos ao browser
                     </p>
                     <p>
-                      <span className="text-zinc-300">Alterações:</span> apenas
-                      via API interna autenticada
+                      <span className="text-[var(--text-primary)]">
+                        Alterações:
+                      </span>{' '}
+                      apenas via API interna autenticada
                     </p>
                   </div>
                 </div>

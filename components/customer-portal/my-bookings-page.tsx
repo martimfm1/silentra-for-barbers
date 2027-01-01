@@ -755,7 +755,7 @@ export function MyBookingsPage({
     >
       <main
         className={
-          'mx-auto w-full max-w-7xl px-4 ' +
+          'mx-auto w-full max-w-7xl! px-4 pt-8 sm:pt-12 ' +
           (sessionEmail ? 'pb-28 lg:pb-10' : 'pb-10') +
           ' sm:px-6 lg:px-8 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-2 [&_button:focus-visible]:ring-[#36E6A0]/50 [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-[#36E6A0]/50 [&_input:focus-visible]:outline-none [&_input:focus-visible]:ring-2 [&_input:focus-visible]:ring-[#36E6A0]/30'
         }
@@ -1970,7 +1970,7 @@ export function MyBookingsPage({
                           );
                         }}
                         className={
-                          'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]' +
+                          'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ' +
                           (!editProfessionalId
                             ? 'border-[var(--border-subtle)] bg-[#202020]'
                             : 'border-[var(--border-subtle)] bg-[#202020] hover:border-[var(--border-subtle)]')
@@ -2006,7 +2006,7 @@ export function MyBookingsPage({
                             );
                           }}
                           className={
-                            'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40' +
+                            'flex min-h-14 items-center justify-between rounded-[var(--silentra-radius-control)] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40 ' +
                             (editProfessionalId === professional.id
                               ? 'border-[var(--border-subtle)] bg-[#202020]'
                               : 'border-[var(--border-subtle)] bg-[#202020] hover:border-[var(--border-subtle)]')
@@ -2241,7 +2241,7 @@ export function MyBookingsPage({
                           aria-pressed={selectedSlot === slot}
                           onClick={() => setSelectedSlot(slot)}
                           className={
-                            'min-h-12 rounded-[var(--silentra-radius-control)] border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]' +
+                            'min-h-12 rounded-[var(--silentra-radius-control)] border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ' +
                             (selectedSlot === slot
                               ? 'border-[var(--border-subtle)] bg-[#36E6A0] text-[#101010]'
                               : 'border-[var(--border-subtle)] bg-[#202020] text-[var(--text-primary)] hover:border-[var(--border-subtle)]')

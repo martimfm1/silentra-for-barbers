@@ -243,7 +243,7 @@ export function WalkInQueuePanel() {
               <span
                 className={
                   entry.status === 'in_service'
-                    ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+                    ? 'rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 py-1 text-xs text-emerald-300'
                     : entry.status === 'called'
                       ? 'rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-200'
                       : 'rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-xs text-amber-200'

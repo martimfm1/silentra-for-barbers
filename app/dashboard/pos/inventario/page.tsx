@@ -663,14 +663,6 @@ export default function POSInventoryPage() {
     <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-sm text-emerald-300">
-            <Boxes className="size-4" />
-            {text(
-              language,
-              'Operação multi-localização',
-              'Multi-location operations',
-            )}
-          </div>
           <h1 className="silentra-page-title">
             {text(language, 'Inventário', 'Inventory')}
           </h1>

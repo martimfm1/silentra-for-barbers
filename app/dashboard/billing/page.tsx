@@ -90,7 +90,7 @@ export default function BillingPage() {
           eyebrow={t('billingPage.section')}
           title={t('billingPage.title')}
           description={t('billingPage.description')}
-          accentClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          accentClassName="border-[var(--border-subtle)] bg-[#202020] text-emerald-400"
           actions={
             <Button
               asChild

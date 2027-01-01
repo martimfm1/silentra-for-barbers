@@ -384,7 +384,7 @@ export function ClientPlansManager({ clientId }: { clientId: string }) {
                     {t('clientsPage.planPayment')}
                   </p>
                   <span
-                    className={`ml-auto rounded-full px-2 py-1 text-xs font-medium ${isPaid ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
+                    className={`ml-auto rounded-full px-2 py-1 text-xs font-medium ${isPaid ? 'bg-[#202020] text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`}
                   >
                     {isPaid
                       ? t('clientsPage.planPaid')

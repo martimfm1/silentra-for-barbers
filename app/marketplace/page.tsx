@@ -446,6 +446,7 @@ export default function MarketplacePage() {
                 value={shopId}
                 onChange={(event) => setShopId(event.target.value)}
                 aria-label={t('storefront.filterByShop')}
+                data-slot="light-select"
                 className={selectClass}
               >
                 <option value="">{t('storefront.allShops')}</option>
@@ -465,6 +466,7 @@ export default function MarketplacePage() {
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
                 aria-label={t('storefront.sortProducts')}
+                data-slot="light-select"
                 className={selectClass}
               >
                 <option value="featured">

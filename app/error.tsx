@@ -21,7 +21,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-7xl flex-col items-start justify-center px-4 py-24 sm:px-6 lg:px-8">
+    <main className="mx-auto flex min-h-[70vh] w-full max-w-7xl! flex-col items-start justify-center px-4 py-24 sm:px-6 lg:px-8">
       <h1 className="text-balance text-[clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.04] tracking-[-0.05em]">
         Isto não correu bem
       </h1>

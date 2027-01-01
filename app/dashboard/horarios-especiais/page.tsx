@@ -146,11 +146,11 @@ export default function SpecialHourRequestsPage() {
         </div>
       </div>
       {loading ? (
-        <div className="rounded-2xl border border-white/10 p-8 text-center text-sm text-zinc-400">
+        <div className="silentra-empty text-sm text-zinc-400">
           {en ? 'Loading requests…' : 'A carregar pedidos…'}
         </div>
       ) : requests.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 p-8 text-center">
+        <div className="silentra-empty">
           <Clock3 className="mx-auto size-6 text-zinc-500" />
           <p className="mt-3 text-sm font-medium text-zinc-200">
             {en
@@ -182,7 +182,7 @@ export default function SpecialHourRequestsPage() {
                   ) : null}
                 </div>
                 <span
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${item.status === 'pending' ? 'border-amber-400/20 bg-amber-400/10 text-amber-300' : item.status === 'accepted' || item.status === 'confirmed' ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-white/[0.04] text-zinc-400'}`}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${item.status === 'pending' ? 'border-amber-400/20 bg-amber-400/10 text-amber-300' : item.status === 'accepted' || item.status === 'confirmed' ? 'border-[#F5F5F5] bg-[#202020] text-emerald-300' : 'border-white/10 bg-white/[0.04] text-zinc-400'}`}
                 >
                   {item.status === 'pending'
                     ? en

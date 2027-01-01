@@ -246,7 +246,7 @@ export function ClientReferencePhotos({ clientId }: { clientId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="flex items-start gap-3 rounded-md border border-emerald-400/15 bg-emerald-400/[0.05] p-3 text-sm">
+        <div className="flex items-start gap-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm">
           <ShieldCheck
             className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
             aria-hidden="true"

@@ -425,7 +425,7 @@ export default function LoyaltyPage() {
       <div id="main-content" className="">
         <div className="max-w-xl" id="loyalty-content">
           <Card>
-            <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
+            <CardContent className="flex flex-col items-start gap-4 py-14 text-left">
               <Gift className="size-9 text-primary" aria-hidden="true" />
               <h1 className="silentra-page-title">
                 {t('loyalty.upgradeTitle')}
@@ -533,7 +533,7 @@ export default function LoyaltyPage() {
                 </CardDescription>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${settings.enabled ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${settings.enabled ? 'bg-[#202020] text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
               >
                 {settings.enabled
                   ? t('loyaltyPage.enabledState')
@@ -872,7 +872,7 @@ export default function LoyaltyPage() {
             </div>
           ) : rewards.length === 0 ? (
             <Card className="silentra-empty">
-              <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
+              <CardContent className="flex flex-col items-start gap-3 py-14 text-left">
                 <h3 className="font-semibold">{t('loyaltyPage.noRewards')}</h3>
                 <p className="max-w-md text-sm leading-6 text-muted-foreground">
                   {t('loyaltyPage.noRewardsHint')}
@@ -905,7 +905,7 @@ export default function LoyaltyPage() {
               </div>
               {activeRewards.length === 0 ? (
                 <Card className="silentra-empty">
-                  <CardContent className="py-8 text-center">
+                  <CardContent className="py-8 text-left">
                     <p className="font-medium">
                       {t('loyaltyPage.noActiveRewards')}
                     </p>
@@ -984,7 +984,7 @@ function RewardCard({
         <div className="mt-4 flex items-start justify-between gap-2">
           <h3 className="font-semibold">{reward.name}</h3>
           <span
-            className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
+            className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${active ? 'bg-[#202020] text-emerald-300' : 'bg-[#202020] text-zinc-400'}`}
           >
             {active ? t('loyaltyPage.available') : t('loyaltyPage.deactivated')}
           </span>

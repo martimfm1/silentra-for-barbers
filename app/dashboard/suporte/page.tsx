@@ -123,7 +123,7 @@ function statusTone(status: SupportStatus) {
     return 'border-border bg-muted text-muted-foreground';
   if (status === 'waiting_customer')
     return 'border-white/10 bg-[#202020] text-zinc-300 dark:text-zinc-200';
-  return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300';
+  return 'border-[var(--border-subtle)] bg-[#202020] text-emerald-600 dark:text-emerald-300';
 }
 
 export default function SupportPage() {
@@ -426,7 +426,7 @@ export default function SupportPage() {
                 : 'Create a ticket for each issue. The Silentra team will review it and accept the request before opening the chat.'}
             </p>
           </div>
-          <div className="flex gap-2 self-start sm:self-auto">
+          <div className="flex shrink-0 gap-2 self-start whitespace-nowrap sm:self-auto">
             <button
               type="button"
               onClick={() => void refresh()}
@@ -484,7 +484,7 @@ export default function SupportPage() {
               </p>
             </div>
             <span
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${canCreateTicket ? 'border-emerald-500/20 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300' : 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${canCreateTicket ? 'border-[var(--border-subtle)] bg-[#202020] text-emerald-700 dark:text-emerald-300' : 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'}`}
             >
               {canCreateTicket
                 ? pt
@@ -663,7 +663,7 @@ export default function SupportPage() {
           </div>
         ) : null}
 
-        <section className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
+        <section className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)_260px]">
           <aside className="silentra-panel silentra-panel-flush">
             <div className="flex items-center justify-between border-b border-border px-4 py-4">
               <div>
@@ -934,7 +934,7 @@ export default function SupportPage() {
             )}
           </div>
 
-          <aside className="space-y-4">
+          <aside className="grid content-start gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
             <div className="silentra-panel">
               <div className="flex items-center gap-2 text-primary">
                 <ShieldCheck className="size-5" />

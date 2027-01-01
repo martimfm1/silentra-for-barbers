@@ -349,7 +349,7 @@ function presentToast(item: DashboardNotification, locale: 'pt' | 'en') {
         ? 'border-white/10 bg-[#202020] text-zinc-200'
         : item.type === 'platform.announcement'
           ? 'border-white/10 bg-[#202020] text-zinc-200'
-          : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300';
+          : 'border-[var(--border-subtle)] bg-[#202020] text-emerald-300';
   toast(title, {
     description,
     icon: (

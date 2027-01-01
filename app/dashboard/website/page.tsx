@@ -420,14 +420,6 @@ export default function CustomWebsiteDashboardPage() {
             {pt ? 'Painel' : 'Dashboard'}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold text-zinc-400">
-              {plan === 'enterprise'
-                ? 'Enterprise'
-                : pt
-                  ? 'Acesso autorizado'
-                  : 'Authorized access'}{' '}
-              · {pt ? 'Serviço à medida' : 'Custom service'}
-            </p>
             <FeaturePlanBadge feature="custom_website" />
           </div>
           <h1 className="silentra-page-title">

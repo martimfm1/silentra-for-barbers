@@ -245,7 +245,7 @@ export function SettingsLocationPanel({
         />
 
         {selected ? (
-          <div className="flex items-start gap-3 rounded-md border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
+          <div className="flex items-start gap-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-zinc-100">

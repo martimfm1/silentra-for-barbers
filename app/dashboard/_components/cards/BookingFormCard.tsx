@@ -978,7 +978,7 @@ export function BookingForm({
                   <label className="text-xs font-medium text-zinc-400">
                     {t('bookingForm.barber')}
                   </label>
-                  <div className="flex min-h-12 items-center gap-2.5 rounded-md border border-emerald-400/15 bg-emerald-400/[0.045] px-3.5">
+                  <div className="flex min-h-12 items-center gap-2.5 rounded-md border border-[var(--border-subtle)] bg-[#202020] px-3.5">
                     <UserRound
                       className="size-4 shrink-0 text-emerald-300"
                       aria-hidden="true"
@@ -1163,7 +1163,7 @@ export function BookingForm({
                             'min-w-0 snap-start rounded-2xl border py-3 text-center transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed',
                             calendarExpanded ? 'w-full px-1' : 'px-2.5',
                             isSelected
-                              ? 'border-emerald-400/40 bg-emerald-400/[0.09] text-white'
+                              ? 'border-[#F5F5F5] bg-[#202020] text-white'
                               : isDayOff || isFullyBooked
                                 ? 'border-rose-400/25 bg-rose-400/[0.055] text-rose-200/80 opacity-80'
                                 : 'border-white/10 bg-[#202020] text-zinc-200 hover:border-white/20',

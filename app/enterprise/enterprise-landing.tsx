@@ -429,7 +429,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                             : current.filter((item) => item !== service),
                         )
                       }
-                      className="size-5 shrink-0 accent-[#101010]"
+                      className="size-5 shrink-0 accent-[#101010] scheme-light"
                     />
                     {serviceLabels[service][en ? 'en' : 'pt']}
                   </label>

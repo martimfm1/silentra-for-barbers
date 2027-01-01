@@ -250,7 +250,7 @@ export function TeamMembersManager({
                       )}
                       {isOwner && member.professional && (
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-xs ${member.professional.active ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
+                          className={`rounded-full border px-2 py-0.5 text-xs ${member.professional.active ? 'border-[#F5F5F5] bg-[#202020] text-emerald-400' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`}
                         >
                           Barbeiro ·{' '}
                           {member.professional.active ? 'Ativo' : 'Inativo'}

@@ -762,7 +762,6 @@ export default function EnterpriseOnboardingPage() {
             {pt ? 'Painel Enterprise' : 'Enterprise dashboard'}
           </Link>
           <div className="flex items-center gap-2">
-            <Sparkles className="size-5 text-emerald-400" />
             <h1 className="silentra-page-title">{t.title}</h1>
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
@@ -846,7 +845,7 @@ export default function EnterpriseOnboardingPage() {
                   className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${active ? 'bg-[#202020] text-white ring-1 ring-emerald-400/20' : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-200'}`}
                 >
                   <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-400/15 text-emerald-300' : 'bg-[#202020] text-zinc-500'}`}
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full ${done ? 'bg-[#202020] text-emerald-300' : 'bg-[#202020] text-zinc-500'}`}
                   >
                     {done ? (
                       <Check className="size-4" />
@@ -1077,7 +1076,7 @@ export default function EnterpriseOnboardingPage() {
                               selectedTemplate: 'standard',
                             }));
                           }}
-                          className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
+                          className={`rounded-xl border p-3 text-left text-sm ${template === 'standard' ? 'border-[#F5F5F5] bg-[#202020] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                         >
                           {t.standard}
                         </button>
@@ -1090,7 +1089,7 @@ export default function EnterpriseOnboardingPage() {
                               selectedTemplate: 'extended',
                             }));
                           }}
-                          className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-emerald-400/40 bg-emerald-400/[0.08] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
+                          className={`rounded-xl border p-3 text-left text-sm ${template === 'extended' ? 'border-[#F5F5F5] bg-[#202020] text-white' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                         >
                           {t.extended}
                         </button>

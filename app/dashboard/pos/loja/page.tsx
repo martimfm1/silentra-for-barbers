@@ -645,7 +645,7 @@ export default function POSStorePage() {
     return (
       <div className="text-zinc-100">
         <Card>
-          <CardContent className="py-16 text-center">
+          <CardContent className="py-16 text-left">
             <Package className="mx-auto size-8 text-emerald-400" />
             <h1 className="silentra-page-title">
               {localizedText(
@@ -861,7 +861,7 @@ export default function POSStorePage() {
             </div>
             {filteredProducts.length === 0 ? (
               <Card>
-                <CardContent className="py-16 text-center">
+                <CardContent className="py-16 text-left">
                   <Boxes className="mx-auto size-8 text-zinc-400" />
                   <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(
@@ -995,7 +995,7 @@ export default function POSStorePage() {
           <section className="space-y-4">
             {orders.length === 0 ? (
               <Card>
-                <CardContent className="py-16 text-center">
+                <CardContent className="py-16 text-left">
                   <Package className="mx-auto size-8 text-zinc-400" />
                   <p className="mt-4 text-sm text-zinc-400">
                     {localizedText(

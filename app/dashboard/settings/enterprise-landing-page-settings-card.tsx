@@ -169,7 +169,7 @@ export function EnterpriseLandingPageSettingsCard({
                 className={
                   'flex min-h-[76px] items-center gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
-                    ? 'border-emerald-400/40 bg-emerald-400/[.06]'
+                    ? 'border-[#F5F5F5] bg-[#202020]'
                     : 'border-white/[.08] bg-[#191919] hover:bg-[#292929]')
                 }
               >
@@ -420,7 +420,7 @@ export function EnterpriseLandingPageSettingsCard({
                 disabled={saving}
                 onClick={() => update({ heroAlignment: alignment })}
                 className={
-                  'min-h-11 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400' +
+                  'min-h-11 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ' +
                   (active
                     ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
                     : 'border-white/10 bg-[#191919] text-zinc-400 hover:bg-[#202020]')

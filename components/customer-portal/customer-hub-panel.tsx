@@ -386,7 +386,7 @@ export function CustomerHubPanel() {
               <div
                 key={milestone.id}
                 className={
-                  'rounded-[var(--silentra-radius-control)] border p-3' +
+                  'rounded-[var(--silentra-radius-control)] border p-3 ' +
                   (milestone.unlocked
                     ? 'border-[var(--border-subtle)] bg-[#202020]'
                     : 'border-[var(--border-subtle)] bg-[#191919]')
@@ -731,7 +731,7 @@ function CustomerInspirationBoard({ en }: { en: boolean }) {
         />
         <label
           className={
-            'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7]' +
+            'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] transition hover:bg-[#9AF2C7] ' +
             (uploading || photos.length >= 30
               ? 'pointer-events-none opacity-50'
               : '')

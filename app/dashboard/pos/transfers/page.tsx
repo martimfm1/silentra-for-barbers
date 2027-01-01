@@ -619,7 +619,7 @@ export default function POSStockTransfersPage() {
             </div>
 
             {selectedSourceProduct && selectedDestinationProduct && (
-              <div className="grid gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[0.04] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              <div className="grid gap-2 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                 <div>
                   <div className="text-xs text-zinc-400">
                     {sourceLocation?.name}
@@ -755,7 +755,7 @@ export default function POSStockTransfersPage() {
                         className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
                           transfer.status === 'received' ||
                           transfer.status === 'completed'
-                            ? 'border-emerald-400/20 text-emerald-300'
+                            ? 'border-[#F5F5F5] text-emerald-300'
                             : transfer.status === 'cancelled'
                               ? 'border-white/10 text-zinc-400'
                               : 'border-amber-400/20 text-amber-300'

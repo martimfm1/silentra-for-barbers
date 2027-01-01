@@ -475,7 +475,7 @@ export function RegisterCompletedAppointmentDialog({
               </div>
 
               {selectedClient ? (
-                <div className="flex flex-col gap-3 rounded-md border border-emerald-300/15 bg-emerald-300/[0.055] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#202020] text-sm font-semibold text-zinc-300">
                       {selectedClient.name_complete
@@ -718,7 +718,7 @@ export function RegisterCompletedAppointmentDialog({
                             ? 'w-full px-1'
                             : 'w-[4.15rem] shrink-0 snap-start px-2',
                           isSelected
-                            ? 'border-emerald-300/45 bg-emerald-300/[0.12] '
+                            ? 'border-[#F5F5F5] bg-[#202020] '
                             : 'border-white/10 bg-[#191919] hover:border-white/20 hover:bg-[#202020]',
                         ].join(' ')}
                       >
@@ -879,7 +879,7 @@ export function RegisterCompletedAppointmentDialog({
               </div>
             </section>
 
-            <div className="flex gap-3 rounded-md border border-emerald-300/10 bg-emerald-300/[0.045] p-3.5">
+            <div className="flex gap-3 rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3.5">
               <CheckCircle2
                 className="mt-0.5 size-4 shrink-0 text-emerald-300"
                 aria-hidden="true"

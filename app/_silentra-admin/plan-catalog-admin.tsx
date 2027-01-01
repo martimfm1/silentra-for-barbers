@@ -56,10 +56,10 @@ const tierLabel: Record<Tier, string> = {
   pro: 'Pro',
   enterprise: 'Enterprise',
 };
-const surface = 'rounded-2xl border border-white/[.08] bg-[#191919]';
+const surface = 'rounded-2xl border border-[var(--border-subtle)] bg-[#191919]';
 const field =
-  'min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15';
-const muted = 'text-xs leading-5 text-zinc-400';
+  'min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]';
+const muted = 'text-sm leading-5 text-[var(--text-secondary)]';
 
 function emptyMatrix(): Matrix {
   return {
@@ -417,7 +417,9 @@ export default function PlanCatalogAdmin() {
 
   if (loading && !catalog) {
     return (
-      <section className={surface + ' p-6 text-sm text-zinc-400'}>
+      <section
+        className={surface + ' p-6 text-sm text-[var(--text-secondary)]'}
+      >
         A carregar planos, características e limites…
       </section>
     );
@@ -427,7 +429,7 @@ export default function PlanCatalogAdmin() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Planos e características
           </h2>
           <p className={muted + ' mt-2 max-w-3xl'}>
@@ -440,10 +442,10 @@ export default function PlanCatalogAdmin() {
             type="button"
             onClick={() => setView('offers')}
             className={
-              'min-h-11 rounded-md px-3 text-xs font-semibold' +
+              'min-h-11 rounded-[var(--silentra-radius-control)] px-3 text-sm font-semibold ' +
               (view === 'offers'
-                ? 'bg-[#292929] text-white'
-                : 'border border-white/10 text-zinc-400')
+                ? 'bg-[#202020] text-[var(--text-primary)]'
+                : 'border border-[var(--border-subtle)] text-[var(--text-secondary)]')
             }
           >
             Ofertas
@@ -452,10 +454,10 @@ export default function PlanCatalogAdmin() {
             type="button"
             onClick={() => setView('capabilities')}
             className={
-              'min-h-11 rounded-md px-3 text-xs font-semibold' +
+              'min-h-11 rounded-[var(--silentra-radius-control)] px-3 text-sm font-semibold ' +
               (view === 'capabilities'
-                ? 'bg-[#292929] text-white'
-                : 'border border-white/10 text-zinc-400')
+                ? 'bg-[#202020] text-[var(--text-primary)]'
+                : 'border border-[var(--border-subtle)] text-[var(--text-secondary)]')
             }
           >
             Capacidades técnicas
@@ -463,7 +465,7 @@ export default function PlanCatalogAdmin() {
           <button
             type="button"
             onClick={() => void load()}
-            className="min-h-11 rounded-md border border-white/10 px-3 text-xs font-semibold text-zinc-300 hover:bg-[#202020]"
+            className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[#202020]"
           >
             Atualizar
           </button>
@@ -474,10 +476,10 @@ export default function PlanCatalogAdmin() {
         <p
           role="status"
           className={
-            'rounded-md border p-3 text-xs' +
+            'silentra-tile text-sm ' +
             (feedback.type === 'success'
               ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-              : 'border-rose-400/20 bg-rose-400/[.06] text-rose-200')
+              : 'border-[var(--border-subtle)] bg-[#202020] text-[#FDA4A4]')
           }
         >
           {feedback.text}
@@ -489,7 +491,7 @@ export default function PlanCatalogAdmin() {
           <section className={surface + ' p-4'}>
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   Ofertas existentes
                 </h3>
                 <p className={muted + ' mt-1'}>
@@ -499,7 +501,7 @@ export default function PlanCatalogAdmin() {
               <button
                 type="button"
                 onClick={startCreate}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#36E6A0] px-3 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-3 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7]"
               >
                 <Plus className="size-3.5" />
                 Nova
@@ -512,21 +514,21 @@ export default function PlanCatalogAdmin() {
                   type="button"
                   onClick={() => startEdit(plan)}
                   className={
-                    'rounded-md border p-3 text-left transition' +
+                    'rounded-[var(--silentra-radius-control)] border p-3 text-left transition ' +
                     (selectedPlanId === plan.id
-                      ? 'border-emerald-400/35 bg-[#202020]'
-                      : 'border-white/[.07] bg-[#101010] hover:bg-[#202020]')
+                      ? 'border-[#F5F5F5] bg-[#202020]'
+                      : 'border-[var(--border-subtle)] bg-[#101010] hover:bg-[#202020]')
                   }
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="truncate text-sm font-semibold text-zinc-100">
+                    <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {plan.name}
                     </span>
-                    <span className="shrink-0 text-xs text-zinc-400">
+                    <span className="shrink-0 text-sm text-[var(--text-secondary)]">
                       {tierLabel[plan.tier]}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {plan.pricing_mode === 'quote'
                       ? 'Sob orçamento'
                       : plan.pricing_mode === 'free'
@@ -536,7 +538,7 @@ export default function PlanCatalogAdmin() {
                             plan.pricing_mode,
                           ) + ' / mês'}
                   </p>
-                  <div className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
+                  <div className="mt-2 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                     {plan.is_system ? 'Perfil base' : 'Oferta personalizada'}
                     <span>·</span>
                     {plan.is_public ? 'Pública' : 'Privada'}
@@ -545,11 +547,11 @@ export default function PlanCatalogAdmin() {
                 </button>
               ))}
             </div>
-            <div className="mt-4 rounded-md border border-amber-300/10 bg-amber-300/[.04] p-3">
-              <p className="text-xs font-semibold text-amber-200">
+            <div className="silentra-tile mt-4">
+              <p className="text-sm font-semibold text-[#FCD58A]">
                 Limite comercial
               </p>
-              <p className="mt-1 text-xs leading-5 text-zinc-400">
+              <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
                 As ofertas personalizadas usam um dos perfis técnicos Free, Pro
                 ou Enterprise. Criar uma oferta não cria por si só um novo
                 produto Stripe nem uma nova categoria de subscrição.
@@ -562,7 +564,7 @@ export default function PlanCatalogAdmin() {
               <section className={surface + ' p-4 sm:p-5'}>
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-zinc-100">
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                       {draft.id ? 'Editar oferta' : 'Criar oferta'}
                     </h3>
                     <p className={muted + ' mt-1'}>
@@ -574,7 +576,7 @@ export default function PlanCatalogAdmin() {
                     type="button"
                     onClick={() => setDraft(null)}
                     aria-label="Fechar editor"
-                    className="flex size-11 items-center justify-center rounded-md border border-white/10 text-zinc-400 hover:bg-[#202020]"
+                    className="flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[#202020]"
                   >
                     <X className="size-4" />
                   </button>
@@ -721,7 +723,7 @@ export default function PlanCatalogAdmin() {
                     />
                   </label>
                   <div className="flex flex-wrap items-end gap-4 pb-2">
-                    <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-300">
+                    <label className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={draft.is_public ?? true}
@@ -729,11 +731,11 @@ export default function PlanCatalogAdmin() {
                         onChange={(e) =>
                           setDraft({ ...draft, is_public: e.target.checked })
                         }
-                        className="size-4 accent-emerald-400 disabled:opacity-40"
+                        className="size-4 accent-[#36E6A0] disabled:opacity-40"
                       />
                       Visível ao público
                     </label>
-                    <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-300">
+                    <label className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={draft.is_active ?? true}
@@ -741,7 +743,7 @@ export default function PlanCatalogAdmin() {
                         onChange={(e) =>
                           setDraft({ ...draft, is_active: e.target.checked })
                         }
-                        className="size-4 accent-emerald-400 disabled:opacity-40"
+                        className="size-4 accent-[#36E6A0] disabled:opacity-40"
                       />
                       Ativa
                     </label>
@@ -758,7 +760,7 @@ export default function PlanCatalogAdmin() {
                         if (p) void archivePlan(p);
                       }}
                       disabled={saving}
-                      className="mr-auto inline-flex min-h-11 items-center gap-2 rounded-md border border-rose-400/20 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-400/[.06]"
+                      className="mr-auto inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[#FDA4A4] hover:bg-[#202020]"
                     >
                       <Archive className="size-3.5" />
                       Deixar de vender
@@ -770,7 +772,7 @@ export default function PlanCatalogAdmin() {
                     disabled={
                       saving || !draft.name?.trim() || !draft.slug?.trim()
                     }
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] disabled:opacity-50"
                   >
                     <Save className="size-4" />
                     {saving ? 'A guardar…' : 'Guardar oferta'}
@@ -782,7 +784,7 @@ export default function PlanCatalogAdmin() {
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Características comerciais da oferta
                   </h3>
                   <p className={muted + ' mt-1'}>
@@ -790,7 +792,7 @@ export default function PlanCatalogAdmin() {
                       ? 'A editar “' + selectedPlan.name + '”.'
                       : 'Escolhe uma oferta para gerir as características.'}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {characteristics.length}/40 características · podes
                     adicionar, editar e remover antes de guardar.
                   </p>
@@ -810,7 +812,7 @@ export default function PlanCatalogAdmin() {
                       },
                     ])
                   }
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-white/10 px-3 text-xs font-semibold text-zinc-300 disabled:opacity-40"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] disabled:opacity-40"
                 >
                   <Plus className="size-3.5" />
                   Adicionar característica
@@ -881,7 +883,7 @@ export default function PlanCatalogAdmin() {
                           </option>
                         ))}
                       </select>
-                      <label className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-400">
+                      <label className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--text-secondary)]">
                         <input
                           type="checkbox"
                           checked={item.included}
@@ -894,7 +896,7 @@ export default function PlanCatalogAdmin() {
                               ),
                             )
                           }
-                          className="size-4 accent-emerald-400"
+                          className="size-4 accent-[#36E6A0]"
                         />
                         Incluída na oferta
                       </label>
@@ -907,19 +909,14 @@ export default function PlanCatalogAdmin() {
                           items.filter((_, i) => i !== index),
                         )
                       }
-                      className="flex size-11 items-center justify-center rounded-md border border-white/[.07] text-zinc-400 hover:border-rose-400/20 hover:text-rose-200"
+                      className="flex size-11 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:text-[#FDA4A4]"
                     >
                       <X className="size-4" />
                     </button>
                   </div>
                 ))}
                 {!characteristics.length ? (
-                  <p
-                    className={
-                      muted +
-                      'rounded-md border border-dashed border-white/10 p-4 text-center'
-                    }
-                  >
+                  <p className={muted + 'silentra-tile text-center'}>
                     Ainda não há características nesta oferta.
                   </p>
                 ) : null}
@@ -936,7 +933,7 @@ export default function PlanCatalogAdmin() {
                   type="button"
                   disabled={!selectedPlan || saving}
                   onClick={() => void saveCharacteristics()}
-                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] disabled:opacity-50"
                 >
                   <Save className="size-4" />
                   Guardar características
@@ -947,8 +944,8 @@ export default function PlanCatalogAdmin() {
         </div>
       ) : (
         <section className={surface + ' overflow-hidden'}>
-          <div className="border-b border-white/[.07] p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-zinc-100">
+          <div className="border-b border-[var(--border-subtle)] p-4 sm:p-5">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Matriz de capacidades técnicas
             </h3>
             <p className={muted + ' mt-1'}>
@@ -958,7 +955,7 @@ export default function PlanCatalogAdmin() {
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {tiers.map((tier) => (
                 <div key={tier} className="silentra-tile">
-                  <p className="text-xs font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {tierLabel[tier]}
                   </p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
@@ -989,17 +986,17 @@ export default function PlanCatalogAdmin() {
                       />
                     </label>
                   </div>
-                  <p className="mt-2 text-xs text-zinc-400">
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
                     Campo vazio = ilimitado.
                   </p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="divide-y divide-white/[.06]">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {groupedFeatures.map(([category, items]) => (
               <div key={category}>
-                <div className="bg-[#202020] px-4 py-2.5 text-xs font-semibold text-zinc-400">
+                <div className="bg-[#202020] px-4 py-2.5 text-sm font-semibold text-[var(--text-secondary)]">
                   {category}
                 </div>
                 {items.map((feature) => (
@@ -1008,17 +1005,17 @@ export default function PlanCatalogAdmin() {
                     className="grid grid-cols-[minmax(0,1fr)_repeat(3,4.5rem)] items-center gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_repeat(3,6rem)]"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-zinc-200">
+                      <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                         {feature.label}
                       </p>
-                      <p className="truncate text-xs text-zinc-400">
+                      <p className="truncate text-sm text-[var(--text-secondary)]">
                         {feature.feature_key}
                       </p>
                     </div>
                     {tiers.map((tier) => (
                       <label
                         key={tier}
-                        className="flex min-h-11 items-center justify-center gap-1.5 text-xs text-zinc-400"
+                        className="flex min-h-11 items-center justify-center gap-1.5 text-sm text-[var(--text-secondary)]"
                       >
                         <input
                           type="checkbox"
@@ -1033,7 +1030,7 @@ export default function PlanCatalogAdmin() {
                               e.target.checked,
                             )
                           }
-                          className="size-4 accent-emerald-400"
+                          className="size-4 accent-[#36E6A0]"
                         />
                         <span className="hidden sm:inline">
                           {tierLabel[tier]}
@@ -1045,7 +1042,7 @@ export default function PlanCatalogAdmin() {
               </div>
             ))}
           </div>
-          <div className="flex flex-col gap-3 border-t border-white/[.07] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className={muted + ' max-w-2xl'}>
               Alterações no perfil afetam todos os clientes desse nível. Revê os
               acessos antes de guardar e testa as operações no preview.
@@ -1054,7 +1051,7 @@ export default function PlanCatalogAdmin() {
               type="button"
               onClick={() => void saveMatrix()}
               disabled={saving}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] disabled:opacity-50"
             >
               <Save className="size-4" />
               {saving ? 'A guardar…' : 'Guardar matriz'}

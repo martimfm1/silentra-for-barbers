@@ -190,7 +190,7 @@ function POSOverviewTopItemRow({
     <div ref={enterRef} className="silentra-panel">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#202020] text-sm font-semibold text-primary">
             {index + 1}
           </span>
           <div className="min-w-0">
@@ -530,7 +530,7 @@ export default function SalesOverviewPage() {
       <div className="">
         <div className="max-w-xl">
           <Card>
-            <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+            <CardContent className="flex flex-col items-start gap-4 py-16 text-left">
               <ShoppingBag className="size-8 text-primary" />
               <h1 className="silentra-page-title">
                 {t('posOverviewPage.managementTitle')}
@@ -560,7 +560,7 @@ export default function SalesOverviewPage() {
       <div className="">
         <div className="max-w-xl">
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               <div role="alert" className="flex flex-col items-center gap-2">
                 <AlertTriangle
                   className="size-7 text-amber-200"
@@ -626,9 +626,7 @@ export default function SalesOverviewPage() {
             >
               <ArrowLeft className="size-4" /> {t('posOverviewPage.backToPos')}
             </Link>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <p className="text-xs font-semibold text-primary">Vendas</p>
-            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2"></div>
             <h1 className="silentra-page-title">
               {t('posOverviewPage.title')}
             </h1>
@@ -887,7 +885,7 @@ export default function SalesOverviewPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {paymentBreakdown.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                <div className="flex flex-col items-start gap-2 py-8 text-left">
                   <p className="text-sm font-medium text-foreground">
                     {t('posOverviewPage.noSalesInPeriod')}
                   </p>
@@ -1022,7 +1020,7 @@ export default function SalesOverviewPage() {
           </CardHeader>
           <CardContent>
             {completed.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-8 text-center">
+              <div className="flex flex-col items-start gap-2 py-8 text-left">
                 <p className="text-sm font-medium text-foreground">
                   {t('posOverviewPage.noCompletedSales')}
                 </p>

@@ -485,7 +485,7 @@ export function ChangelogJournal({
                     {group.entries.map((entry) => (
                       <article key={entry.id}>
                         <details className="group">
-                          <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-6 rounded-sm py-6 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] group-first:pt-0 [&::-webkit-details-marker]:hidden">
+                          <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] gap-x-6 rounded-sm py-6 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] [&::-webkit-details-marker]:hidden">
                             <div className="min-w-0">
                               <h4 className="text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl">
                                 {entryTitle(entry, isEnglish)}

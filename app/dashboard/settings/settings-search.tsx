@@ -544,7 +544,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="rounded-sm bg-emerald-300/20 text-emerald-100">
+      <mark className="rounded-sm bg-[#202020] text-emerald-100">
         {text.slice(index, index + query.length)}
       </mark>
       {text.slice(index + query.length)}

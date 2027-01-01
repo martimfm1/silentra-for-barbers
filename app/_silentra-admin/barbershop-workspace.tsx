@@ -238,10 +238,14 @@ function Panel({
 }) {
   return (
     <section className="silentra-panel silentra-panel-flush">
-      <div className="border-b border-white/[0.07] px-4 py-4 sm:px-5">
-        <h2 className="text-sm font-semibold text-zinc-100">{title}</h2>
+      <div className="border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
+        <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          {title}
+        </h2>
         {description ? (
-          <p className="mt-1 text-xs leading-5 text-zinc-400">{description}</p>
+          <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
+            {description}
+          </p>
         ) : null}
       </div>
       <div className="space-y-4 p-4 sm:p-5">{children}</div>
@@ -268,17 +272,21 @@ function Field({
 }) {
   return (
     <label className="grid min-w-0 gap-1.5">
-      <span className="text-xs font-medium text-zinc-300">{label}</span>
+      <span className="text-sm font-medium text-[var(--text-primary)]">
+        {label}
+      </span>
       <Input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className="min-h-11 border-white/10 bg-[#101010] text-sm text-zinc-100"
+        className="min-h-11 border-[var(--border-subtle)] bg-[#101010] text-sm text-[var(--text-primary)]"
       />
       {hint ? (
-        <span className="text-xs leading-5 text-zinc-500">{hint}</span>
+        <span className="text-sm leading-5 text-[var(--text-secondary)]">
+          {hint}
+        </span>
       ) : null}
     </label>
   );
@@ -298,8 +306,12 @@ function ToggleRow({
   return (
     <div className="silentra-tile flex min-w-0 items-center justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-200">{title}</p>
-        <p className="mt-0.5 text-xs leading-5 text-zinc-500">{description}</p>
+        <p className="text-sm font-medium text-[var(--text-primary)]">
+          {title}
+        </p>
+        <p className="mt-0.5 text-sm leading-5 text-[var(--text-secondary)]">
+          {description}
+        </p>
       </div>
       <Switch checked={checked} onCheckedChange={onCheckedChange} />
     </div>
@@ -401,10 +413,10 @@ function ProfessionalWeeklyScheduleEditor({
         return (
           <section key={dayKey} className="silentra-tile">
             <div className="flex items-center justify-between gap-3">
-              <h4 className="text-xs font-semibold text-zinc-200">
+              <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                 {DAY_LABELS[dayKey]}
               </h4>
-              <label className="flex min-h-9 items-center gap-2 text-xs text-zinc-400">
+              <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--text-secondary)]">
                 <span>Folga</span>
                 <Switch
                   checked={day.day_off}
@@ -427,14 +439,14 @@ function ProfessionalWeeklyScheduleEditor({
                 ).map(([kind, label]) => (
                   <div key={kind} className="min-w-0">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-zinc-400">
+                      <span className="text-sm font-medium text-[var(--text-secondary)]">
                         {label}
                       </span>
                       <button
                         type="button"
                         onClick={() => addInterval(dayKey, kind)}
                         disabled={day[kind].length >= 8}
-                        className="min-h-8 rounded-lg border border-white/10 px-2 text-xs text-emerald-200 disabled:opacity-40"
+                        className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-2 text-sm text-[var(--text-primary)] disabled:opacity-40"
                       >
                         + Adicionar
                       </button>
@@ -452,10 +464,12 @@ function ProfessionalWeeklyScheduleEditor({
                               start: event.target.value,
                             })
                           }
-                          className="h-9 min-w-0 border-white/10 bg-[#191919] px-2 text-xs text-zinc-100"
+                          className="h-9 min-w-0 border-[var(--border-subtle)] bg-[#191919] px-2 text-sm text-[var(--text-primary)]"
                           aria-label={label + ' início ' + DAY_LABELS[dayKey]}
                         />
-                        <span className="text-xs text-zinc-500">–</span>
+                        <span className="text-sm text-[var(--text-secondary)]">
+                          –
+                        </span>
                         <Input
                           type="time"
                           value={interval.end}
@@ -464,7 +478,7 @@ function ProfessionalWeeklyScheduleEditor({
                               end: event.target.value,
                             })
                           }
-                          className="h-9 min-w-0 border-white/10 bg-[#191919] px-2 text-xs text-zinc-100"
+                          className="h-9 min-w-0 border-[var(--border-subtle)] bg-[#191919] px-2 text-sm text-[var(--text-primary)]"
                           aria-label={label + ' fim ' + DAY_LABELS[dayKey]}
                         />
                         <button
@@ -473,7 +487,7 @@ function ProfessionalWeeklyScheduleEditor({
                           aria-label={
                             'Remover ' + label + ' ' + DAY_LABELS[dayKey]
                           }
-                          className="flex size-9 items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:border-rose-300/20 hover:text-rose-200"
+                          className="flex size-9 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:text-[#FDA4A4]"
                         >
                           ×
                         </button>
@@ -483,7 +497,7 @@ function ProfessionalWeeklyScheduleEditor({
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
                 Sem horário neste dia.
               </p>
             )}
@@ -624,21 +638,18 @@ function ProfessionalSettingsPanel({
       {loading ? (
         <div
           role="status"
-          className="flex items-center gap-2 py-4 text-xs text-zinc-400"
+          className="flex items-center gap-2 py-4 text-sm text-[var(--text-secondary)]"
         >
           <Loader2 className="size-4 animate-spin" /> A carregar equipa…
         </div>
       ) : loadError ? (
-        <div
-          role="alert"
-          className="rounded-md border border-rose-300/15 p-3 text-xs text-rose-100"
-        >
+        <div role="alert" className="silentra-tile text-sm text-[#FDA4A4]">
           {loadError}
           <Button
             type="button"
             onClick={() => void load()}
             variant="outline"
-            className="ml-3 min-h-9 border-white/10"
+            className="ml-3 min-h-11 border-[var(--border-subtle)]"
           >
             Tentar novamente
           </Button>
@@ -649,10 +660,10 @@ function ProfessionalSettingsPanel({
             <div className="silentra-panel space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     {draft.name}
                   </h3>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     Definições operacionais do perfil.
                   </p>
                 </div>
@@ -661,13 +672,13 @@ function ProfessionalSettingsPanel({
                   variant="outline"
                   onClick={() => setDraft(null)}
                   disabled={saving}
-                  className="min-h-9 border-white/10"
+                  className="min-h-11 border-[var(--border-subtle)]"
                 >
                   Fechar
                 </Button>
               </div>
               <label className="grid gap-1.5">
-                <span className="text-xs font-medium text-zinc-300">
+                <span className="text-sm font-medium text-[var(--text-primary)]">
                   Nome público
                 </span>
                 <Input
@@ -680,7 +691,7 @@ function ProfessionalSettingsPanel({
                         : current,
                     )
                   }
-                  className="min-h-11 border-white/10 bg-[#191919] text-sm text-zinc-100"
+                  className="min-h-11 border-[var(--border-subtle)] bg-[#191919] text-sm text-[var(--text-primary)]"
                 />
               </label>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -709,7 +720,7 @@ function ProfessionalSettingsPanel({
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-1.5">
-                  <span className="text-xs font-medium text-zinc-300">
+                  <span className="text-sm font-medium text-[var(--text-primary)]">
                     Intervalo após serviços
                   </span>
                   <select
@@ -731,7 +742,7 @@ function ProfessionalSettingsPanel({
                           : current,
                       )
                     }
-                    className="min-h-11 w-full rounded-md border border-white/10 bg-[#191919] px-3 text-sm text-zinc-100"
+                    className="min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 text-sm text-[var(--text-primary)]"
                   >
                     <option value="inherit">Herdar do serviço</option>
                     {[0, 5, 10, 15, 20, 30, 45, 60, 90, 120].map((value) => (
@@ -741,7 +752,7 @@ function ProfessionalSettingsPanel({
                     ))}
                   </select>
                 </label>
-                <label className="flex min-h-11 items-center gap-2 rounded-md border border-white/[0.07] bg-[#101010] px-3 text-xs text-zinc-300">
+                <label className="flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={draft.use_shop_schedule}
@@ -755,7 +766,7 @@ function ProfessionalSettingsPanel({
                           : current,
                       )
                     }
-                    className="size-4 h-4 w-4 shrink-0 accent-emerald-400"
+                    className="size-4 h-4 w-4 shrink-0 accent-[#36E6A0]"
                   />
                   Herdar o horário da barbearia
                 </label>
@@ -763,10 +774,10 @@ function ProfessionalSettingsPanel({
               {!draft.use_shop_schedule ? (
                 <div className="space-y-2">
                   <div>
-                    <h4 className="text-xs font-semibold text-zinc-200">
+                    <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                       Horário individual
                     </h4>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
                       Configura períodos de trabalho e pausas deste
                       profissional.
                     </p>
@@ -783,10 +794,10 @@ function ProfessionalSettingsPanel({
               ) : null}
               <div className="space-y-2">
                 <div>
-                  <h4 className="text-xs font-semibold text-zinc-200">
+                  <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                     Serviços atribuídos
                   </h4>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     Sem seleção, o profissional mantém acesso a todos os
                     serviços ativos.
                   </p>
@@ -798,7 +809,7 @@ function ProfessionalSettingsPanel({
                       .map((service) => (
                         <label
                           key={service.id}
-                          className="flex min-h-11 items-center gap-3 rounded-md border border-white/[0.07] bg-[#191919] px-3 py-2 text-xs text-zinc-300"
+                          className="flex min-h-11 items-center gap-3 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 py-2 text-sm text-[var(--text-primary)]"
                         >
                           <input
                             type="checkbox"
@@ -817,12 +828,12 @@ function ProfessionalSettingsPanel({
                                   : current,
                               )
                             }
-                            className="size-4 h-4 w-4 shrink-0 accent-emerald-400"
+                            className="size-4 h-4 w-4 shrink-0 accent-[#36E6A0]"
                           />
                           <span className="min-w-0 flex-1 truncate">
                             {service.name}
                           </span>
-                          <span className="shrink-0 tabular-nums text-zinc-500">
+                          <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
                             {new Intl.NumberFormat('pt-PT', {
                               style: 'currency',
                               currency: 'EUR',
@@ -832,13 +843,13 @@ function ProfessionalSettingsPanel({
                       ))}
                   </div>
                 ) : (
-                  <p className="silentra-empty text-xs text-zinc-500">
+                  <p className="silentra-empty text-sm text-[var(--text-secondary)]">
                     Não existem serviços ativos para atribuir.
                   </p>
                 )}
               </div>
               <label className="grid gap-1.5">
-                <span className="text-xs font-medium text-zinc-300">
+                <span className="text-sm font-medium text-[var(--text-primary)]">
                   Motivo da alteração (obrigatório)
                 </span>
                 <Input
@@ -846,7 +857,7 @@ function ProfessionalSettingsPanel({
                   onChange={(event) => setReason(event.target.value)}
                   maxLength={300}
                   placeholder="Ex.: Ajuste pedido pelo proprietário"
-                  className="min-h-11 border-white/10 bg-[#191919] text-sm text-zinc-100"
+                  className="min-h-11 border-[var(--border-subtle)] bg-[#191919] text-sm text-[var(--text-primary)]"
                 />
               </label>
               <div className="flex justify-end">
@@ -877,10 +888,10 @@ function ProfessionalSettingsPanel({
                 <article key={professional.id} className="silentra-tile">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-medium text-zinc-100">
+                      <h3 className="truncate text-sm font-medium text-[var(--text-primary)]">
                         {professional.name}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         {professional.service_ids.length === 0
                           ? 'Todos os serviços ativos'
                           : professional.service_ids.length +
@@ -896,14 +907,14 @@ function ProfessionalSettingsPanel({
                     <span
                       className={
                         professional.active
-                          ? 'shrink-0 rounded-full border border-emerald-300/15 px-2 py-1 text-xs text-emerald-200'
-                          : 'shrink-0 rounded-full border border-white/10 px-2 py-1 text-xs text-zinc-400'
+                          ? 'shrink-0 rounded-full border border-[var(--border-subtle)] px-2 py-1 text-sm text-[var(--text-primary)]'
+                          : 'shrink-0 rounded-full border border-[var(--border-subtle)] px-2 py-1 text-sm text-[var(--text-secondary)]'
                       }
                     >
                       {professional.active ? 'Ativo' : 'Inativo'}
                     </span>
                   </div>
-                  <div className="mt-3 flex justify-end border-t border-white/[0.06] pt-2">
+                  <div className="mt-3 flex justify-end border-t border-[var(--border-subtle)] pt-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -924,7 +935,7 @@ function ProfessionalSettingsPanel({
                         })
                       }
                       disabled={saving}
-                      className="min-h-9 border-white/10"
+                      className="min-h-11 border-[var(--border-subtle)]"
                     >
                       Gerir profissional
                     </Button>
@@ -933,7 +944,7 @@ function ProfessionalSettingsPanel({
               ))}
             </div>
           ) : (
-            <p className="silentra-empty text-xs text-zinc-500">
+            <p className="silentra-empty text-sm text-[var(--text-secondary)]">
               Ainda não existem profissionais nesta barbearia.
             </p>
           )}
@@ -1253,27 +1264,27 @@ export default function SilentraAdminBarbershopWorkspace({
   const activeTabInfo = TAB_ITEMS.find((item) => item.id === activeTab)!;
 
   return (
-    <main className="min-h-screen bg-[#101010] text-zinc-100">
+    <main className="min-h-screen bg-[#101010] text-[var(--text-primary)]">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <Link
           href="/silentra-admin"
-          className="inline-flex min-h-10 items-center gap-2 rounded-md text-xs font-medium text-zinc-400 transition hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--silentra-radius-control)] text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Voltar à Silentra Admin
         </Link>
 
-        <header className="mt-5 flex flex-col gap-4 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mt-5 flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <h1 className="silentra-page-title">
               {workspace?.name || 'Gestão da barbearia'}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
               Configurações operacionais da barbearia, sem entrar na conta do
               proprietário.
             </p>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-3 py-2 text-xs font-medium text-emerald-100">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#202020] px-3 py-2 text-sm font-medium text-[var(--text-primary)]">
             <ShieldCheck className="size-4" aria-hidden="true" />
             Acesso limitado por privacidade
           </div>
@@ -1281,14 +1292,14 @@ export default function SilentraAdminBarbershopWorkspace({
 
         <div className="silentra-panel mt-5 flex items-start gap-3">
           <ShieldCheck
-            className="mt-0.5 size-4 shrink-0 text-zinc-200"
+            className="mt-0.5 size-4 shrink-0 text-[var(--text-primary)]"
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-zinc-200">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
               Dados privados protegidos
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-400">
+            <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
               Este espaço só devolve definições e informação operacional
               necessária à configuração. Não apresenta clientes, marcações
               individuais, mensagens, notas, documentos, pagamentos, faturação
@@ -1303,27 +1314,24 @@ export default function SilentraAdminBarbershopWorkspace({
             role="status"
             aria-busy="true"
           >
-            <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-[#191919]" />
-            <div className="h-[460px] animate-pulse rounded-2xl border border-white/[0.06] bg-[#191919]" />
+            <div className="h-64 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[#191919]" />
+            <div className="h-[460px] animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[#191919]" />
           </div>
         ) : loadError ? (
-          <div
-            role="alert"
-            className="mt-6 rounded-2xl border border-rose-300/20 bg-rose-300/[0.04] p-5"
-          >
-            <p className="text-sm font-medium text-rose-100">{loadError}</p>
+          <div role="alert" className="silentra-panel mt-6">
+            <p className="text-sm font-medium text-[#FDA4A4]">{loadError}</p>
             <Button
               type="button"
               onClick={() => void load()}
               variant="outline"
-              className="mt-4 min-h-11 border-white/10"
+              className="mt-4 min-h-11 border-[var(--border-subtle)]"
             >
               Tentar novamente
             </Button>
           </div>
         ) : workspace ? (
           <div className="mt-6 grid min-w-0 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-            <aside className="h-fit rounded-2xl border border-white/[0.08] bg-[#191919] p-2">
+            <aside className="h-fit rounded-2xl border border-[var(--border-subtle)] bg-[#191919] p-2">
               <nav
                 aria-label="Definições da barbearia"
                 className="grid grid-cols-2 gap-1 lg:grid-cols-1"
@@ -1338,10 +1346,10 @@ export default function SilentraAdminBarbershopWorkspace({
                       onClick={() => setActiveTab(item.id)}
                       aria-current={selected ? 'page' : undefined}
                       className={cn(
-                        'flex min-h-11 min-w-0 items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                        'flex min-h-11 min-w-0 items-center gap-2 rounded-[var(--silentra-radius-control)] px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
                         selected
-                          ? 'bg-[#292929] text-emerald-100'
-                          : 'text-zinc-400 hover:bg-[#202020] hover:text-zinc-100',
+                          ? 'bg-[#202020] text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[#202020] hover:text-[var(--text-primary)]',
                       )}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -1350,8 +1358,8 @@ export default function SilentraAdminBarbershopWorkspace({
                   );
                 })}
               </nav>
-              <div className="mt-3 hidden border-t border-white/[0.07] px-3 pt-3 lg:block">
-                <p className="text-xs leading-5 text-zinc-500">
+              <div className="mt-3 hidden border-t border-[var(--border-subtle)] px-3 pt-3 lg:block">
+                <p className="text-sm leading-5 text-[var(--text-secondary)]">
                   {activeTabInfo.description}
                 </p>
               </div>
@@ -1386,7 +1394,7 @@ export default function SilentraAdminBarbershopWorkspace({
                         />
                       </div>
                       <label className="grid gap-1.5">
-                        <span className="text-xs font-medium text-zinc-300">
+                        <span className="text-sm font-medium text-[var(--text-primary)]">
                           Idioma predefinido
                         </span>
                         <select
@@ -1397,14 +1405,14 @@ export default function SilentraAdminBarbershopWorkspace({
                               event.target.value as 'pt' | 'en',
                             )
                           }
-                          className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none focus:border-emerald-300/40"
+                          className="min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)]"
                         >
                           <option value="pt">Português</option>
                           <option value="en">English</option>
                         </select>
                       </label>
                       <div className="flex items-end">
-                        <p className="text-xs leading-5 text-zinc-500">
+                        <p className="text-sm leading-5 text-[var(--text-secondary)]">
                           O identificador público permanece controlado pelo
                           sistema nesta primeira versão.
                         </p>
@@ -1446,10 +1454,10 @@ export default function SilentraAdminBarbershopWorkspace({
                       return (
                         <section key={dayKey} className="silentra-tile">
                           <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h3 className="text-sm font-semibold text-zinc-200">
+                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                               {DAY_LABELS[dayKey]}
                             </h3>
-                            <label className="flex min-h-9 items-center gap-2 text-xs text-zinc-400">
+                            <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--text-secondary)]">
                               <span>Dia de folga</span>
                               <Switch
                                 checked={day.day_off}
@@ -1472,14 +1480,14 @@ export default function SilentraAdminBarbershopWorkspace({
                               ).map(([kind, title]) => (
                                 <div key={kind} className="min-w-0">
                                   <div className="mb-2 flex items-center justify-between gap-2">
-                                    <p className="text-xs font-medium text-zinc-300">
+                                    <p className="text-sm font-medium text-[var(--text-primary)]">
                                       {title}
                                     </p>
                                     <button
                                       type="button"
                                       onClick={() => addInterval(dayKey, kind)}
                                       disabled={day[kind].length >= 8}
-                                      className="min-h-9 rounded-lg border border-white/10 px-2.5 text-xs font-medium text-emerald-200 hover:bg-white/[0.04] disabled:opacity-40"
+                                      className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[#202020] disabled:opacity-40"
                                     >
                                       Adicionar
                                     </button>
@@ -1502,14 +1510,14 @@ export default function SilentraAdminBarbershopWorkspace({
                                                 { start: event.target.value },
                                               )
                                             }
-                                            className="h-10 min-w-0 border-white/10 bg-[#191919] px-2 text-xs text-zinc-100"
+                                            className="h-10 min-w-0 border-[var(--border-subtle)] bg-[#191919] px-2 text-sm text-[var(--text-primary)]"
                                             aria-label={
                                               title +
                                               ' início ' +
                                               DAY_LABELS[dayKey]
                                             }
                                           />
-                                          <span className="text-xs text-zinc-500">
+                                          <span className="text-sm text-[var(--text-secondary)]">
                                             até
                                           </span>
                                           <Input
@@ -1523,7 +1531,7 @@ export default function SilentraAdminBarbershopWorkspace({
                                                 { end: event.target.value },
                                               )
                                             }
-                                            className="h-10 min-w-0 border-white/10 bg-[#191919] px-2 text-xs text-zinc-100"
+                                            className="h-10 min-w-0 border-[var(--border-subtle)] bg-[#191919] px-2 text-sm text-[var(--text-primary)]"
                                             aria-label={
                                               title +
                                               ' fim ' +
@@ -1543,7 +1551,7 @@ export default function SilentraAdminBarbershopWorkspace({
                                               'Remover período de ' +
                                               DAY_LABELS[dayKey]
                                             }
-                                            className="flex size-10 items-center justify-center rounded-lg border border-white/10 text-zinc-500 hover:border-rose-300/20 hover:text-rose-200"
+                                            className="flex size-10 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:text-[#FDA4A4]"
                                           >
                                             ×
                                           </button>
@@ -1551,7 +1559,7 @@ export default function SilentraAdminBarbershopWorkspace({
                                       ))}
                                     </div>
                                   ) : (
-                                    <p className="silentra-empty text-xs text-zinc-500">
+                                    <p className="silentra-empty text-sm text-[var(--text-secondary)]">
                                       Sem{' '}
                                       {kind === 'work_intervals'
                                         ? 'períodos de trabalho'
@@ -1563,7 +1571,7 @@ export default function SilentraAdminBarbershopWorkspace({
                               ))}
                             </div>
                           ) : (
-                            <p className="mt-2 text-xs text-zinc-500">
+                            <p className="mt-2 text-sm text-[var(--text-secondary)]">
                               A barbearia está fechada neste dia.
                             </p>
                           )}
@@ -1589,13 +1597,13 @@ export default function SilentraAdminBarbershopWorkspace({
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-200">
+                      <p className="text-sm font-medium text-[var(--text-primary)]">
                         {services.length}{' '}
                         {services.length === 1
                           ? 'serviço configurado'
                           : 'serviços configurados'}
                       </p>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
                         Serviços inativos são arquivados e mantêm o histórico.
                       </p>
                     </div>
@@ -1604,7 +1612,7 @@ export default function SilentraAdminBarbershopWorkspace({
                       variant="outline"
                       onClick={() => setServiceDraft({ ...NEW_SERVICE_DRAFT })}
                       disabled={serviceSaving}
-                      className="min-h-11 border-white/10"
+                      className="min-h-11 border-[var(--border-subtle)]"
                     >
                       Novo serviço
                     </Button>
@@ -1614,12 +1622,12 @@ export default function SilentraAdminBarbershopWorkspace({
                     <div className="silentra-panel">
                       <div className="mb-4 flex items-center justify-between gap-3">
                         <div>
-                          <h3 className="text-sm font-semibold text-zinc-100">
+                          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                             {serviceDraft.id
                               ? 'Editar serviço'
                               : 'Novo serviço'}
                           </h3>
-                          <p className="mt-1 text-xs text-zinc-500">
+                          <p className="mt-1 text-sm text-[var(--text-secondary)]">
                             Os campos são guardados no catálogo público da
                             barbearia.
                           </p>
@@ -1628,7 +1636,7 @@ export default function SilentraAdminBarbershopWorkspace({
                           type="button"
                           onClick={() => setServiceDraft(null)}
                           disabled={serviceSaving}
-                          className="min-h-9 rounded-lg border border-white/10 px-3 text-xs text-zinc-300"
+                          className="min-h-11 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm text-[var(--text-primary)]"
                         >
                           Fechar
                         </button>
@@ -1694,7 +1702,7 @@ export default function SilentraAdminBarbershopWorkspace({
                           hint="Entre 0 e 120 minutos."
                         />
                         <label className="grid gap-1.5">
-                          <span className="text-xs font-medium text-zinc-300">
+                          <span className="text-sm font-medium text-[var(--text-primary)]">
                             Cor
                           </span>
                           <div className="silentra-tile flex min-h-11 items-center gap-3">
@@ -1711,13 +1719,13 @@ export default function SilentraAdminBarbershopWorkspace({
                               className="size-7 cursor-pointer rounded border-0 bg-transparent p-0"
                               aria-label="Cor do serviço"
                             />
-                            <span className="text-xs tabular-nums text-zinc-400">
+                            <span className="text-sm tabular-nums text-[var(--text-secondary)]">
                               {serviceDraft.color.toUpperCase()}
                             </span>
                           </div>
                         </label>
                         <label className="grid gap-1.5 sm:col-span-2">
-                          <span className="text-xs font-medium text-zinc-300">
+                          <span className="text-sm font-medium text-[var(--text-primary)]">
                             Descrição
                           </span>
                           <textarea
@@ -1734,7 +1742,7 @@ export default function SilentraAdminBarbershopWorkspace({
                             }
                             rows={3}
                             maxLength={500}
-                            className="min-h-20 w-full resize-y rounded-md border border-white/10 bg-[#101010] px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-300/40"
+                            className="min-h-20 w-full resize-y rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)]"
                           />
                         </label>
                       </div>
@@ -1801,10 +1809,10 @@ export default function SilentraAdminBarbershopWorkspace({
                                 aria-hidden="true"
                               />
                               <div className="min-w-0">
-                                <h3 className="truncate text-sm font-medium text-zinc-100">
+                                <h3 className="truncate text-sm font-medium text-[var(--text-primary)]">
                                   {service.name}
                                 </h3>
-                                <p className="mt-1 text-xs text-zinc-400">
+                                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                                   {new Intl.NumberFormat('pt-PT', {
                                     style: 'currency',
                                     currency: 'EUR',
@@ -1812,7 +1820,7 @@ export default function SilentraAdminBarbershopWorkspace({
                                   · {service.duration} min
                                 </p>
                                 {service.category ? (
-                                  <p className="mt-1 truncate text-xs text-zinc-500">
+                                  <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
                                     {service.category}
                                   </p>
                                 ) : null}
@@ -1821,19 +1829,19 @@ export default function SilentraAdminBarbershopWorkspace({
                             <span
                               className={
                                 service.is_active
-                                  ? 'shrink-0 rounded-full border border-emerald-300/15 px-2 py-1 text-xs text-emerald-200'
-                                  : 'shrink-0 rounded-full border border-white/10 px-2 py-1 text-xs text-zinc-400'
+                                  ? 'shrink-0 rounded-full border border-[var(--border-subtle)] px-2 py-1 text-sm text-[var(--text-primary)]'
+                                  : 'shrink-0 rounded-full border border-[var(--border-subtle)] px-2 py-1 text-sm text-[var(--text-secondary)]'
                               }
                             >
                               {service.is_active ? 'Ativo' : 'Arquivado'}
                             </span>
                           </div>
                           {service.description ? (
-                            <p className="mt-3 line-clamp-2 text-xs leading-5 text-zinc-500">
+                            <p className="mt-3 line-clamp-2 text-sm leading-5 text-[var(--text-secondary)]">
                               {service.description}
                             </p>
                           ) : null}
-                          <div className="mt-3 flex justify-end border-t border-white/[0.06] pt-2">
+                          <div className="mt-3 flex justify-end border-t border-[var(--border-subtle)] pt-2">
                             <Button
                               type="button"
                               variant="outline"
@@ -1853,7 +1861,7 @@ export default function SilentraAdminBarbershopWorkspace({
                                 })
                               }
                               disabled={serviceSaving}
-                              className="min-h-9 border-white/10"
+                              className="min-h-11 border-[var(--border-subtle)]"
                             >
                               Editar
                             </Button>
@@ -1862,7 +1870,7 @@ export default function SilentraAdminBarbershopWorkspace({
                       ))}
                     </div>
                   ) : (
-                    <p className="silentra-empty text-xs text-zinc-500">
+                    <p className="silentra-empty text-sm text-[var(--text-secondary)]">
                       Ainda não existem serviços configurados.
                     </p>
                   )}
@@ -2007,7 +2015,7 @@ export default function SilentraAdminBarbershopWorkspace({
               <section className="silentra-panel">
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(250px,340px)] sm:items-end">
                   <label className="grid min-w-0 gap-1.5">
-                    <span className="text-xs font-medium text-zinc-300">
+                    <span className="text-sm font-medium text-[var(--text-primary)]">
                       Motivo da alteração (obrigatório)
                     </span>
                     <Input
@@ -2015,11 +2023,11 @@ export default function SilentraAdminBarbershopWorkspace({
                       onChange={(event) => setReason(event.target.value)}
                       maxLength={300}
                       placeholder="Ex.: Ajuste pedido pelo proprietário"
-                      className="min-h-11 border-white/10 bg-[#101010] text-sm text-zinc-100"
+                      className="min-h-11 border-[var(--border-subtle)] bg-[#101010] text-sm text-[var(--text-primary)]"
                     />
                   </label>
                   <div className="flex flex-col gap-2 sm:items-end">
-                    <p className="text-xs leading-5 text-zinc-500 sm:text-right">
+                    <p className="text-sm leading-5 text-[var(--text-secondary)] sm:text-right">
                       {dirty
                         ? 'Existem alterações por guardar.'
                         : 'As definições estão atualizadas.'}

@@ -194,7 +194,7 @@ function WalkInCheckInQrCard() {
             <span
               className={
                 config?.enabled
-                  ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs text-emerald-300'
+                  ? 'rounded-full border border-[var(--border-subtle)] bg-[#202020] px-2.5 py-1 text-xs text-emerald-300'
                   : 'rounded-full border border-white/10 bg-[#202020] px-2.5 py-1 text-xs text-zinc-400'
               }
             >
@@ -531,7 +531,7 @@ export default function QrCodePage() {
           eyebrow={t('qrCodePage.kicker')}
           title={t('qrCodePage.title')}
           description={t('qrCodePage.description')}
-          accentClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          accentClassName="border-[var(--border-subtle)] bg-[#202020] text-emerald-400"
         />
         {loading ? (
           <div className="grid gap-6 lg:grid-cols-2" aria-busy="true">
@@ -540,7 +540,7 @@ export default function QrCodePage() {
           </div>
         ) : loadError ? (
           <Card className="border-amber-300/20 bg-amber-300/[0.04]">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <CardContent className="flex flex-col items-start gap-3 py-12 text-left">
               <div role="alert" className="flex flex-col items-center gap-2">
                 <AlertTriangle
                   className="size-7 text-amber-200"

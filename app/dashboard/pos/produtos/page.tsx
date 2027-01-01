@@ -832,7 +832,7 @@ export default function MarketplaceProductsPage() {
         </div>
 
         <Card
-          className={`overflow-hidden border ${salesMode === 'physical_and_online' ? 'border-emerald-400/20 bg-emerald-400/[0.035]' : 'border-white/10 bg-[#191919]'}`}
+          className={`overflow-hidden border ${salesMode === 'physical_and_online' ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#191919]'}`}
         >
           <CardContent className="p-5 sm:p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -1092,7 +1092,7 @@ export default function MarketplaceProductsPage() {
               </DialogDescription>
             </DialogHeader>
             {formOpen && (
-              <Card className="border-emerald-400/15 bg-emerald-400/[0.025]">
+              <Card className="border-[var(--border-subtle)] bg-[#202020]">
                 <CardHeader>
                   <CardTitle>
                     {editing
@@ -1620,7 +1620,7 @@ function ModeButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-14 rounded-2xl border px-4 text-left transition disabled:opacity-50 ${active ? 'border-emerald-400/25 bg-emerald-400/[0.08]' : 'border-white/10 bg-[#191919] hover:bg-[#202020]'}`}
+      className={`min-h-14 rounded-2xl border px-4 text-left transition disabled:opacity-50 ${active ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#191919] hover:bg-[#202020]'}`}
     >
       <span className="flex items-center gap-3">
         <span className="mt-0.5 shrink-0 text-zinc-400">
@@ -1652,7 +1652,7 @@ function CheckBox({
 }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs ${accent ? 'border-emerald-400/15 bg-emerald-400/[0.04]' : 'border-white/10 bg-[#191919]'}`}
+      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs ${accent ? 'border-[#F5F5F5] bg-[#202020]' : 'border-white/10 bg-[#191919]'}`}
     >
       <input
         type="checkbox"

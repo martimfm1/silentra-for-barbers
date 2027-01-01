@@ -37,9 +37,9 @@ type ProvisionResult = {
 };
 
 const field =
-  'min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-sm text-zinc-100 outline-none transition focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15';
-const muted = 'text-xs leading-5 text-zinc-400';
-const surface = 'rounded-2xl border border-white/[.08] bg-[#191919]';
+  'min-h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--border-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]';
+const muted = 'text-sm leading-5 text-[var(--text-secondary)]';
+const surface = 'rounded-2xl border border-[var(--border-subtle)] bg-[#191919]';
 const tierName: Record<Tier, string> = {
   free: 'Free',
   pro: 'Pro',
@@ -418,7 +418,7 @@ export default function AssistedProvisioningAdmin({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Criar cliente e barbearia
           </h2>
           <p className={muted + ' mt-2 max-w-3xl'}>
@@ -427,8 +427,8 @@ export default function AssistedProvisioningAdmin({
             precisa de ativar o acesso.
           </p>
         </div>
-        <div className="rounded-md border border-white/[.08] bg-[#191919] px-3 py-2 text-xs text-zinc-400">
-          <span className="font-semibold text-zinc-300">
+        <div className="rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#191919] px-3 py-2 text-sm text-[var(--text-secondary)]">
+          <span className="font-semibold text-[var(--text-primary)]">
             Não criamos nem definimos uma palavra-passe
           </span>
           <span className="mt-1 block">
@@ -439,35 +439,39 @@ export default function AssistedProvisioningAdmin({
 
       {result ? (
         <section className={surface + ' overflow-hidden'}>
-          <div className="border-b border-emerald-400/15 bg-emerald-400/[.05] p-5">
+          <div className="border-b border-[var(--border-subtle)] bg-[#202020] p-5">
             <div className="flex items-start gap-3">
               <div>
-                <h3 className="text-base font-semibold text-zinc-100">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
                   Barbearia criada com sucesso
                 </h3>
-                <p className="mt-1 text-sm text-zinc-400">{result.message}</p>
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                  {result.message}
+                </p>
               </div>
             </div>
           </div>
           <div className="grid gap-3 p-5 sm:grid-cols-2">
             <div className="silentra-tile">
               <p className={muted}>Endereço público</p>
-              <p className="mt-1 break-all text-sm font-medium text-zinc-100">
+              <p className="mt-1 break-all text-sm font-medium text-[var(--text-primary)]">
                 /barbershops/{result.slug}
               </p>
               <a
                 href={'/barbershops/' + result.slug}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+                className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-primary)]"
               >
                 Abrir perfil <ExternalLink className="size-3.5" />
               </a>
             </div>
             <div className="silentra-tile">
               <p className={muted}>Acesso do proprietário</p>
-              <p className="mt-1 text-sm font-medium text-zinc-100">{email}</p>
-              <p className="mt-2 text-xs text-zinc-400">
+              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
+                {email}
+              </p>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
                 {result.invitationSent
                   ? 'Convite de ativação enviado por email.'
                   : result.accountEmailConfirmed
@@ -477,10 +481,10 @@ export default function AssistedProvisioningAdmin({
             </div>
             <div className="silentra-tile">
               <p className={muted}>Plano selecionado</p>
-              <p className="mt-1 text-sm font-medium text-zinc-100">
+              <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
                 {tierName[result.plan]}
               </p>
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 {result.plan === 'free'
                   ? 'Acesso Free ativo.'
                   : 'Acesso Free até à confirmação do pagamento.'}
@@ -490,20 +494,20 @@ export default function AssistedProvisioningAdmin({
               <div className="silentra-tile sm:col-span-2">
                 <p className={muted}>Pagamento</p>
                 {result.paymentEmailSent ? (
-                  <p className="mt-1 text-sm font-medium text-emerald-200">
+                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
                     Email de pagamento enviado com sucesso.
                   </p>
                 ) : result.paymentError ? (
-                  <p role="alert" className="mt-1 text-sm text-amber-200">
+                  <p role="alert" className="mt-1 text-sm text-[#FCD58A]">
                     {result.paymentError}
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm text-zinc-300">
+                  <p className="mt-1 text-sm text-[var(--text-primary)]">
                     Oferta sob orçamento ou sem envio automático de pagamento.
                   </p>
                 )}
                 {result.paymentRequestId ? (
-                  <p className="mt-1 break-all text-xs text-zinc-400">
+                  <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                     Pedido: {result.paymentRequestId}
                   </p>
                 ) : null}
@@ -537,7 +541,7 @@ export default function AssistedProvisioningAdmin({
                       type="button"
                       onClick={() => void retryPayment()}
                       disabled={saving || !paymentLink.trim()}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50 sm:col-span-2"
+                      className="inline-flex min-h-11 items-center justify-center rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:opacity-50 sm:col-span-2"
                     >
                       {saving
                         ? 'A enviar…'
@@ -549,19 +553,19 @@ export default function AssistedProvisioningAdmin({
             ) : null}
             <div className="silentra-tile">
               <p className={muted}>Identificadores internos</p>
-              <p className="mt-1 break-all text-xs text-zinc-400">
+              <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                 Barbearia: {result.barbershopId}
               </p>
-              <p className="mt-1 break-all text-xs text-zinc-400">
+              <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">
                 Proprietário: {result.ownerUserId}
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-2 border-t border-white/[.07] p-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] p-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-xs font-semibold text-[#101010] hover:bg-[#9AF2C7]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7]"
             >
               <Plus className="size-4" />
               Criar outro cliente
@@ -577,7 +581,7 @@ export default function AssistedProvisioningAdmin({
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     1. Conta do proprietário
                   </h3>
                   <p className={muted + ' mt-1'}>
@@ -585,23 +589,23 @@ export default function AssistedProvisioningAdmin({
                     Silentra.
                   </p>
                 </div>
-                <UserRoundPlus className="size-5 text-zinc-400" />
+                <UserRoundPlus className="size-5 text-[var(--text-secondary)]" />
               </div>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setAccountMode('create')}
                   className={
-                    'min-h-12 rounded-md border px-3 text-left text-xs' +
+                    'min-h-12 rounded-[var(--silentra-radius-control)] border px-3 text-left text-sm ' +
                     (accountMode === 'create'
                       ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-                      : 'border-white/[.08] bg-[#101010] text-zinc-400')
+                      : 'border-[var(--border-subtle)] bg-[#101010] text-[var(--text-secondary)]')
                   }
                 >
                   <span className="block font-semibold">
                     Criar conta e enviar convite
                   </span>
-                  <span className="mt-1 block text-xs text-zinc-400">
+                  <span className="mt-1 block text-sm text-[var(--text-secondary)]">
                     Recomendado para novos clientes.
                   </span>
                 </button>
@@ -609,16 +613,16 @@ export default function AssistedProvisioningAdmin({
                   type="button"
                   onClick={() => setAccountMode('existing')}
                   className={
-                    'min-h-12 rounded-md border px-3 text-left text-xs' +
+                    'min-h-12 rounded-[var(--silentra-radius-control)] border px-3 text-left text-sm ' +
                     (accountMode === 'existing'
                       ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-                      : 'border-white/[.08] bg-[#101010] text-zinc-400')
+                      : 'border-[var(--border-subtle)] bg-[#101010] text-[var(--text-secondary)]')
                   }
                 >
                   <span className="block font-semibold">
                     Associar conta existente
                   </span>
-                  <span className="mt-1 block text-xs text-zinc-400">
+                  <span className="mt-1 block text-sm text-[var(--text-secondary)]">
                     Para um utilizador sem barbearia associada.
                   </span>
                 </button>
@@ -654,7 +658,7 @@ export default function AssistedProvisioningAdmin({
                       type="button"
                       onClick={() => void checkAccount()}
                       disabled={checkingAccount || !email.trim()}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#292929] disabled:opacity-50"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[#202020] disabled:opacity-50"
                     >
                       {checkingAccount ? 'A verificar…' : 'Verificar'}
                     </button>
@@ -663,10 +667,10 @@ export default function AssistedProvisioningAdmin({
                     <p
                       role="status"
                       className={
-                        'rounded-lg border px-3 py-2 text-xs leading-5 ' +
+                        'rounded-[var(--silentra-radius-control)] border px-3 py-2 text-sm leading-5 ' +
                         (accountLookup.canProvision
                           ? 'border-transparent bg-[#F5F5F5] text-[#101010]'
-                          : 'border-amber-400/20 bg-amber-400/[.04] text-amber-100')
+                          : 'border-[var(--border-subtle)] bg-[#202020] text-[#FCD58A]')
                       }
                     >
                       {accountLookup.message}
@@ -693,7 +697,7 @@ export default function AssistedProvisioningAdmin({
 
             <section className={surface + ' p-4 sm:p-5'}>
               <div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   2. Dados da barbearia
                 </h3>
                 <p className={muted + ' mt-1'}>
@@ -739,7 +743,7 @@ export default function AssistedProvisioningAdmin({
 
             <section className={surface + ' p-4 sm:p-5'}>
               <div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   3. Horário semanal
                 </h3>
                 <p className={muted + ' mt-1'}>
@@ -758,10 +762,10 @@ export default function AssistedProvisioningAdmin({
                   return (
                     <div key={day} className="silentra-tile min-w-0">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-medium text-zinc-200">
+                        <span className="text-sm font-medium text-[var(--text-primary)]">
                           {weekdayLabels[day]}
                         </span>
-                        <label className="inline-flex min-h-11 shrink-0 items-center gap-2 text-xs text-zinc-400">
+                        <label className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm text-[var(--text-secondary)]">
                           <input
                             type="checkbox"
                             checked={schedule.day_off}
@@ -770,7 +774,7 @@ export default function AssistedProvisioningAdmin({
                                 day_off: event.target.checked,
                               })
                             }
-                            className="size-4 accent-emerald-400"
+                            className="size-4 accent-[#36E6A0]"
                           />
                           Folga
                         </label>
@@ -793,7 +797,9 @@ export default function AssistedProvisioningAdmin({
                             }
                           />
                         </label>
-                        <span className="pt-5 text-xs text-zinc-400">—</span>
+                        <span className="pt-5 text-sm text-[var(--text-secondary)]">
+                          —
+                        </span>
                         <label className="min-w-0 space-y-1">
                           <span className={muted}>Fecha</span>
                           <input
@@ -825,7 +831,7 @@ export default function AssistedProvisioningAdmin({
 
           <div className="space-y-4">
             <section className={surface + ' p-4 sm:p-5'}>
-              <h3 className="text-sm font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 4. Oferta e acesso
               </h3>
               <p className={muted + ' mt-1'}>
@@ -862,9 +868,9 @@ export default function AssistedProvisioningAdmin({
                 </select>
               </label>
               {selectedPlan ? (
-                <p className="mt-2 rounded-lg bg-[#101010] p-3 text-xs leading-5 text-zinc-400">
+                <p className="silentra-tile mt-2 text-sm leading-5 text-[var(--text-secondary)]">
                   Plano comercial:{' '}
-                  <strong className="text-zinc-300">
+                  <strong className="text-[var(--text-primary)]">
                     {tierName[selectedPlan.tier]}
                   </strong>
                   . Os planos pagos só são ativados depois da confirmação do
@@ -874,9 +880,9 @@ export default function AssistedProvisioningAdmin({
               {selectedPlan &&
               selectedPlan.tier !== 'free' &&
               selectedPlan.pricing_mode === 'manual' ? (
-                <div className="mt-4 space-y-3 rounded-md border border-emerald-400/15 bg-emerald-400/[.035] p-3">
+                <div className="silentra-tile mt-4 space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-zinc-100">
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
                       Pagamento e promoção
                     </p>
                     <p className={muted + ' mt-1'}>
@@ -910,19 +916,19 @@ export default function AssistedProvisioningAdmin({
                   </label>
                 </div>
               ) : selectedPlan && selectedPlan.pricing_mode === 'quote' ? (
-                <p className="mt-4 rounded-md border border-amber-400/15 bg-amber-400/[.04] p-3 text-xs leading-5 text-amber-100/80">
+                <p className="silentra-tile mt-4 text-sm leading-5 text-[#FCD58A]">
                   Esta oferta é sob orçamento. O provisionamento fica preparado,
                   mas o pedido e o email de pagamento devem ser tratados após a
                   proposta Enterprise.
                 </p>
               ) : null}
-              <div className="mt-4 border-t border-white/[.07] pt-4">
-                <label className="flex min-h-11 items-center gap-2 text-xs font-medium text-zinc-300">
+              <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
+                <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={addService}
                     onChange={(e) => setAddService(e.target.checked)}
-                    className="size-4 accent-emerald-400"
+                    className="size-4 accent-[#36E6A0]"
                   />
                   Adicionar o primeiro serviço agora
                 </label>
@@ -972,9 +978,9 @@ export default function AssistedProvisioningAdmin({
             </section>
             <section className={surface + ' p-4 sm:p-5'}>
               <div className="flex items-start gap-2">
-                <Mail className="mt-0.5 size-4 text-emerald-300" />
+                <Mail className="mt-0.5 size-4 text-[var(--text-primary)]" />
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     O que acontece a seguir?
                   </h3>
                   <p className={muted + ' mt-1'}>
@@ -986,17 +992,14 @@ export default function AssistedProvisioningAdmin({
               </div>
             </section>
             {error ? (
-              <p
-                role="alert"
-                className="rounded-md border border-rose-400/20 bg-rose-400/[.06] p-3 text-xs text-rose-200"
-              >
+              <p role="alert" className="silentra-tile text-sm text-[#FDA4A4]">
                 {error}
               </p>
             ) : null}
             <button
               type="submit"
               disabled={saving || loadingPlans || !selectedPlan}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-[#36E6A0] px-4 text-sm font-semibold text-[#101010] hover:bg-[#9AF2C7] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving
                 ? accountMode === 'create'

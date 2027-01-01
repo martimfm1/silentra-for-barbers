@@ -996,7 +996,7 @@ export function AgendaCalendarView({
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width]',
-                          level === 'light' && 'bg-emerald-300/80',
+                          level === 'light' && 'bg-[#202020]',
                           level === 'busy' && 'bg-zinc-300',
                           level === 'heavy' && 'bg-amber-300',
                         )}

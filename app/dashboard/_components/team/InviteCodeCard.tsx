@@ -257,7 +257,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'code'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'code'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -272,7 +272,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'link'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'link'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -287,7 +287,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
             aria-pressed={method === 'qr'}
             className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${
               method === 'qr'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-white'
+                ? 'border-[#F5F5F5] bg-[#202020] text-white'
                 : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:bg-white/[0.05]'
             }`}
           >
@@ -482,7 +482,7 @@ export function InviteCodeCard({ seats }: InviteCodeCardProps) {
           {!loadingInvites && activeInvites.length > 0 && (
             <p
               role="status"
-              className="rounded-md border border-emerald-500/15 bg-emerald-500/[0.035] p-3 text-xs leading-5 text-zinc-400"
+              className="rounded-md border border-[var(--border-subtle)] bg-[#202020] p-3 text-xs leading-5 text-zinc-400"
             >
               {locale === 'en'
                 ? 'Active invitations are restored from the server after refresh. For security, the full code or link is only shown once when created. If you did not save it, revoke this invitation and create a new one.'

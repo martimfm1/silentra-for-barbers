@@ -681,7 +681,7 @@ export function PublicProfileSettingsCard({
                 className={`group flex min-h-14 min-w-0 items-center gap-3 border-b border-white/[.07] py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${checked ? 'text-emerald-100' : 'text-zinc-300 hover:text-zinc-100'}`}
               >
                 <span
-                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
+                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${checked ? 'border-[#F5F5F5] bg-[#202020] text-emerald-300' : 'border-white/10 bg-[#191919] text-zinc-400'}`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
