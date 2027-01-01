@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -23,7 +24,7 @@ const packageJson = JSON.parse(packageSource);
 assert.equal(packageJson.packageManager, 'pnpm@12.29.0');
 assert.equal(packageJson.devDependencies?.['@opennextjs/cloudflare'], '1.21.2');
 assert.equal(packageJson.devDependencies?.wrangler, '4.177.0');
-assert.equal(packageJson.scripts?.['cf:build'], 'opennextjs-cloudflare build');
+assert.equal(packageJson.scripts?.['cf:build'], 'SILENTRA_BUILD_TARGET=cloudflare opennextjs-cloudflare build');
 assert.equal(
   packageJson.scripts?.['cf:preview'],
   'pnpm cf:build && opennextjs-cloudflare preview',
@@ -40,6 +41,14 @@ assert.equal(
 );
 assert.match(middlewareSource, /export async function middleware\(/);
 assert.doesNotMatch(middlewareSource, /\bBuffer\b|from\s+['\"]node:/, 'The Cloudflare middleware must stay on Edge-compatible Web APIs.');
+
+// next.config.ts points the routes at this package in the Cloudflare build. It
+// must expose the calls they make and see the client the full SDK registers.
+const projectRequire = createRequire(new URL('../../package.json', import.meta.url));
+const sentryCore = createRequire(projectRequire.resolve('@sentry/nextjs'))('@sentry/core');
+for (const method of ['getClient', 'getCurrentScope', 'captureException', 'captureCheckIn', 'withMonitor', 'withStaticSpan']) {
+  assert.equal(typeof sentryCore[method], 'function', `@sentry/core must export ${method}`);
+}
 
 let wrangler;
 let productionWrangler;

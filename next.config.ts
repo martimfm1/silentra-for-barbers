@@ -1,10 +1,28 @@
+import { createRequire } from 'node:module';
 import { withSentryConfig } from '@sentry/nextjs/config';
 
 type WebpackConfig = {
   module?: {
     exprContextCritical?: boolean;
+    rules?: unknown[];
+  };
+  optimization?: {
+    splitChunks?: false | Record<string, unknown>;
   };
 };
+
+// Set by `pnpm cf:build`. Workers parses the whole server bundle before the
+// first request and rejects a deploy when that takes more than one second.
+const isCloudflareBuild = process.env.SILENTRA_BUILD_TARGET === 'cloudflare';
+
+// Every Sentry package shares one client through a global keyed by version, so
+// routes can report through the small core that @sentry/nextjs itself uses.
+function resolveSentryCore() {
+  const fromProject = createRequire(`${process.cwd()}/package.json`);
+  return createRequire(fromProject.resolve('@sentry/nextjs')).resolve(
+    '@sentry/core',
+  );
+}
 
 /**
  * Public booking pages are framed only by the same-origin Enterprise embed wrapper.
@@ -337,6 +355,25 @@ const nextConfig = {
     if (isServer) {
       config.module ??= {};
       config.module.exprContextCritical = false;
+
+      const splitChunks = config.optimization?.splitChunks;
+      if (isCloudflareBuild && splitChunks) {
+        // Share every module used by two or more routes. By default webpack
+        // copies small ones into each route, which only costs disk on Node.js.
+        splitChunks.minSize = 0;
+        splitChunks.maxInitialRequests = Infinity;
+        splitChunks.maxAsyncRequests = Infinity;
+      }
+
+      if (isCloudflareBuild) {
+        // instrumentation.ts initialises the full SDK once. Everything else only
+        // captures, and would otherwise bundle the whole SDK again per layer.
+        config.module.rules ??= [];
+        config.module.rules.push({
+          issuerLayer: { not: ['instrument'] },
+          resolve: { alias: { '@sentry/nextjs$': resolveSentryCore() } },
+        });
+      }
     }
     return config;
   },
@@ -372,7 +409,13 @@ export default withSentryConfig(nextConfig, {
     // See the following for more information:
     // https://docs.sentry.io/product/crons/
     // https://vercel.com/docs/cron-jobs
-    automaticVercelMonitors: true,
+    automaticVercelMonitors: !isCloudflareBuild,
+
+    // These wrappers pull a copy of the SDK into every route. On Workers,
+    // `onRequestError` in instrumentation.ts still reports request errors.
+    autoInstrumentServerFunctions: !isCloudflareBuild,
+    autoInstrumentMiddleware: !isCloudflareBuild,
+    autoInstrumentAppDirectory: !isCloudflareBuild,
 
     // Tree-shaking options for reducing bundle size
     treeshake: {
