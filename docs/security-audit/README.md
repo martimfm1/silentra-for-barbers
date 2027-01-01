@@ -517,3 +517,7 @@ Nova revisão iniciada pela leitura dos cinco documentos obrigatórios desta bra
 - A documentação Supabase atual sobre pg_net afirma que o schema não é exposto pela Data API por omissão e que anon/authenticated são NOLOGIN; isto reduz o risco condicional, mas não substitui a confirmação da configuração efetiva do projeto.
 
 Estado global: auditoria NÃO concluída.
+
+### Adenda de verificação de secrets — 2027-01-01 10:52 UTC
+
+A leitura de metadados Vercel foi feita com `decrypt=false`; nenhum valor de secret foi lido ou exposto. F-009 continua confirmado: `SENTRY_AUTH_TOKEN` está como tipo encrypted, mas a metadata de segurança ainda assinala `readable-secret`, para Production e Preview. Mantém-se bloqueado para autorização de rotação/configuração. `CRON_SECRET` em Vercel aparece como sensitive/secret, sem securityIssues, para Production e Preview; a execução agendada GitHub Actions bem-sucedida confirma que o workflow conseguiu invocar o worker.
