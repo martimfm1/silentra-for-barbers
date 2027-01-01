@@ -196,6 +196,13 @@ async function PATCH__unobserved(request: Request) {
     if (error) {
       if (error.message.includes('PROFESSIONAL_NOT_FOUND'))
         return jsonError('Profissional não encontrado nesta barbearia.', 404);
+      if (error.message.includes('OWNER_MUST_BE_BARBER'))
+        return jsonError(
+          'O proprietário é sempre barbeiro. Só o próprio pode mudar de função, no Pro ou no Enterprise.',
+          409,
+        );
+      if (error.message.includes('PROFESSIONAL_LIMIT_REACHED'))
+        return jsonError('O plano da barbearia não tem lugares de barbeiro livres.', 409);
       if (
         error.message.includes('INVALID_PROFESSIONAL') ||
         error.message.includes('DUPLICATE_PROFESSIONAL') ||
