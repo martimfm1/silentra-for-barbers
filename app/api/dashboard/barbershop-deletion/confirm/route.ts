@@ -132,7 +132,6 @@ async function POST__unobserved(request: Request) {
     const failedBuckets = await removeBarbershopFiles(admin, shop.barbershopId);
     if (failedBuckets.length > 0) {
       console.error('[BARBERSHOP_DELETION_STORAGE_CLEANUP_FAILED]', {
-        barbershopId: shop.barbershopId,
         failedBuckets,
       });
     }

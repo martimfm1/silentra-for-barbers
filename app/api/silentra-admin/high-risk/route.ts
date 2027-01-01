@@ -350,7 +350,6 @@ async function deleteBarbershop(
   const failedBuckets = await removeBarbershopFiles(admin, targetId);
   if (failedBuckets.length > 0) {
     console.error('[SILENTRA_ADMIN_SHOP_STORAGE_CLEANUP_FAILED]', {
-      barbershopId: targetId,
       failedBuckets,
     });
   }
