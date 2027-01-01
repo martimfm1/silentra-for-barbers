@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -27,7 +28,7 @@ interface Rule {
 }
 
 export function EarningRulesCard() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const confirm = useDashboardConfirm();
   const [services, setServices] = useState<Service[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
@@ -160,8 +161,11 @@ export function EarningRulesCard() {
       <CardContent className="space-y-5">
         <div className="silentra-panel grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
           <div>
-            <Label>{t('earningRules.service')}</Label>
+            <Label htmlFor="earning-rule-service">
+              {t('earningRules.service')}
+            </Label>
             <select
+              id="earning-rule-service"
               value={serviceId}
               onChange={(event) => setServiceId(event.target.value)}
               className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
@@ -169,14 +173,18 @@ export function EarningRulesCard() {
               <option value="">{t('earningRules.selectService')}</option>
               {services.map((service) => (
                 <option key={service.id} value={service.id}>
-                  {service.name} · €{Number(service.price).toFixed(2)}
+                  {service.name} ·{' '}
+                  {formatDecimal(Number(service.price), locale, 2)} €
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <Label>{t('earningRules.points')}</Label>
+            <Label htmlFor="earning-rule-points">
+              {t('earningRules.points')}
+            </Label>
             <Input
+              id="earning-rule-points"
               className="mt-1 min-h-11"
               type="number"
               min="1"

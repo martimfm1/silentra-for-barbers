@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
@@ -1477,7 +1478,12 @@ export function MarketingWorkspace({
                                 {services.map((service) => (
                                   <option key={service.id} value={service.id}>
                                     {service.name} ·{' '}
-                                    {Number(service.price).toFixed(2)} €
+                                    {formatDecimal(
+                                      Number(service.price),
+                                      'pt',
+                                      2,
+                                    )}{' '}
+                                    €
                                   </option>
                                 ))}
                               </select>

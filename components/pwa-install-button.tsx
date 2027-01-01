@@ -285,13 +285,12 @@ export function PwaInstallButton({
         variant="outline"
         size="sm"
         onClick={() => void handleInstallClick()}
-        className="h-10 shrink-0 gap-2 rounded-md border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 hover:border-white/10 hover:bg-[#202020] sm:px-3.5 sm:text-sm"
+        className="h-11 min-w-11 shrink-0 gap-2 rounded-md border-white/10 bg-[#202020] px-3 text-xs font-semibold text-zinc-100 hover:border-white/10 hover:bg-[#202020] sm:px-3.5 sm:text-sm"
         aria-label={
           isEnglish ? 'Install Silentra app' : 'Instalar aplicação Silentra'
         }
       >
         <Download className="size-4" aria-hidden="true" />
-        <span className="sm:hidden">{isEnglish ? 'Install' : 'Instalar'}</span>
         <span className="hidden sm:inline">
           {isEnglish ? 'Install app' : 'Instalar app'}
         </span>

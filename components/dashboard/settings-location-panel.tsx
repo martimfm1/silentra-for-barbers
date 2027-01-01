@@ -208,7 +208,7 @@ export function SettingsLocationPanel({
           Morada e localização
         </CardTitle>
         <CardDescription className="text-xs leading-5 text-zinc-400">
-          Pesquise a morada correta e escolha o resultado certo. A posição
+          Pesquisa a morada correta e escolhe o resultado certo. A posição
           guardada é usada no mapa e na ordenação por proximidade.
         </CardDescription>
       </CardHeader>
@@ -240,7 +240,8 @@ export function SettingsLocationPanel({
           }}
           onSelect={handleSelect}
           inputId="settings-location-address"
-          placeholder="Pesquise a rua, número ou código postal…"
+          ariaLabel="Morada da barbearia"
+          placeholder="Pesquisa a rua, número ou código postal…"
           className="border-white/10 bg-[#202020]"
         />
 

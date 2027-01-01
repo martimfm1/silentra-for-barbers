@@ -828,7 +828,7 @@ export default function MarketplacePage() {
                       type="button"
                       disabled={!cart.length}
                       onClick={openCheckout}
-                      className={`${publicPrimary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
+                      className={`${publicPrimary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#A3A3A3]`}
                     >
                       {t('storefront.continue')}
                     </button>
@@ -1039,7 +1039,7 @@ export default function MarketplacePage() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className={`${publicPrimary} w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
+                      className={`${publicPrimary} w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#A3A3A3]`}
                     >
                       {saving
                         ? t('storefront.creatingOrder')

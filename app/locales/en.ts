@@ -1162,7 +1162,7 @@ export const en = {
     section: 'Subscription',
     title: 'Plan and billing',
     description:
-      'Review your plan, subscription status and payment receipts. Purchases and plan changes take place in /plans.',
+      'Review your plan, subscription status and payment receipts. To change plan, use the plans page.',
     settings: 'Settings',
     billingLabel: 'Billing',
     receipts: 'Receipts',

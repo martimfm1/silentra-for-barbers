@@ -645,6 +645,7 @@ export default function AssistedProvisioningAdmin({
                     <input
                       required
                       type="email"
+                      aria-label="Email do cliente"
                       maxLength={254}
                       className={field}
                       value={email}

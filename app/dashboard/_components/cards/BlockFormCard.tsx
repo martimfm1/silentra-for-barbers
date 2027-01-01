@@ -29,7 +29,7 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 
 const fieldClassName =
-  'box-border min-h-12 w-full min-w-0 rounded-md border border-white/[0.09] bg-white/[0.045] px-3.5 text-sm text-zinc-100 shadow-inner outline-none transition placeholder:text-zinc-600 hover:border-white/[0.15] focus-visible:border-rose-400/50 focus-visible:ring-2 focus-visible:ring-rose-400/10';
+  'box-border min-h-12 w-full min-w-0 rounded-md border border-white/[0.09] bg-white/[0.045] px-3.5 text-sm text-zinc-100 shadow-inner outline-none transition placeholder:text-zinc-400 hover:border-white/[0.15] focus-visible:border-rose-400/50 focus-visible:ring-2 focus-visible:ring-rose-400/10';
 
 const labelClassName = 'mb-2 block text-xs font-semibold text-zinc-500';
 
@@ -267,7 +267,7 @@ export function BlockScheduleForm({
               <span className="inline-flex items-center gap-2">
                 <FileText className="size-3.5" aria-hidden="true" />
                 {t('agenda.blockReason')}
-                <span className="font-normal normal-case tracking-normal text-zinc-700">
+                <span className="font-normal normal-case tracking-normal text-zinc-400">
                   · {t('common.optional')}
                 </span>
               </span>
@@ -275,7 +275,7 @@ export function BlockScheduleForm({
             <input
               id="block-reason"
               placeholder={t('agenda.blockReasonPlaceholder')}
-              className={cn(fieldClassName, 'placeholder:text-zinc-600')}
+              className={cn(fieldClassName, 'placeholder:text-zinc-400')}
               value={blockFormData.reason || ''}
               onChange={(event) =>
                 setBlockFormData({

@@ -1,3 +1,4 @@
+import { formatDecimal } from '@/lib/format-decimal';
 import type { Metadata } from 'next';
 import { SILENTRA_DEMO_PUBLIC_SLUG } from '@/lib/demo/public-slug';
 import { clipDescription, entityMetadata } from '@/lib/seo/metadata';
@@ -82,7 +83,6 @@ interface LandingPageData {
 const SITE_ORIGIN = (
   process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://barbers.silentra.me'
 ).replace(/\/$/, '');
-
 
 function safeHttpsUrl(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -390,7 +390,7 @@ function PurchasedCustomWebsitePage({
           )}
         </div>
       </section>
-      <footer className="border-t border-white/10 px-5 py-7 text-center text-xs text-zinc-600">
+      <footer className="border-t border-white/10 px-5 py-7 text-center text-xs text-zinc-400">
         Site criado com Silentra for Barbers.
       </footer>
     </main>
@@ -843,37 +843,49 @@ export default async function EnterpriseBarbershopLandingPage({
             aria-label={
               data.language === 'en' ? 'Website sections' : 'Secções do site'
             }
-            className="flex max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm font-medium"
+            className="flex max-w-full flex-wrap items-center justify-end gap-x-4 text-sm font-medium"
           >
-            <a href="#servicos" className="transition-opacity hover:opacity-70">
+            <a
+              href="#servicos"
+              className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
+            >
               {copy.services}
             </a>
             {showAbout && (
-              <a href="#sobre" className="transition-opacity hover:opacity-70">
+              <a
+                href="#sobre"
+                className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
+              >
                 {copy.about}
               </a>
             )}
             {showTeam && (
-              <a href="#equipa" className="transition-opacity hover:opacity-70">
+              <a
+                href="#equipa"
+                className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
+              >
                 {copy.team}
               </a>
             )}
             {showReviews && (
               <a
                 href="#avaliacoes"
-                className="transition-opacity hover:opacity-70"
+                className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
               >
                 {copy.reviews}
               </a>
             )}
             {data.locations.length > 1 && (
-              <a href="#locais" className="transition-opacity hover:opacity-70">
+              <a
+                href="#locais"
+                className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
+              >
                 {data.language === 'en' ? 'Locations' : 'Localizações'}
               </a>
             )}
             <a
               href="#contactos"
-              className="transition-opacity hover:opacity-70"
+              className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70"
             >
               {copy.location}
             </a>
@@ -947,7 +959,7 @@ export default async function EnterpriseBarbershopLandingPage({
           {[
             [
               copy.averageRating,
-              data.reviewsCount > 0 ? data.rating.toFixed(1) : '—',
+              data.reviewsCount > 0 ? formatDecimal(data.rating, 'pt', 1) : '—',
               data.reviewsCount + ' ' + copy.reviewsCount,
             ],
             [copy.services, String(data.services.length), null],
@@ -1109,7 +1121,7 @@ export default async function EnterpriseBarbershopLandingPage({
               </div>
               <p className="text-sm" style={mutedStyle}>
                 <span className="font-semibold" style={accentStyle}>
-                  ★ {data.rating.toFixed(1)}
+                  ★ {formatDecimal(data.rating, 'pt', 1)}
                 </span>
                 {' · '}
                 {data.reviewsCount} {copy.reviewsCount}

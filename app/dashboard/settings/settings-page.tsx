@@ -1388,6 +1388,7 @@ export default function SettingsPageOrganized() {
                           <CardContent className="space-y-4 ">
                             <div className="w-full max-w-2xl">
                               <AddressAutocomplete
+                                ariaLabel={t('settingsPage.location')}
                                 value={config.address}
                                 onChange={(v) => {
                                   set({ address: v });

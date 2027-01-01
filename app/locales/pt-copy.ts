@@ -1185,7 +1185,7 @@ export const ptCopy = {
     howToUseDescription:
       'Coloca o QR na receção, em cartões, junto aos espelhos ou nas redes sociais para levar clientes diretamente ao agendamento.',
     defaultText:
-      'Faz scan para conhecer a nossa barbearia e marcar o teu próximo serviço.',
+      'Lê o código para conhecer a nossa barbearia e marcar o teu próximo serviço.',
   },
   campaignLifecycle: {
     loadError: 'Não foi possível carregar as automações.',

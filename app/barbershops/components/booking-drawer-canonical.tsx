@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import {
   useEffect,
   useMemo,
@@ -2381,7 +2382,7 @@ export function BookingDrawerCanonical({
                               className={`flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bk-text)] ${selected ? 'border-[var(--bk-text)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)] hover:border-[var(--bk-line-strong)] hover:bg-[var(--bk-surface)]'}`}
                             >
                               <span className="min-w-0">
-                                <span className="block truncate text-base font-semibold text-[var(--bk-text)]">
+                                <span className="line-clamp-2 break-words text-base font-semibold text-[var(--bk-text)]">
                                   {item.name}
                                 </span>
                                 <span className="mt-1 block text-sm text-[var(--bk-muted)]">
@@ -2516,7 +2517,7 @@ export function BookingDrawerCanonical({
                           className={`flex min-h-[76px] items-center justify-between gap-3 rounded-[var(--silentra-radius-control)] border p-3 transition ${selected ? 'border-[var(--bk-text)] bg-[var(--bk-surface)]' : 'border-[var(--bk-line)]'}`}
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-base font-semibold text-[var(--bk-text)]">
+                            <p className="line-clamp-2 break-words text-base font-semibold text-[var(--bk-text)]">
                               {item.name}
                             </p>
                             <p className="mt-1 text-sm text-[var(--bk-muted)]">
@@ -2667,7 +2668,7 @@ export function BookingDrawerCanonical({
                             `${serviceQuantities[item.id] ?? 1}× ${item.name}`,
                         )
                         .join(' + ')}{' '}
-                      · {professional?.name}
+                      {professional ? ` · ${professional.name}` : ''}
                     </p>
                   </div>
                   <Button
@@ -2777,14 +2778,15 @@ export function BookingDrawerCanonical({
                         {selectedServices.map((item) => (
                           <p
                             key={item.id}
-                            className="truncate text-base font-semibold text-[var(--bk-text)]"
+                            className="line-clamp-2 break-words text-base font-semibold text-[var(--bk-text)]"
                           >
                             {item.name}
                           </p>
                         ))}
                       </div>
                       <p className="mt-1 text-sm text-[var(--bk-muted)]">
-                        {professional?.name} · {serviceTotalDuration} min
+                        {professional ? `${professional.name} · ` : ''}
+                        {serviceTotalDuration} min
                         {effectiveProfessionalBuffer > 0
                           ? ` · + ${effectiveProfessionalBuffer} min ${locale === 'pt' ? 'de preparação' : 'buffer'}`
                           : ''}
@@ -3432,7 +3434,7 @@ export function BookingDrawerCanonical({
                             ? 'Booking summary'
                             : 'Resumo da marcação'}
                         </p>
-                        <p className="mt-1 truncate text-base font-semibold text-[var(--bk-text)]">
+                        <p className="mt-1 line-clamp-2 break-words text-base font-semibold text-[var(--bk-text)]">
                           {selectedServices
                             .map((item) => item.name)
                             .join(' + ')}
@@ -3953,10 +3955,13 @@ export function BookingDrawerCanonical({
                                 </span>
                               </span>
                               <span className="shrink-0 text-base font-semibold tabular-nums text-[var(--bk-text)]">
-                                {(prepaymentIsMandatory
-                                  ? servicePrepaymentAmount
-                                  : serviceTotalPrice
-                                ).toFixed(2)}{' '}
+                                {formatDecimal(
+                                  prepaymentIsMandatory
+                                    ? servicePrepaymentAmount
+                                    : serviceTotalPrice,
+                                  locale,
+                                  2,
+                                )}{' '}
                                 €
                               </span>
                             </button>
@@ -3967,10 +3972,13 @@ export function BookingDrawerCanonical({
                                     {t('bookingDrawer.prepaymentAmount')}
                                   </span>
                                   <strong className="text-[var(--bk-text)]">
-                                    {(prepaymentIsMandatory
-                                      ? servicePrepaymentAmount
-                                      : serviceTotalPrice
-                                    ).toFixed(2)}{' '}
+                                    {formatDecimal(
+                                      prepaymentIsMandatory
+                                        ? servicePrepaymentAmount
+                                        : serviceTotalPrice,
+                                      locale,
+                                      2,
+                                    )}{' '}
                                     €
                                   </strong>
                                 </div>
@@ -4221,7 +4229,7 @@ export function BookingDrawerCanonical({
                         </p>
                         <p className="mt-1 text-base font-medium text-[var(--bk-text)]">
                           {selectedServices.length
-                            ? serviceTotalPrice.toFixed(2)
+                            ? formatDecimal(serviceTotalPrice, locale, 2)
                             : '—'}{' '}
                           €
                         </p>
@@ -4281,7 +4289,10 @@ export function BookingDrawerCanonical({
                         {t('bookingDrawer.prepaymentAmount')}
                       </span>
                       <strong className="text-lg tabular-nums text-[var(--bk-text)]">
-                        {paymentInstructions.amount.toFixed(2).replace('.', ',')} €
+                        {paymentInstructions.amount
+                          .toFixed(2)
+                          .replace('.', ',')}{' '}
+                        €
                       </strong>
                     </div>
                     <div className="flex items-center justify-between gap-3 text-base">

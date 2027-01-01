@@ -852,7 +852,7 @@ export default function EnterpriseOnboardingPage() {
                       <span className="text-xs tabular-nums">{index + 1}</span>
                     )}
                   </span>
-                  <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-xs font-medium">
+                  <span className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium">
                     {step.title}
                     {!REQUIRED_STEP_IDS.includes(step.id) &&
                       step.id !== 'final_review' && (
@@ -1267,7 +1267,7 @@ export default function EnterpriseOnboardingPage() {
                         className="flex items-center gap-3 rounded-lg border border-white/[0.06] px-3 py-2.5"
                       >
                         <CheckCircle2
-                          className={`size-4 ${completedSteps.includes(item.id) ? 'text-emerald-400' : 'text-zinc-600'}`}
+                          className={`size-4 ${completedSteps.includes(item.id) ? 'text-emerald-400' : 'text-zinc-400'}`}
                         />
                         <span className="flex-1 text-xs text-zinc-300">
                           {item.title}
@@ -1513,7 +1513,7 @@ export default function EnterpriseOnboardingPage() {
                 return (
                   <div key={item.id} className="flex items-center gap-2.5">
                     <span
-                      className={done ? 'text-emerald-300' : 'text-zinc-600'}
+                      className={done ? 'text-emerald-300' : 'text-zinc-400'}
                     >
                       {done ? (
                         <CheckCircle2 className="size-4" />
@@ -1524,7 +1524,7 @@ export default function EnterpriseOnboardingPage() {
                     <span className="min-w-0 flex-1 truncate text-xs text-zinc-400">
                       {item.title}
                     </span>
-                    <span className="text-xs text-zinc-600">
+                    <span className="text-xs text-zinc-400">
                       {done
                         ? pt
                           ? 'Concluído'

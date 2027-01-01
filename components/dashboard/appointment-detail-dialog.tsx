@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   CalendarClock,
@@ -261,7 +262,7 @@ function activityDetail(
     changes.push(
       isEnglish
         ? `${count} products · ${total.toFixed(2)} €`
-        : `${count} produtos · ${total.toFixed(2)} €`,
+        : `${count} produtos · ${formatDecimal(total, 'pt', 2)} €`,
     );
   }
   if (typeof from === 'string' && typeof to === 'string') {
@@ -396,14 +397,14 @@ function PaymentSummary({
         <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
           <span className="text-zinc-500">Serviço</span>
           <span className="font-medium tabular-nums text-zinc-200">
-            {servicePrice.toFixed(2)} €
+            {formatDecimal(servicePrice, 'pt', 2)} €
           </span>
         </div>
         <div className="border-t border-white/8 px-4 py-3">
           <div className="flex items-center justify-between gap-4 text-sm">
             <span className="text-zinc-500">Produtos</span>
             <span className="font-medium tabular-nums text-zinc-200">
-              {extra.toFixed(2)} €
+              {formatDecimal(extra, 'pt', 2)} €
             </span>
           </div>
         </div>
@@ -411,7 +412,7 @@ function PaymentSummary({
           <div className="flex items-end justify-between gap-4">
             <span className="text-sm font-semibold text-zinc-300">Total</span>
             <span className="text-xl font-semibold tabular-nums text-white">
-              {total.toFixed(2)} €
+              {formatDecimal(total, 'pt', 2)} €
             </span>
           </div>
         </div>
@@ -435,7 +436,7 @@ function PaymentSummary({
             {appointment.payment_amount !== null &&
               appointment.payment_amount !== undefined && (
                 <p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">
-                  {Number(appointment.payment_amount).toFixed(2)} €
+                  {formatDecimal(Number(appointment.payment_amount), 'pt', 2)} €
                 </p>
               )}
             {appointment.payment_status === 'awaiting_review' && (
@@ -1359,7 +1360,7 @@ export function AppointmentDetailDialog({
                               {isMbwayPrepaymentReview
                                 ? isEnglish
                                   ? `Only continue after verifying that ${Number(appointment.payment_amount ?? 0).toFixed(2)} € has been received in the barbershop’s MB WAY account. The payment and booking will both be marked as confirmed.`
-                                  : `Continua apenas depois de confirmares que recebeste ${Number(appointment.payment_amount ?? 0).toFixed(2)} € na conta MB WAY da barbearia. O pagamento e a marcação ficarão confirmados.`
+                                  : `Continua apenas depois de confirmares que recebeste ${formatDecimal(Number(appointment.payment_amount ?? 0), locale, 2)} € na conta MB WAY da barbearia. O pagamento e a marcação ficarão confirmados.`
                                 : isEnglish
                                   ? 'The booking will move to the confirmed schedule. A confirmation email will be sent if the customer has an email address.'
                                   : 'A marcação passará para a agenda confirmada. Será enviado um email de confirmação se o cliente tiver um endereço associado.'}
@@ -1633,13 +1634,17 @@ export function AppointmentDetailDialog({
                                     }
                                   >
                                     {service.name} ·{' '}
-                                    {Number(
-                                      service.id === appointment.service_id
-                                        ? (appointment.service_price ??
-                                            service.price ??
-                                            0)
-                                        : (service.price ?? 0),
-                                    ).toFixed(2)}{' '}
+                                    {formatDecimal(
+                                      Number(
+                                        service.id === appointment.service_id
+                                          ? (appointment.service_price ??
+                                              service.price ??
+                                              0)
+                                          : (service.price ?? 0),
+                                      ),
+                                      locale,
+                                      2,
+                                    )}{' '}
                                     € ·{' '}
                                     {Number(
                                       service.id === appointment.service_id
@@ -1830,7 +1835,7 @@ export function AppointmentDetailDialog({
                                     ? 'Optional note about this change'
                                     : 'Nota opcional sobre a alteração'
                               }
-                              className="min-h-12 w-full min-w-0 max-w-full rounded-md border border-white/10 bg-[#191919] px-3.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
+                              className="min-h-12 w-full min-w-0 max-w-full rounded-md border border-white/10 bg-[#191919] px-3.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-400 hover:border-white/20 focus:border-emerald-200/70 focus:bg-emerald-300/[0.06] focus:ring-4 focus:ring-emerald-300/10 focus-visible:outline-none"
                             />
                           </div>
                         ) : null}
@@ -2404,7 +2409,7 @@ export function AppointmentDetailDialog({
                                 ? 'Explain why this classification is being removed.'
                                 : 'Explica por que motivo estás a remover esta classificação.'
                         }
-                        className="min-h-24 w-full resize-y rounded-md border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
+                        className="min-h-24 w-full resize-y rounded-md border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-400 focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10"
                       />
                       <p className="text-xs text-zinc-500">
                         {attendanceNote.trim().length}/500

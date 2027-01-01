@@ -125,7 +125,7 @@ export default async function CustomBarbershopWebsitePage({
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <p className="mt-5 text-xs text-zinc-600">
+          <p className="mt-5 text-xs text-zinc-400">
             Marcações online simples e seguras.
           </p>
         </div>
@@ -190,7 +190,7 @@ export default async function CustomBarbershopWebsitePage({
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <footer className="pt-8 text-center text-xs text-zinc-600">
+        <footer className="pt-8 text-center text-xs text-zinc-400">
           Site criado com a Silentra for Barbers.
         </footer>
       </section>

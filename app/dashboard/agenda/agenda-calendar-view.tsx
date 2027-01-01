@@ -934,7 +934,7 @@ export function AgendaCalendarView({
                   key={key}
                   className={cn(
                     'group relative min-h-20 bg-[#101010] p-1.5 transition-colors duration-200 sm:min-h-36 sm:p-3',
-                    !inMonth && 'opacity-40',
+                    !inMonth && 'opacity-85',
                     isClosed && 'bg-[#141414]',
                     selected && 'bg-[#222222]',
                   )}

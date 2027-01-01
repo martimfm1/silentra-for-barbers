@@ -623,7 +623,7 @@ export default function SalesOverviewPage() {
           <div>
             <Link
               href="/dashboard/pos"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ArrowLeft className="size-4" /> {t('posOverviewPage.backToPos')}
             </Link>

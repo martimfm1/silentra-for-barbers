@@ -197,9 +197,11 @@
   button {
     font: inherit;
   }
+  /* Readable on dark and light fields: keeps 4.5:1 and stays quieter than a value. */
   input::placeholder,
   textarea::placeholder {
-    opacity: 0.72;
+    color: color-mix(in oklab, currentcolor 62%, transparent);
+    opacity: 1;
   }
   select:not([data-slot]) {
     min-height: 2.75rem;
@@ -1953,6 +1955,13 @@ body[data-dashboard-theme='true']
     background var(--motion-duration-small) var(--motion-ease-out),
     color var(--motion-duration-small) var(--motion-ease-out),
     border-color var(--motion-duration-small) var(--motion-ease-out);
+}
+
+/* 44 px touch area without changing the visible size. */
+.silentra-toast-close::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
 }
 
 .silentra-toast-close:hover {
