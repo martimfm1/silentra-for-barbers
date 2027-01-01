@@ -101,7 +101,8 @@ export function useProfessionals(
     } catch (error) {
       console.error('[Delete Professional Hook Error]:', error);
       toast.error(
-        error instanceof Error && error.message
+        // A TypeError is a failed request, not an answer from our API.
+        error instanceof Error && !(error instanceof TypeError) && error.message
           ? error.message
           : 'Não foi possível remover o barbeiro. Pode ter histórico ou marcações na agenda.',
       );

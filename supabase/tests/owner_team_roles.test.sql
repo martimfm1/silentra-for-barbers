@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(38);
 
 -- Two owners created without any barber profile, as some onboarding paths do.
 create temp table ids as select
@@ -86,6 +86,8 @@ on conflict (id) do update set name_complete = excluded.name_complete, role = ex
 insert into public.enterprise_member_scopes (barbershop_id, user_id, role_id, scope_type)
 select shop_id, barber_id, r.id, 'global' from ids join public.enterprise_roles r on r.barbershop_id = shop_id and r.role_key = 'professional';
 select is((select active from public.professionals p, ids where p.user_id = barber_id), true, 'The Profissional function opens a barber profile.');
+update public.professionals set commission_percentage = null where user_id = (select barber_id from ids);
+select is((select commission_percentage from public.professionals p, ids where p.user_id = barber_id), 100, 'A linked profile always has a commission.');
 update public.enterprise_member_scopes s set role_id = r.id from ids, public.enterprise_roles r
 where s.user_id = ids.barber_id and r.barbershop_id = ids.shop_id and r.role_key = 'reception';
 select is((select active from public.professionals p, ids where p.user_id = barber_id), false, 'Changing to reception closes it.');

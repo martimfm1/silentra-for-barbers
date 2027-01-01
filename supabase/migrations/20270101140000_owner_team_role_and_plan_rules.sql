@@ -33,7 +33,7 @@ begin
   if coalesce(current_setting('app.silentra_professional_sync', true), 'false') = 'true' then
     if coalesce(lower(current_setting('app.silentra_professional_sync_role', true)), '') = 'barber' then
       new.commission_percentage := case
-        when coalesce(new.commission_percentage, 50) between 0 and 100 then new.commission_percentage
+        when new.commission_percentage between 0 and 100 then new.commission_percentage
         else 100
       end;
     end if;

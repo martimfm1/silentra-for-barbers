@@ -151,9 +151,7 @@ async function GET__unobserved(request: Request) {
     invitesError ||
     professionalsError ||
     teamCountError ||
-    teamLimitError ||
-    effectivePlanError ||
-    ownerRoleError
+    teamLimitError
   ) {
     console.error('[TEAM_MEMBERS_LIST_FAIL]', {
       members: membersError?.message,
@@ -162,14 +160,21 @@ async function GET__unobserved(request: Request) {
       professionals: professionalsError?.message,
       teamCount: teamCountError?.message,
       teamLimit: teamLimitError?.message,
-      effectivePlan: effectivePlanError?.message,
-      ownerRole: ownerRoleError?.message,
     });
     return NextResponse.json(
       { error: 'Nao foi possivel carregar os membros.' },
       { status: 500 },
     );
   }
+
+  // Without the plan or the owner's function the team still loads; the function
+  // just cannot be changed from here.
+  const ownerRoleReadable = !effectivePlanError && !ownerRoleError;
+  if (!ownerRoleReadable)
+    console.error('[TEAM_OWNER_ROLE_LOOKUP_FAIL]', {
+      effectivePlan: effectivePlanError?.message,
+      ownerRole: ownerRoleError?.message,
+    });
 
   const permissionsByUser = new Map(
     (permissionRows ?? []).map((row) => [row.user_id, row.permissions ?? {}]),
@@ -218,8 +223,9 @@ async function GET__unobserved(request: Request) {
     {
       barbershopId: tenant.barbershopId,
       plan: effectivePlan ?? 'free',
-      viewerIsOwner: tenant.role === 'owner',
-      canChangeOwnerRole: tenant.role === 'owner' && paidPlan,
+      viewerIsOwner: ownerRoleReadable && tenant.role === 'owner',
+      canChangeOwnerRole:
+        ownerRoleReadable && tenant.role === 'owner' && paidPlan,
       members: orderedMembers.map((member) => ({
         user_id: member.id,
         name_complete: member.name_complete,

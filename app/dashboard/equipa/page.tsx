@@ -237,6 +237,7 @@ export default function EquipaPage() {
       queueMicrotask(() => {
         if (lastTeamBarbershopIdRef.current !== null) return;
         setTeamSeats(null);
+        setOwnerUserId(null);
         setTeamSeatsBarbershopId(null);
         setTeamSeatsLoadError(null);
         setTeamSeatsErrorBarbershopId(null);
@@ -260,6 +261,7 @@ export default function EquipaPage() {
       queueMicrotask(() => {
         if (lastTeamBarbershopIdRef.current !== barbershopId) return;
         setTeamSeats(null);
+        setOwnerUserId(null);
         setTeamSeatsBarbershopId(null);
         setTeamSeatsLoadError(null);
         setTeamSeatsErrorBarbershopId(null);
