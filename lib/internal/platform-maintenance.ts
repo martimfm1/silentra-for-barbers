@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import type { NextRequest } from 'next/server';
+import { serviceRoleHeaders } from '@/lib/supabase/service-headers';
 
 export type PlatformMaintenanceNotice = {
   id: string;
@@ -58,8 +59,7 @@ export async function getPlatformMaintenanceState(
       `${url.replace(/\/$/, '')}/rest/v1/platform_maintenance_notice?select=id,enabled,title,message,starts_at,ends_at,contact_url,auto_disable,updated_at,updated_by,activated_at,activated_by,deactivated_at,deactivated_by&singleton=eq.true&limit=1`,
       {
         headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+          ...serviceRoleHeaders(serviceKey),
           Accept: 'application/json',
         },
         cache: 'no-store',

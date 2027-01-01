@@ -5,6 +5,7 @@ import type {
   ServiceStatus,
   StatusComponent,
 } from '@/lib/status/types';
+import { serviceRoleHeaders } from '@/lib/supabase/service-headers';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -62,8 +63,7 @@ async function checkDatabase(): Promise<ServiceStatus> {
     const response = await fetch(endpoint, {
       method: 'GET',
       headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
+        ...serviceRoleHeaders(serviceRoleKey),
         Accept: 'application/json',
       },
       cache: 'no-store',

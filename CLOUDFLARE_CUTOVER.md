@@ -18,10 +18,7 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
 - Cloudflare Builds watches `migration/cloudflare-workers` as its production
   branch and runs `pnpm cf:build` plus a **dry-run** deploy. Merging to `main`
   deploys nothing until that branch and command are changed on purpose.
-- Preview builds ran `npx wrangler preview`, which failed and printed the
-  Worker's plaintext variables into the build log. They were turned off on
-  31 December 2026 (`previews_enabled: false`). Keep them off until no plaintext
-  variable holds a secret.
+- Preview builds are off (`previews_enabled: false`). Keep them off.
 - Both configs list `secrets.required`. Wrangler refuses to deploy while any of
   them is missing from the Worker.
 
@@ -33,9 +30,8 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
    Workers & Pages → `silentra-for-barbers` → Settings → Variables and Secrets.
    A variable and a secret cannot share a name: delete the plaintext variable
    first, then add the secret.
-3. **Owner:** the plaintext values were written to Cloudflare build logs on
-   31 December 2026. Rotate them before the cutover and set each new value on
-   Vercel and on the Worker. "Same as Vercel" below means the rotated value.
+3. **Owner:** use freshly rotated values and set each one on Vercel and on the
+   Worker. "Same as Vercel" below means the rotated value.
    Rotating `SUPABASE_SERVICE_ROLE_KEY` invalidates marketing unsubscribe links
    already sent.
 4. Merge the migration branch only after CI, isolated E2E and the Worker E2E
@@ -43,7 +39,7 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
 
 | Secret | Value |
 | --- | --- |
-| `SUPABASE_SERVICE_ROLE_KEY` | Same as Vercel. Also signs marketing unsubscribe links. |
+| `SUPABASE_SERVICE_ROLE_KEY` | New `sb_secret_` key. Set it on Vercel only after this branch is live there. Also signs marketing unsubscribe links. |
 | `STRIPE_SECRET_KEY` | Same as Vercel. Also signs checkout intents. |
 | `STRIPE_WEBHOOK_SECRET` | Same as Vercel; the webhook URL does not change. |
 | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` | Same as Vercel. |
@@ -56,8 +52,7 @@ Runbook for moving `barbers.silentra.me` from Vercel to the Worker
 | `LOYALTY_REDEMPTION_SECRET` | New random value of 32+ characters. It does not exist on Vercel, and on 31 December 2026 the database had no pending redemptions. Set the same value on Vercel. |
 
 Optional, only while the feature is in use: `REVENUECAT_WEBHOOK_AUTH_TOKEN`,
-`STRIPE_PRICE_PRO_YEARLY`, `STRIPE_PRICE_ENTERPRISE_MONTHLY`,
-`STRIPE_PRICE_ENTERPRISE_YEARLY`, `SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID`.
+`SILENTRA_ENTERPRISE_PRICING_BARBERSHOP_ID`.
 `SUBSCRIPTION_EXPIRY_CRON_SECRET` is not needed: the route falls back to
 `CRON_SECRET`.
 
