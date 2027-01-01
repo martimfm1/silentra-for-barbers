@@ -222,7 +222,8 @@ async function GET__unobserved(request: Request) {
   return NextResponse.json(
     {
       barbershopId: tenant.barbershopId,
-      plan: effectivePlan ?? 'free',
+      // null means the plan could not be read, which is not the same as Free.
+      plan: effectivePlanError ? null : (effectivePlan ?? 'free'),
       viewerIsOwner: ownerRoleReadable && tenant.role === 'owner',
       canChangeOwnerRole:
         ownerRoleReadable && tenant.role === 'owner' && paidPlan,
