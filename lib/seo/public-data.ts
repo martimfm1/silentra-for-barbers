@@ -14,6 +14,25 @@ export async function countActiveServices(
   return error ? null : (count ?? 0);
 }
 
+/** The API caps each response, so read page by page until one comes short. */
+async function readAll<Row>(
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: unknown; error: unknown }>,
+): Promise<Row[]> {
+  const size = 1000;
+  const rows: Row[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    // Callers log it and go without the section, never with half a list.
+    if (error) throw new Error('SEO_PUBLIC_DATA_UNAVAILABLE');
+    const batch = (data ?? []) as Row[];
+    rows.push(...batch);
+    if (batch.length < size) return rows;
+  }
+}
+
 export type IndexableShop = {
   slug: string;
   name: string;
@@ -41,16 +60,18 @@ export async function getIndexableShops({
   directoryOnly = false,
 } = {}): Promise<IndexableShop[]> {
   const database = createAdminClient();
-  const { data, error } = await database
-    .from('shops')
-    .select(
-      'slug,city,barbershop_id,updated_at,public_profile_enabled,barbershops!inner(name,is_public_in_directory)',
-    )
-    .eq('is_active', true)
-    .limit(5000);
-  if (error || !data) return [];
+  const shops = await readAll<ShopRow>((from, to) =>
+    database
+      .from('shops')
+      .select(
+        'slug,city,barbershop_id,updated_at,public_profile_enabled,barbershops!inner(name,is_public_in_directory)',
+      )
+      .eq('is_active', true)
+      .order('id')
+      .range(from, to),
+  );
 
-  const rows = (data as unknown as ShopRow[]).filter((row) => {
+  const rows = shops.filter((row) => {
     const relation = Array.isArray(row.barbershops)
       ? row.barbershops[0]
       : row.barbershops;
@@ -66,14 +87,17 @@ export async function getIndexableShops({
   const withServices = new Set<string>();
   const ids = rows.map((row) => String(row.barbershop_id));
   for (let offset = 0; offset < ids.length; offset += 200) {
-    const { data: services, error: servicesError } = await database
-      .from('services')
-      .select('barbershop_id')
-      .in('barbershop_id', ids.slice(offset, offset + 200))
-      .eq('is_active', true)
-      .limit(10000);
-    if (servicesError) return [];
-    for (const service of services ?? []) {
+    const batch = ids.slice(offset, offset + 200);
+    const services = await readAll<{ barbershop_id: string }>((from, to) =>
+      database
+        .from('services')
+        .select('barbershop_id')
+        .in('barbershop_id', batch)
+        .eq('is_active', true)
+        .order('id')
+        .range(from, to),
+    );
+    for (const service of services) {
       withServices.add(String(service.barbershop_id));
     }
   }
@@ -159,6 +183,6 @@ export async function getPublicProducts(): Promise<PublicProduct[]> {
     .gt('stock_quantity', 0)
     .order('updated_at', { ascending: false })
     .limit(1000);
-  if (error || !data) return [];
-  return (data as unknown as Record<string, unknown>[]).map(toProduct);
+  if (error) throw new Error('SEO_PUBLIC_DATA_UNAVAILABLE');
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map(toProduct);
 }

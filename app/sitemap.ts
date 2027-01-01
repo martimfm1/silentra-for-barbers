@@ -38,7 +38,7 @@ async function enterpriseLandingEntries(): Promise<Entry[]> {
     .eq('status', 'active')
     .order('updated_at', { ascending: false })
     .limit(1000);
-  if (error || !data) return [];
+  if (error) throw new Error('SITEMAP_QUERY_FAILED');
 
   const entries: Entry[] = [];
   // Resolve a small batch at a time to avoid thousands of concurrent queries.
@@ -71,7 +71,7 @@ async function customWebsiteEntries(): Promise<Entry[]> {
     .not('public_slug', 'is', null)
     .order('published_at', { ascending: false })
     .limit(5000);
-  if (error || !data) return [];
+  if (error) throw new Error('SITEMAP_QUERY_FAILED');
   return data.flatMap((website) => {
     const slug = String(website.public_slug ?? '')
       .trim()
@@ -115,7 +115,7 @@ async function changelogEntries(): Promise<Entry[]> {
     .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false })
     .limit(1000);
-  if (error || !data) return [];
+  if (error) throw new Error('SITEMAP_QUERY_FAILED');
   return data.flatMap((item) => {
     const slug = String(item.slug ?? '').trim();
     return slug

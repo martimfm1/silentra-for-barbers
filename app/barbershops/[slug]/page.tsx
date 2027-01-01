@@ -459,7 +459,9 @@ export default async function BarbershopPage({
     const canonicalPath =
       profile.plan === 'enterprise'
         ? `/site/${encodeURIComponent(profile.slug)}`
-        : getResolvedProfileUrl(profile);
+        : profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID
+          ? '/agendadovictor'
+          : getResolvedProfileUrl(profile);
     return wrapCustomerNavigation(
       <>
         <PublicBusinessJsonLd
