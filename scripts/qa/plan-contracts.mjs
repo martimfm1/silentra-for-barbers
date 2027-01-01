@@ -83,6 +83,19 @@ const professionalsRouteSource = fs.readFileSync(
   ),
   'utf8',
 );
+const teamMembersRouteSource = fs.readFileSync(
+  path.join(root, 'app', 'api', 'team', 'members', 'route.ts'),
+  'utf8',
+);
+const ownerTeamRoleMigrationSource = fs.readFileSync(
+  path.join(
+    root,
+    'supabase',
+    'migrations',
+    '20270101140000_owner_team_role_and_plan_rules.sql',
+  ),
+  'utf8',
+);
 const freeTeamInviteMigrationSource = fs.readFileSync(
   path.join(
     root,
@@ -142,6 +155,21 @@ assert.match(
   freeTeamInviteMigrationSource,
   /v_plan = 'free'[\s\S]*?TEAM_INVITES_REQUIRE_PAID_PLAN/,
   'O RPC de convites deve bloquear o plano Free mesmo quando chamado diretamente.',
+);
+assert.match(
+  ownerTeamRoleMigrationSource,
+  /not in \('pro', 'enterprise'\)[\s\S]*?OWNER_ROLE_REQUIRES_PAID_PLAN/,
+  'Só o Pro e o Enterprise podem dar outra função ao proprietário.',
+);
+assert.match(
+  ownerTeamRoleMigrationSource,
+  /before delete or update of active, user_id, barbershop_id on public\.professionals[\s\S]*?protect_owner_professional/,
+  'O perfil de barbeiro do proprietário deve estar protegido em todos os planos.',
+);
+assert.match(
+  teamMembersRouteSource,
+  /body\.userId === user\.id[\s\S]*?updateOwnerTeamRole/,
+  'A API da equipa deve tratar a função do próprio proprietário à parte.',
 );
 expect(
   /directory_visibility/,

@@ -38,6 +38,7 @@ import {
 type EquipaCardProps = ProfessionalsListCardProps & {
   isFreePlan: boolean;
   freeLimitReached: boolean;
+  ownerUserId: string | null;
 };
 
 const iconButton =
@@ -56,9 +57,13 @@ export function ProfessionalsListCard({
   loading,
   isFreePlan,
   freeLimitReached,
+  ownerUserId,
 }: EquipaCardProps) {
   const { t } = useLanguage();
   const canAddProfessional = !freeLimitReached;
+  // The owner leaves the barbers by changing function, never by deletion.
+  const isOwnerProfile = (professional: { user_id?: string | null }) =>
+    Boolean(ownerUserId) && professional.user_id === ownerUserId;
   return (
     <Card>
       <CardHeader className="border-b border-white/10 p-5 sm:p-6">
@@ -244,9 +249,16 @@ export function ProfessionalsListCard({
                       professional.name.slice(0, 1).toUpperCase()
                     )}
                   </div>
-                  <h3 className="min-w-0 truncate text-base font-medium text-zinc-50">
-                    {professional.name}
-                  </h3>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-medium text-zinc-50">
+                      {professional.name}
+                    </h3>
+                    {isOwnerProfile(professional) && (
+                      <p className="text-sm text-zinc-400">
+                        {t('professionalsListCard.owner')}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <p className="col-start-1 row-start-2 flex items-baseline gap-2 pl-[3.625rem] text-sm text-zinc-400 sm:col-start-2 sm:row-start-1 sm:pl-0">
                   {t('professionalsListCard.commission')}
@@ -266,43 +278,45 @@ export function ProfessionalsListCard({
                   >
                     <Pencil className="size-4" />
                   </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={`${iconButton} text-zinc-400 hover:bg-red-500/10 hover:text-red-400`}
-                        aria-label={t('professionalsListCard.delete', {
-                          name: professional.name,
-                        })}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent className="border-white/10 bg-zinc-950">
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          {t('professionalsListCard.deleteTitle')}
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {t('professionalsListCard.deleteDescription')}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel className="border-white/10 bg-transparent text-white">
-                          {t('professionalsListCard.keep')}
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                          className="bg-red-600 text-white"
-                          onClick={() =>
-                            handleDeleteProfessional(professional.id)
-                          }
+                  {!isOwnerProfile(professional) && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={`${iconButton} text-zinc-400 hover:bg-red-500/10 hover:text-red-400`}
+                          aria-label={t('professionalsListCard.delete', {
+                            name: professional.name,
+                          })}
                         >
-                          {t('professionalsListCard.deleteAction')}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="border-white/10 bg-zinc-950">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            {t('professionalsListCard.deleteTitle')}
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {t('professionalsListCard.deleteDescription')}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="border-white/10 bg-transparent text-white">
+                            {t('professionalsListCard.keep')}
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-red-600 text-white"
+                            onClick={() =>
+                              handleDeleteProfessional(professional.id)
+                            }
+                          >
+                            {t('professionalsListCard.deleteAction')}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
                 </div>
               </article>
             ))}

@@ -14,6 +14,14 @@ const TEAM_MEMBER_ROLES = [
   'receptionist',
   'staff',
 ] as const;
+// Team functions an owner can hold. `users.role` stays 'owner' either way.
+const OWNER_TEAM_ROLES = new Set([
+  'barber',
+  'admin',
+  'manager',
+  'receptionist',
+  'staff',
+]);
 const DEFAULT_PERMISSIONS: Record<string, boolean> = {
   dashboard: true,
   agenda: true,
@@ -102,6 +110,8 @@ async function GET__unobserved(request: Request) {
     { data: professionals, error: professionalsError },
     { data: teamCount, error: teamCountError },
     { data: teamLimit, error: teamLimitError },
+    { data: effectivePlan, error: effectivePlanError },
+    { data: ownerRole, error: ownerRoleError },
   ] = await Promise.all([
     tenant.admin
       .from('users')
@@ -127,6 +137,14 @@ async function GET__unobserved(request: Request) {
     tenant.admin.rpc('get_effective_team_limit', {
       p_barbershop_id: tenant.barbershopId,
     }),
+    tenant.admin.rpc('get_effective_billing_plan_for_barbershop', {
+      p_barbershop_id: tenant.barbershopId,
+    }),
+    tenant.admin
+      .from('barbershop_owner_roles')
+      .select('user_id, role')
+      .eq('barbershop_id', tenant.barbershopId)
+      .maybeSingle(),
   ]);
 
   if (
@@ -150,6 +168,15 @@ async function GET__unobserved(request: Request) {
       { status: 500 },
     );
   }
+
+  // Without the plan or the owner's function the team still loads; the function
+  // just cannot be changed from here.
+  const ownerRoleReadable = !effectivePlanError && !ownerRoleError;
+  if (!ownerRoleReadable)
+    console.error('[TEAM_OWNER_ROLE_LOOKUP_FAIL]', {
+      effectivePlan: effectivePlanError?.message,
+      ownerRole: ownerRoleError?.message,
+    });
 
   const permissionsByUser = new Map(
     (permissionRows ?? []).map((row) => [row.user_id, row.permissions ?? {}]),
@@ -179,22 +206,36 @@ async function GET__unobserved(request: Request) {
     );
   });
 
-  const professionalCount = (professionals ?? []).length;
   const professionalActiveCount = (professionals ?? []).filter(
     (professional) => professional.active !== false,
   ).length;
   const professionalLimit = Number(teamLimit ?? 1);
+  const paidPlan = effectivePlan === 'pro' || effectivePlan === 'enterprise';
+  const teamRoleFor = (member: { id: string; role: string }) => {
+    if (member.role !== 'owner') return member.role;
+    // On Free the owner is always a barber, even if the paid plan has just
+    // ended and the stored function has not been cleared yet.
+    return paidPlan && ownerRole?.user_id === member.id
+      ? ownerRole.role
+      : 'barber';
+  };
   const unlimited = professionalLimit >= 2147483647;
 
   return NextResponse.json(
     {
       barbershopId: tenant.barbershopId,
+      // null means the plan could not be read, which is not the same as Free.
+      plan: effectivePlanError ? null : (effectivePlan ?? 'free'),
+      viewerIsOwner: ownerRoleReadable && tenant.role === 'owner',
+      canChangeOwnerRole:
+        ownerRoleReadable && tenant.role === 'owner' && paidPlan,
       members: orderedMembers.map((member) => ({
         user_id: member.id,
         name_complete: member.name_complete,
         email: member.email,
         num_phone: member.num_phone,
         role: member.role,
+        team_role: teamRoleFor(member),
         joined_via_code: inviteByUser.has(member.id),
         joined_at: inviteByUser.get(member.id) ?? null,
         professional: professionalByUser.get(member.id) ?? null,
@@ -205,9 +246,9 @@ async function GET__unobserved(request: Request) {
       })),
       // `seats` is intentionally the barber/professional quota consumed by the
       // dashboard's team management UI. This is the same pool enforced when a
-      // professional profile is created.
+      // professional profile is created: inactive profiles do not use a seat.
       seats: {
-        used: professionalCount,
+        used: professionalActiveCount,
         limit: professionalLimit,
         unlimited,
       },
@@ -218,7 +259,7 @@ async function GET__unobserved(request: Request) {
         unlimited: Number(teamLimit ?? 1) >= 2147483647,
       },
       barberSeats: {
-        used: professionalCount,
+        used: professionalActiveCount,
         active: professionalActiveCount,
         limit: professionalLimit,
         unlimited,
@@ -226,6 +267,55 @@ async function GET__unobserved(request: Request) {
     },
     { headers: { 'Cache-Control': 'no-store' } },
   );
+}
+
+async function updateOwnerTeamRole(request: Request, role: string) {
+  if (!OWNER_TEAM_ROLES.has(role))
+    return NextResponse.json({ error: 'Função inválida.' }, { status: 400 });
+  const tenant = await requireTenantAuthorization(request, ['owner']);
+  if (!tenant.ok)
+    return NextResponse.json(
+      { error: 'Só o proprietário pode alterar a sua função na equipa.' },
+      { status: tenant.status },
+    );
+
+  const { data, error } = await tenant.admin.rpc('set_barbershop_owner_role', {
+    p_actor_user_id: tenant.userId,
+    p_role: role,
+  });
+  if (!error) return NextResponse.json({ success: true, team_role: data });
+
+  switch (error.message) {
+    case 'OWNER_ROLE_REQUIRES_PAID_PLAN':
+      return NextResponse.json(
+        {
+          error:
+            'No plano Free, o proprietário é sempre barbeiro. Podes escolher outra função no Pro ou no Enterprise.',
+          code: 'OWNER_ROLE_REQUIRES_PAID_PLAN',
+        },
+        { status: 403 },
+      );
+    case 'PROFESSIONAL_LIMIT_REACHED':
+      return NextResponse.json(
+        {
+          error:
+            'Não há lugares de barbeiro livres. Remove um barbeiro da equipa ou muda de plano para voltares a ser barbeiro.',
+          code: 'LIMIT_REACHED',
+        },
+        { status: 409 },
+      );
+    case 'OWNER_REQUIRED':
+      return NextResponse.json(
+        { error: 'Só o proprietário pode alterar a sua função na equipa.' },
+        { status: 403 },
+      );
+    default:
+      console.error('[OWNER_TEAM_ROLE_UPDATE_FAIL]', error.code ?? 'UNKNOWN');
+      return NextResponse.json(
+        { error: 'Não foi possível alterar a tua função.' },
+        { status: 500 },
+      );
+  }
 }
 
 async function PATCH__unobserved(request: Request) {
@@ -236,6 +326,9 @@ async function PATCH__unobserved(request: Request) {
   const body = await request.json().catch(() => ({}));
   if (typeof body?.userId !== 'string' || typeof body?.role !== 'string')
     return NextResponse.json({ error: 'Dados invalidos.' }, { status: 400 });
+  // Only an owner can update members, so a request about oneself is always the
+  // owner choosing their own function in the team.
+  if (body.userId === user.id) return updateOwnerTeamRole(request, body.role);
   const allowedRoles = new Set([
     'admin',
     'manager',
