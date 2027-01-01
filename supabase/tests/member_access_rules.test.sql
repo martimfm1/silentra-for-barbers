@@ -108,6 +108,9 @@ select is((select address from public.shops where barbershop_id = (select shop_i
 select ok(not has_table_privilege('authenticated', 'public.marketing_campaigns', 'INSERT, UPDATE, DELETE'), 'Campaigns are written through the API.');
 select ok(not has_table_privilege('authenticated', 'public.client_plans', 'INSERT, UPDATE, DELETE'), 'Client plans are written through the API.');
 select ok(not has_table_privilege('authenticated', 'public.client_plan_payments', 'INSERT, UPDATE, DELETE'), 'Client plan payments are written through the API.');
+-- A rebuilt database may not grant these reads; production does. The tests below
+-- are about the policies, so start from the same grants. Rolled back at the end.
+grant select on public.marketing_campaigns, public.customer_tags, public.service_bundles to authenticated;
 insert into public.customer_tags (barbershop_id, name) select shop_id, 'VIP' from ids;
 select pg_temp.act_as(barber_id) from ids;
 set local role authenticated;
