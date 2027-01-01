@@ -196,6 +196,8 @@ const DRAWER_THEME = {
 
 /** Shared controls (Button, Input, panels) take the drawer's own colours. */
 const DRAWER_CONTROLS = `
+[data-slot="drawer-content"][data-booking-theme] { background: var(--bk-canvas); color: var(--bk-text); border-color: var(--bk-line); box-shadow: none; }
+@media (min-width: 640px) { [data-slot="drawer-content"][data-booking-theme] { max-width: 44rem; margin-inline: auto; } }
 [data-booking-theme] [data-slot="button"] { min-height: 2.75rem; border-radius: var(--silentra-radius-control); box-shadow: none; }
 [data-booking-theme] [data-slot="button"][data-variant="default"] { background: var(--bk-action); color: var(--bk-action-text); border-color: transparent; }
 [data-booking-theme] [data-slot="button"][data-variant="default"]:hover { background: var(--bk-action); opacity: .88; }
@@ -235,7 +237,10 @@ export function BookingDrawerCanonical({
     DRAWER_THEME[
       appearance === 'agenda' && colorScheme === 'light' ? 'light' : 'dark'
     ];
-  const stickyActionBarClass = 'border-[var(--bk-line)] bg-[var(--bk-canvas)]';
+  // The scroll area keeps its bottom padding for steps without an action bar,
+  // so the bar cancels it to sit flush with the drawer edge.
+  const stickyActionBarClass =
+    'bottom-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] mb-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] pb-[max(1rem,env(safe-area-inset-bottom))]! sm:-bottom-5 sm:-mb-5 border-[var(--bk-line)] bg-[var(--bk-canvas)]';
   const [step, setStep] = useState<Step>(1);
   const bookingStartedRef = useRef(false);
   const lastTrackedStepRef = useRef<number | null>(null);
@@ -2438,21 +2443,21 @@ export function BookingDrawerCanonical({
                     </div>
 
                     <div
-                      className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                      className={`sticky z-10 -mx-4 mt-5 border-t px-4 py-4 sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                     >
                       <Button
                         type="button"
                         disabled={!canContinueOne || loadingBookingData}
                         aria-label={
                           locale === 'pt'
-                            ? `Continuar com ${serviceQuantityTotal} unidade(s), total ${serviceTotalPrice.toFixed(2)} euros`
+                            ? `Continuar com ${serviceQuantityTotal} unidade(s), total ${serviceTotalPrice.toFixed(2).replace('.', ',')} euros`
                             : `Continue with ${serviceQuantityTotal} service unit(s), total €${serviceTotalPrice.toFixed(2)}`
                         }
                         onClick={continueOne}
                         className="min-h-12 w-full rounded-[var(--silentra-radius-control)] text-base font-semibold"
                       >
                         {locale === 'pt'
-                          ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2)} €`
+                          ? `Continuar · ${serviceQuantityTotal} unidade${serviceQuantityTotal === 1 ? '' : 's'} · ${serviceTotalPrice.toFixed(2).replace('.', ',')} €`
                           : `Continue · ${serviceQuantityTotal} unit${serviceQuantityTotal === 1 ? '' : 's'} · €${serviceTotalPrice.toFixed(2)}`}
                         <ArrowRight
                           className="ml-2 size-4"
@@ -2621,7 +2626,7 @@ export function BookingDrawerCanonical({
                   </div>
                 ) : null}
                 <div
-                  className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-4  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                  className={`sticky z-10 -mx-4 mt-5 border-t px-4 py-4 sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                 >
                   <Button
                     type="button"
@@ -3324,7 +3329,7 @@ export function BookingDrawerCanonical({
                   </div>
                 </section>
                 <div
-                  className={`sticky bottom-0 z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                  className={`sticky z-10 -mx-4 mt-5 space-y-3 border-t px-4 py-3 sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                 >
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <div className="min-w-0">
@@ -4029,7 +4034,7 @@ export function BookingDrawerCanonical({
                   )}
 
                   <div
-                    className={`sticky bottom-0 z-10 -mx-4 mt-5 border-t px-4 py-3  sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
+                    className={`sticky z-10 -mx-4 mt-5 border-t px-4 py-3 sm:-mx-5 sm:px-5 ${stickyActionBarClass}`}
                   >
                     <Button
                       type="button"
@@ -4276,7 +4281,7 @@ export function BookingDrawerCanonical({
                         {t('bookingDrawer.prepaymentAmount')}
                       </span>
                       <strong className="text-lg tabular-nums text-[var(--bk-text)]">
-                        {paymentInstructions.amount.toFixed(2)} €
+                        {paymentInstructions.amount.toFixed(2).replace('.', ',')} €
                       </strong>
                     </div>
                     <div className="flex items-center justify-between gap-3 text-base">

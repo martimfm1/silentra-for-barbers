@@ -253,10 +253,15 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {hasRating ? (
               <>
                 <Star className="size-3.5 fill-current" aria-hidden="true" />
-                {ratingValue.toFixed(1)}
+                <span className="tabular-nums">
+                  {ratingValue.toLocaleString(
+                    locale === 'pt' ? 'pt-PT' : 'en-GB',
+                    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+                  )}
+                </span>
               </>
             ) : null}
-            {t('directory.viewReviews', { count: totalReviews })}
+            <span>{t('directory.viewReviews', { count: totalReviews })}</span>
           </Link>
         </div>
       </div>

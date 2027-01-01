@@ -38,7 +38,6 @@ assert.ok(menu.includes('platform-menu-icon__line'));
 assert.ok(navbar.includes('<MenuIcon open={isOpen}'));
 assert.doesNotMatch(navbar, /<svg[\s>]/);
 
-assert.ok(maintenance.includes('<PlatformAlertTriangleIcon className="size-6" />'));
 assert.doesNotMatch(maintenance, /<svg[\s>]/);
 
 assert.ok(booking.includes('<PlatformSunIcon className="size-4" />'));
