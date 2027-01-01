@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import {
   addDateOnlyDays,
   getInclusiveDateRangeDays,
@@ -396,6 +397,8 @@ export default function EnterpriseDashboardPage() {
     'day',
   );
   const requestRef = useRef<AbortController | null>(null);
+  const { activeLocationId, ready: locationReady } = useDashboardLocation();
+  const appliedLocationRef = useRef<string | null>(null);
 
   const text = useCallback(
     (pt: string, en: string) => (isEnglish ? en : pt),
@@ -433,6 +436,18 @@ export default function EnterpriseDashboardPage() {
     setFiltersReady(true);
   }, []);
 
+  // Follow the barbershop chosen in the sidebar. A comparison picked on this
+  // page stays until that choice changes.
+  useEffect(() => {
+    if (!filtersReady || !locationReady) return;
+    if (appliedLocationRef.current === activeLocationId) return;
+    appliedLocationRef.current = activeLocationId;
+    setFilters((current) => ({
+      ...current,
+      locationIds: activeLocationId ? [activeLocationId] : null,
+    }));
+  }, [activeLocationId, filtersReady, locationReady]);
+
   const queryString = useMemo(() => {
     const query = new URLSearchParams();
     query.set('from', filters.from);
@@ -446,7 +461,7 @@ export default function EnterpriseDashboardPage() {
   }, [filters]);
 
   const load = useCallback(async () => {
-    if (!allowed || !filtersReady) return;
+    if (!allowed || !filtersReady || !locationReady) return;
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
@@ -477,7 +492,7 @@ export default function EnterpriseDashboardPage() {
     } finally {
       if (requestRef.current === controller) setLoading(false);
     }
-  }, [allowed, filtersReady, queryString, text]);
+  }, [allowed, filtersReady, locationReady, queryString, text]);
 
   useEffect(() => {
     void load();

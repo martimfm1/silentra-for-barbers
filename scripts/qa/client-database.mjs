@@ -49,7 +49,10 @@ const [
   read('components/ui/dialog.tsx'),
   read('components/ui/sheet.tsx'),
   read('app/barbershops/components/booking-drawer-canonical.tsx'),
-  read('app/dashboard/_components/DashboardSidebar.tsx'),
+  Promise.all([
+    read('app/dashboard/_components/DashboardSidebar.tsx'),
+    read('app/dashboard/_components/dashboard-plan-navigation.ts'),
+  ]).then((files) => files.join('\n')),
   read('package.json'),
   read(
     'supabase/migrations/20261102114554_service_archiving_and_client_crm_metrics.sql',
@@ -273,19 +276,31 @@ assert.match(e2eScript, /medianIntervalDays, null/);
 assert.match(clientsService, /style_notes\?: string/);
 assert.match(clientsHook, /style_notes: editingClient\.style_notes/);
 assert.match(clientDetailApi, /async function PATCH__unobserved/);
-assert.match(clientDetailApi, /requireModuleContext\('clients', 'clients\.manage', req\)/);
+assert.match(
+  clientDetailApi,
+  /requireModuleContext\('clients', 'clients\.manage', req\)/,
+);
 assert.match(clientDetailApi, /if \(!updatedClient\)/);
 assert.match(clientsService, /method: 'PATCH'/);
-assert.match(clientsService, /O servidor não confirmou a atualização do cliente/);
+assert.match(
+  clientsService,
+  /O servidor não confirmou a atualização do cliente/,
+);
 assert.match(clientsHook, /if \(!data\?\.id\)/);
 assert.match(clientsHook, /if \(!data\?\.length\)/);
 assert.match(clientsService, /\.select\('id'\)[\s\S]*?\.maybeSingle\(\)/);
-assert.match(barbershopLocationApi, /\.select\('id'\)[\s\S]*?\.maybeSingle\(\)/);
+assert.match(
+  barbershopLocationApi,
+  /\.select\('id'\)[\s\S]*?\.maybeSingle\(\)/,
+);
 assert.match(barbershopAvatarApi, /if \(error \|\| !updatedBarbershop\)/);
 assert.match(barbershopQrApi, /!updatedShop/);
 assert.match(barbershopQrApi, /!updatedBarbershop/);
 assert.match(supportAdminApi, /if \(!updatedConversation\)/);
-assert.match(bookingDrawer, /setEmail\(\(current\) => profile\.email\?\.trim\(\) \|\| current\)/);
+assert.match(
+  bookingDrawer,
+  /setEmail\(\(current\) => profile\.email\?\.trim\(\) \|\| current\)/,
+);
 
 // Legacy note rows remain tenant-scoped for retention/export; the active CRM has no notes UI or write endpoint.
 assert.match(migration, /create table if not exists public\.client_notes/i);

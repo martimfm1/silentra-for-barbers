@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -128,10 +129,25 @@ export default function DashboardPage() {
   const { barbershopId, loading: isLoadingBarbershop } = useBarbershop();
   const { plan } = useFeatureAccess();
   const customization = useDashboardCustomization();
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const { activeLocation, activeLocationId } = useDashboardLocation();
+  const [allAppointments, setAllAppointments] = useState<Appointment[]>([]);
+  const appointments = useMemo(
+    () =>
+      activeLocationId
+        ? allAppointments.filter(
+            (appointment) => appointment.location_id === activeLocationId,
+          )
+        : allAppointments,
+    [activeLocationId, allAppointments],
+  );
   const [services, setServices] = useState<Service[]>([]);
   const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [clients, setClients] = useState<Client[]>([]);
+  const [allClients, setClients] = useState<Client[]>([]);
+  const clients = useMemo(() => {
+    if (!activeLocationId) return allClients;
+    const ids = new Set(appointments.map(({ client_id }) => client_id));
+    return allClients.filter((client) => ids.has(client.id));
+  }, [activeLocationId, allClients, appointments]);
   const [userName, setUserName] = useState<string | null>(null);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [dashboardLoadError, setDashboardLoadError] = useState(false);
@@ -198,7 +214,7 @@ export default function DashboardPage() {
       ) {
         throw new Error('DASHBOARD_APPOINTMENTS_LOAD_FAILED');
       }
-      setAppointments(appointmentsResult.value.data);
+      setAllAppointments(appointmentsResult.value.data);
       setHasLoadedAppointments(true);
 
       let secondaryDataFailed = false;
@@ -265,7 +281,7 @@ export default function DashboardPage() {
       lastDashboardBarbershopIdRef.current = null;
       queueMicrotask(() => {
         if (lastDashboardBarbershopIdRef.current !== null) return;
-        setAppointments([]);
+        setAllAppointments([]);
         setServices([]);
         setProfessionals([]);
         setClients([]);
@@ -283,7 +299,7 @@ export default function DashboardPage() {
       dashboardRequestIdRef.current += 1;
       queueMicrotask(() => {
         if (lastDashboardBarbershopIdRef.current !== barbershopId) return;
-        setAppointments([]);
+        setAllAppointments([]);
         setServices([]);
         setProfessionals([]);
         setClients([]);
@@ -670,7 +686,7 @@ export default function DashboardPage() {
     },
     {
       label: t('dashboard.firstBooking'),
-      done: appointments.some(
+      done: allAppointments.some(
         (appointment) => appointment.status !== 'cancelled',
       ),
       href: '/dashboard/agenda',
@@ -1043,6 +1059,7 @@ export default function DashboardPage() {
                     month: 'long',
                   },
                 )}
+                {activeLocation ? `, ${activeLocation.name}` : ''}
               </p>
             </div>
             <Link

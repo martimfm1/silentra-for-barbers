@@ -18,7 +18,6 @@ import { MobileSearchFilterBar } from '@/app/barbershops/components/mobile-searc
 import { ShopCard } from '@/app/barbershops/components/shop-card';
 import { BookingDrawer } from '@/app/barbershops/components/booking-drawer';
 import { LocationRequest } from '@/components/location/location-request';
-import { CustomerPortalNavigationGate } from '@/components/customer-portal/customer-portal-navigation-gate';
 import type {
   MarketplaceDateFilter,
   MarketplaceSortFilter,
@@ -28,7 +27,10 @@ import type { MarketplaceShop } from '@/types/marketplace/shops';
 import { fetchShops } from '@/lib/api';
 
 const MapPreview = dynamic(
-  () => import('@/app/barbershops/components/map-preview').then((module) => module.MapPreview),
+  () =>
+    import('@/app/barbershops/components/map-preview').then(
+      (module) => module.MapPreview,
+    ),
   {
     ssr: false,
     loading: () => (
@@ -159,154 +161,149 @@ export default function BarbershopsDirectoryPage() {
   return (
     <div className="min-h-[100svh] overflow-x-clip bg-[#101010] text-[var(--text-primary)] antialiased">
       <SiteNavbar />
-      <CustomerPortalNavigationGate>
-        <main className={publicMain}>
-          <PublicHero
-            title={t('directory.subtitle')}
-            intro={t('directory.intro')}
-          />
+      <main className={publicMain}>
+        <PublicHero
+          title={t('directory.subtitle')}
+          intro={t('directory.intro')}
+        />
 
-          <LightPanel className="mt-10 !p-4 sm:mt-14 sm:!p-6">
-            <div className="hidden sm:block">
-              <SearchFilterBar {...filterProps} />
-            </div>
-            <div className="sm:hidden">
-              <MobileSearchFilterBar {...filterProps} />
-            </div>
-          </LightPanel>
+        <LightPanel className="mt-10 !p-4 sm:mt-14 sm:!p-6">
+          <div className="hidden sm:block">
+            <SearchFilterBar {...filterProps} />
+          </div>
+          <div className="sm:hidden">
+            <MobileSearchFilterBar {...filterProps} />
+          </div>
+        </LightPanel>
 
-          <LocationRequest
-            value={userLocation}
-            onChange={setUserLocation}
-            autoRequest
-            className="mt-5 min-w-0"
-          />
+        <LocationRequest
+          value={userLocation}
+          onChange={setUserLocation}
+          autoRequest
+          className="mt-5 min-w-0"
+        />
 
-          <section
-            className="mt-14 sm:mt-20"
-            aria-labelledby="directory-results"
+        <section className="mt-14 sm:mt-20" aria-labelledby="directory-results">
+          <h2
+            id="directory-results"
+            className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl"
+            aria-live="polite"
           >
-            <h2
-              id="directory-results"
-              className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl"
-              aria-live="polite"
-            >
-              {isLoading
-                ? t('directory.searching')
-                : loadError
-                  ? t('directory.results')
-                  : `${visibleShops.length} ${visibleShops.length === 1 ? t('directory.foundOne') : t('directory.foundMany')}`}
-            </h2>
+            {isLoading
+              ? t('directory.searching')
+              : loadError
+                ? t('directory.results')
+                : `${visibleShops.length} ${visibleShops.length === 1 ? t('directory.foundOne') : t('directory.foundMany')}`}
+          </h2>
 
-            {availableTags.length > 0 && (
-              <div
-                className="silentra-mask-fade-x mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                role="group"
-                aria-label={t('directory.categories')}
+          {availableTags.length > 0 && (
+            <div
+              className="silentra-mask-fade-x mt-4 flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="group"
+              aria-label={t('directory.categories')}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveTag(null)}
+                aria-pressed={activeTag === null}
+                className={tagClass(activeTag === null)}
               >
+                {t('directory.all')}
+              </button>
+              {availableTags.map((tag) => {
+                const selected =
+                  activeTag?.toLocaleLowerCase() === tag.toLocaleLowerCase();
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setActiveTag(selected ? null : tag)}
+                    aria-pressed={selected}
+                    className={tagClass(selected)}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-6 min-w-0 border-t border-[var(--border-subtle)] pt-8">
+            {isLoading ? (
+              <div
+                className="flex min-h-64 items-center justify-center"
+                aria-live="polite"
+              >
+                <SilentraLoading
+                  variant="compact"
+                  message={t('directory.loadingShops')}
+                />
+              </div>
+            ) : loadError ? (
+              <div className="max-w-xl py-4" role="alert">
+                <p className="text-xl font-semibold tracking-[-0.03em]">
+                  {t('directory.loadError')}
+                </p>
+                <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
+                  {t('directory.loadErrorHint')}
+                </p>
                 <button
                   type="button"
-                  onClick={() => setActiveTag(null)}
-                  aria-pressed={activeTag === null}
-                  className={tagClass(activeTag === null)}
+                  onClick={retryLoad}
+                  className={`${publicPrimary} mt-6`}
                 >
-                  {t('directory.all')}
+                  {t('directory.retry')}
                 </button>
-                {availableTags.map((tag) => {
-                  const selected =
-                    activeTag?.toLocaleLowerCase() === tag.toLocaleLowerCase();
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => setActiveTag(selected ? null : tag)}
-                      aria-pressed={selected}
-                      className={tagClass(selected)}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
+              </div>
+            ) : visibleShops.length === 0 ? (
+              <div className="max-w-xl py-4">
+                <p className="text-xl font-semibold tracking-[-0.03em]">
+                  {t('directory.noResults')}
+                </p>
+                <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
+                  {t('directory.noResultsHint')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setActiveTag(null);
+                    setActiveDate('Today');
+                    setActiveFilter('All');
+                    setView('grid');
+                  }}
+                  className={`${publicOutline} mt-6`}
+                >
+                  {t('directory.clear')}
+                </button>
+              </div>
+            ) : view === 'map' ? (
+              <MapPreview
+                shops={visibleShops}
+                view={view}
+                onSelectShop={handleNavigateToShop}
+                userLocation={userLocation}
+              />
+            ) : (
+              <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+                {visibleShops.map((shop) => (
+                  <ShopCard
+                    key={shop.id}
+                    shop={shop}
+                    onNavigate={() => handleNavigateToShop(shop)}
+                    onOpenBooking={() => setBookingShop(shop)}
+                  />
+                ))}
               </div>
             )}
-
-            <div className="mt-6 min-w-0 border-t border-[var(--border-subtle)] pt-8">
-              {isLoading ? (
-                <div
-                  className="flex min-h-64 items-center justify-center"
-                  aria-live="polite"
-                >
-                  <SilentraLoading
-                    variant="compact"
-                    message={t('directory.loadingShops')}
-                  />
-                </div>
-              ) : loadError ? (
-                <div className="max-w-xl py-4" role="alert">
-                  <p className="text-xl font-semibold tracking-[-0.03em]">
-                    {t('directory.loadError')}
-                  </p>
-                  <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
-                    {t('directory.loadErrorHint')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={retryLoad}
-                    className={`${publicPrimary} mt-6`}
-                  >
-                    {t('directory.retry')}
-                  </button>
-                </div>
-              ) : visibleShops.length === 0 ? (
-                <div className="max-w-xl py-4">
-                  <p className="text-xl font-semibold tracking-[-0.03em]">
-                    {t('directory.noResults')}
-                  </p>
-                  <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
-                    {t('directory.noResultsHint')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setActiveTag(null);
-                      setActiveDate('Today');
-                      setActiveFilter('All');
-                      setView('grid');
-                    }}
-                    className={`${publicOutline} mt-6`}
-                  >
-                    {t('directory.clear')}
-                  </button>
-                </div>
-              ) : view === 'map' ? (
-                <MapPreview
-                  shops={visibleShops}
-                  view={view}
-                  onSelectShop={handleNavigateToShop}
-                  userLocation={userLocation}
-                />
-              ) : (
-                <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-                  {visibleShops.map((shop) => (
-                    <ShopCard
-                      key={shop.id}
-                      shop={shop}
-                      onNavigate={() => handleNavigateToShop(shop)}
-                      onOpenBooking={() => setBookingShop(shop)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        </main>
-        <BookingDrawer
-          shop={bookingShop}
-          isOpen={Boolean(bookingShop)}
-          onClose={() => setBookingShop(null)}
-        />
-      </CustomerPortalNavigationGate>
+          </div>
+        </section>
+      </main>
+      <BookingDrawer
+        shop={bookingShop}
+        isOpen={Boolean(bookingShop)}
+        onClose={() => setBookingShop(null)}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarOff, Plus, Search, Scissors, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocationFilter } from '@/context/DashboardLocationContext';
 import { useBarbershop } from '@/context/BarbershopContext';
 import type {
   Appointment,
@@ -125,7 +126,8 @@ export default function AgendaPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [locations, setLocations] = useState<LocationOption[]>([]);
-  const [locationFilterId, setLocationFilterId] = useState('all');
+  const [locationFilter, setLocationFilter] = useLocationFilter();
+  const locationFilterId = locationFilter || 'all';
   const [todayOnly, setTodayOnly] = useState(false);
   const requestSequenceRef = useRef(0);
 
@@ -220,7 +222,6 @@ export default function AgendaPage() {
   useEffect(() => {
     if (!barbershopId) {
       setLocations([]);
-      setLocationFilterId('all');
       return;
     }
     let active = true;
@@ -399,34 +400,6 @@ export default function AgendaPage() {
     setBookingFormData,
   ]);
 
-  const now = useMemo(() => new Date(), []);
-  const todayAppointments = useMemo(
-    () =>
-      appointments.filter((appointment) =>
-        sameLocalDay(appointment.date_hour, now),
-      ),
-    [appointments, now],
-  );
-  const metrics = useMemo(() => {
-    const upcomingToday = todayAppointments.filter(
-      (appointment) =>
-        new Date(appointment.date_hour).getTime() >= Date.now() &&
-        appointment.status !== 'cancelled' &&
-        appointment.status !== 'completed',
-    ).length;
-    return {
-      today: todayAppointments.length,
-      pending: appointments.filter((item) => item.status === 'pending').length,
-      scheduled: appointments.filter((item) => item.status === 'scheduled')
-        .length,
-      completed: appointments.filter((item) => item.status === 'completed')
-        .length,
-      cancelled: appointments.filter((item) => item.status === 'cancelled')
-        .length,
-      upcomingToday,
-    };
-  }, [appointments, todayAppointments]);
-
   const locationScopedAppointments = useMemo(
     () =>
       appointments.filter(
@@ -437,6 +410,39 @@ export default function AgendaPage() {
       ),
     [appointments, locationFilterId],
   );
+
+  const now = useMemo(() => new Date(), []);
+  const todayAppointments = useMemo(
+    () =>
+      locationScopedAppointments.filter((appointment) =>
+        sameLocalDay(appointment.date_hour, now),
+      ),
+    [locationScopedAppointments, now],
+  );
+  const metrics = useMemo(() => {
+    const upcomingToday = todayAppointments.filter(
+      (appointment) =>
+        new Date(appointment.date_hour).getTime() >= Date.now() &&
+        appointment.status !== 'cancelled' &&
+        appointment.status !== 'completed',
+    ).length;
+    return {
+      today: todayAppointments.length,
+      pending: locationScopedAppointments.filter(
+        (item) => item.status === 'pending',
+      ).length,
+      scheduled: locationScopedAppointments.filter(
+        (item) => item.status === 'scheduled',
+      ).length,
+      completed: locationScopedAppointments.filter(
+        (item) => item.status === 'completed',
+      ).length,
+      cancelled: locationScopedAppointments.filter(
+        (item) => item.status === 'cancelled',
+      ).length,
+      upcomingToday,
+    };
+  }, [locationScopedAppointments, todayAppointments]);
 
   const orderedAppointments = useMemo(
     () =>
@@ -963,7 +969,11 @@ export default function AgendaPage() {
                     <select
                       value={locationFilterId}
                       onChange={(event) =>
-                        setLocationFilterId(event.target.value)
+                        setLocationFilter(
+                          event.target.value === 'all'
+                            ? ''
+                            : event.target.value,
+                        )
                       }
                       className="min-h-11 w-full rounded-md border border-white/10 bg-[#101010] px-3 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-300/50"
                       aria-label={

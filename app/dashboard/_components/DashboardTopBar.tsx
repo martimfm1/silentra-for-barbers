@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { PlatformHomeIcon } from '@/components/ui/platform-icons';
 import { DashboardNotificationBell } from '@/app/dashboard/_components/DashboardNotificationBell';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDashboardLocation } from '@/context/DashboardLocationContext';
 import { PwaInstallButton } from '@/components/pwa-install-button';
 
 const routeLabels: Record<string, { pt: string; en: string }> = {
@@ -40,11 +41,19 @@ const routeLabels: Record<string, { pt: string; en: string }> = {
   'public-profile': { pt: 'Perfil público', en: 'Public profile' },
   booking: { pt: 'Marcações', en: 'Bookings' },
   notificacoes: { pt: 'Notificações', en: 'Notifications' },
+  reviews: { pt: 'Avaliações', en: 'Reviews' },
+  'horarios-especiais': { pt: 'Horários especiais', en: 'Special hours' },
+  enterprise: { pt: 'Painel Enterprise', en: 'Enterprise dashboard' },
+  commissions: { pt: 'Comissões', en: 'Commissions' },
+  commercial: { pt: 'Área comercial', en: 'Commercial portal' },
+  inventario: { pt: 'Stock', en: 'Stock' },
+  transfers: { pt: 'Transferências', en: 'Transfers' },
 };
 
 export function DashboardTopBar() {
   const pathname = usePathname();
   const { t, locale } = useLanguage();
+  const { activeLocation } = useDashboardLocation();
   const segments = pathname.split('/').filter(Boolean).slice(1);
   const currentSegment = segments.at(-1) ?? 'dashboard';
   const parentSegment = segments.at(-2);
@@ -85,6 +94,11 @@ export function DashboardTopBar() {
           >
             {currentLabel}
           </span>
+          {activeLocation ? (
+            <span className="min-w-0 truncate text-sm text-zinc-400 lg:hidden">
+              {activeLocation.name}
+            </span>
+          ) : null}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">

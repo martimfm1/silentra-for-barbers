@@ -105,17 +105,14 @@ assert.match(mobileNavigationSettings, /mobileNavigationReset/);
 assert.match(settingsPage, /<MobileNavigationSettings/);
 assert.match(mobileSidebar, /useDashboardCustomization/);
 assert.match(mobileSidebar, /mobileNavigationSlots/);
-assert.match(mobileSidebar, /morePrimaryItems/);
+assert.match(mobileSidebar, /moreNavigationGroups/);
 assert.match(api, /visibleMetrics/);
 assert.match(api, /\.eq\('barbershop_id', context\.barbershopId\)/);
 assert.match(api, /\.eq\('user_id', context\.user\.id\)/);
 assert.match(api, /Podes guardar até 10 personalizações/);
 assert.match(api, /Mantém pelo menos uma personalização/);
 assert.match(editor, /useDashboardCustomization/);
-assert.match(
-  editor,
-  /Changes are saved automatically\./,
-);
+assert.match(editor, /Changes are saved automatically\./);
 assert.match(
   settingsPage,
   /const \[loadError, setLoadError\] = useState<string \| null>\(null\)/,

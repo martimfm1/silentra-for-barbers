@@ -71,12 +71,15 @@ function ageGroup(age: number) {
 
 async function GET__unobserved(request: Request) {
   try {
-    const { admin, barbershopId, plan } = await requireModuleContext(
-      'advanced_analytics',
-      undefined,
-      request,
-    );
+    const { admin, barbershopId, plan, locationIds } =
+      await requireModuleContext('advanced_analytics', undefined, request);
     const url = new URL(request.url);
+    const locationId = url.searchParams.get('locationId');
+    if (locationId && !locationIds.includes(locationId))
+      return NextResponse.json(
+        { error: 'Localização não autorizada.' },
+        { status: 403 },
+      );
     const now = new Date();
     const from = startOfDay(
       parseDate(
@@ -101,6 +104,28 @@ async function GET__unobserved(request: Request) {
       previousTo.getTime() - (to.getTime() - from.getTime()),
     );
 
+    let appointmentsQuery = admin
+      .from('appointments')
+      .select(
+        'id,date_hour,status,value_products,service_price,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users!fk_appointments_user(birth_date)',
+      )
+      .eq('barbershop_id', barbershopId)
+      .gte('date_hour', from.toISOString())
+      .lte('date_hour', to.toISOString());
+    let previousAppointmentsQuery = admin
+      .from('appointments')
+      .select('status,value_products,service_price,service:services(price)')
+      .eq('barbershop_id', barbershopId)
+      .gte('date_hour', previousFrom.toISOString())
+      .lte('date_hour', previousTo.toISOString());
+    if (locationId) {
+      appointmentsQuery = appointmentsQuery.eq('location_id', locationId);
+      previousAppointmentsQuery = previousAppointmentsQuery.eq(
+        'location_id',
+        locationId,
+      );
+    }
+
     // These reads are independent: issue them together to avoid serial
     // PostgREST round-trips on the analytics dashboard hot path.
     const [
@@ -109,14 +134,7 @@ async function GET__unobserved(request: Request) {
       { count: totalClients, error: totalClientsError },
       { data: previousAppointments, error: previousError },
     ] = await Promise.all([
-      admin
-        .from('appointments')
-        .select(
-          'id,date_hour,status,value_products,service_price,payment_method,client_id,manual_birth_date,service:services(name,price),professional:professionals(name),user:users!fk_appointments_user(birth_date)',
-        )
-        .eq('barbershop_id', barbershopId)
-        .gte('date_hour', from.toISOString())
-        .lte('date_hour', to.toISOString()),
+      appointmentsQuery,
       admin
         .from('users')
         .select('id', { count: 'exact', head: true })
@@ -129,12 +147,7 @@ async function GET__unobserved(request: Request) {
         .select('id', { count: 'exact', head: true })
         .eq('barbershop_id', barbershopId)
         .eq('role', 'client'),
-      admin
-        .from('appointments')
-        .select('status,value_products,service_price,service:services(price)')
-        .eq('barbershop_id', barbershopId)
-        .gte('date_hour', previousFrom.toISOString())
-        .lte('date_hour', previousTo.toISOString()),
+      previousAppointmentsQuery,
     ]);
 
     if (appointmentsError) throw appointmentsError;
@@ -223,15 +236,16 @@ async function GET__unobserved(request: Request) {
 
     let rebookedClients = 0;
     if (clientIds.size > 0) {
+      let futureQuery = admin
+        .from('appointments')
+        .select('client_id')
+        .eq('barbershop_id', barbershopId)
+        .in('client_id', Array.from(clientIds))
+        .gt('date_hour', to.toISOString())
+        .in('status', ['pending', 'scheduled']);
+      if (locationId) futureQuery = futureQuery.eq('location_id', locationId);
       const { data: futureAppointments, error: futureAppointmentsError } =
-        await admin
-          .from('appointments')
-          .select('client_id')
-          .eq('barbershop_id', barbershopId)
-          .in('client_id', Array.from(clientIds))
-          .gt('date_hour', to.toISOString())
-          .in('status', ['pending', 'scheduled'])
-          .limit(10000);
+        await futureQuery.limit(10000);
       if (futureAppointmentsError) throw futureAppointmentsError;
 
       const futureClientIds = new Set(
@@ -378,13 +392,15 @@ async function GET__unobserved(request: Request) {
     };
 
     if (plan === PLANS.ENTERPRISE) {
-      const { data: posTransactions, error: posError } = await admin
+      let posQuery = admin
         .from('pos_transactions')
         .select('id,created_at,total,status,location_id')
         .eq('barbershop_id', barbershopId)
         .gte('created_at', from.toISOString())
-        .lte('created_at', to.toISOString())
-        .limit(5000);
+        .lte('created_at', to.toISOString());
+      if (locationId) posQuery = posQuery.eq('location_id', locationId);
+      const { data: posTransactions, error: posError } =
+        await posQuery.limit(5000);
       if (posError) throw posError;
       const posRows = (posTransactions ?? []) as PosRow[];
       const completedPos = posRows.filter((row) => row.status === 'completed');

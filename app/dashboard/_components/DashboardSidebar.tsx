@@ -1,49 +1,40 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-  BarChart3,
-  Building2,
-  Settings,
-  Heart,
-  CreditCard,
-  LayoutDashboard,
-  CalendarDays,
-  Clock3,
-  Users,
-  Scissors,
-  Star,
-  Briefcase,
-  Headset,
-  Bell,
-  QrCode,
-  Globe2,
-  MoreHorizontal,
   ChevronDown,
+  ChevronsUpDown,
+  LifeBuoy,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  Sparkles,
-  ScanLine,
   X,
-  Zap,
-  type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { BarberIcon } from '@/components/BarberIcon';
 import { SILENTRA_MOTION } from '@/lib/motion/tokens';
-import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { usePlanNavigation } from '@/hooks/usePlanNavigation';
 import { useDashboardCustomization } from '@/app/dashboard/_components/DashboardCustomization';
 import { useDashboardNotifications } from '@/app/dashboard/_components/DashboardNotificationsProvider';
-import type { FeatureKey } from '@/lib/billing/plan-features';
-import { useBarbershop } from '@/context/BarbershopContext';
+import { DashboardLocationSwitcher } from '@/app/dashboard/_components/DashboardLocationSwitcher';
+import {
+  getActiveHref,
+  getNavigationLabel,
+  resolveMobileNavigation,
+  type SidebarGroup,
+  type SidebarItem,
+} from '@/app/dashboard/_components/dashboard-plan-navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { DEFAULT_BARBERSHOP_AVATAR } from '@/lib/barbershops/default-media';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Tooltip,
   TooltipContent,
@@ -51,202 +42,31 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-interface SidebarItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  feature?: FeatureKey;
-}
+const GROUPS_STORAGE_KEY = 'silentra:dashboard-nav-groups';
 
-const primaryItems: SidebarItem[] = [
-  { href: '/dashboard', label: 'Visão geral', icon: LayoutDashboard },
-  { href: '/dashboard/agenda', label: 'Agenda', icon: CalendarDays },
-  {
-    href: '/dashboard/analytics',
-    label: 'Relatórios',
-    icon: BarChart3,
-    feature: 'advanced_analytics',
-  },
-  {
-    href: '/dashboard/enterprise',
-    label: 'Painel Enterprise',
-    icon: Building2,
-    feature: 'enterprise_reports',
-  },
-];
+const PLAN_LABELS = {
+  free: { pt: 'Plano Free', en: 'Free plan' },
+  pro: { pt: 'Plano Pro', en: 'Pro plan' },
+  enterprise: { pt: 'Plano Enterprise', en: 'Enterprise plan' },
+} as const;
 
-const managementItems: SidebarItem[] = [
-  { href: '/dashboard/clientes', label: 'Clientes', icon: Users },
-  { href: '/dashboard/reviews', label: 'Avaliações', icon: Star },
-  { href: '/dashboard/servicos', label: 'Serviços', icon: Scissors },
-];
-
-const teamItems: SidebarItem[] = [
-  {
-    href: '/dashboard/equipa',
-    label: 'Equipa',
-    icon: Briefcase,
-    feature: 'team_management',
-  },
-];
-
-const automationItems: SidebarItem[] = [
-  {
-    href: '/dashboard/automations',
-    label: 'Automações de clientes',
-    icon: Zap,
-    feature: 'marketing_campaigns',
-  },
-];
-
-const customerExperienceItems: SidebarItem[] = [
-  { href: '/dashboard/qr-code', label: 'QR Code', icon: QrCode },
-  {
-    href: '/dashboard/espera',
-    label: 'Lista de espera',
-    icon: Clock3,
-    feature: 'waitlist',
-  },
-  {
-    href: '/dashboard/horarios-especiais',
-    label: 'Horários especiais',
-    icon: CalendarDays,
-  },
-  {
-    href: '/dashboard/loyalty',
-    label: 'Fidelização',
-    icon: Heart,
-    feature: 'loyalty',
-  },
-  {
-    href: '/dashboard/loyalty/points',
-    label: 'Regras de pontos',
-    icon: Sparkles,
-    feature: 'loyalty',
-  },
-  {
-    href: '/dashboard/loyalty/validate',
-    label: 'Validar recompensa',
-    icon: ScanLine,
-    feature: 'loyalty',
-  },
-];
-
-const businessGrowthItems: SidebarItem[] = [
-  { href: '/dashboard/pos', label: 'Vendas', icon: CreditCard, feature: 'pos' },
-  { href: '/dashboard/website', label: 'Site próprio', icon: Globe2 },
-];
-
-const secondaryItems: SidebarItem[] = [
-  { href: '/dashboard/notificacoes', label: 'Notificações', icon: Bell },
-  { href: '/dashboard/suporte', label: 'Suporte Silentra', icon: Headset },
-  { href: '/dashboard/billing', label: 'Plano e pagamentos', icon: CreditCard },
-  {
-    href: '/dashboard/enterprise/commercial',
-    label: 'Área comercial',
-    icon: Building2,
-    feature: 'enterprise_reports',
-  },
-  { href: '/dashboard/settings', label: 'Definições', icon: Settings },
-  { href: '/changelog', label: 'Novidades', icon: Sparkles },
-];
-
-// One information architecture powers desktop navigation and the mobile More sheet.
-const navigationGroups = [
-  {
-    id: 'management',
-    titlePt: 'Gestão',
-    titleEn: 'Management',
-    items: [...managementItems, ...teamItems],
-  },
-  {
-    id: 'relationships',
-    titlePt: 'Relacionamento',
-    titleEn: 'Customer relationships',
-    items: [...automationItems, ...customerExperienceItems],
-  },
-  {
-    id: 'growth',
-    titlePt: 'Crescimento',
-    titleEn: 'Business growth',
-    items: businessGrowthItems,
-  },
-] satisfies Array<{
-  id: string;
-  titlePt: string;
-  titleEn: string;
-  items: SidebarItem[];
-}>;
-
-const allNavigationItems: SidebarItem[] = [
-  ...primaryItems,
-  ...navigationGroups.flatMap((group) => group.items),
-  ...secondaryItems,
-];
-const navigationItemByHref = new Map<string, SidebarItem>(
-  allNavigationItems.map((item) => [item.href, item] as const),
-);
-
-const englishLabels: Record<string, string> = {
-  'Visão geral': 'Overview',
-  Agenda: 'Appointments',
-  Clientes: 'Clients',
-  Avaliações: 'Reviews',
-  Serviços: 'Services',
-  Equipa: 'Team',
-  'Automações de clientes': 'Customer automations',
-  'QR Code': 'QR code',
-  'Lista de espera': 'Waitlist',
-  'Horários especiais': 'Special hours',
-  Relatórios: 'Reports',
-  'Painel Enterprise': 'Enterprise dashboard',
-  Fidelização: 'Loyalty',
-  'Regras de pontos': 'Points rules',
-  'Validar recompensa': 'Validate reward',
-  Vendas: 'Sales',
-  'Site próprio': 'Website',
-  Notificações: 'Notifications',
-  'Suporte Silentra': 'Silentra Support',
-  'Plano e pagamentos': 'Plan and billing',
-  'Área comercial': 'Commercial portal',
-  Definições: 'Settings',
-  Novidades: 'Updates',
-};
-
-function localizeNavLabel(label: string, locale: string) {
-  return locale === 'en' ? (englishLabels[label] ?? label) : label;
-}
-
-function BrandAvatar({ avatarUrl }: { avatarUrl: string | null }) {
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const displayedAvatarUrl =
-    avatarUrl && failedImageUrl !== avatarUrl
-      ? avatarUrl
-      : DEFAULT_BARBERSHOP_AVATAR;
-
-  return (
-    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#202020] text-zinc-100">
-      <Image
-        src={displayedAvatarUrl}
-        alt=""
-        fill
-        sizes="32px"
-        className="object-cover"
-        unoptimized
-        onError={() =>
-          setFailedImageUrl(avatarUrl || DEFAULT_BARBERSHOP_AVATAR)
-        }
-      />
-    </span>
-  );
+function readOpenGroups(): Record<string, boolean> {
+  try {
+    const stored: unknown = JSON.parse(
+      window.localStorage.getItem(GROUPS_STORAGE_KEY) ?? '{}',
+    );
+    return stored && typeof stored === 'object'
+      ? (stored as Record<string, boolean>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 export function DashboardSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { hasFeature } = useFeatureAccess();
+  const { navigation, loading: planLoading } = usePlanNavigation();
   const { config: dashboardCustomization } = useDashboardCustomization();
-  const { barbershopAvatarUrl, barbershopName } = useBarbershop();
   const { locale } = useLanguage();
   const { notifications } = useDashboardNotifications();
   const hasUnreadChangelog = notifications.some(
@@ -255,6 +75,7 @@ export function DashboardSidebar() {
       item.read_at === null &&
       item.metadata.announcementKind === 'product_update',
   );
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -275,6 +96,7 @@ export function DashboardSidebar() {
       window.localStorage.getItem('silentra:dashboard-sidebar-collapsed') ===
         'true',
     );
+    setOpenGroups(readOpenGroups());
     setSidebarPreferenceLoaded(true);
   }, []);
 
@@ -295,28 +117,6 @@ export function DashboardSidebar() {
       );
     };
   }, [isSidebarCollapsed, sidebarPreferenceLoaded]);
-
-  const isLocked = (item: SidebarItem) =>
-    Boolean(item.feature && !hasFeature(item.feature));
-
-  const handleLocked = (item: SidebarItem) => {
-    const label = localizeNavLabel(item.label, locale);
-    toast.info(
-      locale === 'en'
-        ? `${label}: available on a higher plan.`
-        : `${label}: disponível num plano superior.`,
-      {
-        description:
-          locale === 'en'
-            ? 'Your account will keep working normally. Upgrade your plan whenever you need this feature.'
-            : 'A tua conta continua a funcionar normalmente. Podes mudar de plano quando precisares desta funcionalidade.',
-        action: {
-          label: locale === 'en' ? 'View plans' : 'Ver planos',
-          onClick: () => router.push('/dashboard/billing'),
-        },
-      },
-    );
-  };
 
   const closeMore = () => {
     setMoreOpen(false);
@@ -441,7 +241,10 @@ export function DashboardSidebar() {
       if (!(target instanceof Node)) return;
       if (
         dockRef.current?.contains(target) ||
-        moreDialogRef.current?.contains(target)
+        moreDialogRef.current?.contains(target) ||
+        // The barbershop menu is drawn outside the panel it belongs to.
+        (target instanceof Element &&
+          target.closest('[data-slot="dropdown-menu-content"]'))
       )
         return;
       setMoreOpen(false);
@@ -453,7 +256,7 @@ export function DashboardSidebar() {
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         setMoreOpen(false);
         if (
@@ -477,15 +280,43 @@ export function DashboardSidebar() {
     setMoreOpen(false);
   }, [pathname]);
 
-  const isActive = (item: SidebarItem) =>
-    pathname === item.href ||
-    (item.href !== '/dashboard' &&
-      item.href !== '/dashboard/loyalty' &&
-      pathname.startsWith(`${item.href}/`));
-  const mobileNavigationItems = dashboardCustomization.mobileNavigation
-    .map((href) => navigationItemByHref.get(href))
-    .filter((item): item is SidebarItem => Boolean(item))
-    .slice(0, 3);
+  const { groups: navigationGroups, account: accountItems } = navigation;
+  const settingsItem = navigation.settings;
+  const activeHref = getActiveHref(
+    [
+      ...navigationGroups.flatMap((group) => group.items),
+      ...accountItems,
+      settingsItem,
+    ],
+    pathname,
+  );
+  const isActive = (item: SidebarItem) => item.href === activeHref;
+  const isGroupOpen = (group: SidebarGroup) =>
+    !group.collapsible ||
+    isSidebarCollapsed ||
+    (openGroups[group.id] ?? group.defaultOpen);
+
+  // Arriving at a page always reveals where it lives in the menu.
+  const activeGroupId = navigationGroups.find((group) =>
+    group.items.some(isActive),
+  )?.id;
+  useEffect(() => {
+    if (activeGroupId)
+      setOpenGroups((current) => ({ ...current, [activeGroupId]: true }));
+  }, [activeGroupId, activeHref]);
+
+  const toggleGroup = (group: SidebarGroup) => {
+    const next = { ...openGroups, [group.id]: !isGroupOpen(group) };
+    setOpenGroups(next);
+    window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(next));
+  };
+
+  const mobileNavigationItems = planLoading
+    ? []
+    : resolveMobileNavigation(
+        dashboardCustomization.mobileNavigation,
+        navigation,
+      );
   const selectedMobileNavigationHrefs = new Set(
     mobileNavigationItems.map((item) => item.href),
   );
@@ -498,9 +329,6 @@ export function DashboardSidebar() {
           ? [null, mobileNavigationItems[0]]
           : [null, null];
   const mobileNavigationRightItem = mobileNavigationItems[2] ?? null;
-  const morePrimaryItems = primaryItems.filter(
-    (item) => !selectedMobileNavigationHrefs.has(item.href),
-  );
   const moreNavigationGroups = navigationGroups
     .map((group) => ({
       ...group,
@@ -509,153 +337,80 @@ export function DashboardSidebar() {
       ),
     }))
     .filter((group) => group.items.length > 0);
-  const moreSecondaryItems = secondaryItems.filter(
+  const moreAccountItems = [settingsItem, ...accountItems].filter(
     (item) => !selectedMobileNavigationHrefs.has(item.href),
   );
   const moreItems = [
-    ...morePrimaryItems,
     ...moreNavigationGroups.flatMap((group) => group.items),
-    ...moreSecondaryItems,
+    ...moreAccountItems,
   ];
   const moreActive = moreItems.some(isActive);
 
-  const renderItem = (item: SidebarItem) => {
-    const locked = isLocked(item);
+  const unreadMark = (item: SidebarItem) =>
+    item.href === '/changelog' && hasUnreadChangelog ? (
+      <>
+        <span
+          className="size-2 shrink-0 rounded-full bg-emerald-300"
+          aria-hidden="true"
+        />
+        <span className="sr-only">
+          {locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}
+        </span>
+      </>
+    ) : null;
+
+  const renderItem = (item: SidebarItem, surface: 'desktop' | 'mobile') => {
     const active = isActive(item);
     const Icon = item.icon;
-    const label = localizeNavLabel(item.label, locale);
-    const className = cn(
-      'flex min-h-11 min-w-0 items-center gap-3 rounded-[var(--silentra-radius-control)] px-3 text-left text-sm transition-colors duration-100 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
-      isSidebarCollapsed && 'justify-center px-0',
-      active
-        ? 'bg-[#202020] font-semibold text-white'
-        : 'font-medium text-zinc-400 hover:bg-[#191919] hover:text-white',
-      locked && 'text-zinc-500 hover:text-zinc-300',
-    );
-
-    if (locked) {
-      return (
-        <button
-          key={item.href}
-          type="button"
-          onClick={() => handleLocked(item)}
-          className={className}
-          title={isSidebarCollapsed ? label : undefined}
-          aria-label={
-            locale === 'en'
-              ? `${label}, available on a higher plan`
-              : `${label}, disponível num plano superior`
-          }
-        >
-          <Icon className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
-          {!isSidebarCollapsed ? (
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-          ) : null}
-        </button>
-      );
-    }
-
-    return (
+    const label = getNavigationLabel(item, locale);
+    const iconOnly = surface === 'desktop' && isSidebarCollapsed;
+    const link = (
       <Link
         key={item.href}
         href={item.href}
         onClick={closeMore}
-        className={className}
-        title={isSidebarCollapsed ? label : undefined}
-        aria-label={label}
+        aria-label={iconOnly ? label : undefined}
         aria-current={active ? 'page' : undefined}
+        className={cn(
+          'flex min-w-0 items-center gap-3 rounded-[var(--silentra-radius-control)] px-3 text-left text-sm transition-colors duration-100 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+          surface === 'mobile' ? 'min-h-11' : 'min-h-9',
+          iconOnly && 'justify-center px-0',
+          item.parent && !iconOnly && 'pl-10',
+          active
+            ? 'bg-[#202020] font-semibold text-white'
+            : 'font-medium text-zinc-400 hover:bg-[#191919] hover:text-white',
+        )}
       >
-        <Icon
-          className={cn(
-            'size-4 shrink-0',
-            active ? 'text-emerald-400' : 'text-zinc-500',
-          )}
-          aria-hidden="true"
-        />
-        {!isSidebarCollapsed ? (
-          <span className="min-w-0 flex-1 truncate">{label}</span>
-        ) : null}
-        {item.href === '/changelog' && hasUnreadChangelog ? (
-          <span
-            className="size-2 shrink-0 rounded-full bg-emerald-300"
+        {item.parent && !iconOnly ? null : (
+          <Icon
+            className={cn(
+              'size-4 shrink-0',
+              active ? 'text-emerald-400' : 'text-zinc-500',
+            )}
             aria-hidden="true"
           />
-        ) : null}
-        {item.href === '/changelog' && hasUnreadChangelog ? (
-          <span className="sr-only">
-            {locale === 'en' ? 'Unread updates' : 'Novidades por consultar'}
+        )}
+        {iconOnly ? null : (
+          <span
+            className={cn(
+              'min-w-0 flex-1',
+              surface === 'mobile' ? 'leading-5' : 'truncate',
+            )}
+          >
+            {label}
           </span>
-        ) : null}
+        )}
+        {unreadMark(item)}
       </Link>
     );
-  };
-
-  const renderDockItem = (item: SidebarItem) => {
-    const locked = isLocked(item);
-    const active = isActive(item);
-    const Icon = item.icon;
-    const label = localizeNavLabel(item.label, locale);
-    const itemClass = cn(
-      'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs lg:size-[3.35rem] lg:min-h-0 lg:flex-none lg:gap-0 lg:overflow-visible lg:px-0',
-      active
-        ? 'bg-white/[0.09] text-white'
-        : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
-      locked && 'text-zinc-500 hover:text-zinc-300',
-    );
-    const icon = (
-      <Icon
-        className={cn(
-          'size-4 shrink-0 transition-transform duration-100 ease-out motion-reduce:transition-none lg:size-5',
-          active && !locked && 'text-emerald-400',
-        )}
-        aria-hidden="true"
-      />
-    );
-    const visibleLabel = (
-      <span className="max-w-full truncate text-[10px] sm:text-xs lg:hidden">
-        {label}
-      </span>
-    );
-
+    if (!iconOnly) return link;
     return (
       <Tooltip key={item.href}>
-        <TooltipTrigger asChild>
-          {locked ? (
-            <button
-              type="button"
-              onClick={() => handleLocked(item)}
-              aria-label={
-                locale === 'en'
-                  ? `${label}, available on a higher plan`
-                  : `${label}, disponível num plano superior`
-              }
-              className={itemClass}
-            >
-              {icon}
-              {visibleLabel}
-              {item.href === '/changelog' && hasUnreadChangelog ? (
-                <span
-                  className="absolute right-2 top-1.5 size-1.5 rounded-full bg-emerald-300"
-                  aria-hidden="true"
-                />
-              ) : null}
-            </button>
-          ) : (
-            <Link
-              href={item.href}
-              aria-label={label}
-              aria-current={active ? 'page' : undefined}
-              className={itemClass}
-            >
-              {icon}
-              {visibleLabel}
-            </Link>
-          )}
-        </TooltipTrigger>
+        <TooltipTrigger asChild>{link}</TooltipTrigger>
         <TooltipContent
-          side="top"
-          sideOffset={12}
-          className="hidden border border-white/10 bg-[#191919] text-zinc-100 lg:inline-flex"
+          side="right"
+          sideOffset={10}
+          className="border border-white/10 bg-[#191919] text-zinc-100"
         >
           {label}
         </TooltipContent>
@@ -663,15 +418,87 @@ export function DashboardSidebar() {
     );
   };
 
-  const sectionTitle = (pt: string, en: string) =>
-    isSidebarCollapsed ? null : (
-      <h2 className="mb-1.5 px-3 text-xs font-medium text-zinc-500">
-        {locale === 'en' ? en : pt}
-      </h2>
+  const renderDockItem = (item: SidebarItem) => {
+    const active = isActive(item);
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs',
+          active
+            ? 'bg-white/[0.09] text-white'
+            : 'text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100',
+        )}
+      >
+        <Icon
+          className={cn('size-4 shrink-0', active && 'text-emerald-400')}
+          aria-hidden="true"
+        />
+        <span className="max-w-full truncate">
+          {getNavigationLabel(item, locale)}
+        </span>
+      </Link>
     );
+  };
+
+  const renderGroup = (group: SidebarGroup) => {
+    const open = isGroupOpen(group);
+    const title = locale === 'en' ? group.titleEn : group.titlePt;
+    const listId = `dashboard-nav-${group.id}`;
+    return (
+      <section key={group.id} aria-label={title ?? undefined}>
+        {!title || isSidebarCollapsed ? null : group.collapsible ? (
+          <button
+            type="button"
+            onClick={() => toggleGroup(group)}
+            aria-expanded={open}
+            aria-controls={listId}
+            className="flex min-h-9 w-full items-center justify-between rounded-md px-3 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {title}
+            <ChevronDown
+              className={cn(
+                'size-3.5 shrink-0 text-zinc-500 transition-transform duration-150 motion-reduce:transition-none',
+                open && 'rotate-180',
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        ) : (
+          <h2 className="mb-1 px-3 text-xs font-medium text-zinc-400">
+            {title}
+          </h2>
+        )}
+        <div id={listId} className={open ? 'grid gap-0.5' : 'hidden'}>
+          {group.items.map((item) => renderItem(item, 'desktop'))}
+        </div>
+      </section>
+    );
+  };
+
+  const navigationSkeleton = (
+    <div className="grid gap-2 px-3" aria-hidden="true">
+      {[72, 54, 62, 58, 48].map((width) => (
+        <span
+          key={width}
+          className="my-2 h-3 rounded-sm bg-[#1d1d1d]"
+          style={{ width: isSidebarCollapsed ? '100%' : `${width}%` }}
+        />
+      ))}
+    </div>
+  );
+
+  const planLabel = planLoading
+    ? null
+    : PLAN_LABELS[navigation.plan][locale === 'en' ? 'en' : 'pt'];
+  const accountLabel = locale === 'en' ? 'Account & support' : 'Conta e ajuda';
+  const accountActive = accountItems.some(isActive);
 
   return (
-    <>
+    <TooltipProvider delayDuration={120}>
       <motion.aside
         aria-label={
           locale === 'en'
@@ -747,22 +574,14 @@ export function DashboardSidebar() {
           </button>
         </div>
 
-        <div
-          className={cn(
-            'mt-5 flex shrink-0 items-center',
-            isSidebarCollapsed ? 'justify-center px-2' : 'gap-3 px-6',
-          )}
-        >
-          <BrandAvatar avatarUrl={barbershopAvatarUrl} />
-          {!isSidebarCollapsed ? (
-            <p className="min-w-0 truncate text-sm font-medium text-zinc-100">
-              {barbershopName ||
-                (locale === 'en' ? 'Your barbershop' : 'A tua barbearia')}
-            </p>
-          ) : null}
+        <div className="shrink-0 px-3 pt-3">
+          <DashboardLocationSwitcher
+            collapsed={isSidebarCollapsed}
+            detail={planLabel}
+          />
         </div>
 
-        <div className="px-3 pb-4 pt-4">
+        <div className="shrink-0 px-3 pb-4 pt-3">
           <button
             type="button"
             onClick={() =>
@@ -793,237 +612,270 @@ export function DashboardSidebar() {
             aria-label={
               locale === 'en' ? 'Dashboard sections' : 'Secções da dashboard'
             }
-            className="space-y-5"
+            className={isSidebarCollapsed ? 'space-y-3' : 'space-y-4'}
           >
-            <section>
-              {sectionTitle('Principal', 'Main')}
-              <div className="grid gap-0.5">
-                {primaryItems.slice(0, 2).map(renderItem)}
-              </div>
-            </section>
-            <section>
-              {sectionTitle('Análise', 'Insights')}
-              <div className="grid gap-0.5">
-                {primaryItems.slice(2).map(renderItem)}
-              </div>
-            </section>
-            {navigationGroups.map((group) => (
-              <details
-                key={group.id}
-                className="group/nav-section"
-                open={isSidebarCollapsed || group.items.some(isActive)}
-              >
-                <summary
-                  className={cn(
-                    'flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 text-xs font-medium text-zinc-500 outline-none transition-colors hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden',
-                    isSidebarCollapsed && 'hidden',
-                  )}
-                >
-                  <span>{locale === 'en' ? group.titleEn : group.titlePt}</span>
-                  <ChevronDown
-                    className="size-3.5 shrink-0 transition-transform duration-150 group-open/nav-section:rotate-180 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="grid gap-0.5">
-                  {group.items.map(renderItem)}
-                </div>
-              </details>
-            ))}
+            {planLoading
+              ? navigationSkeleton
+              : navigationGroups.map(renderGroup)}
           </nav>
         </div>
 
         <div className="shrink-0 border-t border-white/[0.07] bg-[#101010] p-3">
-          {!isSidebarCollapsed ? (
-            <p className="mb-1.5 px-3 text-xs font-medium text-zinc-500">
-              {locale === 'en' ? 'Account & support' : 'Conta e ajuda'}
-            </p>
+          {navigation.plan === 'free' && !planLoading && !isSidebarCollapsed ? (
+            <Link
+              href="/dashboard/billing"
+              className="mb-2 flex min-h-9 items-center rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-100 underline decoration-[#6F6F6F] underline-offset-4 transition-colors hover:decoration-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {locale === 'en'
+                ? 'See what Pro adds'
+                : 'Ver o que o Pro acrescenta'}
+            </Link>
           ) : null}
-          <div className="grid gap-0.5">{secondaryItems.map(renderItem)}</div>
+          <div className="grid gap-0.5">
+            {renderItem(settingsItem, 'desktop')}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={accountLabel}
+                title={isSidebarCollapsed ? accountLabel : undefined}
+                className={cn(
+                  'relative flex min-h-9 w-full items-center gap-3 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium outline-none transition-colors duration-100 hover:bg-[#191919] hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500 data-[state=open]:bg-[#191919] data-[state=open]:text-white motion-reduce:transition-none',
+                  isSidebarCollapsed && 'justify-center px-0',
+                  accountActive ? 'bg-[#202020] text-white' : 'text-zinc-400',
+                )}
+              >
+                <LifeBuoy
+                  className={cn(
+                    'size-4 shrink-0',
+                    accountActive ? 'text-emerald-400' : 'text-zinc-500',
+                  )}
+                  aria-hidden="true"
+                />
+                {isSidebarCollapsed ? null : (
+                  <span className="min-w-0 flex-1 truncate text-left">
+                    {accountLabel}
+                  </span>
+                )}
+                {hasUnreadChangelog ? (
+                  <span
+                    className={cn(
+                      'size-2 shrink-0 rounded-full bg-emerald-300',
+                      isSidebarCollapsed && 'absolute right-3 top-2',
+                    )}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                {isSidebarCollapsed ? null : (
+                  <ChevronsUpDown
+                    className="size-3.5 shrink-0 text-zinc-500"
+                    aria-hidden="true"
+                  />
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="top"
+                sideOffset={6}
+                className="min-w-58 bg-[#191919]"
+              >
+                {accountItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={item.href}
+                      asChild
+                      className="min-h-10 cursor-pointer rounded-md"
+                    >
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate">
+                          {getNavigationLabel(item, locale)}
+                        </span>
+                        {unreadMark(item)}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </motion.aside>
 
-      <TooltipProvider delayDuration={120}>
-        <motion.nav
-          ref={dockRef}
-          aria-label={
-            locale === 'en' ? 'Dashboard navigation' : 'Navegação da dashboard'
-          }
-          initial={false}
-          layout
-          animate={{
-            width: isCompact ? '100vw' : 'min(28rem, calc(100vw - 1.5rem))',
-            backgroundColor: isCompact
-              ? 'rgba(25, 25, 25, 0)'
-              : 'rgba(25, 25, 25, 1)',
-            borderColor: isCompact
-              ? 'rgba(255, 255, 255, 0)'
-              : 'rgba(255, 255, 255, 0.1)',
-            borderRadius: isCompact ? '0px' : '21.6px',
-            padding: isCompact ? '0px' : '8px',
-            boxShadow: isCompact
-              ? '0 0 0 rgba(0, 0, 0, 0)'
-              : '0 10px 34px rgba(0, 0, 0, 0.38)',
-          }}
-          transition={
-            motionEnabled
-              ? {
+      <motion.nav
+        ref={dockRef}
+        aria-label={
+          locale === 'en' ? 'Dashboard navigation' : 'Navegação da dashboard'
+        }
+        initial={false}
+        layout
+        animate={{
+          width: isCompact ? '100vw' : 'min(28rem, calc(100vw - 1.5rem))',
+          backgroundColor: isCompact
+            ? 'rgba(25, 25, 25, 0)'
+            : 'rgba(25, 25, 25, 1)',
+          borderColor: isCompact
+            ? 'rgba(255, 255, 255, 0)'
+            : 'rgba(255, 255, 255, 0.1)',
+          borderRadius: isCompact ? '0px' : '21.6px',
+          padding: isCompact ? '0px' : '8px',
+          boxShadow: isCompact
+            ? '0 0 0 rgba(0, 0, 0, 0)'
+            : '0 10px 34px rgba(0, 0, 0, 0.38)',
+        }}
+        transition={
+          motionEnabled
+            ? {
+                duration: SILENTRA_MOTION.duration.screen / 1000,
+                ease: [0.16, 1, 0.3, 1],
+                layout: {
                   duration: SILENTRA_MOTION.duration.screen / 1000,
                   ease: [0.16, 1, 0.3, 1],
-                  layout: {
-                    duration: SILENTRA_MOTION.duration.screen / 1000,
-                    ease: [0.16, 1, 0.3, 1],
-                  },
+                },
+              }
+            : { duration: 0, layout: { duration: 0 } }
+        }
+        className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border bg-[#191919] lg:hidden"
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          {isCompact ? (
+            <motion.div
+              key="compact"
+              initial={
+                motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined
+              }
+              transition={
+                motionEnabled
+                  ? {
+                      duration: SILENTRA_MOTION.duration.screen / 1000,
+                      ease: [0.16, 1, 0.3, 1],
+                    }
+                  : { duration: 0 }
+              }
+              className="flex w-full items-center justify-between px-3"
+            >
+              <button
+                type="button"
+                onClick={openCreateBooking}
+                aria-label={
+                  locale === 'en' ? 'Create appointment' : 'Criar marcação'
                 }
-              : { duration: 0, layout: { duration: 0 } }
-          }
-          className="fixed left-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 -translate-x-1/2 transform-gpu border bg-[#191919] lg:hidden"
-        >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {isCompact ? (
-              <motion.div
-                key="compact"
-                initial={
-                  motionEnabled ? { opacity: 0, scale: 0.97, y: 5 } : false
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  motionEnabled ? { opacity: 0, scale: 0.98, y: 3 } : undefined
-                }
-                transition={
-                  motionEnabled
-                    ? {
-                        duration: SILENTRA_MOTION.duration.screen / 1000,
-                        ease: [0.16, 1, 0.3, 1],
-                      }
-                    : { duration: 0 }
-                }
-                className="flex w-full items-center justify-between px-3"
+                className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-md bg-primary text-[#101010] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
               >
-                <button
-                  type="button"
-                  onClick={openCreateBooking}
-                  aria-label={
-                    locale === 'en' ? 'Create appointment' : 'Criar marcação'
-                  }
-                  className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-md bg-primary text-[#101010] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
-                >
-                  <Plus
-                    className="size-5"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  />
-                </button>
-                <button
-                  ref={moreTriggerRef}
-                  type="button"
-                  onClick={toggleMore}
-                  aria-label={
-                    locale === 'en'
-                      ? 'Open more dashboard sections'
-                      : 'Abrir mais secções da dashboard'
-                  }
-                  aria-expanded={moreOpen}
-                  aria-controls="dashboard-more-panel"
-                  className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-md text-zinc-200 transition-[background-color,transform] duration-100 hover:bg-white/[0.07] active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 motion-reduce:transition-none"
-                >
-                  <MoreHorizontal className="size-5" aria-hidden="true" />
-                </button>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="expanded"
-                initial={
-                  motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false
+                <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
+              </button>
+              <button
+                ref={moreTriggerRef}
+                type="button"
+                onClick={toggleMore}
+                aria-label={
+                  locale === 'en'
+                    ? 'Open more dashboard sections'
+                    : 'Abrir mais secções da dashboard'
                 }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined
-                }
-                transition={
-                  motionEnabled
-                    ? {
-                        duration: SILENTRA_MOTION.duration.screen / 1000,
-                        ease: [0.16, 1, 0.3, 1],
-                      }
-                    : { duration: 0 }
-                }
-                className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
+                aria-expanded={moreOpen}
+                aria-controls="dashboard-more-panel"
+                className="flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-md text-zinc-200 transition-[background-color,transform] duration-100 hover:bg-white/[0.07] active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 motion-reduce:transition-none"
               >
-                {mobileNavigationSlots.map((item, index) =>
-                  item ? (
-                    renderDockItem(item)
-                  ) : (
-                    <span
-                      key={`mobile-navigation-spacer-${index}`}
-                      aria-hidden="true"
-                      className="min-h-12 min-w-0"
-                    />
-                  ),
-                )}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={openCreateBooking}
-                      aria-label={
-                        locale === 'en'
-                          ? 'Create appointment'
-                          : 'Criar marcação'
-                      }
-                      className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md bg-primary px-2 text-[10px] font-semibold text-[#101010] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                    >
-                      <Plus
-                        className="size-5 shrink-0"
-                        strokeWidth={2.5}
-                        aria-hidden="true"
-                      />
-                      <span className="max-w-full truncate text-[10px] sm:text-xs">
-                        {locale === 'en' ? 'Create' : 'Criar'}
-                      </span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="top"
-                    sideOffset={12}
-                    className="hidden border border-white/10 bg-[#191919] text-zinc-100 lg:inline-flex"
-                  >
-                    {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
-                  </TooltipContent>
-                </Tooltip>
-                {mobileNavigationRightItem ? (
-                  renderDockItem(mobileNavigationRightItem)
+                <MoreHorizontal className="size-5" aria-hidden="true" />
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="expanded"
+              initial={
+                motionEnabled ? { opacity: 0, scale: 0.985, y: 4 } : false
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                motionEnabled ? { opacity: 0, scale: 0.985, y: 3 } : undefined
+              }
+              transition={
+                motionEnabled
+                  ? {
+                      duration: SILENTRA_MOTION.duration.screen / 1000,
+                      ease: [0.16, 1, 0.3, 1],
+                    }
+                  : { duration: 0 }
+              }
+              className="mx-auto grid max-w-xl grid-cols-5 gap-1 lg:flex lg:max-w-none lg:items-end lg:gap-1"
+            >
+              {mobileNavigationSlots.map((item, index) =>
+                item ? (
+                  renderDockItem(item)
                 ) : (
-                  <span aria-hidden="true" className="min-h-12 min-w-0" />
-                )}
-                <button
-                  ref={moreTriggerRef}
-                  type="button"
-                  onClick={toggleMore}
-                  aria-label={
-                    locale === 'en'
-                      ? 'Open more dashboard sections'
-                      : 'Abrir mais secções da dashboard'
-                  }
-                  aria-expanded={moreOpen}
-                  aria-controls="dashboard-more-panel"
-                  className={cn(
-                    'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
-                    moreOpen || moreActive
-                      ? 'bg-white/[0.09] text-white'
-                      : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
-                  )}
+                  <span
+                    key={`mobile-navigation-spacer-${index}`}
+                    aria-hidden="true"
+                    className="min-h-12 min-w-0"
+                  />
+                ),
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={openCreateBooking}
+                    aria-label={
+                      locale === 'en' ? 'Create appointment' : 'Criar marcação'
+                    }
+                    className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md bg-primary px-2 text-[10px] font-semibold text-[#101010] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  >
+                    <Plus
+                      className="size-5 shrink-0"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span className="max-w-full truncate text-[10px] sm:text-xs">
+                      {locale === 'en' ? 'Create' : 'Criar'}
+                    </span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  sideOffset={12}
+                  className="hidden border border-white/10 bg-[#191919] text-zinc-100 lg:inline-flex"
                 >
-                  <MoreHorizontal className="size-4" aria-hidden="true" />
-                  <span className="max-w-full truncate text-[10px] sm:text-xs">
-                    {locale === 'en' ? 'More' : 'Mais'}
-                  </span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.nav>
-      </TooltipProvider>
+                  {locale === 'en' ? 'Create appointment' : 'Criar marcação'}
+                </TooltipContent>
+              </Tooltip>
+              {mobileNavigationRightItem ? (
+                renderDockItem(mobileNavigationRightItem)
+              ) : (
+                <span aria-hidden="true" className="min-h-12 min-w-0" />
+              )}
+              <button
+                ref={moreTriggerRef}
+                type="button"
+                onClick={toggleMore}
+                aria-label={
+                  locale === 'en'
+                    ? 'Open more dashboard sections'
+                    : 'Abrir mais secções da dashboard'
+                }
+                aria-expanded={moreOpen}
+                aria-controls="dashboard-more-panel"
+                className={cn(
+                  'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+                  moreOpen || moreActive
+                    ? 'bg-white/[0.09] text-white'
+                    : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+                )}
+              >
+                <MoreHorizontal className="size-4" aria-hidden="true" />
+                <span className="max-w-full truncate text-[10px] sm:text-xs">
+                  {locale === 'en' ? 'More' : 'Mais'}
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
       <AnimatePresence>
         {moreOpen ? (
@@ -1070,37 +922,44 @@ export function DashboardSidebar() {
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-7 lg:px-12">
+                <div className="-mx-3 mb-5">
+                  <DashboardLocationSwitcher detail={planLabel} />
+                </div>
                 <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {morePrimaryItems.length > 0 ? (
-                    <section className="min-w-0">
-                      {sectionTitle('Principal', 'Main')}
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-1">
-                        {morePrimaryItems.map(renderItem)}
-                      </div>
-                    </section>
-                  ) : null}
-                  {moreNavigationGroups.map((group) => (
-                    <section key={group.id} className="min-w-0">
-                      {sectionTitle(group.titlePt, group.titleEn)}
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-1">
-                        {group.items.map(renderItem)}
-                      </div>
-                    </section>
-                  ))}
-                  {moreSecondaryItems.length > 0 ? (
-                    <section className="min-w-0">
-                      {sectionTitle('Conta e ajuda', 'Account & support')}
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-1">
-                        {moreSecondaryItems.map(renderItem)}
-                      </div>
-                    </section>
-                  ) : null}
+                  {planLoading
+                    ? navigationSkeleton
+                    : [
+                        ...moreNavigationGroups.map((group) => ({
+                          id: group.id,
+                          title:
+                            locale === 'en' ? group.titleEn : group.titlePt,
+                          items: group.items,
+                        })),
+                        {
+                          id: 'account',
+                          title: accountLabel,
+                          items: moreAccountItems,
+                        },
+                      ].map((group) => (
+                        <section key={group.id} className="min-w-0">
+                          {group.title ? (
+                            <h3 className="mb-1.5 px-3 text-xs font-medium text-zinc-400">
+                              {group.title}
+                            </h3>
+                          ) : null}
+                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:grid-cols-1">
+                            {group.items.map((item) =>
+                              renderItem(item, 'mobile'),
+                            )}
+                          </div>
+                        </section>
+                      ))}
                 </div>
               </div>
             </motion.div>
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </>
+    </TooltipProvider>
   );
 }
