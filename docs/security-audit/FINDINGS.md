@@ -863,3 +863,40 @@ Consulta read-only confirmou que `public.set_special_hour_requests_enabled(uuid,
 A falha de cleanup da identidade `customer-portal` ocorreu numa Supabase local descartável e não identifica o mesmo mecanismo de F-013. Manter as duas observações separadas até haver evidência causal.
 
 Nenhum finding foi apagado. Não houve migration, SQL de escrita, DDL, ACL/policy/grant, secret, alteração de ruleset, merge ou deploy.
+
+
+## Revalidação — 2027-01-01 10:49 UTC
+
+### F-012 — divergência entre main e produção reaberta
+- **Severidade:** Média.
+- **Estado:** ABERTO.
+- **Confiança:** Alta quanto à divergência de commits.
+- **Ambiente/data:** GitHub main e Vercel Production, 2027-01-01 10:49 UTC.
+- **Commit main observado:** `8e39ab26375d4a5769ca969c17950eee8f8894a5`.
+- **Deployment production:** `dpl_61PuuUFovdK8K1wH2jsMcsb3Wfew`, READY, SHA `ab5085edab777537dd28006d80c04b91735eca5b`.
+- **Método/evidência:** leitura read-only de histórico de commits e deployment Vercel. O deployment está em commit anterior ao último commit observado em main.
+- **Impacto:** a produção ainda não contém pelo menos as alterações do commit mais recente de main. Não foi demonstrado impacto funcional ou vulnerabilidade direta; é regressão de paridade/release integrity.
+- **Causa-raiz:** deployment automático ainda não atualizado para o HEAD observado.
+- **Limitações:** não foi repetido smoke HTTP da homepage/API nesta execução; não foi verificado se existe deployment mais recente em build/queued além do deployment de produção reportado.
+- **Próximo passo:** verificar deployment de main correspondente ao SHA atual, confirmar READY, alias barbers.silentra.me e smoke pós-deploy. Não disparar deployment sem autorização.
+
+### F-015 — retry cron revalidado e resolvido
+- **Severidade:** Média (histórica).
+- **Estado:** RESOLVIDO.
+- **Confiança:** Alta para execução agendada bem-sucedida e resposta do worker.
+- **Ambiente/data:** GitHub Actions scheduled / produção, 2027-01-01 03:54 UTC.
+- **Commit:** `8e39ab26375d4a5769ca969c17950eee8f8894a5`.
+- **Método/evidência:** workflow run `53084963700`, job `164383115821`, ambos SUCCESS. O log mostra o worker a responder com `ok:true`, processed=0, sent=0, failed=0. A chamada passou pelo `curl --fail-with-body`; o job terminou sem erro.
+- **Impacto:** o problema de não-injeção de CRON_SECRET observado no run anterior não se reproduziu; o worker foi invocado.
+- **Causa-raiz anterior:** falha de injeção do secret no contexto Actions naquele run. A causa de configuração original não foi isolada, mas a execução posterior comprova funcionamento atual.
+- **Limitações:** uma execução agendada bem-sucedida; não foi lido nem comparado qualquer valor de secret. O resultado processed=0 não testa o envio de uma notificação real.
+- **Próximo passo:** manter monitorização das execuções agendadas; não alterar secret ou workflow.
+
+### F-014 — revalidação live
+Consulta read-only de 2027-01-01 confirma a função pública `set_special_hour_requests_enabled` SECURITY DEFINER, `search_path=public`, EXECUTE por authenticated. Security Advisor mantém 1 warning correspondente. F-014 continua ABERTO; não houve DDL ou migration.
+
+### F-002 — evidência de configuração versionada
+O `supabase/config.toml` atual na main expõe `public` e `graphql_public`, excluindo `net`. O projeto live continua com anon/authenticated NOLOGIN e pg_net 0.20.4 em `extensions`. A configuração efetiva do PostgREST em produção continua sem confirmação independente; manter EM INVESTIGAÇÃO, sem afirmar exploração SSRF e sem REVOKE/GRANT.
+
+### Snapshot Supabase
+178 tabelas públicas com RLS; 456 migrations live; 108 notices RLS-sem-policy e 1 warning SECURITY DEFINER para authenticated. Estes números são fotografia de 2027-01-01 e não substituem a revisão individual de grants/policies.
