@@ -548,3 +548,15 @@ Sem autorização específica, não criar nem aplicar migration/DDL; não testar
 8. **F-013:** manter a correção candidata sob análise e bloqueada para DDL. A falha de cleanup customer-portal em E2E local não prova a mesma causa.
 9. **F-005/F-006/Storage/Auth/webhooks/queues/backups:** manter monitorização e validações pendentes. Não criar/remover índices, não alterar policies e não fazer writes.
 10. Nenhum merge, deploy, migration, SQL de escrita, DDL, secret, grant/policy ou ruleset foi alterado nesta execução.
+
+
+## Plano atualizado — 2027-01-01
+
+1. **F-012 — deployment drift:** verificar se existe deployment de produção para o commit atual de main `8e39ab26375d4a5769ca969c17950eee8f8894a5`; confirmar READY, alias `barbers.silentra.me` e smoke de rotas. Não fazer deploy manual nem alterar Vercel sem autorização.
+2. **F-015 — cron de suporte:** execução agendada posterior confirmou resposta `ok:true`; manter observação de runs e backlog. Não alterar secret/workflow. Não usar processed=0 como prova de entrega real de email.
+3. **F-014 — MFA RPC:** manter correção candidata com MFA assurance explícito, `search_path=''` e testes AAL1/AAL2/sem fator/tenant e role incorretos. Não aplicar DDL/migration sem autorização.
+4. **F-013 — Auth delete:** manter proposta SECURITY DEFINER restrita para trigger, search_path vazio e testes em Supabase descartável. Sem DDL live ou delete experimental em produção.
+5. **F-003 — migrations:** 456 entradas live; fazer comparação completa por versão, nome e checksum/conteúdo contra os ficheiros de main. Não executar migration repair/db push nem alterar ledger.
+6. **F-002 — pg_net:** config versionada exclui net e roles cliente são NOLOGIN; confirmar a configuração efetiva Data API por via suportada. Não executar REVOKE/GRANT ou recriar extensão.
+7. **F-010/F-009:** branch protection/ruleset e SENTRY_AUTH_TOKEN permanecem sem alterações; qualquer mudança exige autorização e revisão administrativa.
+8. Continuar a auditoria de Storage, Auth/session revocation, webhooks/replay, queues/outboxes/crons, backups/PITR, autorização de rotas/IDOR, source maps/log redaction e supply chain.
