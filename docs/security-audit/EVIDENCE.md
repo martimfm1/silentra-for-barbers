@@ -823,3 +823,7 @@ Não foi possível obter configuração efetiva PostgREST via current_setting ou
 - Supabase pg_net: https://supabase.com/docs/guides/database/extensions/pg_net — documentação consultada em 2027-01-01; explica que net não é exposto pela Data API por omissão e que anon/authenticated são NOLOGIN.
 - Supabase Advisors: https://supabase.com/docs/guides/observability/advisors — catálogo atual de verificações de segurança, performance e saúde.
 - GitHub protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches — regras de PR, reviews e status checks.
+
+
+### F-009 — metadata de secret atualizada
+Em 2027-01-01 10:52 UTC, Vercel foi consultado com decrypt=false. `SENTRY_AUTH_TOKEN` mantém tipo encrypted e securityIssues `readable-secret` em Production/Preview. `CRON_SECRET` está como sensitive/secret, sem securityIssues, em Production/Preview. Nenhum valor foi lido, guardado ou apresentado.
