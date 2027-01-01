@@ -191,14 +191,14 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
               <p className="max-w-[72ch] text-pretty text-sm leading-6 text-[var(--text-secondary)]">
                 {campaignDetails}
               </p>
-              <Link href="/plans#precos" className={`${textLink} mt-2`}>
+              <Link prefetch={false} href="/plans#precos" className={`${textLink} mt-2`}>
                 {pt ? 'Ver condições da oferta' : 'See the offer terms'}
               </Link>
             </div>
           </div>
         ) : null}
 
-        <Link href="/plans" className={`${textLink} mt-8`}>
+        <Link prefetch={false} href="/plans" className={`${textLink} mt-8`}>
           {pt ? 'Comparar os planos em detalhe' : 'Compare the plans in detail'}
         </Link>
       </div>

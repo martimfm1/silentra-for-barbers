@@ -111,7 +111,7 @@ export async function SeoTopicPage({
             >
               {copy.primaryCta}
             </TrackedMarketingLink>
-            <Link href="/plans" className={publicOutline}>
+            <Link prefetch={false} href="/plans" className={publicOutline}>
               {copy.secondaryCta}
             </Link>
           </div>
@@ -175,6 +175,7 @@ export async function SeoTopicPage({
           className="flex flex-wrap gap-x-8 gap-y-2 border-t border-[var(--border-subtle)] pt-8"
         >
           <Link
+            prefetch={false}
             href="/software-gestao-barbearia"
             className={'inline-flex min-h-11 items-center ' + publicLink}
           >
@@ -183,6 +184,7 @@ export async function SeoTopicPage({
               : 'Barbershop management software'}
           </Link>
           <Link
+            prefetch={false}
             href="/agenda-online-barbearia"
             className={'inline-flex min-h-11 items-center ' + publicLink}
           >
@@ -191,6 +193,7 @@ export async function SeoTopicPage({
               : 'Online booking for barbershops'}
           </Link>
           <Link
+            prefetch={false}
             href="/marcacoes-online-barbearia"
             className={'inline-flex min-h-11 items-center ' + publicLink}
           >
@@ -199,6 +202,7 @@ export async function SeoTopicPage({
               : 'Online appointments for barbershops'}
           </Link>
           <Link
+            prefetch={false}
             href="/plans"
             className={'inline-flex min-h-11 items-center ' + publicLink}
           >

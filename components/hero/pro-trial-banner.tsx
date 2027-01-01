@@ -28,6 +28,7 @@ export function ProTrialBanner() {
             </div>
           </div>
           <Link
+            prefetch={false}
             href="/registo"
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
           >

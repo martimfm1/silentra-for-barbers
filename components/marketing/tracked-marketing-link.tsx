@@ -22,6 +22,7 @@ export function TrackedMarketingLink({
 }: TrackedMarketingLinkProps) {
   return (
     <Link
+      prefetch={false}
       {...props}
       href={href}
       onClick={() => {

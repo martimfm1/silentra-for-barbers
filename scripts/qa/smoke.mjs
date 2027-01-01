@@ -46,7 +46,9 @@ function assert(condition, message) {
 async function checkRoute(route) {
   const response = await fetch(`${baseUrl}${route}`, {
     redirect: 'manual',
-    headers: { 'User-Agent': 'Silentra-QA-Smoke/1.0' },
+    // An unknown cookie selects the per-request render, whose nonce contract is
+    // checked here. qa:security-hardening-followup covers the cached copy.
+    headers: { 'User-Agent': 'Silentra-QA-Smoke/1.0', Cookie: 'silentra_qa=1' },
   });
 
   const location = response.headers.get('location');

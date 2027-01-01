@@ -279,6 +279,7 @@ export function LocalizedHomepage({
             <p className="mt-10 text-pretty border-t border-[var(--border-subtle)] pt-5 text-sm leading-6 text-[var(--text-secondary)]">
               {t.offer(campaignPrice)}{' '}
               <Link
+                prefetch={false}
                 href="/plans#precos"
                 className="whitespace-nowrap font-medium text-[var(--color-primary)] underline decoration-[var(--color-primary)]/40 underline-offset-4 hover:decoration-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               >
@@ -378,6 +379,7 @@ export function LocalizedHomepage({
           className={`${container} grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16`}
         >
           <Link
+            prefetch={false}
             href="/agendadovictor"
             aria-label={t.customerCta}
             className="block overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]"
@@ -399,7 +401,7 @@ export function LocalizedHomepage({
               {t.customerBody}
             </p>
             <Button asChild size="lg" variant="outline" className="mt-8">
-              <Link href="/agendadovictor">{t.customerCta}</Link>
+              <Link prefetch={false} href="/agendadovictor">{t.customerCta}</Link>
             </Button>
           </div>
         </div>
@@ -424,7 +426,7 @@ export function LocalizedHomepage({
             >
               {t.faqTitle}
             </h2>
-            <Link href="/alternatives" className={`${textLink} mt-3`}>
+            <Link prefetch={false} href="/alternatives" className={`${textLink} mt-3`}>
               {t.compare}
             </Link>
           </div>
