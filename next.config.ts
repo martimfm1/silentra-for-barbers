@@ -41,6 +41,10 @@ const nextConfig = {
   // Sharp uses native binaries; keep it external to the Next.js server bundle.
   serverExternalPackages: ['sharp'],
   experimental: {
+    // Compile server, edge and client in separate processes. Next.js turns this off when a
+    // custom webpack function exists, and the 8 GB Vercel builder then runs out of memory.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
     optimizePackageImports: ['lucide-react', '@tabler/icons-react', 'date-fns'],
   },
   images: {
