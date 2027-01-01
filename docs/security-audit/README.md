@@ -501,3 +501,19 @@ A revisão voltou a começar pela baseline documental e foi executada contra os 
 - F-002, F-003, F-005, F-006, F-009, F-010, F-013 e F-014 continuam pendentes nos termos dos findings.
 
 Nenhuma migration, SQL de escrita, DDL, alteração de grants/policies, secret/configuração, ruleset, merge ou deploy foi executado. A auditoria permanece incompleta.
+
+
+## Execução — 2027-01-01 10:49 UTC
+
+Nova revisão iniciada pela leitura dos cinco documentos obrigatórios desta branch. Foram consultados o estado atual do GitHub, o deployment de produção Vercel, o projeto Supabase e documentação oficial atual. Nenhuma correção, alteração de código, secret, configuração, permissionamento, migration, merge ou deploy foi executado.
+
+- Último commit observado no histórico de main: `8e39ab26375d4a5769ca969c17950eee8f8894a5` (01/01/2027 01:39:46 UTC); CI push associado SUCCESS.
+- Deployment Vercel de produção atual READY, mas no commit `ab5085edab777537dd28006d80c04b91735eca5b`, anterior ao HEAD observado de main. F-012 reaberto como ABERTO: existe novamente divergência main/produção. Não foi feito deploy.
+- F-015: nova execução agendada do Support Email Retry Cron, run `53084963700`, job `164383115821`, terminou SUCCESS em 01/01/2027 03:54 UTC. O worker devolveu resposta JSON `ok:true`, sem erros; nenhum valor de secret foi consultado. F-015 passa a RESOLVIDO após a validação de execução agendada em produção, mantendo observação operacional.
+- Supabase ACTIVE_HEALTHY, PostgreSQL 17.12.0.002. 178 tabelas públicas com RLS. Os roles anon/authenticated continuam NOLOGIN. pg_net 0.20.4 está em extensions. A única função SECURITY DEFINER pública com EXECUTE para authenticated continua `set_special_hour_requests_enabled`, com `search_path=public`; Security Advisor apresenta um warning correspondente e 108 notices informativos RLS-sem-policy.
+- Histórico Supabase: 456 migrations. Não foi feita comparação integral por conteúdo/checksum com os ficheiros da main; F-003 continua ABERTO.
+- `supabase/config.toml` da main expõe apenas `public` e `graphql_public`; isto é evidência da configuração versionada, não confirmação da configuração efetiva PostgREST em produção. F-002 continua EM INVESTIGAÇÃO.
+- F-014 permanece ABERTO e confirmado. F-005/F-006 e áreas críticas por verificar mantêm-se sem conclusão adicional.
+- A documentação Supabase atual sobre pg_net afirma que o schema não é exposto pela Data API por omissão e que anon/authenticated são NOLOGIN; isto reduz o risco condicional, mas não substitui a confirmação da configuração efetiva do projeto.
+
+Estado global: auditoria NÃO concluída.
