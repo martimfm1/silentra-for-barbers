@@ -32,6 +32,7 @@ export interface Service {
 
 export interface Professional {
   id: string;
+  user_id?: string | null;
   name: string;
   avatar_url?: string | null;
   commission_percentage?: number;

@@ -683,10 +683,35 @@ async function main() {
       serviceIds: (firstProfessionalServices ?? []).map((item) => item.service_id),
       reason: 'Automated E2E platform admin update',
     };
-    const deactivateProfessional = assertStatus(
+    const ownerDeactivationAttempt = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
         professionalId: firstProfessional.data.id,
+        ...professionalUpdateDefaults,
+        name: firstProfessional.data.name,
+        active: false,
+      }),
+      409,
+      'Keep the owner as a barber when an admin edits the team',
+    );
+    assert.match(ownerDeactivationAttempt.error, /proprietário/i);
+    report('The owner barber profile cannot be deactivated, even by the platform admin.');
+
+    const managedProfessional = await admin
+      .from('professionals')
+      .insert({
+        barbershop_id: ownerBarbershopId,
+        name: 'Profissional E2E ' + runId,
+        commission_percentage: 50,
+        active: true,
+      })
+      .select('id')
+      .single();
+    assert.ifError(managedProfessional.error);
+    const deactivateProfessional = assertStatus(
+      await adminRequest('PATCH', '/api/silentra-admin/professionals', {
+        barbershopId: ownerBarbershopId,
+        professionalId: managedProfessional.data.id,
         ...professionalUpdateDefaults,
         name: 'Profissional E2E ' + runId,
         active: false,
@@ -698,7 +723,7 @@ async function main() {
     const reactivateProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
-        professionalId: firstProfessional.data.id,
+        professionalId: managedProfessional.data.id,
         ...professionalUpdateDefaults,
         name: 'Profissional E2E ' + runId,
         active: true,
@@ -710,7 +735,7 @@ async function main() {
     const renameProfessional = assertStatus(
       await adminRequest('PATCH', '/api/silentra-admin/professionals', {
         barbershopId: ownerBarbershopId,
-        professionalId: firstProfessional.data.id,
+        professionalId: managedProfessional.data.id,
         ...professionalUpdateDefaults,
         name: 'Profissional E2E Renomeado ' + runId,
         active: true,
@@ -720,12 +745,12 @@ async function main() {
     );
     assert.equal(renameProfessional.professional?.name, 'Profissional E2E Renomeado ' + runId);
     const [renamedProfessional, professionalAudit] = await Promise.all([
-      admin.from('professionals').select('name,active').eq('id', firstProfessional.data.id).single(),
+      admin.from('professionals').select('name,active').eq('id', managedProfessional.data.id).single(),
       admin
         .from('audit_logs')
         .select('id', { count: 'exact', head: true })
         .eq('barbershop_id', ownerBarbershopId)
-        .eq('entity_id', firstProfessional.data.id)
+        .eq('entity_id', managedProfessional.data.id)
         .eq('action', 'platform.admin.professional.updated'),
     ]);
     assert.ifError(renamedProfessional.error);
@@ -924,7 +949,7 @@ async function main() {
           professional.id === firstProfessional.data.id &&
           professional.active === true,
       ),
-      'The organization detail response must reflect the reactivated professional.',
+      'The organization detail response must keep the owner as an active barber.',
     );
     assert.equal(ownerProfile.data.role, 'owner');
     assert.equal(ownerProfile.data.barbershop_id, ownerBarbershopId);

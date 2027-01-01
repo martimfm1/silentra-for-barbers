@@ -16,6 +16,27 @@ const PROFESSIONAL_PERMISSION_ALIASES = [
   'professionals',
 ] as const;
 
+function teamRuleResponse(message: string) {
+  if (message === 'OWNER_MUST_BE_BARBER')
+    return NextResponse.json(
+      {
+        error:
+          'O perfil de barbeiro do proprietário não pode ser removido nem desativado aqui. No Pro e no Enterprise, muda a função em Equipa, no separador Membros.',
+        code: 'OWNER_MUST_BE_BARBER',
+      },
+      { status: 409 },
+    );
+  if (message === 'PROFESSIONAL_LIMIT_REACHED')
+    return NextResponse.json(
+      {
+        error: 'Atingiste o limite de profissionais do teu plano.',
+        code: 'LIMIT_REACHED',
+      },
+      { status: 409 },
+    );
+  return null;
+}
+
 async function canManageProfessionals(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
@@ -204,7 +225,8 @@ async function POST__unobserved(
     const { count, error: countError } = await admin
       .from('professionals')
       .select('id', { count: 'exact', head: true })
-      .eq('barbershop_id', barbershopId);
+      .eq('barbershop_id', barbershopId)
+      .eq('active', true);
     if (countError) {
       console.error(
         '[PROFESSIONAL_QUOTA_LOOKUP]',
@@ -347,6 +369,8 @@ async function PATCH__unobserved(
       .select('*')
       .maybeSingle();
     if (error) {
+      const teamRule = teamRuleResponse(error.message);
+      if (teamRule) return teamRule;
       console.error('[PROFESSIONAL_UPDATE_ERROR]', error.code ?? 'UNKNOWN');
       return NextResponse.json(
         { error: 'Não foi possível guardar as alterações do barbeiro.' },
@@ -408,9 +432,14 @@ async function DELETE__unobserved(
       .select('id')
       .maybeSingle();
     if (error) {
+      const teamRule = teamRuleResponse(error.message);
+      if (teamRule) return teamRule;
       console.error('[PROFESSIONAL_DELETE_ERROR]', error.code ?? 'UNKNOWN');
       return NextResponse.json(
-        { error: 'Não foi possível remover o barbeiro.' },
+        {
+          error:
+            'Não foi possível remover o barbeiro. Pode ter histórico ou marcações na agenda.',
+        },
         { status: 500 },
       );
     }

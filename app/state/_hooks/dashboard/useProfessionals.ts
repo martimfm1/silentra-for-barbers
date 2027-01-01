@@ -101,7 +101,9 @@ export function useProfessionals(
     } catch (error) {
       console.error('[Delete Professional Hook Error]:', error);
       toast.error(
-        'Não foi possível remover o barbeiro. Pode ter histórico ou marcações na agenda.',
+        error instanceof Error && error.message
+          ? error.message
+          : 'Não foi possível remover o barbeiro. Pode ter histórico ou marcações na agenda.',
       );
     } finally {
       setLoading(false);

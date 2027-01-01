@@ -103,6 +103,7 @@ export default function EquipaPage() {
     );
   }, []);
   const [teamSeats, setTeamSeats] = useState<TeamSeatState | null>(null);
+  const [ownerUserId, setOwnerUserId] = useState<string | null>(null);
   const [teamSeatsBarbershopId, setTeamSeatsBarbershopId] = useState<
     string | null
   >(null);
@@ -152,6 +153,12 @@ export default function EquipaPage() {
       if (controller.signal.aborted) return;
 
       setTeamSeats({ used, limit, unlimited });
+      const owner = Array.isArray(data?.members)
+        ? data.members.find(
+            (member: { role?: string }) => member.role === 'owner',
+          )
+        : null;
+      setOwnerUserId(owner?.user_id ?? null);
       setTeamSeatsBarbershopId(barbershopId);
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -547,6 +554,7 @@ export default function EquipaPage() {
                 loading={loadingProfessionals}
                 isFreePlan={isFreePlan}
                 freeLimitReached={!canCreateProfile}
+                ownerUserId={ownerUserId}
               />
             ) : null}
             {hasCurrentProfessionals ? (
