@@ -129,7 +129,13 @@ async function PATCH__unobserved(request: Request) {
             },
             { language },
           );
-      await sendEmail({ to: data.customer_email, toName: data.customer_name, ...email });
+      await sendEmail({
+        to: data.customer_email,
+        toName: data.customer_name,
+        barbershopId: access.tenant.barbershopId,
+        senderName: shop?.name,
+        ...email,
+      });
     } catch (notificationError) {
       console.error('[SPECIAL_HOUR_CUSTOMER_EMAIL_ERROR]',notificationError instanceof Error?notificationError.name:'UNKNOWN');
     }

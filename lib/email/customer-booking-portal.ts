@@ -21,7 +21,6 @@ export async function sendCustomerPortalCodeEmail(email: string, code: string) {
     to: email,
     ...silentraEmail('customer-portal-code', { ACCESS_CODE: code }),
     senderPurpose: 'security',
-    senderName: 'Silentra',
   });
   if (!result.success) {
     const status = /^RESEND_HTTP_(\d+)$/.exec(result.errorCode)?.[1];

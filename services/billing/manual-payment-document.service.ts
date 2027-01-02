@@ -72,7 +72,6 @@ export class ManualPaymentDocumentService {
         html: t.html,
         templateId: t.templateId,
         templateVariables: t.templateVariables,
-        senderName: 'Silentra Billing',
         senderPurpose: 'billing',
         attachments: [
           {

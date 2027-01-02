@@ -173,6 +173,7 @@ export async function dispatchAppointmentAutomations(
             clientName: name,
             serviceName:
               event.serviceName || serviceRelation?.name || 'o teu atendimento',
+            barbershopId: event.barbershopId,
             barbershopName: reviewShop.name || shop?.name || 'a barbearia',
             reviewUrl: reviewUrl.toString(),
           });
@@ -273,6 +274,8 @@ export async function dispatchAppointmentAutomations(
         to: email,
         toName: name,
         senderName: variables.barbearia,
+        barbershopId: event.barbershopId,
+        senderPurpose: 'marketing',
         ...silentraEmail('custom-marketing-automation', {
           EMAIL_SUBJECT: subject,
           CUSTOMER_NAME: name || 'Cliente',

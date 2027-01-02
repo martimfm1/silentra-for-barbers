@@ -1810,6 +1810,7 @@ async function POST__unobserved(request: Request) {
           to: email,
           toName: name,
           senderName: barbershopName,
+          barbershopId,
           ...silentraEmail('mbway-payment-request', {
             CUSTOMER_NAME: name,
             BARBERSHOP_NAME: barbershopName,

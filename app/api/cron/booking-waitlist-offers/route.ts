@@ -322,6 +322,7 @@ async function GET__unobserved(request: Request) {
           to: email,
           toName: event.customer_name,
           senderName: shopName,
+          barbershopId: event.barbershop_id,
           ...silentraEmail(
             'booking-waitlist-offer',
             {

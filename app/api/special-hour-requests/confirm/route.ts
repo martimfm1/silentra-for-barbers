@@ -62,7 +62,7 @@ async function POST__unobserved(request: Request) {
 
     try {
       const { data: details } = await (admin as any).from('special_hour_requests')
-        .select('customer_name,customer_email,requested_at,services(name),professionals(name),locations(timezone),shops(name)')
+        .select('barbershop_id,customer_name,customer_email,requested_at,services(name),professionals(name),locations(timezone),shops(name)')
         .eq('appointment_id', appointment.id)
         .eq('status', 'confirmed')
         .maybeSingle();
@@ -74,6 +74,8 @@ async function POST__unobserved(request: Request) {
         await sendEmail({
           to: details.customer_email,
           toName: details.customer_name,
+          barbershopId: details.barbershop_id,
+          senderName: shop?.name,
           ...silentraEmail('special-hour-confirmed', {
             CUSTOMER_NAME: String(details.customer_name ?? 'Cliente'),
             BARBERSHOP_NAME: shop?.name ?? 'barbearia',

@@ -234,6 +234,7 @@ async function GET__unobserved(request: Request) {
           to: recipient,
           toName: customerName,
           senderName: barbershopName,
+          barbershopId: appointment.barbershop_id,
           ...silentraEmail('mbway-payment-expired', variables),
           idempotencyKey: `mbway-expired-${appointment.id}`,
         });

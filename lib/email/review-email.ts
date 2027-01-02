@@ -5,6 +5,7 @@ export interface BookingReviewRequestEmailPayload {
   to: string;
   clientName: string;
   serviceName: string;
+  barbershopId: string | null;
   barbershopName: string;
   reviewUrl: string;
   language?: 'pt' | 'en';
@@ -31,6 +32,7 @@ export async function sendBookingReviewRequestEmail(
     ),
     senderPurpose: 'transactional',
     senderName: payload.barbershopName,
+    barbershopId: payload.barbershopId,
   });
   if (!result.success) {
     console.error('[RESEND_REVIEW_SEND_ERROR]', result.errorCode);

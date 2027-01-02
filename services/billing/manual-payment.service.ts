@@ -539,7 +539,6 @@ export class ManualPaymentService {
             html: template.html,
             templateId: template.templateId,
             templateVariables: template.templateVariables,
-            senderName: 'Silentra Billing',
             senderPurpose: 'billing',
           },
         );
@@ -863,7 +862,6 @@ export class ManualPaymentService {
         html: template.html,
         templateId: template.templateId,
         templateVariables: template.templateVariables,
-        senderName: 'Silentra Billing',
         senderPurpose: 'billing',
       },
     );
@@ -975,7 +973,6 @@ export class ManualPaymentService {
         html: template.html,
         templateId: template.templateId,
         templateVariables: template.templateVariables,
-        senderName: 'Silentra Billing',
         senderPurpose: 'billing',
       },
     );
@@ -1233,7 +1230,6 @@ export class ManualPaymentService {
             html: activationEmail.html,
             templateId: activationEmail.templateId,
             templateVariables: activationEmail.templateVariables,
-            senderName: 'Silentra Billing',
             senderPurpose: 'billing',
           },
         );
@@ -1357,7 +1353,6 @@ export class ManualPaymentService {
           html: template.html,
           templateId: template.templateId,
           templateVariables: template.templateVariables,
-          senderName: 'Silentra Billing',
           senderPurpose: 'billing',
         },
       );

@@ -407,7 +407,6 @@ export async function notifyBarberOfAppointmentChange(
               const result = await sendEmail({
                 to: recipient.email!,
                 toName: recipient.name,
-                senderName: shopName,
                 ...email.content,
                 idempotencyKey: createEmailIdempotencyKey([
                   'barber-appointment-change',
@@ -491,6 +490,7 @@ export async function notifyBarberOfAppointmentChange(
 export async function sendCustomerAppointmentRescheduledEmail(input: {
   to: string;
   customerName: string;
+  barbershopId: string | null;
   barbershopName: string;
   serviceName: string;
   previousDateHour: string;
@@ -568,6 +568,7 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
     to: input.to,
     toName: customerName,
     senderName: shopName,
+    barbershopId: input.barbershopId,
     ...silentraEmail(
       'appointment-update',
       {

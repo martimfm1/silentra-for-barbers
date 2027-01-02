@@ -245,7 +245,6 @@ export async function notifyBarbersOfNewBooking(
         const result = await sendEmail({
           to: recipient.email,
           toName: recipient.name,
-          senderName: shop.name || 'Silentra for Barbers',
           ...email,
         });
         if (!result.success)

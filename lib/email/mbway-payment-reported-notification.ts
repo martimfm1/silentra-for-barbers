@@ -212,7 +212,6 @@ export async function notifyBarbersOfReportedMbwayPayment(
         sendEmail({
           to: recipient.email,
           toName: recipient.name,
-          senderName: shop.name || 'Silentra for Barbers',
           ...email,
           idempotencyKey: `mbway-reported-barber-${input.appointmentId}-${recipient.id}`,
         }),

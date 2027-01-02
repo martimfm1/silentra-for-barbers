@@ -92,7 +92,7 @@ export const growthTemplates = defineTemplates({
 
   'marketing-campaign': {
     name: 'Marketing Campaign',
-    sender: 'transactional',
+    sender: 'marketing',
     variables: {
       CAMPAIGN_SUBJECT: 'Novidades da tua barbearia',
       SHOP_NAME: null,
@@ -118,7 +118,7 @@ export const growthTemplates = defineTemplates({
 
   'custom-marketing-automation': {
     name: 'Custom Marketing Automation',
-    sender: 'transactional',
+    sender: 'marketing',
     variables: {
       EMAIL_SUBJECT: null,
       CUSTOMER_NAME: null,

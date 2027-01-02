@@ -8,6 +8,7 @@ export type AppointmentCancellationEmailPayload = {
   professionalName?: string | null;
   dateHour: string;
   appointmentId: string;
+  barbershopId: string | null;
   barbershopName: string;
   language?: 'pt' | 'en';
 };
@@ -29,6 +30,7 @@ export async function sendAppointmentCancellationEmail(
     to: payload.to,
     toName: payload.clientName,
     senderName: payload.barbershopName,
+    barbershopId: payload.barbershopId,
     ...silentraEmail(
       'appointment-cancellation',
       {

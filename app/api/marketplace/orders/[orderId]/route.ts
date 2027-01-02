@@ -121,6 +121,7 @@ async function notifyCustomer(
       to: order.customer_email,
       toName: order.customer_name,
       senderName: shopName,
+      barbershopId,
       // Capability links must not be used for recipient click/open analytics.
       contactPixelTrackingConsent: false,
       ...silentraEmail('marketplace-order-status', {

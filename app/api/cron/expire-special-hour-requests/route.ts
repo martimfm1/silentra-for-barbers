@@ -58,6 +58,8 @@ async function GET__unobserved(request:Request) {
         await sendEmail({
           to:item.customer_email,
           toName:item.customer_name,
+          barbershopId:item.barbershop_id,
+          senderName:emailValues(item).BARBERSHOP_NAME,
           ...silentraEmail('special-hour-unanswered',emailValues(item)),
         });
       } catch(error) {
@@ -70,7 +72,7 @@ async function GET__unobserved(request:Request) {
     const confirmationExpiryFilter = `confirmation_expires_at.lte.${now},and(confirmation_expires_at.is.null,responded_at.lte.${confirmationFallbackCutoff})`;
     const { data: unconfirmed, error: unconfirmedReadError } = await (admin as any)
       .from('special_hour_requests')
-      .select('id,customer_name,customer_email,requested_at,locations(timezone),shops(name,slug)')
+      .select('id,customer_name,customer_email,requested_at,barbershop_id,locations(timezone),shops(name,slug)')
       .eq('status', 'accepted')
       .or(confirmationExpiryFilter)
       .order('responded_at', { ascending: true })
@@ -98,6 +100,8 @@ async function GET__unobserved(request:Request) {
           await sendEmail({
             to: item.customer_email,
             toName: item.customer_name,
+            barbershopId: item.barbershop_id,
+            senderName: emailValues(item).BARBERSHOP_NAME,
             ...silentraEmail('special-hour-not-confirmed', emailValues(item)),
           });
         } catch (emailError) {

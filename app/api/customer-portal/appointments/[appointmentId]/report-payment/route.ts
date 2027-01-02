@@ -180,6 +180,7 @@ async function POST__unobserved(
         to: customerEmail,
         toName: customerName,
         senderName: barbershopName,
+        barbershopId: appointment.barbershop_id,
         idempotencyKey: `mbway-reported-${appointmentId}`,
         ...silentraEmail('mbway-payment-reported', {
           CUSTOMER_NAME: customerName,

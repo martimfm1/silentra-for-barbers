@@ -205,7 +205,6 @@ async function sendRendered(
     subject,
     htmlContent: template.html,
     textContent: template.text,
-    senderName: senderPurpose === 'billing' ? 'Silentra Billing' : 'Silentra',
     senderPurpose,
     contactPixelTrackingConsent: false,
   });
@@ -294,6 +293,7 @@ export async function sendEmailTest(
         durationMinutes: 45,
         status: templateId === 'booking.pending' ? 'pending' : 'scheduled',
         appointmentId,
+        barbershopId: null,
         barbershopName: 'Silentra Demo Barber',
         barbershopAddress: 'Aveiro, Portugal',
         language: 'pt',
@@ -310,6 +310,7 @@ export async function sendEmailTest(
         professionalName: 'Barbeiro de teste',
         dateHour: futureIso,
         appointmentId,
+        barbershopId: null,
         barbershopName: 'Silentra Demo Barber',
         language: 'pt',
       });
@@ -317,6 +318,7 @@ export async function sendEmailTest(
       return sendCustomerAppointmentRescheduledEmail({
         to,
         customerName: 'Cliente de teste',
+        barbershopId: null,
         barbershopName: 'Silentra Demo Barber',
         serviceName: 'Corte clássico (teste)',
         previousDateHour: new Date(
@@ -333,6 +335,7 @@ export async function sendEmailTest(
         to,
         clientName: 'Cliente de teste',
         serviceName: 'Corte clássico (teste)',
+        barbershopId: null,
         barbershopName: 'Silentra Demo Barber',
         reviewUrl: new URL('/review/demo', baseUrl).toString(),
         language: 'pt',
@@ -347,6 +350,7 @@ export async function sendEmailTest(
       await sendLoyaltyRedemptionEmail({
         email: to,
         customerName: 'Cliente de teste',
+        barbershopId: null,
         barbershopName: 'Silentra Demo Barber',
         rewardName: 'Desconto de 10% (teste)',
         rewardDescription: 'Recompensa fictícia para testar o email.',
@@ -402,8 +406,7 @@ export async function sendEmailTest(
         subject,
         htmlContent,
         textContent,
-        senderName: 'Silentra Demo Barber',
-        senderPurpose: 'transactional',
+        senderPurpose: 'marketing',
         contactPixelTrackingConsent: false,
       });
     }

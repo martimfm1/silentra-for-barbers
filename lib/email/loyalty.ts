@@ -27,6 +27,8 @@ async function sendEmail(input: {
   templateId?: string;
   templateVariables?: Record<string, string>;
   senderPurpose?: EmailSenderPurpose;
+  barbershopId?: string | null;
+  barbershopName?: string;
 }) {
   const result = await sendTransactionalEmail({
     to: input.email,
@@ -36,7 +38,8 @@ async function sendEmail(input: {
     templateId: input.templateId,
     templateVariables: input.templateVariables,
     senderPurpose: input.senderPurpose ?? 'transactional',
-    senderName: 'Silentra',
+    barbershopId: input.barbershopId,
+    senderName: input.barbershopName,
   });
   if (!result.success) {
     const status = /^RESEND_HTTP_(\d+)$/.exec(result.errorCode)?.[1];
@@ -67,6 +70,7 @@ export async function sendLoyaltyCodeEmail(
 type LoyaltyRedemptionEmailInput = {
   email: string;
   customerName: string | null;
+  barbershopId: string | null;
   barbershopName: string;
   rewardName: string;
   rewardDescription: string | null;
@@ -90,6 +94,8 @@ export async function sendLoyaltyRedemptionEmail(
 
   await sendEmail({
     email: input.email,
+    barbershopId: input.barbershopId,
+    barbershopName: input.barbershopName,
     ...silentraEmail(
       'loyalty-voucher',
       {

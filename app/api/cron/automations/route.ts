@@ -149,6 +149,8 @@ async function GET__unobserved(request: Request) {
           to: recipientEmail,
           toName: client.name_complete ?? undefined,
           senderName: shopName,
+          barbershopId: rule.barbershop_id,
+          senderPurpose: 'marketing',
           ...silentraEmail('custom-marketing-automation', {
             EMAIL_SUBJECT:
               typeof action.subject === 'string'

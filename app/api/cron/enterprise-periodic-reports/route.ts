@@ -568,7 +568,6 @@ async function processSetting(
         const result = await sendEmail({
           to: recipient,
           ...email,
-          senderName: shop.name?.trim() || 'Silentra for Barbers',
           idempotencyKey: idempotencyKey(recipientDeliveryId, recipient),
         });
         const recipientUpdate = await admin

@@ -37,7 +37,6 @@ export async function sendEnterpriseQuoteEmail(
       html: email.htmlContent,
       templateId: email.templateId,
       templateVariables: email.templateVariables,
-      senderName: 'Silentra for Barbers',
       senderPurpose: 'billing',
     },
   );

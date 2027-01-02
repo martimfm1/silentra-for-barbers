@@ -6,10 +6,15 @@ All application-owned email is sent through Resend using `RESEND_API_KEY` and th
 
 | Purpose | From | Reply-To |
 | --- | --- | --- |
-| Transactional (bookings, reviews, vouchers and marketing) | `noreply@silentra.me` | `support@silentra.me` |
+| Transactional (bookings, reviews, vouchers and orders) | `noreply@silentra.me` | The barbershop's contact email, or `support@silentra.me` |
 | Security (password recovery, access codes and deletion confirmation) | `security@silentra.me` | `support@silentra.me` |
 | Support conversations | `support@silentra.me` | `support@silentra.me` |
 | Billing, receipts and subscription updates | `billing@silentra.me` | `support@silentra.me` |
+| Campaigns and marketing automations | `campanhas@novidades.silentra.me` | The barbershop's contact email, or `support@silentra.me` |
+
+Emails from a barbershop to its customers pass `barbershopId` and `senderName` to `sendEmail()`. They show "Barbershop via Silentra" and replies go to `barbershops.contact_email`, which the owner or an admin sets in Settings. The owner's login email is never used, because customers would see it. Platform emails pass neither.
+
+If Resend refuses the campaign subdomain (403), the campaign is sent from `noreply@silentra.me` instead and `[EMAIL_MARKETING_DOMAIN_UNAVAILABLE]` is logged.
 
 All application-owned email uses the shared Resend API transport.
 
@@ -56,7 +61,7 @@ The copy of the emails sent by Supabase Auth lives in `lib/email/templates/supab
 
 ## Inbound email and DNS
 
-Cloudflare Email Routing continues to handle inbound aliases for `silentra.me`; it does not create mailboxes or send outbound email. Do not change MX records as part of this Resend migration.
+Cloudflare Email Routing continues to handle inbound aliases for `silentra.me`; it does not create mailboxes or send outbound email. Since 2027-01-02 it forwards `support@`, `billing@`, `security@`, `contact@`, `ola@`, `privacidade@` and `noreply@`, and the catch-all rule forwards every other address, so a mistyped one is not lost. Do not change MX records as part of this Resend migration.
 
 Do not create duplicate SPF or DMARC records. Maintain a single SPF record and a single DMARC record at the domain apex. Resend's verified-domain DNS records must remain active.
 

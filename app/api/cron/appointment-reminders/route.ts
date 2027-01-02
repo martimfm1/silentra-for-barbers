@@ -219,6 +219,7 @@ async function GET__unobserved(request: Request) {
           to: recipient,
           toName: name,
           senderName: shopName,
+          barbershopId: event.barbershop_id,
           ...silentraEmail(
             'appointment-reminder',
             {

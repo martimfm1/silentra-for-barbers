@@ -20,6 +20,7 @@ export async function sendMarketingEmail(input: {
   to: string;
   toName?: string;
   senderName?: string;
+  barbershopId: string;
   /** From renderMarketingEmail, sent with the 'marketing-campaign' template. */
   email: ReturnType<typeof renderMarketingEmail>;
 }): Promise<MarketingSendResult> {
@@ -28,7 +29,8 @@ export async function sendMarketingEmail(input: {
     toName: input.toName,
     ...input.email,
     senderName: input.senderName,
-    senderPurpose: 'transactional',
+    barbershopId: input.barbershopId,
+    senderPurpose: 'marketing',
   });
   return result.success
     ? { success: true, messageId: result.messageId }

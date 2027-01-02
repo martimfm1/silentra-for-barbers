@@ -1,6 +1,6 @@
 import type { EmailDocument, EmailLanguage } from '@/lib/email/design';
 
-export type EmailSender = 'transactional' | 'security' | 'support' | 'billing';
+export type EmailSender = 'transactional' | 'security' | 'support' | 'billing' | 'marketing';
 export type EmailValues = Record<string, string>;
 /** Picks the copy for the language of the email. */
 export type Translate = (pt: string, en: string) => string;

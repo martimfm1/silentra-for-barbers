@@ -644,6 +644,7 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
               to: recipient.destination,
               toName: name,
               senderName: shopName,
+              barbershopId: campaign.barbershop_id,
               email: renderMarketingEmail({
                 subject,
                 title: campaign.name,

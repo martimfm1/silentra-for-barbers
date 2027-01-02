@@ -245,6 +245,7 @@ async function DELETE__unobserved(
             to: customerEmail,
             toName: customerName,
             senderName: barbershopName,
+            barbershopId: tenant.barbershopId,
             ...silentraEmail('mbway-payment-rejected', {
               CUSTOMER_NAME: customerName,
               BARBERSHOP_NAME: barbershopName,
@@ -270,6 +271,7 @@ async function DELETE__unobserved(
             professionalName: professionalResult.data?.name?.trim() || null,
             dateHour: appointment.date_hour,
             appointmentId: appointment.id,
+            barbershopId: tenant.barbershopId,
             barbershopName,
             language,
           })

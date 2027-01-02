@@ -17,7 +17,7 @@ export interface BookingEmailPayload {
   status?: 'pending' | 'scheduled';
   recurringCount?: number;
   appointmentId: string;
-  barbershopId?: string;
+  barbershopId: string | null;
   barbershopName: string;
   barbershopAddress: string;
   language?: 'pt' | 'en';
@@ -130,6 +130,7 @@ export async function sendBookingConfirmationEmail(
     ...email,
     senderPurpose: 'transactional',
     senderName: payload.barbershopName,
+    barbershopId: payload.barbershopId,
   });
   return result.success
     ? result

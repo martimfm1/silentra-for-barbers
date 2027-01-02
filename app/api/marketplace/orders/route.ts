@@ -309,6 +309,7 @@ async function POST__unobserved(request: Request) {
         to: customerEmail,
         toName: customerName,
         senderName: shopName,
+        barbershopId: shopId,
         // Capability links must not be used for recipient click/open analytics.
         contactPixelTrackingConsent: false,
         ...silentraEmail(

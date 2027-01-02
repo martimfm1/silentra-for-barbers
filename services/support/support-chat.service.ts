@@ -276,7 +276,6 @@ export async function deliverSupportEmailNotification(
       },
       { language: english ? 'en' : 'pt' },
     ),
-    senderName: 'Silentra Support',
     senderPurpose: 'support',
   });
 

@@ -186,6 +186,7 @@ async function sendBirthdayMessage(input: {
             to: input.destination,
             toName: input.clientName,
             senderName: input.shopName,
+            barbershopId: input.campaign.barbershop_id,
             email: renderMarketingEmail({
               subject,
               title: input.campaign.name,

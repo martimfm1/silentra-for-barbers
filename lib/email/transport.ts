@@ -1,8 +1,9 @@
+import { getBarbershopContactEmail } from '@/lib/email/barbershop-contact';
 import { renderSilentraEmail } from '@/lib/email/silentra-template';
 import { sendResendEmail, sendResendTemplateEmail, isResendEmailConfigured as isResendConfigured } from '@/lib/email/resend';
 
 export type EmailAttachment = { content: string; name: string };
-export type EmailSenderPurpose = 'transactional' | 'security' | 'support' | 'billing';
+export type EmailSenderPurpose = 'transactional' | 'security' | 'support' | 'billing' | 'marketing';
 export type EmailReplyTo = { email: string; name?: string };
 export type EmailSendResult =
   | { success: true; messageId?: string; deduplicated?: boolean }
@@ -27,6 +28,13 @@ const DEFAULT_SENDERS: Record<
     name: 'Silentra for Barbers | Support',
     replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
   },
+  // Campaigns have their own subdomain, so that spam complaints about them weigh
+  // less on the delivery of booking emails.
+  marketing: {
+    email: 'campanhas@novidades.silentra.me',
+    name: 'Silentra for Barbers',
+    replyTo: { email: 'support@silentra.me', name: 'Silentra for Barbers | Support' },
+  },
   billing: {
     email: 'billing@silentra.me',
     name: 'Silentra for Barbers | Billing',
@@ -37,7 +45,16 @@ const DEFAULT_SENDERS: Record<
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function sanitizeSenderName(name: string) {
-  return name.replace(/[<>\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Silentra for Barbers';
+  return name.replace(/[<>()[\]\\,;:@"\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50).trim();
+}
+
+/** Customers recognise the barbershop; "via Silentra" says who sends it. */
+function senderDisplayName(
+  input: { barbershopId?: string | null; senderName?: string },
+  fallback: string,
+) {
+  const shopName = input.barbershopId ? sanitizeSenderName(input.senderName ?? '') : '';
+  return shopName ? `${shopName} via Silentra` : fallback;
 }
 
 /** Resend rejects template values above this size. */
@@ -64,7 +81,7 @@ export function isResendEmailConfigured(): boolean {
   return isResendConfigured();
 }
 
-export async function sendEmail(input: {
+type SendEmailInput = {
   to: string;
   toName?: string;
   subject: string;
@@ -72,18 +89,44 @@ export async function sendEmail(input: {
   templateId?: string;
   templateVariables?: Record<string, string | number>;
   textContent?: string;
+  /**
+   * Set it on emails from a barbershop to its customers: they show the
+   * barbershop's name and replies go to its contact email.
+   */
+  barbershopId?: string | null;
+  /** Name of the barbershop. Only used together with `barbershopId`. */
   senderName?: string;
   senderPurpose?: EmailSenderPurpose;
   replyTo?: string | EmailReplyTo;
   attachments?: EmailAttachment[];
   contactPixelTrackingConsent?: boolean;
   idempotencyKey?: string;
-}): Promise<EmailSendResult> {
+};
+
+export async function sendEmail(input: SendEmailInput): Promise<EmailSendResult> {
+  const result = await deliverEmail(input);
+  if (
+    input.senderPurpose !== 'marketing' ||
+    result.success ||
+    result.errorCode !== 'RESEND_HTTP_403'
+  ) return result;
+
+  // The campaign subdomain is not verified, or this API key cannot use it.
+  // Nothing was sent, so the campaign goes from the main domain instead.
+  console.error('[EMAIL_MARKETING_DOMAIN_UNAVAILABLE]');
+  return deliverEmail({ ...input, senderPurpose: 'transactional' });
+}
+
+async function deliverEmail(input: SendEmailInput): Promise<EmailSendResult> {
   const purpose = input.senderPurpose ?? 'transactional';
   const defaults = DEFAULT_SENDERS[purpose];
-  const replyTo = typeof input.replyTo === 'string'
-    ? { email: input.replyTo, name: defaults.replyTo.name }
-    : (input.replyTo ?? defaults.replyTo);
+  const from = `${senderDisplayName(input, defaults.name)} <${defaults.email}>`;
+  const requestedReplyTo = input.replyTo
+    ?? (input.barbershopId ? await getBarbershopContactEmail(input.barbershopId) : null)
+    ?? defaults.replyTo;
+  const replyTo = typeof requestedReplyTo === 'string'
+    ? { email: requestedReplyTo }
+    : requestedReplyTo;
 
   if (
     !input.to ||
@@ -105,7 +148,7 @@ export async function sendEmail(input: {
       to: input.to,
       templateId: input.templateId,
       ...(input.templateVariables ? { variables: input.templateVariables } : {}),
-      from: `${defaults.name} <${defaults.email}>`,
+      from,
       replyTo: replyTo.email.trim(),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       ...(input.attachments?.length ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) } : {}),
@@ -128,7 +171,7 @@ export async function sendEmail(input: {
     subject: input.subject,
     html: renderSilentraEmail(input.htmlContent, input.subject),
     ...(input.textContent ? { text: input.textContent } : {}),
-    from: `${sanitizeSenderName(input.senderName ?? defaults.name)} <${defaults.email}>`,
+    from,
     replyTo: replyTo.email.trim(),
     ...(idempotencyKey ? { idempotencyKey } : {}),
     ...(input.attachments?.length
