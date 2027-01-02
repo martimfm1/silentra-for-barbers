@@ -65,8 +65,8 @@ assert.match(appointmentChangeNotifications, /sendEmail\(/);
 assert.match(appointmentChangeNotifications, /sendWebPushToUsers\(/);
 assert.match(appointmentChangeNotifications, /O cliente cancelou a marcação/);
 assert.match(appointmentChangeNotifications, /O horário ficou novamente disponível/);
-assert.match(appointmentChangeNotifications, /Booking updated/);
-assert.match(appointmentChangeNotifications, /Marcação atualizada/);
+assert.match(appointmentChangeNotifications, /O cliente atualizou a marcação/);
+assert.match(appointmentChangeNotifications, /A barbearia atualizou a marcação/);
 assert.match(appointmentChangeNotifications, /excludedEmails\.has/);
 assert.match(
   appointmentChangeNotifications,
