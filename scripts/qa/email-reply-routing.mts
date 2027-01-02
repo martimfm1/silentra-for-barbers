@@ -17,7 +17,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       status,
       headers: { 'Content-Type': 'application/json' },
     });
-  if (url.startsWith('https://database.test'))
+  if (new URL(url).host === 'database.test')
     return databaseFails
       ? json({ code: '42703', message: 'column does not exist' }, 400)
       : json([{ contact_email: contactEmail }]);
