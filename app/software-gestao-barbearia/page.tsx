@@ -50,7 +50,7 @@ const content = {
       ],
       [
         'Emails automáticos',
-        'A confirmação segue por email. No Pro, também os lembretes de 24 horas e 2 horas antes e os parabéns.',
+        'Em todos os planos, recebes o aviso de cada marcação e o cliente recebe a confirmação. O Pro junta os lembretes, 24 horas e 2 horas antes, e os parabéns.',
       ],
       [
         'Pontos e recompensas',
@@ -66,7 +66,7 @@ const content = {
       [
         'Free',
         '0 €',
-        '1 barbeiro. Marcações, clientes e serviços sem limite, página e código QR. Sem cartão.',
+        '1 barbeiro. Marcações, clientes e serviços sem limite, página, código QR e avisos por email. Sem cartão.',
       ],
       [
         'Pro',
@@ -149,7 +149,7 @@ const content = {
       ],
       [
         'Automatic emails',
-        'The confirmation goes out by email. On Pro, so do the reminders 24 hours and 2 hours before, and birthday messages.',
+        'On every plan, you get an alert for each booking and the customer gets the confirmation. Pro adds reminders, 24 hours and 2 hours before, and birthday messages.',
       ],
       [
         'Points and rewards',
@@ -165,7 +165,7 @@ const content = {
       [
         'Free',
         '€0',
-        '1 barber. Unlimited bookings, customers and services, a page and a QR code. No card.',
+        '1 barber. Unlimited bookings, customers and services, a page, a QR code and email alerts. No card.',
       ],
       [
         'Pro',

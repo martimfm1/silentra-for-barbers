@@ -61,7 +61,7 @@ export default function OnlineBarbershopAgendaPage() {
             ],
           },
           {
-            title: 'O cliente é avisado antes',
+            title: 'O cliente recebe um lembrete',
             body: 'No plano Pro, o lembrete segue por email 24 horas e 2 horas antes da marcação.',
             visual: 'reminder',
             points: [
@@ -97,7 +97,7 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'A Silentra envia lembretes automáticos?',
             answer:
-              'Sim, por email, 24 horas e 2 horas antes da marcação. Os lembretes automáticos fazem parte do plano Pro.',
+              'Sim, por email, 24 horas e 2 horas antes da marcação. Os lembretes fazem parte do plano Pro. Os avisos de novas marcações e as confirmações seguem por email em todos os planos, incluindo o Free.',
           },
           {
             question: 'Existe uma agenda online gratuita para barbearias?',
@@ -193,7 +193,7 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'Does Silentra send automatic reminders?',
             answer:
-              'Yes, by email, 24 hours and 2 hours before the booking. Automatic reminders are part of the Pro plan.',
+              'Yes, by email, 24 hours and 2 hours before the booking. Reminders are part of the Pro plan. New booking alerts and confirmations go out by email on every plan, including Free.',
           },
           {
             question: 'Is there a free online calendar for barbershops?',

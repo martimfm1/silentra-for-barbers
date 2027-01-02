@@ -99,7 +99,7 @@ const copy = {
         facts: [
           'Defines a antecedência mínima para marcar.',
           'Confirmas cada marcação. No Pro, podem ficar confirmadas sozinhas.',
-          'O cliente recebe a confirmação por email.',
+          'Em todos os planos, recebes um email com a marcação e o cliente recebe a confirmação.',
         ],
       },
       {
@@ -184,7 +184,7 @@ const copy = {
       ],
       [
         'Posso começar sem pagar?',
-        'Sim. O Free inclui 1 barbeiro, marcações ilimitadas, a página da barbearia e o código QR. Não pede cartão e não acaba ao fim de um mês.',
+        'Sim. O Free inclui 1 barbeiro, marcações ilimitadas, a página da barbearia, o código QR e os avisos por email. Os lembretes antes da visita começam no Pro. Não pede cartão e não acaba ao fim de um mês.',
       ],
       [
         'Já uso outra plataforma. Compensa mudar?',
@@ -246,7 +246,7 @@ const copy = {
         facts: [
           'You set the minimum notice to book.',
           'You confirm each booking. On Pro, they can be confirmed automatically.',
-          'The customer gets the confirmation by email.',
+          'On every plan, you get an email with the booking and the customer gets the confirmation.',
         ],
       },
       {
@@ -331,7 +331,7 @@ const copy = {
       ],
       [
         'Can I start without paying?',
-        'Yes. Free includes 1 barber, unlimited bookings, your shop page and the QR code. It asks for no card and does not run out after a month.',
+        'Yes. Free includes 1 barber, unlimited bookings, your shop page, the QR code and email alerts. Reminders before the visit start on Pro. It asks for no card and does not run out after a month.',
       ],
       [
         'I already use another platform. Is it worth switching?',
