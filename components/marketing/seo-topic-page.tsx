@@ -1,7 +1,17 @@
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
+import {
+  CancelledVisual,
+  ClosingVisual,
+  IncomingVisual,
+  ReminderVisual,
+  ServicesVisual,
+  ShareVisual,
+} from '@/components/hero/homepage-visuals';
+import { Reveal } from '@/components/motion/reveal';
 import { SiteNavbar } from '@/components/site-navbar';
 import {
+  DetailList,
   LightPanel,
   PublicHero,
   QuestionList,
@@ -15,13 +25,29 @@ import {
 } from '@/components/marketing/public-ui';
 import { TrackedMarketingLink } from '@/components/marketing/tracked-marketing-link';
 
+const visuals = {
+  cancelled: CancelledVisual,
+  closing: ClosingVisual,
+  incoming: IncomingVisual,
+  reminder: ReminderVisual,
+  services: ServicesVisual,
+  share: ShareVisual,
+};
+
+export type TopicVisual = keyof typeof visuals;
+
 type TopicContent = {
   eyebrow: string;
   title: string;
   intro: string;
   primaryCta: string;
   secondaryCta: string;
-  sections: Array<{ title: string; body: string; bullets: string[] }>;
+  sections: Array<{
+    title: string;
+    body: string;
+    visual: TopicVisual;
+    points: Array<readonly [title: string, body: string]>;
+  }>;
   faqTitle: string;
   faqs: Array<{ question: string; answer: string }>;
   closingTitle: string;
@@ -123,24 +149,26 @@ export async function SeoTopicPage({
         </PublicHero>
 
         <div className="mt-20 lg:mt-32">
-          {copy.sections.map((section) => (
-            <RuledSection
-              key={section.title}
-              title={section.title}
-              intro={section.body}
-            >
-              <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
-                {section.bullets.map((bullet) => (
-                  <li
-                    key={bullet}
-                    className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
-                  >
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            </RuledSection>
-          ))}
+          {copy.sections.map((section) => {
+            const Visual = visuals[section.visual];
+            return (
+              <RuledSection
+                key={section.title}
+                title={section.title}
+                intro={section.body}
+              >
+                <Reveal className="mb-12">
+                  <Visual locale={locale} />
+                </Reveal>
+                <DetailList items={section.points} />
+              </RuledSection>
+            );
+          })}
+          <p className="pb-12 text-sm text-[var(--text-secondary)]">
+            {locale === 'pt'
+              ? 'Nomes e valores de exemplo.'
+              : 'Example names and amounts.'}
+          </p>
         </div>
 
         <LightPanel className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16">

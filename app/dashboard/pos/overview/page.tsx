@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +13,6 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useAnimeEnter } from '@/hooks/use-anime-enter';
-import { useAnimePulse } from '@/hooks/use-anime-pulse';
 import { useAnimeWidth } from '@/hooks/use-anime-width';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -249,7 +249,6 @@ function POSOverviewMetricCard({
   description: string;
 }) {
   const enterRef = useAnimeEnter<HTMLDivElement>();
-  const valueRef = useAnimePulse<HTMLSpanElement>(value);
 
   return (
     <div ref={enterRef} className="min-w-0">
@@ -257,9 +256,7 @@ function POSOverviewMetricCard({
         <CardContent className="p-5">
           <p className="text-sm text-muted-foreground">{label}</p>
           <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
-            <span ref={valueRef} className="inline-block">
-              {value}
-            </span>
+            <AnimatedNumber value={value} />
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{description}</p>
         </CardContent>

@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -398,11 +399,15 @@ export default function EquipaPage() {
           <div className="silentra-stat">
             <dt className="silentra-stat-label">{t('teamPage.teamSeats')}</dt>
             <dd className="silentra-stat-value">
-              {currentTeamSeats
-                ? currentTeamSeats.unlimited
-                  ? currentTeamSeats.used
-                  : `${currentTeamSeats.used} / ${currentTeamSeats.limit}`
-                : '—'}
+              <AnimatedNumber
+                value={
+                  currentTeamSeats
+                    ? currentTeamSeats.unlimited
+                      ? currentTeamSeats.used
+                      : `${currentTeamSeats.used} / ${currentTeamSeats.limit}`
+                    : '—'
+                }
+              />
             </dd>
             <dd className="mt-1 text-sm text-zinc-400">
               {t('teamPage.seatDescription')}
@@ -413,7 +418,9 @@ export default function EquipaPage() {
               {t('teamPage.barberProfiles')}
             </dt>
             <dd className="silentra-stat-value">
-              {hasCurrentProfessionals ? professionals.length : '—'}
+              <AnimatedNumber
+                value={hasCurrentProfessionals ? professionals.length : '—'}
+              />
             </dd>
             <dd className="mt-1 text-sm text-zinc-400">
               {t('teamPage.activeProfilesHint')}

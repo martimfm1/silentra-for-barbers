@@ -899,6 +899,8 @@ export const en = {
     catalog: 'Catalogue',
     availableProducts: 'Available products',
     noFilteredProducts: 'No products match these filters.',
+    noProducts:
+      'There are no products for sale yet. They appear here as soon as a barbershop publishes them.',
     details: 'View details',
     pickupOrDelivery: 'Pickup or delivery by the barbershop',
     add: 'Add',

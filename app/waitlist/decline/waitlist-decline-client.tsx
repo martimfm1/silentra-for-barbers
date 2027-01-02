@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
+import { publicOutline } from '@/components/marketing/public-ui';
 import {
   AccountNotice,
   AccountShell,
@@ -119,11 +121,21 @@ export default function WaitlistDeclineClient({
   return (
     <AccountShell
       navbar={false}
-      title={en ? 'Decline this opening?' : 'Recusar esta vaga?'}
+      title={
+        offer
+          ? en
+            ? 'Decline this opening?'
+            : 'Recusar esta vaga?'
+          : en
+            ? 'This link does not work'
+            : 'Este link não funciona'
+      }
       intro={
-        en
-          ? 'We will remove you from this offer so the barbershop can offer the opening to the next customer.'
-          : 'Vamos retirar-te desta proposta para que a barbearia possa oferecer a vaga ao próximo cliente.'
+        !offer
+          ? null
+          : en
+            ? 'We will remove you from this offer so the barbershop can offer the opening to the next customer.'
+            : 'Vamos retirar-te desta proposta para que a barbearia possa oferecer a vaga ao próximo cliente.'
       }
     >
       <div className="grid gap-5 border-t border-[var(--border-subtle)] pt-8">
@@ -155,7 +167,18 @@ export default function WaitlistDeclineClient({
                 : 'O link do email só tem efeito depois de confirmares aqui.'}
             </p>
           </>
-        ) : null}
+        ) : (
+          <>
+            <p className="text-base leading-relaxed text-[var(--text-secondary)]">
+              {en
+                ? 'Open the link in the most recent email from the barbershop. If you already declined, there is nothing else to do.'
+                : 'Abre o link do email mais recente da barbearia. Se já recusaste, não tens de fazer mais nada.'}
+            </p>
+            <Link href="/my-bookings" className={publicOutline}>
+              {en ? 'See my bookings' : 'Ver as minhas marcações'}
+            </Link>
+          </>
+        )}
       </div>
     </AccountShell>
   );

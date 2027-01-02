@@ -225,6 +225,9 @@ Todos os botões devem contemplar `hover`, `focus-visible`, `active`, `disabled`
 - Evitar reflow desnecessário.
 - Nunca atrasar ações ou navegação.
 - Respeitar `prefers-reduced-motion`.
+- Números que interessam usam `<AnimatedNumber>` (`components/motion`): contam uma vez, em menos de 500 ms, quando aparecem. Datas, horas e telefones nunca contam.
+- Blocos das páginas públicas entram dentro de `<Reveal>`, com `data-rise`, `data-land` ou `data-grow` e `--i` para a ordem. O conteúdo só é escondido depois de o JavaScript correr e só se estiver abaixo do ecrã.
+- No painel, secções e cartões de primeiro nível já têm entrada em `app/globals.css`. Não juntar outra.
 - Animação nunca substitui feedback claro.
 
 ---

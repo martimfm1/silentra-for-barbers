@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -784,7 +785,7 @@ export default function EnterpriseOnboardingPage() {
             <div>
               <p className="text-xs font-medium text-zinc-400">{t.progress}</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-white">
-                {progress}%
+                <AnimatedNumber value={`${progress}%`} />
               </p>
             </div>
             <div className="text-right text-xs text-zinc-400">

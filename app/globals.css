@@ -2111,3 +2111,75 @@ body[data-dashboard-theme='true']
     opacity: 0.4;
   }
 }
+
+/*
+ * Entrances. Opacity and transform only, one direction, one curve.
+ * --i is the place of the element in its sequence.
+ */
+@keyframes silentra-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@keyframes silentra-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes silentra-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter-on-load,
+  [data-reveal='in'] [data-rise] {
+    animation: silentra-rise var(--motion-duration-screen)
+      var(--motion-ease-out) calc(var(--i, 0) * 60ms) backwards;
+  }
+  [data-reveal='in'] [data-land] {
+    animation: booking-land var(--motion-duration-screen) var(--motion-ease-out)
+      calc(var(--i, 0) * 60ms) backwards;
+  }
+  [data-reveal='in'] [data-grow] {
+    animation: silentra-grow var(--motion-duration-longest)
+      var(--motion-ease-out) calc(var(--i, 0) * 60ms) backwards;
+  }
+  [data-grow] {
+    transform-origin: left;
+  }
+
+  /* Dashboard: each block comes in once, when its data is on the page. */
+  .dashboard-page
+    :is(section, .silentra-panel, [data-slot='card']):not(
+      :is(section, .silentra-panel, [data-slot='card']) *,
+      [role='dialog'] *
+    ) {
+    animation: silentra-rise var(--motion-duration-enter) var(--motion-ease-out)
+      backwards;
+  }
+  .silentra-stat {
+    animation: silentra-fade var(--motion-duration-enter) var(--motion-ease-out)
+      backwards;
+  }
+  .silentra-stat:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .silentra-stat:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .silentra-stat:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .silentra-stat:nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal='wait'] :is([data-rise], [data-land], [data-grow]) {
+    opacity: 0;
+  }
+}

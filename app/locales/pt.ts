@@ -907,6 +907,8 @@ export const pt = {
     catalog: 'Catálogo',
     availableProducts: 'Produtos disponíveis',
     noFilteredProducts: 'Não encontrámos produtos com estes filtros.',
+    noProducts:
+      'Ainda não há produtos à venda. Quando uma barbearia publicar os seus, aparecem aqui.',
     details: 'Ver detalhes',
     pickupOrDelivery: 'Levantamento ou envio pela barbearia',
     add: 'Adicionar',

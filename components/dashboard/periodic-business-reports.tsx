@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { formatDecimal } from '@/lib/format-decimal';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -271,7 +272,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
               {copy(locale, 'Faturação registada', 'Recorded revenue')}
             </p>
             <p className="mt-1 break-words text-3xl font-semibold tracking-[-0.045em] tabular-nums sm:text-4xl">
-              {money(data.revenue, locale)}
+              <AnimatedNumber value={money(data.revenue, locale)} />
             </p>
             {change !== null ? (
               <span
@@ -317,7 +318,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
               </span>
             </div>
             <p className="relative mt-3 break-words text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {value}
+              <AnimatedNumber value={value} />
             </p>
             <p className="relative mt-1 min-h-8 text-xs leading-4 text-muted-foreground sm:text-xs">
               {detail}
@@ -853,7 +854,9 @@ export function PeriodReportsHistory() {
                     ) : null}
                   </div>
                   <p className="mt-5 break-words text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-[1.75rem]">
-                    {money(report.data.revenue, locale)}
+                    <AnimatedNumber
+                      value={money(report.data.revenue, locale)}
+                    />
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {report.data.completedAppointments}{' '}

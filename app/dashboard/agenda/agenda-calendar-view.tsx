@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -1499,7 +1500,7 @@ export function AgendaCalendarView({
                 >
                   <dt className="text-sm text-zinc-400">{label}</dt>
                   <dd className="text-xl font-semibold tracking-[-0.03em] tabular-nums text-zinc-50">
-                    {value}
+                    <AnimatedNumber value={value} />
                   </dd>
                 </div>
               ))}

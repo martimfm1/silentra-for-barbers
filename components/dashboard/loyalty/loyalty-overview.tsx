@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -49,9 +50,13 @@ function OverviewStat({
         {label}
       </div>
       <p className="mt-3 text-3xl font-semibold tracking-tight text-white tabular-nums">
-        {loading
-          ? '—'
-          : value.toLocaleString(locale === 'en' ? 'en-GB' : 'pt-PT')}
+        <AnimatedNumber
+          value={
+            loading
+              ? '—'
+              : value.toLocaleString(locale === 'en' ? 'en-GB' : 'pt-PT')
+          }
+        />
       </p>
       <p className="mt-1 text-xs text-zinc-500">{hint}</p>
     </div>

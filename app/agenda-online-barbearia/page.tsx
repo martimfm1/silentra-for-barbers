@@ -18,35 +18,62 @@ export default function OnlineBarbershopAgendaPage() {
         eyebrow: 'Agenda online para barbearias',
         title: 'A agenda da barbearia, organizada num só lugar.',
         intro:
-          'Recebe pedidos de marcação online e gere os horários da equipa sem depender de chamadas, mensagens ou folhas dispersas. A Silentra dá à tua barbearia uma página de reservas que os clientes podem abrir em qualquer browser, sem instalar uma aplicação nem criar conta.',
+          'Os clientes marcam pelo teu link e a marcação entra na agenda do barbeiro certo, à hora certa. Vês o mês e cada dia de toda a equipa, no computador ou no telemóvel.',
         primaryCta: 'Criar agenda grátis',
         secondaryCta: 'Ver planos e preços',
         sections: [
           {
-            title: 'Marcações online a qualquer hora',
-            body: 'Partilha um link ou QR code para os clientes consultarem os serviços e pedirem uma marcação quando lhes for conveniente.',
-            bullets: [
-              'Página pública de marcações',
-              'O cliente não precisa de criar conta',
-              'Link fácil de partilhar nas redes sociais ou no site',
+            title: 'As marcações entram sozinhas',
+            body: 'O cliente escolhe o serviço, o barbeiro e a hora na tua página. A marcação aparece na agenda com tudo preenchido, mesmo que estejas a meio de um corte.',
+            visual: 'incoming',
+            points: [
+              [
+                'Só aparecem horas livres',
+                'A agenda junta o teu horário, as pausas, as folgas e a duração de cada serviço. O cliente nunca vê uma hora que não podes cumprir.',
+              ],
+              [
+                'As regras são tuas',
+                'Defines a antecedência mínima para marcar e confirmas cada marcação. No Pro, podem ficar confirmadas sozinhas.',
+              ],
+              [
+                'O balcão e o telefone contam',
+                'As marcações que fazes à mão entram na mesma agenda e ocupam a hora na página.',
+              ],
             ],
           },
           {
-            title: 'Horários e equipa organizados',
-            body: 'Mantém a disponibilidade, os serviços e a duração de cada atendimento alinhados com o funcionamento real da barbearia.',
-            bullets: [
-              'Calendário central de marcações',
-              'Horários, pausas e duração dos serviços',
-              'Gestão de membros e permissões da equipa',
+            title: 'Um cancelamento não estraga o dia',
+            body: 'Dentro do prazo que definiste, o cliente cancela sozinho e a hora volta a ficar livre para outra pessoa.',
+            visual: 'cancelled',
+            points: [
+              [
+                'Prazo para cancelar',
+                'Passado o prazo, o cliente tem de falar contigo.',
+              ],
+              [
+                'Remarcar sozinho',
+                'Dentro do mesmo prazo, o cliente pode mudar a hora sem te ligar.',
+              ],
+              [
+                'Lista de espera no Enterprise',
+                'Quando abre uma vaga, é oferecida a quem está à espera.',
+              ],
             ],
           },
           {
-            title: 'Menos tarefas manuais',
-            body: 'Acompanha as marcações no painel e utiliza as ferramentas de comunicação disponíveis para manter os clientes informados.',
-            bullets: [
-              'Confirmações e lembretes por email',
-              'Gestão de clientes e histórico no painel',
-              'Sem comissão cobrada por marcação',
+            title: 'O cliente é avisado antes',
+            body: 'No plano Pro, o lembrete segue por email 24 horas e 2 horas antes da marcação.',
+            visual: 'reminder',
+            points: [
+              ['O que leva', 'Serviço, barbeiro, hora e morada da barbearia.'],
+              [
+                'Quem recebe',
+                'Os clientes que deixaram o email quando marcaram.',
+              ],
+              [
+                'Só por email',
+                'A Silentra não envia SMS nem mensagens de WhatsApp.',
+              ],
             ],
           },
         ],
@@ -65,12 +92,12 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'Posso gerir vários barbeiros na mesma agenda?',
             answer:
-              'Sim. A plataforma permite organizar a equipa e gerir a operação da barbearia de acordo com o plano e as permissões atribuídas.',
+              'Sim. Cada barbeiro tem o seu horário, pausas e folgas, e vês toda a equipa na mesma agenda. O Free inclui 1 barbeiro, o Pro até 5 e o Enterprise não tem limite.',
           },
           {
             question: 'A Silentra envia lembretes automáticos?',
             answer:
-              'A Silentra disponibiliza confirmações e lembretes por email. Os canais e funcionalidades disponíveis dependem da configuração e do plano.',
+              'Sim, por email, 24 horas e 2 horas antes da marcação. Os lembretes automáticos fazem parte do plano Pro.',
           },
           {
             question: 'Existe uma agenda online gratuita para barbearias?',
@@ -86,35 +113,62 @@ export default function OnlineBarbershopAgendaPage() {
         eyebrow: 'Online booking calendar for barbershops',
         title: 'Your barbershop schedule, organised in one place.',
         intro:
-          'Accept online booking requests and manage your team schedule without relying on calls, scattered messages or spreadsheets. Silentra gives your barbershop a booking page customers can open in any browser, without installing an app or creating an account.',
+          'Customers book through your link and the booking lands in the right barber’s calendar, at the right time. See the month and each day for the whole team, on your computer or your phone.',
         primaryCta: 'Create a free schedule',
         secondaryCta: 'View plans and pricing',
         sections: [
           {
-            title: 'Online bookings around the clock',
-            body: 'Share a link or QR code so customers can view services and request an appointment when it suits them.',
-            bullets: [
-              'Public booking page',
-              'Customers do not need an account',
-              'Easy to share on social media or your website',
+            title: 'Bookings come in on their own',
+            body: 'The customer picks the service, the barber and the time on your page. The booking shows up in your calendar with everything filled in, even if you are halfway through a cut.',
+            visual: 'incoming',
+            points: [
+              [
+                'Only free times show up',
+                'The calendar combines your hours, breaks, days off and the duration of each service. Customers never see a time you cannot keep.',
+              ],
+              [
+                'You set the rules',
+                'Choose the minimum notice to book and confirm each booking. On Pro, they can be confirmed automatically.',
+              ],
+              [
+                'The counter and the phone count too',
+                'Bookings you add by hand go in the same calendar and take the time off your page.',
+              ],
             ],
           },
           {
-            title: 'Organised staff schedules',
-            body: 'Keep availability, services and appointment durations aligned with how your barbershop operates.',
-            bullets: [
-              'Central booking calendar',
-              'Opening hours, breaks and service duration',
-              'Team members and permissions',
+            title: 'A cancellation does not ruin the day',
+            body: 'Within the deadline you set, customers cancel on their own and the time opens up for someone else.',
+            visual: 'cancelled',
+            points: [
+              [
+                'A deadline to cancel',
+                'After it, the customer has to talk to you.',
+              ],
+              [
+                'Rescheduling on their own',
+                'Within the same deadline, customers can change the time without calling you.',
+              ],
+              [
+                'Waitlist on Enterprise',
+                'When a slot opens, it is offered to whoever is waiting.',
+              ],
             ],
           },
           {
-            title: 'Less manual admin',
-            body: 'Manage bookings from your dashboard and use available communication tools to keep customers informed.',
-            bullets: [
-              'Email confirmations and reminders',
-              'Customer management and history',
-              'No commission charged per booking',
+            title: 'Customers get a reminder',
+            body: 'On the Pro plan, the reminder goes out by email 24 hours and 2 hours before the booking.',
+            visual: 'reminder',
+            points: [
+              [
+                'What it carries',
+                'Service, barber, time and the address of the barbershop.',
+              ],
+              ['Who gets it', 'Customers who left an email when they booked.'],
+              [
+                'Email only',
+                'Silentra does not send SMS or WhatsApp messages.',
+              ],
             ],
           },
         ],
@@ -134,12 +188,12 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'Can I manage multiple barbers in one calendar?',
             answer:
-              'Yes. The platform helps organise your team and manage operations according to your plan and assigned permissions.',
+              'Yes. Each barber has their own hours, breaks and days off, and you see the whole team in one calendar. Free includes 1 barber, Pro up to 5 and Enterprise has no limit.',
           },
           {
             question: 'Does Silentra send automatic reminders?',
             answer:
-              'Silentra provides email confirmations and reminders. Available channels and features depend on configuration and plan.',
+              'Yes, by email, 24 hours and 2 hours before the booking. Automatic reminders are part of the Pro plan.',
           },
           {
             question: 'Is there a free online calendar for barbershops?',
