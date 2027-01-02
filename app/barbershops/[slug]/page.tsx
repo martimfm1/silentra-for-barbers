@@ -69,7 +69,7 @@ export async function generateMetadata({
   if (!profile) return {};
   let canonicalPath =
     profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
-    profile.plan === 'pro'
+    (profile.plan === 'pro' || profile.plan === 'team')
       ? '/agendadovictor'
       : `/barbershops/${encodeURIComponent(profile.slug)}`;
   if (profile.plan === 'enterprise' && profile.barbershop_id) {
@@ -257,7 +257,7 @@ async function getInitialPublicDetails(
 async function getPublicLoyaltyEnabled(
   profile: PublicProfileRecord,
 ): Promise<boolean> {
-  if (!['pro', 'enterprise'].includes(profile.plan)) return false;
+  if (!['pro', 'team', 'enterprise'].includes(profile.plan)) return false;
   const database = createAdminClient();
   const { data, error } = await database
     .from('loyalty_settings')
@@ -394,9 +394,24 @@ export default async function BarbershopPage({
 
   if (
     profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
-    profile.plan === 'pro'
+    (profile.plan === 'pro' || profile.plan === 'team')
   ) {
-    permanentRedirect('/agendadovictor');
+    // Waitlist offers and rebooking links carry the slot in the address.
+    const target = new URLSearchParams();
+    for (const key of [
+      'booking',
+      'rebook',
+      'service',
+      'services',
+      'date',
+      'time',
+      'professional',
+    ] as const) {
+      const value = query[key];
+      if (typeof value === 'string' && value) target.set(key, value);
+    }
+    const search = target.toString();
+    permanentRedirect(`/agendadovictor${search ? `?${search}` : ''}`);
   }
 
   const initialData = await getInitialPublicDetails(profile);
@@ -446,6 +461,7 @@ export default async function BarbershopPage({
 
   if (
     profile.plan === 'pro' ||
+    profile.plan === 'team' ||
     (profile.plan === 'enterprise' && bookingMode)
   ) {
     const canonicalPath =
@@ -485,7 +501,7 @@ export default async function BarbershopPage({
           preselectedLocationId={preselectedLocationId}
           embedMode={embedMode}
           embedAppearance={embedAppearance}
-          agendaHeroLayout={profile.plan === 'pro'}
+          agendaHeroLayout={profile.plan !== 'enterprise'}
         />
       </>
     );

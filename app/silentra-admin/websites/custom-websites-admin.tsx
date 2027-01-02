@@ -42,7 +42,7 @@ type WebsiteRequest = {
 };
 type AccessGrant = {
   barbershop_id: string;
-  plan_at_grant: 'free' | 'pro';
+  plan_at_grant: 'free' | 'pro' | 'team';
   setup_fee_eur: number;
   monthly_fee_eur: number;
   reason: string;
@@ -89,7 +89,7 @@ export default function CustomWebsitesAdmin() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [grants, setGrants] = useState<AccessGrant[]>([]);
   const [grantShopId, setGrantShopId] = useState('');
-  const [grantPlan, setGrantPlan] = useState<'free' | 'pro'>('pro');
+  const [grantPlan, setGrantPlan] = useState<'free' | 'pro' | 'team'>('pro');
   const [grantMonthlyFee, setGrantMonthlyFee] = useState('4.99');
   const [grantReason, setGrantReason] = useState('');
   const [grantBusy, setGrantBusy] = useState(false);
@@ -148,9 +148,9 @@ export default function CustomWebsitesAdmin() {
     }));
   }
 
-  async function changeGrantPlan(nextPlan: 'free' | 'pro') {
+  async function changeGrantPlan(nextPlan: 'free' | 'pro' | 'team') {
     setGrantPlan(nextPlan);
-    setGrantMonthlyFee(nextPlan === 'pro' ? '4.99' : '6.99');
+    setGrantMonthlyFee(nextPlan === 'free' ? '6.99' : '4.99');
   }
 
   async function saveGrant(enabled: boolean, grant?: AccessGrant) {
@@ -300,12 +300,15 @@ export default function CustomWebsitesAdmin() {
               <select
                 value={grantPlan}
                 onChange={(event) =>
-                  void changeGrantPlan(event.target.value as 'free' | 'pro')
+                  void changeGrantPlan(
+                    event.target.value as 'free' | 'pro' | 'team',
+                  )
                 }
                 className={inputClass}
               >
                 <option value="free">Free</option>
                 <option value="pro">Pro</option>
+                <option value="team">Equipa</option>
               </select>
             </label>
             <label className="grid gap-1.5 text-sm text-[var(--text-secondary)]">

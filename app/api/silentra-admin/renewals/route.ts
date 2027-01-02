@@ -19,7 +19,7 @@ async function GET__unobserved() {
       .select('id,user_id,barbershop_id,plan,status,current_period_end')
       .eq('payment_method', 'MANUAL')
       .in('status', ['active', 'trialing'])
-      .in('plan', ['pro', 'enterprise'])
+      .in('plan', ['pro', 'team', 'enterprise'])
       .gt('current_period_end', now)
       .order('current_period_end', { ascending: true })
       .limit(200);
@@ -154,7 +154,7 @@ async function POST__unobserved(request: Request) {
       !['active', 'trialing'].includes(subscription.status) ||
       !subscription.current_period_end ||
       new Date(subscription.current_period_end).getTime() <= Date.now() ||
-      !['pro', 'enterprise'].includes(subscription.plan)
+      !['pro', 'team', 'enterprise'].includes(subscription.plan)
     ) {
       throw new BillingError(
         'Esta subscrição já não é elegível para renovação antecipada.',
@@ -180,7 +180,7 @@ async function POST__unobserved(request: Request) {
     const renewal = await ManualPaymentService.createRequest({
       userId: subscription.user_id,
       barbershopId: subscription.barbershop_id,
-      plan: subscription.plan as 'pro' | 'enterprise',
+      plan: subscription.plan as 'pro' | 'team' | 'enterprise',
       billingInterval: previous.billing_interval,
       requestType: 'RENEWAL',
       details: {

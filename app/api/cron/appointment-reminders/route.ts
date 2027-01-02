@@ -166,7 +166,7 @@ async function GET__unobserved(request: Request) {
         if (
           shop?.auto_reminders !== true ||
           (reminderType === '2h' && shop.auto_reminders_two_hours !== true) ||
-          !['pro', 'enterprise'].includes(String(plan ?? '').toLowerCase())
+          !['pro', 'team', 'enterprise'].includes(String(plan ?? '').toLowerCase())
         ) {
           await complete();
           skipped += 1;

@@ -1,18 +1,19 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { sendEmail } from '@/lib/email/transport';
 import { silentraEmail } from '@/lib/email/templates';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export type SupportPlan = 'free' | 'pro' | 'enterprise';
+export type SupportPlan = 'free' | 'pro' | 'team' | 'enterprise';
 export type SupportSenderType = 'customer' | 'admin';
 export type SupportStatus =
   'pending' | 'open' | 'waiting_customer' | 'closed' | 'closed_unresolved';
 
 export function supportPriority(plan: SupportPlan) {
-  return plan === 'enterprise' ? 3 : plan === 'pro' ? 2 : 1;
+  return plan === 'enterprise' ? 3 : plan === 'free' ? 1 : 2;
 }
 
 export function normalizeSupportPlan(value: unknown): SupportPlan {
-  return value === 'enterprise' || value === 'pro' ? value : 'free';
+  return isPaidPlan(value) ? value : 'free';
 }
 
 export async function getEffectiveSupportPlan(
@@ -55,7 +56,7 @@ export async function getEffectiveSupportPlan(
   if (
     (subscription?.status === 'active' ||
       subscription?.status === 'trialing') &&
-    (subscription?.plan === 'pro' || subscription?.plan === 'enterprise')
+    isPaidPlan(subscription?.plan)
   ) {
     return subscription.plan;
   }

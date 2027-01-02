@@ -1,3 +1,4 @@
+import { planIncludes } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requireModuleContext } from '@/services/modules/authorization';
@@ -204,9 +205,12 @@ async function GET__unobserved(request: Request) {
     }
 
     if (type === 'pos') {
-      if (plan !== PLANS.ENTERPRISE)
+      if (!planIncludes(plan, 'team'))
         return NextResponse.json(
-          { error: 'POS export requires Enterprise.' },
+          {
+            error:
+              'A exportação do ponto de venda está disponível a partir do plano Equipa.',
+          },
           { status: 403 },
         );
       const { data, error } = await admin

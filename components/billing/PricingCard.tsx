@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan, type PaidPlan } from '@/lib/billing/plan-tiers';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMemo, useState, useSyncExternalStore } from 'react';
@@ -16,7 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-export type PlanTier = 'free' | 'pro' | 'enterprise';
+export type PlanTier = 'free' | 'pro' | 'team' | 'enterprise';
 export type PricingDestination = 'plans' | 'checkout';
 
 export interface PricingCardProps {
@@ -34,10 +35,16 @@ export interface PricingCardProps {
   priceNote?: string;
 }
 
-const PLAN_RANK: Record<PlanTier, number> = { free: 0, pro: 1, enterprise: 2 };
+const PLAN_RANK: Record<PlanTier, number> = {
+  free: 0,
+  pro: 1,
+  team: 2,
+  enterprise: 3,
+};
 const PLAN_NAMES: Record<PlanTier, string> = {
   free: 'Barbers Free',
   pro: 'Barbers Pro',
+  team: 'Barbers Equipa',
   enterprise: 'Barbers Enterprise',
 };
 
@@ -172,7 +179,7 @@ export function PricingCard({
     setConfirmationOpen(false);
     try {
       await beginCheckout({
-        plan: tier as 'pro' | 'enterprise',
+        plan: tier as PaidPlan,
         interval: billingInterval,
       });
     } catch (error) {
@@ -296,8 +303,7 @@ export function PricingCard({
     locale,
   ]);
 
-  const isActivePaidPlan =
-    isCurrentPlan && (tier === 'pro' || tier === 'enterprise');
+  const isActivePaidPlan = isCurrentPlan && isPaidPlan(tier);
   const currentPlanLabel = currentPlan
     ? PLAN_NAMES[currentPlan as PlanTier]
     : english
@@ -318,7 +324,7 @@ export function PricingCard({
     <>
       <article
         id={tier}
-        className={`flex h-full min-w-0 scroll-mt-28 flex-col border-t pt-6 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${popular || isActivePaidPlan ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
+        className={`flex h-full min-w-0 scroll-mt-28 flex-col border-t pt-6 xl:row-span-3 xl:grid xl:grid-rows-subgrid xl:gap-y-0 ${popular || isActivePaidPlan ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'}`}
       >
         <div>
           <div className="flex items-baseline justify-between gap-3">
@@ -355,7 +361,7 @@ export function PricingCard({
               </s>
             ) : null}
           </p>
-          {tier === 'pro' && priceNote ? (
+          {priceNote ? (
             <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
               {priceNote}
             </p>

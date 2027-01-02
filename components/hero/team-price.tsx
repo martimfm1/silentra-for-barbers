@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
 const PRO_MONTHLY_PRICE = 9.9;
-const MAX_BARBERS = 6;
+const TEAM_MONTHLY_PRICE = 19.9;
+const PRO_BARBERS = 5;
+const TEAM_BARBERS = 10;
+const MAX_BARBERS = TEAM_BARBERS + 1;
 
 const stepButton =
   'flex size-12 items-center justify-center rounded-[var(--silentra-radius-control)] border border-[var(--border-strong)] outline-none transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:pointer-events-none disabled:opacity-35';
@@ -20,6 +23,11 @@ export function TeamPrice({ locale }: { locale: 'pt' | 'en' }) {
       minimumFractionDigits: value === 0 ? 0 : 2,
     }).format(value);
 
+  const paid =
+    barbers <= PRO_BARBERS
+      ? { name: 'Pro', price: PRO_MONTHLY_PRICE }
+      : { name: pt ? 'Equipa' : 'Team', price: TEAM_MONTHLY_PRICE };
+
   const answer =
     barbers === 1
       ? {
@@ -30,16 +38,16 @@ export function TeamPrice({ locale }: { locale: 'pt' | 'en' }) {
         }
       : barbers < MAX_BARBERS
         ? {
-            price: currency(PRO_MONTHLY_PRICE),
+            price: currency(paid.price),
             note: pt
-              ? `Por mês, no Pro, para a equipa toda. Dá ${currency(PRO_MONTHLY_PRICE / barbers)} por barbeiro.`
-              : `Per month, on Pro, for the whole team. That is ${currency(PRO_MONTHLY_PRICE / barbers)} per barber.`,
+              ? `Por mês, no ${paid.name}, para a equipa toda. Dá ${currency(paid.price / barbers)} por barbeiro.`
+              : `Per month, on ${paid.name}, for the whole team. That is ${currency(paid.price / barbers)} per barber.`,
           }
         : {
             price: pt ? 'Sob consulta' : 'By quote',
             note: pt
-              ? 'Com mais de 5 barbeiros ou várias lojas, fazemos uma proposta Enterprise.'
-              : 'With more than 5 barbers or several shops, we prepare an Enterprise quote.',
+              ? 'Com mais de 10 barbeiros ou várias lojas, fazemos uma proposta Enterprise.'
+              : 'With more than 10 barbers or several shops, we prepare an Enterprise quote.',
           };
 
   return (
@@ -62,7 +70,7 @@ export function TeamPrice({ locale }: { locale: 'pt' | 'en' }) {
             <Minus className="size-5" aria-hidden="true" />
           </button>
           <span className="w-20 text-center text-5xl font-semibold tracking-[-0.05em] tabular-nums">
-            {barbers === MAX_BARBERS ? '6+' : barbers}
+            {barbers === MAX_BARBERS ? `${MAX_BARBERS}+` : barbers}
           </span>
           <button
             type="button"

@@ -62,7 +62,7 @@ type Profile = {
   og_image_url: string | null;
   theme_config: Record<string, unknown>;
   amenities?: BarbershopAmenities;
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
   canCustomizeSlug: boolean;
   canCustomizeEnterprise: boolean;
 };
@@ -231,7 +231,12 @@ const PUBLIC_PROFILE_COPY = {
     publicPageDisabled: 'Página pública desativada',
     publicPageDisabledHint:
       'Os clientes não conseguem abrir o link público enquanto a página estiver desativada.',
-    plan: { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' },
+    plan: {
+      free: 'Free',
+      pro: 'Pro',
+      team: 'Equipa',
+      enterprise: 'Enterprise',
+    },
     establishmentInfo: 'Informações do estabelecimento',
     publicBasics: 'Informações públicas',
     publicBasicsDescription:
@@ -280,7 +285,7 @@ const PUBLIC_PROFILE_COPY = {
     publicPageDisabled: 'Public page disabled',
     publicPageDisabledHint:
       'Customers cannot open the public link while this page is disabled.',
-    plan: { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' },
+    plan: { free: 'Free', pro: 'Pro', team: 'Team', enterprise: 'Enterprise' },
     establishmentInfo: 'Business information',
     publicBasics: 'Public information',
     publicBasicsDescription:

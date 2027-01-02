@@ -653,17 +653,13 @@ export default function POSStorePage() {
           <CardContent className="py-16 text-left">
             <Package className="mx-auto size-8 text-emerald-400" />
             <h1 className="silentra-page-title">
-              {localizedText(
-                activeLocale,
-                'Loja Enterprise',
-                'Enterprise store',
-              )}
+              {localizedText(activeLocale, 'Loja', 'Store')}
             </h1>
             <p className="mt-2 text-zinc-400">
               {localizedText(
                 activeLocale,
-                'A loja e o POS fazem parte do módulo Enterprise.',
-                'The store and POS are part of the Enterprise module.',
+                'A loja e o ponto de venda estão incluídos a partir do plano Equipa.',
+                'The store and point of sale are included from the Team plan.',
               )}
             </p>
             <Button className="mt-5" asChild>

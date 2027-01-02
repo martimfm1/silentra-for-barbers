@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
@@ -30,7 +31,7 @@ async function POST__unobserved(request: Request) {
     const plan = body.plan;
     const interval = body.interval;
 
-    if (plan !== 'pro' && plan !== 'enterprise')
+    if (!isPaidPlan(plan))
       return NextResponse.json(
         { error: 'O plano selecionado não é válido.', code: 'INVALID_PRICE' },
         { status: 400 },

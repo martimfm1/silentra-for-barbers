@@ -1,3 +1,4 @@
+import { planIncludes } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import {
@@ -391,7 +392,7 @@ async function GET__unobserved(request: Request) {
       clientAgeGroups: ageInsights,
     };
 
-    if (plan === PLANS.ENTERPRISE) {
+    if (planIncludes(plan, 'team')) {
       let posQuery = admin
         .from('pos_transactions')
         .select('id,created_at,total,status,location_id')

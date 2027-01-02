@@ -401,6 +401,8 @@ export function TeamMembersManager({
                           'qr',
                           'settings',
                           'billing',
+                          'pos',
+                          'inventory',
                           'commissions',
                           'commission_rules',
                           'commission_periods',

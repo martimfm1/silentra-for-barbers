@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { CheckoutInterval, CheckoutPlan } from '@/lib/stripe/constants';
 
@@ -79,7 +80,7 @@ export function verifyCheckoutIntent(
       payload.v !== 1 ||
       typeof payload.sub !== 'string' ||
       typeof payload.barbershopId !== 'string' ||
-      (payload.plan !== 'pro' && payload.plan !== 'enterprise') ||
+      !isPaidPlan(payload.plan) ||
       (payload.interval !== 'month' && payload.interval !== 'year') ||
       typeof payload.exp !== 'number' ||
       typeof payload.jti !== 'string'

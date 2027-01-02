@@ -108,7 +108,7 @@ const copy = {
         body: 'Cancela sozinho, dentro do prazo que definiste, e a hora volta a ficar livre. Se permitires, também pode remarcar.',
         facts: [
           'Passado o prazo, o cliente tem de falar contigo.',
-          'No Enterprise, a lista de espera oferece a vaga a quem está à espera.',
+          'No Pro, a lista de espera oferece a vaga a quem está à espera.',
         ],
       },
       {
@@ -255,7 +255,7 @@ const copy = {
         body: 'They cancel on their own, within the notice period you set, and the time opens up again. If you allow it, they can reschedule too.',
         facts: [
           'After the deadline, the customer has to talk to you.',
-          'On Enterprise, the waitlist offers the slot to whoever is waiting.',
+          'On Pro, the waitlist offers the slot to whoever is waiting.',
         ],
       },
       {

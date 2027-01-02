@@ -20,7 +20,7 @@ import {
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
-type SupportPlan = 'free' | 'pro' | 'enterprise';
+type SupportPlan = 'free' | 'pro' | 'team' | 'enterprise';
 type FeedbackCategory = 'problem' | 'suggestion' | 'feedback';
 type SupportStatus =
   'pending' | 'open' | 'waiting_customer' | 'closed' | 'closed_unresolved';
@@ -72,6 +72,10 @@ const planDescriptions: Record<
       title: 'Suporte prioritário',
       detail: 'Os teus tickets têm prioridade sobre o plano Free.',
     },
+    team: {
+      title: 'Suporte prioritário',
+      detail: 'Os teus tickets têm prioridade sobre o plano Free.',
+    },
     enterprise: {
       title: 'Suporte Enterprise',
       detail: 'Prioridade máxima na fila de suporte.',
@@ -83,6 +87,10 @@ const planDescriptions: Record<
       detail: 'The team will reply as soon as possible.',
     },
     pro: {
+      title: 'Priority support',
+      detail: 'Your tickets take priority over the Free plan.',
+    },
+    team: {
       title: 'Priority support',
       detail: 'Your tickets take priority over the Free plan.',
     },
@@ -374,7 +382,7 @@ export default function SupportPage() {
   const plan = selectedTicket?.plan ?? accountPlan;
   const planInfo = planDescriptions[locale][plan];
   const maxOpenTickets =
-    accountPlan === 'enterprise' ? 10 : accountPlan === 'pro' ? 2 : 1;
+    accountPlan === 'enterprise' ? 10 : accountPlan === 'free' ? 1 : 2;
   const activeTickets = tickets.filter((ticket) =>
     ['pending', 'open', 'waiting_customer'].includes(ticket.status),
   );
@@ -964,12 +972,12 @@ export default function SupportPage() {
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span
                     className={
-                      plan === 'pro'
+                      plan === 'pro' || plan === 'team'
                         ? 'font-medium text-foreground'
                         : 'text-muted-foreground'
                     }
                   >
-                    Pro
+                    {pt ? 'Pro e Equipa' : 'Pro and Team'}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {pt ? 'Prioritário' : 'Priority'}

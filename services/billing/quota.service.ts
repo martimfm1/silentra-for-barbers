@@ -1,5 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isUnlimited, type PlanLimitKey } from '@/lib/billing/plan-features';
+import {
+  getPlanLimit,
+  isUnlimited,
+  type PlanLimitKey,
+} from '@/lib/billing/plan-features';
+import { PLAN_ORDER } from '@/lib/billing/plan-tiers';
 import { getBarbershopPlanLimit } from '@/lib/billing/runtime-plan-features';
 import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 import { SubscriptionService } from './subscription.service';
@@ -26,12 +31,10 @@ export function getRequiredPlanForResource(
   resource: PlanResource,
   count: number,
 ): BillingPlan {
-  if (resource === 'barbers') {
-    if (count <= 1) return PLANS.FREE;
-    if (count <= 5) return PLANS.PRO;
-    return PLANS.ENTERPRISE;
-  }
-  return count <= 1 ? PLANS.FREE : PLANS.ENTERPRISE;
+  return (
+    PLAN_ORDER.find((plan) => count <= getPlanLimit(plan, resource)) ??
+    PLANS.ENTERPRISE
+  );
 }
 
 /** Counts active resources for the tenant. */

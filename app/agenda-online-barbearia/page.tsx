@@ -55,7 +55,7 @@ export default function OnlineBarbershopAgendaPage() {
                 'Dentro do mesmo prazo, o cliente pode mudar a hora sem te ligar.',
               ],
               [
-                'Lista de espera no Enterprise',
+                'Lista de espera no Pro',
                 'Quando abre uma vaga, é oferecida a quem está à espera.',
               ],
             ],
@@ -92,7 +92,7 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'Posso gerir vários barbeiros na mesma agenda?',
             answer:
-              'Sim. Cada barbeiro tem o seu horário, pausas e folgas, e vês toda a equipa na mesma agenda. O Free inclui 1 barbeiro, o Pro até 5 e o Enterprise não tem limite.',
+              'Sim. Cada barbeiro tem o seu horário, pausas e folgas, e vês toda a equipa na mesma agenda. O Free inclui 1 barbeiro, o Pro até 5, o Equipa até 10 e o Enterprise não tem limite.',
           },
           {
             question: 'A Silentra envia lembretes automáticos?',
@@ -150,7 +150,7 @@ export default function OnlineBarbershopAgendaPage() {
                 'Within the same deadline, customers can change the time without calling you.',
               ],
               [
-                'Waitlist on Enterprise',
+                'Waitlist on Pro',
                 'When a slot opens, it is offered to whoever is waiting.',
               ],
             ],
@@ -188,7 +188,7 @@ export default function OnlineBarbershopAgendaPage() {
           {
             question: 'Can I manage multiple barbers in one calendar?',
             answer:
-              'Yes. Each barber has their own hours, breaks and days off, and you see the whole team in one calendar. Free includes 1 barber, Pro up to 5 and Enterprise has no limit.',
+              'Yes. Each barber has their own hours, breaks and days off, and you see the whole team in one calendar. Free includes 1 barber, Pro up to 5, Team up to 10 and Enterprise has no limit.',
           },
           {
             question: 'Does Silentra send automatic reminders?',

@@ -49,8 +49,9 @@ async function POST__unobserved(request: Request) {
     });
     if (!parsed.ok) return parsed.response;
     const body = parsed.value;
+    // Null is only accepted when the barbershop has no locations.
     const locationId =
-      typeof body.locationId === 'string' ? body.locationId : '';
+      typeof body.locationId === 'string' ? body.locationId : null;
     const parentProductId =
       typeof body.parentProductId === 'string' ? body.parentProductId : '';
     const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -63,7 +64,7 @@ async function POST__unobserved(request: Request) {
     const lowStockThreshold = body.lowStockThreshold;
     const trackStock = body.trackStock;
     if (
-      !UUID_PATTERN.test(locationId) ||
+      (locationId !== null && !UUID_PATTERN.test(locationId)) ||
       !UUID_PATTERN.test(parentProductId) ||
       name.length < 1 ||
       name.length > 160 ||

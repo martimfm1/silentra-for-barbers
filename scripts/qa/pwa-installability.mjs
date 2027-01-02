@@ -56,7 +56,7 @@ assert.match(
   /'Cache-Control': 'private, no-store, max-age=0'/,
 );
 assert.match(dynamicManifest, /Vary: 'Cookie'/);
-assert.match(pwaBrand, /canChoose: plan === 'pro' \|\| plan === 'enterprise'/);
+assert.match(pwaBrand, /canChoose: isPaidPlan\(plan\)/);
 assert.match(
   pwaBrand,
   /return \{ userId: null, plan: 'free', canChoose: false \}/,

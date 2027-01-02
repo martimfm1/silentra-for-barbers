@@ -1,3 +1,4 @@
+import { PLAN_NAMES } from '@/lib/billing/plan-features';
 import { renderPanelRows } from '@/lib/email/design';
 import { silentraEmail, type EmailTemplateAlias } from '@/lib/email/templates';
 import type { BillingPlan } from '@/lib/stripe/constants';
@@ -51,7 +52,7 @@ function safeUrl(value: string | null | undefined): string | null {
 }
 
 function planLabel(plan: Exclude<BillingPlan, 'free'>) {
-  return plan === 'enterprise' ? 'Barbers Enterprise' : 'Barbers Pro';
+  return PLAN_NAMES[plan];
 }
 
 function intervalLabel(interval: 'month' | 'year') {

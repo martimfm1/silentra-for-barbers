@@ -11,7 +11,7 @@ const metadata = read('lib/site-metadata.ts');
 const rootLayout = read('app/layout.tsx');
 const settingsSearch = read('app/dashboard/settings/settings-search.tsx');
 
-assert.ok(access.includes("plan === 'pro' || plan === 'enterprise'"));
+assert.ok(access.includes('canChoose: isPaidPlan(plan)'));
 assert.ok(access.includes("['active', 'trialing']"));
 assert.ok(access.includes('barbershop_plan_assignments'));
 assert.ok(access.includes('Fail closed'));

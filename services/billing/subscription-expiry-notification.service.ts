@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { sendEmail } from '@/lib/notifications';
 import { sendWebPushToUser } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -114,7 +115,7 @@ export async function dispatchSubscriptionExpiryReminder(
   context: SubscriptionExpiryDispatchContext,
 ): Promise<'sent' | 'skipped'> {
   const plan = (event.plan_snapshot || subscription.plan).toLowerCase();
-  const isPaidPlan = plan === 'pro' || plan === 'enterprise';
+  const hasPaidPlan = isPaidPlan(plan);
   const isEndedEvent = event.days_before === 0;
   const hasExpectedStatus = isEndedEvent
     ? ['canceled', 'cancelled'].includes(subscription.status.toLowerCase())
@@ -130,7 +131,7 @@ export async function dispatchSubscriptionExpiryReminder(
     !subscription.current_period_end ||
     new Date(subscription.current_period_end).getTime() !==
       new Date(event.period_end).getTime() ||
-    !isPaidPlan ||
+    !hasPaidPlan ||
     !hasExpectedStatus ||
     !hasExpectedCancellation ||
     subscription.plan_override !== null ||
@@ -233,7 +234,7 @@ export async function dispatchSubscriptionExpiryReminder(
 
   const template = customerSubscriptionExpiryReminderEmail({
     customerName: owner.name_complete,
-    plan: plan as 'pro' | 'enterprise',
+    plan: plan as 'pro' | 'team' | 'enterprise',
     expiresAt: event.period_end,
     daysRemaining: event.days_before,
     locale,

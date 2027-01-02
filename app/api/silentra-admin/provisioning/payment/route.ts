@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
@@ -36,7 +37,7 @@ async function POST__unobserved(request: Request) {
     if (!UUID_RE.test(ownerUserId) || !UUID_RE.test(barbershopId)) {
       return NextResponse.json({ ok: false, error: 'A conta ou a barbearia são inválidas.' }, { status: 400 });
     }
-    if (plan !== 'pro' && plan !== 'enterprise') {
+    if (!isPaidPlan(plan)) {
       return NextResponse.json({ ok: false, error: 'Só é possível criar pedidos pagos para os planos Pro e Enterprise.' }, { status: 400 });
     }
     if (!paymentLink || paymentLink.length > 2048) {

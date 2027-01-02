@@ -625,8 +625,8 @@ export default function EnterpriseCommissionsPage() {
             </h1>
             <p className="text-sm leading-6 text-zinc-400">
               {text(
-                'A gestão de comissões está incluída no plano Enterprise.',
-                'Commission management is included in the Enterprise plan.',
+                'A gestão de comissões está incluída a partir do plano Equipa.',
+                'Commission management is included from the Team plan.',
               )}
             </p>
             <Link

@@ -21,9 +21,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 function parsePlan(value: unknown): CheckoutPlan {
-  // Stripe self-service checkout is reserved for Pro. Enterprise is always
+  // Stripe self-service checkout covers Pro and Equipa. Enterprise is always
   // quote-based and handled through the manual billing flow.
-  if (value === PLANS.PRO) return value;
+  if (value === PLANS.PRO || value === PLANS.TEAM) return value;
   throw new BillingError(
     'O plano Enterprise não está disponível no Stripe Checkout.',
     'INVALID_PRICE',

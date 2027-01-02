@@ -105,7 +105,7 @@ export default function OnlineBarbershopBookingsPage() {
           {
             question: 'Quanto custa utilizar a Silentra?',
             answer:
-              'O Free custa 0 € e inclui 1 barbeiro com marcações ilimitadas. O Pro custa 9,90 €/mês, para até 5 barbeiros. O Enterprise é por proposta.',
+              'O Free custa 0 € e inclui 1 barbeiro com marcações ilimitadas. O Pro custa 9,90 €/mês, para até 5 barbeiros, e o Equipa 19,90 €/mês, para até 10. O Enterprise é por proposta.',
           },
         ],
         closingTitle:
@@ -204,7 +204,7 @@ export default function OnlineBarbershopBookingsPage() {
           {
             question: 'How much does Silentra cost?',
             answer:
-              'Free costs €0 and includes 1 barber with unlimited bookings. Pro costs €9.90/month, for up to 5 barbers. Enterprise is by proposal.',
+              'Free costs €0 and includes 1 barber with unlimited bookings. Pro costs €9.90/month, for up to 5 barbers, and Team €19.90/month, for up to 10. Enterprise is by proposal.',
           },
         ],
         closingTitle:

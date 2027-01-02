@@ -320,7 +320,7 @@ const PRO_NAVIGATION: GroupLayout[] = [
     id: 'pro-day',
     titlePt: 'Dia a dia',
     titleEn: 'Day to day',
-    items: ['overview', 'agenda', 'clients'],
+    items: ['overview', 'agenda', 'clients', 'waitlist'],
   },
   {
     id: 'pro-shop',
@@ -332,6 +332,45 @@ const PRO_NAVIGATION: GroupLayout[] = [
     id: 'pro-growth',
     titlePt: 'Crescimento',
     titleEn: 'Business growth',
+    items: [
+      'analytics',
+      'reviews',
+      'automations',
+      'loyalty',
+      'loyaltyPoints',
+      'loyaltyValidate',
+    ],
+  },
+];
+
+/** A full team in one shop: the daily work and the till first, all in reach. */
+const TEAM_NAVIGATION: GroupLayout[] = [
+  {
+    id: 'team-day',
+    titlePt: 'Dia a dia',
+    titleEn: 'Day to day',
+    items: ['overview', 'agenda', 'clients', 'waitlist'],
+  },
+  {
+    id: 'team-sales',
+    titlePt: 'Caixa',
+    titleEn: 'Till',
+    items: ['pos', 'inventory', 'commissions'],
+  },
+  {
+    id: 'team-shop',
+    titlePt: 'Barbearia',
+    titleEn: 'Barbershop',
+    collapsible: true,
+    defaultOpen: true,
+    items: ['services', 'team', 'specialHours', 'qrCode'],
+  },
+  {
+    id: 'team-growth',
+    titlePt: 'Crescimento',
+    titleEn: 'Business growth',
+    collapsible: true,
+    defaultOpen: false,
     items: [
       'analytics',
       'reviews',
@@ -397,12 +436,14 @@ const ENTERPRISE_NAVIGATION: GroupLayout[] = [
 const PLAN_LAYOUTS: Record<BillingPlan, GroupLayout[]> = {
   free: FREE_NAVIGATION,
   pro: PRO_NAVIGATION,
+  team: TEAM_NAVIGATION,
   enterprise: ENTERPRISE_NAVIGATION,
 };
 
 const ACCOUNT_LAYOUTS: Record<BillingPlan, ItemKey[]> = {
   free: ['billing', 'notifications', 'support', 'changelog'],
   pro: ['billing', 'notifications', 'support', 'changelog'],
+  team: ['billing', 'notifications', 'support', 'changelog'],
   enterprise: [
     'billing',
     'commercial',
@@ -485,6 +526,7 @@ const MOBILE_SLOTS = 3;
 const MOBILE_FALLBACK: Record<BillingPlan, ItemKey[]> = {
   free: ['overview', 'agenda', 'clients', 'services'],
   pro: ['overview', 'agenda', 'analytics', 'clients'],
+  team: ['overview', 'agenda', 'pos', 'clients'],
   enterprise: ['overview', 'agenda', 'enterprise', 'clients'],
 };
 

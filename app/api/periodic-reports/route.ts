@@ -1,3 +1,4 @@
+import { normalizePlan, planIncludes } from '@/lib/billing/plan-tiers';
 import { randomUUID } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
@@ -149,7 +150,7 @@ async function calculate(
   plan: string,
   period: PeriodReportWindow,
 ): Promise<Metrics> {
-  const enterprise = plan === PLANS.ENTERPRISE;
+  const includesPos = planIncludes(normalizePlan(plan), 'team');
   const [rows, previousRows, newClients, pos, previousPos] = await Promise.all([
     loadAppointments(admin, shopId, period.startAt, period.endAt),
     loadAppointments(
@@ -165,10 +166,10 @@ async function calculate(
       .eq('role', 'client')
       .gte('created_at', period.startAt)
       .lt('created_at', period.endAt),
-    enterprise
+    includesPos
       ? loadPosSales(admin, shopId, period.startAt, period.endAt)
       : Promise.resolve([] as PosSale[]),
-    enterprise
+    includesPos
       ? loadPosSales(
           admin,
           shopId,

@@ -2,6 +2,7 @@ import type Stripe from 'stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
 import { planForPrice, PLANS } from '@/lib/stripe/constants';
+import { normalizePlan } from '@/lib/billing/plan-tiers';
 import { PLAN_ACCESS_STATUSES } from '@/lib/billing/plan-access';
 import {
   BillingError,
@@ -285,13 +286,7 @@ export class SubscriptionService {
         { userId },
       );
 
-    const rawPlan = String(row.plan ?? PLANS.FREE).toLowerCase();
-    const plan: BillingPlan =
-      rawPlan === PLANS.PRO
-        ? PLANS.PRO
-        : rawPlan === PLANS.ENTERPRISE
-          ? PLANS.ENTERPRISE
-          : PLANS.FREE;
+    const plan = normalizePlan(row.plan);
 
     return {
       barbershopId: row.barbershop_id ?? null,
@@ -315,12 +310,7 @@ export class SubscriptionService {
         { barbershopId },
       );
 
-    const rawPlan = String(data ?? PLANS.FREE).toLowerCase();
-    return rawPlan === PLANS.PRO
-      ? PLANS.PRO
-      : rawPlan === PLANS.ENTERPRISE
-        ? PLANS.ENTERPRISE
-        : PLANS.FREE;
+    return normalizePlan(data);
   }
 
   static async getAccessPlan(userId: string): Promise<BillingPlan> {

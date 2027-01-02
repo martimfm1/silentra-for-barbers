@@ -5,7 +5,7 @@ import { assertSameOrigin } from '@/services/billing/http';
 
 export const runtime = 'nodejs';
 
-const TIERS = new Set(['free', 'pro', 'enterprise']);
+const TIERS = new Set(['free', 'pro', 'team', 'enterprise']);
 const LIMITS = new Set(['barbers', 'locations']);
 
 function json(body: unknown, status = 200) {

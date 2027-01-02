@@ -1,15 +1,20 @@
 import { PLANS } from '@/lib/stripe/constants';
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import type { BillingPlan } from '@/types/stripe';
 
 /**
  * Shared source of truth for plan access.
  *
  * Free is implicit: any authenticated user without a valid paid subscription
- * is on the Free plan. Pro/Enterprise only count when Stripe reports the
+ * is on the Free plan. Paid plans only count when Stripe reports the
  * subscription as active or trialing. A checkout that was started but not
  * confirmed (incomplete, past_due, canceled, unpaid) never grants access.
  */
-export const PAID_PLANS: readonly BillingPlan[] = [PLANS.PRO, PLANS.ENTERPRISE];
+export const PAID_PLANS: readonly BillingPlan[] = [
+  PLANS.PRO,
+  PLANS.TEAM,
+  PLANS.ENTERPRISE,
+];
 
 /** Stripe statuses that grant access to a paid plan. */
 export const PLAN_ACCESS_STATUSES = ['active', 'trialing'] as const;
@@ -19,9 +24,7 @@ export interface PlanRecord {
   status: string | null | undefined;
 }
 
-export function isPaidPlan(plan: BillingPlan | null | undefined): boolean {
-  return plan === PLANS.PRO || plan === PLANS.ENTERPRISE;
-}
+export { isPaidPlan };
 
 export function hasActivePaidSubscription(
   subscription: PlanRecord | null | undefined,

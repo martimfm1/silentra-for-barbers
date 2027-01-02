@@ -1,5 +1,6 @@
 'use client';
 
+import { getPlanShortName, isPaidPlan } from '@/lib/billing/plan-tiers';
 import Link from 'next/link';
 import { ArrowUpRight, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -29,7 +30,7 @@ export function SubscriptionExpiryBanner() {
     !isAuthenticated ||
     !isBillingOwner ||
     !subscription ||
-    (plan !== 'pro' && plan !== 'enterprise') ||
+    !isPaidPlan(plan) ||
     (planSource !== 'manual' && planSource !== 'stripe') ||
     !['active', 'trialing'].includes(subscription.status)
   ) {
@@ -62,7 +63,7 @@ export function SubscriptionExpiryBanner() {
 
   const isEnglish = locale === 'en';
   const isEnterprise = plan === 'enterprise';
-  const planName = isEnterprise ? 'Enterprise' : 'Pro';
+  const planName = getPlanShortName(plan, locale);
   const assetName = isEnterprise
     ? isEnglish
       ? 'your barbershop website'

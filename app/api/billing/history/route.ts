@@ -65,6 +65,8 @@ function planLabel(plan: string) {
   switch (plan.toLowerCase()) {
     case 'pro':
       return 'Barbers Pro';
+    case 'team':
+      return 'Barbers Equipa';
     case 'enterprise':
       return 'Enterprise';
     default:

@@ -5,7 +5,7 @@ import { normalizeWeeklySchedule } from '@/lib/scheduling/weekly-schedule';
 import { barbershopNode } from '@/lib/seo/json-ld';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPublicProfileBySlug } from '@/lib/barbershops/public-profile';
-import { UUID_PATTERN } from '@/lib/validation';
+import { isValidDate, isValidTime, UUID_PATTERN } from '@/lib/validation';
 import AgendaDoVictorPage from './agenda-do-victor-page';
 
 const SLUG = 'silveira-salon-6f1e9637';
@@ -51,6 +51,8 @@ type AgendaSearchParams = {
   rebook?: string;
   service?: string;
   services?: string;
+  date?: string;
+  time?: string;
   professional?: string;
 };
 
@@ -60,6 +62,23 @@ export default async function AgendaDoVictorRoute({
   searchParams?: Promise<AgendaSearchParams>;
 }) {
   const query = (await searchParams) ?? {};
+  const bookingOffer =
+    query.service &&
+    UUID_PATTERN.test(query.service) &&
+    query.date &&
+    isValidDate(query.date) &&
+    query.time &&
+    isValidTime(query.time)
+      ? {
+          serviceId: query.service,
+          date: query.date,
+          time: query.time,
+          professionalId:
+            query.professional && UUID_PATTERN.test(query.professional)
+              ? query.professional
+              : null,
+        }
+      : null;
   const bookingDefaults =
     query.booking === '1' &&
     query.rebook === '1' &&
@@ -88,7 +107,7 @@ export default async function AgendaDoVictorRoute({
   if (
     !profile ||
     profile.barbershop_id !== 'f9cf1bca-22ec-4782-87ca-c338d51fc30d' ||
-    !['pro', 'enterprise'].includes(profile.plan)
+    !['pro', 'team', 'enterprise'].includes(profile.plan)
   ) {
     notFound();
   }
@@ -161,6 +180,7 @@ export default async function AgendaDoVictorRoute({
       />
       <AgendaDoVictorPage
         profile={publicProfile}
+        bookingOffer={bookingOffer}
         bookingDefaults={bookingDefaults}
         shop={{
           ...shop,

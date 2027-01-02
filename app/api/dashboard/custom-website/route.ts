@@ -124,8 +124,8 @@ async function getOwnerContext(request?: Request) {
         }
       : {
           allowed: false,
-          setupFee: plan === 'pro' ? 150 : 150,
-          monthlyFee: plan === 'pro' ? 4.99 : 6.99,
+          setupFee: 150,
+          monthlyFee: plan === 'free' ? 6.99 : 4.99,
           source: 'not_granted' as const,
         },
   } as const;

@@ -20,13 +20,14 @@ import {
   type PlanCardCatalog,
   type PlanCardLimits,
 } from '@/lib/billing/plan-presentation';
+import { getPlanShortName } from '@/lib/billing/plan-tiers';
 import {
   getNewYear2027CampaignStatus,
   NEW_YEAR_2027_PRO_CAMPAIGN,
 } from '@/lib/billing/new-year-2027-campaign';
 
 type BillingPrice = {
-  plan: 'pro' | 'enterprise' | null;
+  plan: 'pro' | 'team' | 'enterprise' | null;
   interval: 'month' | 'year' | null;
   unitAmount?: number;
   currency?: string;
@@ -42,7 +43,7 @@ type PublicPlanOffer = {
   slug: string;
   name: string;
   description: string;
-  tier: 'free' | 'pro' | 'enterprise';
+  tier: 'free' | 'pro' | 'team' | 'enterprise';
   pricing_mode: 'free' | 'manual' | 'quote';
   monthly_price_eur: number | null;
   yearly_price_eur: number | null;
@@ -54,6 +55,12 @@ type PublicPlanOffer = {
     featureKey: string | null;
   }>;
 };
+
+/** Public prices, shown if the price service does not list a plan. */
+const PUBLIC_PRICE_CENTS = {
+  pro: { month: 990, year: 9900 },
+  team: { month: 1990, year: 19900 },
+} as const;
 
 export function PricingSection({
   destination = 'plans',
@@ -68,12 +75,16 @@ export function PricingSection({
     ? {
         free: 'Start taking online bookings and organize your daily work, with no card required.',
         pro: 'For growing teams that want to automate daily work and bring customers back.',
-        enterprise: 'For larger teams and multi-location operations.',
+        team: 'For teams of up to 10 barbers that want commissions, sales and stock next to the schedule.',
+        enterprise:
+          'For operations with several locations that need one dashboard and permissions.',
       }
     : {
         free: 'Começa a receber reservas online e organiza o dia a dia, sem precisares de cartão.',
         pro: 'Para equipas em crescimento que querem automatizar e fidelizar clientes.',
-        enterprise: 'Para equipas maiores e operações com várias localizações.',
+        team: 'Para equipas até 10 barbeiros que querem comissões, caixa e stock ao lado da agenda.',
+        enterprise:
+          'Para operações com várias localizações que precisam de um painel único e permissões.',
       };
   const [prices, setPrices] = useState<BillingPrice[]>([]);
   const [catalogOffers, setCatalogOffers] = useState<PublicPlanOffer[]>([]);
@@ -160,20 +171,16 @@ export function PricingSection({
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount / 100);
-  const formatPrice = () => {
-    if (campaignPriceActive && campaign) {
+  const formatPrice = (plan: 'pro' | 'team') => {
+    if (plan === 'pro' && campaignPriceActive && campaign) {
       return formatMoney(campaign.promotionalPrice);
     }
 
     const amount = prices.find(
-      (price) => price.plan === 'pro' && price.interval === billingInterval,
+      (price) => price.plan === plan && price.interval === billingInterval,
     )?.unitAmount;
 
-    if (typeof amount !== 'number') {
-      return english ? '€9.90' : '9,90 €';
-    }
-
-    return formatMoney(amount);
+    return formatMoney(amount ?? PUBLIC_PRICE_CENTS[plan][billingInterval]);
   };
 
   const annualAvailable = prices.some(
@@ -188,9 +195,13 @@ export function PricingSection({
   const cardCatalog: PlanCardCatalog = {
     free: configuredCharacteristics('free'),
     pro: configuredCharacteristics('pro'),
+    team: configuredCharacteristics('team'),
     enterprise: configuredCharacteristics('enterprise'),
   };
   const cardLocale = english ? 'en' : 'pt';
+  const yearlyNote = english
+    ? '2 months free · Save 16.67% compared with monthly billing.'
+    : '2 meses grátis · Poupa 16,67% face ao pagamento mensal.';
   const featureList = (tier: PublicPlanOffer['tier']) =>
     getPlanCardFeatures(tier, {
       locale: cardLocale,
@@ -205,7 +216,7 @@ export function PricingSection({
   ) => (!english ? systemOffer(tier)?.description || fallback : fallback);
   const additionalOffers = catalogOffers.filter((offer) => !offer.is_system);
   const offerTierLabel = (tier: PublicPlanOffer['tier']) =>
-    tier === 'free' ? 'Free' : tier === 'pro' ? 'Pro' : 'Enterprise';
+    getPlanShortName(tier, cardLocale);
 
   return (
     <section id="precos" className="scroll-mt-28">
@@ -281,8 +292,8 @@ export function PricingSection({
           {billingInterval === 'year' ? (
             <p className="max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
               {english
-                ? 'Save €19.80 per year — 2 months free. Annual billing is paid upfront for 12 months.'
-                : 'Poupa 19,80 € por ano — 2 meses grátis. O valor anual é pago antecipadamente e garante 12 meses de acesso.'}
+                ? '2 months free: you save €19.80 a year on Pro and €39.80 on Team. Annual billing is paid upfront for 12 months.'
+                : '2 meses grátis: poupas 19,80 € por ano no Pro e 39,80 € no Equipa. O valor anual é pago antecipadamente e garante 12 meses de acesso.'}
             </p>
           ) : null}
         </div>
@@ -290,11 +301,11 @@ export function PricingSection({
 
       {loadingPrices ? (
         <div
-          className="grid min-h-[30rem] gap-12 lg:grid-cols-3 lg:gap-10"
+          className="grid min-h-[30rem] gap-12 md:grid-cols-2 xl:grid-cols-4 xl:gap-8"
           role="status"
           aria-label={english ? 'Loading prices' : 'A carregar preços'}
         >
-          {[0, 1, 2].map((item) => (
+          {[0, 1, 2, 3].map((item) => (
             <div
               key={item}
               className="flex justify-start border-t border-[var(--border-strong)] pt-6 text-[var(--text-secondary)]"
@@ -330,7 +341,7 @@ export function PricingSection({
           </button>
         </div>
       ) : (
-        <div className="grid gap-14 lg:grid-cols-3 lg:items-stretch lg:gap-x-10 lg:gap-y-0">
+        <div className="grid gap-14 md:grid-cols-2 md:gap-x-10 xl:grid-cols-4 xl:items-stretch xl:gap-x-8 xl:gap-y-0">
           <PricingCard
             destination={destination}
             tier="free"
@@ -345,7 +356,7 @@ export function PricingSection({
             billingInterval={billingInterval}
             tier="pro"
             title={displayName('pro', 'Barbers Pro')}
-            price={formatPrice()}
+            price={formatPrice('pro')}
             originalPrice={
               campaignPriceActive && campaign
                 ? formatMoney(campaign.regularPrice)
@@ -359,9 +370,7 @@ export function PricingSection({
                   ? `For eligible new subscriptions (1–15 January 2027): first ${campaign.promotionalCycles} months at the promotional price, then ${formatMoney(campaign.regularPrice)}/month. Each renewal is confirmed manually.`
                   : `Para novas subscrições elegíveis (1–15 de janeiro de 2027): ${campaign.promotionalCycles} primeiros meses ao preço promocional; depois ${formatMoney(campaign.regularPrice)}/mês. Cada renovação é confirmada manualmente.`
                 : billingInterval === 'year'
-                  ? english
-                    ? '2 months free · Save 16.67% compared with monthly billing.'
-                    : '2 meses grátis · Poupa 16,67% face ao pagamento mensal.'
+                  ? yearlyNote
                   : undefined
             }
             description={displayDescription('pro', descriptions.pro)}
@@ -375,6 +384,20 @@ export function PricingSection({
                 ? 30
                 : undefined
             }
+          />
+          <PricingCard
+            destination={destination}
+            billingInterval={billingInterval}
+            tier="team"
+            title={displayName('team', 'Barbers Team')}
+            price={formatPrice('team')}
+            originalPrice={
+              billingInterval === 'year' ? formatMoney(23880) : undefined
+            }
+            priceNote={billingInterval === 'year' ? yearlyNote : undefined}
+            description={displayDescription('team', descriptions.team)}
+            featuresHeading={getPlanCardHeading('team', cardLocale)}
+            features={featureList('team')}
           />
           <PricingCard
             destination={destination}

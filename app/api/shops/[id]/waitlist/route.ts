@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { NextResponse } from 'next/server';
 import { createHmac } from 'node:crypto';
 import { readJsonObject } from '@/lib/security/request-validation';
@@ -286,12 +287,11 @@ async function POST__unobserved(
     const plan = await SubscriptionService.getAccessPlanForBarbershop(
       shop.barbershop_id,
     );
-    if (plan !== 'enterprise')
+    if (!isPaidPlan(plan))
       return NextResponse.json(
         {
           success: false,
-          error:
-            'A lista de espera está disponível apenas no plano Enterprise.',
+          error: 'A lista de espera está disponível a partir do plano Pro.',
         },
         { status: 403, headers: { 'Cache-Control': 'no-store' } },
       );

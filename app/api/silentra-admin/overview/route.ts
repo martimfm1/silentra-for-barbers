@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-type Plan = 'free' | 'pro' | 'enterprise';
+type Plan = 'free' | 'pro' | 'team' | 'enterprise';
 type UserShop = { id: string; barbershop_id: string | null };
 type Subscription = {
   user_id: string;
@@ -413,7 +413,7 @@ async function GET__unobserved(request: Request) {
 
     const paidActiveSubscriptions = (subscriptions.data ?? []).filter(
       (subscription) =>
-        ['pro', 'enterprise'].includes(subscription.plan ?? '') &&
+        ['pro', 'team', 'enterprise'].includes(subscription.plan ?? '') &&
         ['active', 'trialing'].includes(subscription.status),
     ).length;
 
@@ -451,12 +451,12 @@ async function GET__unobserved(request: Request) {
       const subscription = subscriptionByShop.get(shopId);
       if (
         subscription?.plan_override &&
-        ['free', 'pro', 'enterprise'].includes(subscription.plan_override)
+        ['free', 'pro', 'team', 'enterprise'].includes(subscription.plan_override)
       )
         return subscription.plan_override as Plan;
       if (
         subscription?.plan &&
-        ['pro', 'enterprise'].includes(subscription.plan) &&
+        ['pro', 'team', 'enterprise'].includes(subscription.plan) &&
         ['active', 'trialing'].includes(subscription.status)
       )
         return subscription.plan as Plan;
@@ -468,7 +468,7 @@ async function GET__unobserved(request: Request) {
         acc[effectivePlan(shop.id)] += 1;
         return acc;
       },
-      { free: 0, pro: 0, enterprise: 0 },
+      { free: 0, pro: 0, team: 0, enterprise: 0 },
     );
 
     const rows = (shops.data ?? []).map((shop) => {

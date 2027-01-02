@@ -3,6 +3,7 @@ export const STRIPE_API_VERSION = '2026-12-16.endive' as const;
 export const PLANS = {
   FREE: 'free',
   PRO: 'pro',
+  TEAM: 'team',
   ENTERPRISE: 'enterprise',
 } as const;
 
@@ -15,6 +16,8 @@ const configuredPrices: Array<
 > = [
   [PLANS.PRO, 'month', process.env.STRIPE_PRICE_PRO_MONTHLY],
   [PLANS.PRO, 'year', process.env.STRIPE_PRICE_PRO_YEARLY],
+  [PLANS.TEAM, 'month', process.env.STRIPE_PRICE_TEAM_MONTHLY],
+  [PLANS.TEAM, 'year', process.env.STRIPE_PRICE_TEAM_YEARLY],
   [PLANS.ENTERPRISE, 'month', process.env.STRIPE_PRICE_ENTERPRISE_MONTHLY],
   [PLANS.ENTERPRISE, 'year', process.env.STRIPE_PRICE_ENTERPRISE_YEARLY],
 ] as const;

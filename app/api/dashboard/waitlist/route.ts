@@ -81,7 +81,7 @@ async function authorize(request: Request) {
         {
           success: false,
           error:
-            'A lista de espera está disponível apenas no plano Enterprise.',
+            'A lista de espera está disponível a partir do plano Pro.',
         },
         { status: 403 },
       ),

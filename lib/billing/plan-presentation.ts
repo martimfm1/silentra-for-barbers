@@ -1,10 +1,9 @@
 import {
   PLAN_FEATURES,
   PLAN_LIMITS,
-  type EnterpriseFeatureKey,
-  type FreeFeatureKey,
-  type ProFeatureKey,
+  type PlanFeatureKey,
 } from '@/lib/billing/plan-features';
+import { getPlanShortName } from '@/lib/billing/plan-tiers';
 import type { BillingPlan } from '@/lib/stripe/constants';
 
 /**
@@ -14,8 +13,7 @@ import type { BillingPlan } from '@/lib/stripe/constants';
  * Admin catalogue stays the source of truth for what each plan includes.
  */
 
-export type PlanCardFeatureKey =
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey;
+export type PlanCardFeatureKey = PlanFeatureKey;
 
 export type PlanCardCharacteristic = {
   label: string;
@@ -38,7 +36,8 @@ type Locale = 'pt' | 'en';
 const PREVIOUS_PLAN: Record<BillingPlan, BillingPlan | null> = {
   free: null,
   pro: 'free',
-  enterprise: 'pro',
+  team: 'pro',
+  enterprise: 'team',
 };
 
 /**
@@ -280,11 +279,10 @@ function limitsLabel(
 
 export function getPlanCardHeading(tier: BillingPlan, locale: Locale): string {
   const pt = locale === 'pt';
-  if (tier === 'pro')
-    return pt ? 'Tudo do plano Free, mais' : 'Everything in Free, plus';
-  if (tier === 'enterprise')
-    return pt ? 'Tudo do plano Pro, mais' : 'Everything in Pro, plus';
-  return pt ? 'Inclui' : 'Includes';
+  const previous = PREVIOUS_PLAN[tier];
+  if (!previous) return pt ? 'Inclui' : 'Includes';
+  const name = getPlanShortName(previous, locale);
+  return pt ? `Tudo do plano ${name}, mais` : `Everything in ${name}, plus`;
 }
 
 /** The lines a plan card shows: its limits, then only what the plan adds. */

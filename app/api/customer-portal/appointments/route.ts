@@ -254,7 +254,7 @@ async function GET__unobserved(request: Request) {
       if (item.professionalId) query.set('professional', item.professionalId);
       const bookingPath =
         profile.barbershop_id === AGENDA_DO_VICTOR_BARBERSHOP_ID &&
-        profile.plan === 'pro'
+        (profile.plan === 'pro' || profile.plan === 'team')
           ? '/agendadovictor'
           : `/barbershops/${encodeURIComponent(profile.slug)}`;
       return {

@@ -7,7 +7,13 @@ import {
   type CheckoutInterval,
   type CheckoutPlan,
 } from '@/lib/stripe/constants';
+import { PLAN_SHORT_NAMES } from '@/lib/billing/plan-tiers';
 import { BillingError } from '@/types/stripe';
+
+const SELF_SERVICE_PRICE_CENTS = {
+  [PLANS.PRO]: { month: 990, year: 9900 },
+  [PLANS.TEAM]: { month: 1990, year: 19900 },
+} as const;
 
 function productMetadata(
   product: string | Stripe.Product | Stripe.DeletedProduct,
@@ -71,17 +77,17 @@ export class StripePriceService {
       );
     }
 
-    // Pro pricing is fixed for self-service: €9.90/month or €99/year.
-    // Fail closed when Stripe's configured recurring price drifts from the
-    // public offer; annual billing therefore includes the two-month discount.
-    if (
-      plan === PLANS.PRO &&
-      price.unit_amount !== (interval === 'year' ? 9900 : 990)
-    ) {
+    // Self-service prices are fixed. Fail closed when Stripe's configured
+    // recurring price drifts from the public offer; annual billing therefore
+    // includes the two-month discount.
+    const expectedAmount =
+      plan === PLANS.ENTERPRISE
+        ? null
+        : SELF_SERVICE_PRICE_CENTS[plan][interval];
+    if (expectedAmount !== null && price.unit_amount !== expectedAmount) {
+      const amount = (expectedAmount / 100).toFixed(2).replace('.', ',');
       throw new BillingError(
-        interval === 'year'
-          ? 'O preço anual do plano Pro tem de ser exatamente 99,00 EUR.'
-          : 'O preço mensal do plano Pro tem de ser exatamente 9,90 EUR.',
+        `O preço ${interval === 'year' ? 'anual' : 'mensal'} do plano ${PLAN_SHORT_NAMES[plan]} tem de ser exatamente ${amount} EUR.`,
         'INVALID_PRICE',
       );
     }
@@ -132,7 +138,7 @@ export class StripePriceService {
       currency: string;
     }> = [];
 
-    for (const plan of [PLANS.PRO, PLANS.ENTERPRISE] as const) {
+    for (const plan of [PLANS.PRO, PLANS.TEAM, PLANS.ENTERPRISE] as const) {
       for (const interval of ['month', 'year'] as const) {
         try {
           const price = await this.resolveVerifiedPrice(plan, interval);

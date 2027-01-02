@@ -1,3 +1,4 @@
+import { getPlanShortName } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
@@ -119,19 +120,19 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    if (input.plan !== 'free' && input.plan !== 'pro')
+    if (input.plan !== 'free' && input.plan !== 'pro' && input.plan !== 'team')
       return fail(
-        'Só podes atribuir esta permissão aos planos Free ou Pro.',
+        'Só podes atribuir esta permissão aos planos Free, Pro ou Equipa.',
         400,
       );
     const monthlyFee =
       typeof input.monthlyFee === 'number'
         ? input.monthlyFee
         : Number(input.monthlyFee);
-    const expectedFee = input.plan === 'pro' ? 4.99 : 6.99;
+    const expectedFee = input.plan === 'free' ? 6.99 : 4.99;
     if (!Number.isFinite(monthlyFee) || monthlyFee !== expectedFee) {
       return fail(
-        `A mensalidade definida para o plano ${input.plan === 'pro' ? 'Pro' : 'Free'} é ${expectedFee.toFixed(2)} €.`,
+        `A mensalidade definida para o plano ${getPlanShortName(input.plan)} é ${expectedFee.toFixed(2)} €.`,
         400,
       );
     }
