@@ -4,6 +4,22 @@ import { createAdminClient } from '@/lib/supabase/admin';
 export type TenantRole =
   'owner' | 'admin' | 'manager' | 'barber' | 'receptionist' | 'staff';
 
+/**
+ * Whether the barbershop has ever had locations, active or not. Lookup errors
+ * answer yes, so the caller keeps requiring an explicit assignment.
+ */
+export async function hasAnyLocation(
+  admin: ReturnType<typeof createAdminClient>,
+  barbershopId: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from('locations')
+    .select('id')
+    .eq('parent_barbershop_id', barbershopId)
+    .limit(1);
+  return Boolean(error) || (data ?? []).length > 0;
+}
+
 export async function hasRequestLocationAccess(
   request: Request,
   admin: ReturnType<typeof createAdminClient>,
@@ -332,17 +348,24 @@ export async function requireTenantAuthorization(
       const legacyLocationIds = [
         ...new Set((legacyMemberships ?? []).map((item) => item.location_id)),
       ];
-      if (legacyLocationIds.length === 0) return { ok: false, status: 403 };
-      const { data: activeLocations, error: activeLocationsError } = await admin
-        .from('locations')
-        .select('id')
-        .eq('parent_barbershop_id', profile.barbershop_id)
-        .eq('active', true)
-        .in('id', legacyLocationIds);
-      if (activeLocationsError) return { ok: false, status: 403 };
-      locationIds = (activeLocations ?? []).map((location) => location.id);
-      if (locationIds.length === 0) return { ok: false, status: 403 };
-      scopeType = 'locations';
+      if (legacyLocationIds.length === 0) {
+        // Single-barbershop plans have no locations to be assigned to.
+        if (await hasAnyLocation(admin, profile.barbershop_id))
+          return { ok: false, status: 403 };
+        scopeType = 'global';
+      } else {
+        const { data: activeLocations, error: activeLocationsError } =
+          await admin
+            .from('locations')
+            .select('id')
+            .eq('parent_barbershop_id', profile.barbershop_id)
+            .eq('active', true)
+            .in('id', legacyLocationIds);
+        if (activeLocationsError) return { ok: false, status: 403 };
+        locationIds = (activeLocations ?? []).map((location) => location.id);
+        if (locationIds.length === 0) return { ok: false, status: 403 };
+        scopeType = 'locations';
+      }
     }
   } else {
     const { data: locations, error: locationsError } = await admin

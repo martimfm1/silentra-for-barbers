@@ -1,5 +1,8 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { hasRequestLocationAccess } from '@/services/modules/tenant-authorization';
+import {
+  hasAnyLocation,
+  hasRequestLocationAccess,
+} from '@/services/modules/tenant-authorization';
 import { getAccessPlanForRequest } from '@/services/billing/plan-access.guard';
 import { hasBarbershopPlanFeature } from '@/lib/billing/runtime-plan-features';
 import type { FeatureKey } from '@/lib/billing/plan-features';
@@ -68,7 +71,9 @@ export async function requireModuleContext(
   if (!access.ok) throw new ModuleAuthorizationError('UNAUTHORIZED');
 
   if (!access.barbershopId) throw new ModuleAuthorizationError('FORBIDDEN');
-  if (!(await hasBarbershopPlanFeature(access.barbershopId, access.plan, feature)))
+  if (
+    !(await hasBarbershopPlanFeature(access.barbershopId, access.plan, feature))
+  )
     throw new ModuleAuthorizationError('FEATURE_NOT_INCLUDED');
 
   const role = String(access.role ?? 'barber').toLowerCase();
@@ -163,21 +168,27 @@ export async function requireModuleContext(
       const legacyLocationIds = [
         ...new Set((legacyMemberships ?? []).map((item) => item.location_id)),
       ];
-      if (legacyLocationIds.length === 0)
-        throw new ModuleAuthorizationError('FORBIDDEN');
+      if (legacyLocationIds.length === 0) {
+        // Single-barbershop plans have no locations to be assigned to. The
+        // permission check above still applies to this person.
+        if (await hasAnyLocation(admin, access.barbershopId))
+          throw new ModuleAuthorizationError('FORBIDDEN');
+      } else {
+        const { data: activeLocations, error: activeLocationsError } =
+          await admin
+            .from('locations')
+            .select('id')
+            .eq('parent_barbershop_id', access.barbershopId)
+            .eq('active', true)
+            .in('id', legacyLocationIds);
+        if (activeLocationsError)
+          throw new ModuleAuthorizationError('FORBIDDEN');
 
-      const { data: activeLocations, error: activeLocationsError } = await admin
-        .from('locations')
-        .select('id')
-        .eq('parent_barbershop_id', access.barbershopId)
-        .eq('active', true)
-        .in('id', legacyLocationIds);
-      if (activeLocationsError) throw new ModuleAuthorizationError('FORBIDDEN');
-
-      locationIds = (activeLocations ?? []).map((location) => location.id);
-      if (locationIds.length === 0)
-        throw new ModuleAuthorizationError('FORBIDDEN');
-      scopeType = 'locations';
+        locationIds = (activeLocations ?? []).map((location) => location.id);
+        if (locationIds.length === 0)
+          throw new ModuleAuthorizationError('FORBIDDEN');
+        scopeType = 'locations';
+      }
     }
 
     if (
