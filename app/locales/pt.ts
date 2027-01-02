@@ -914,6 +914,8 @@ export const pt = {
     catalog: 'Catálogo',
     availableProducts: 'Produtos disponíveis',
     noFilteredProducts: 'Não encontrámos produtos com estes filtros.',
+    noProducts:
+      'Ainda não há produtos à venda. Quando uma barbearia publicar os seus, aparecem aqui.',
     details: 'Ver detalhes',
     pickupOrDelivery: 'Levantamento ou envio pela barbearia',
     add: 'Adicionar',
@@ -1178,7 +1180,7 @@ export const pt = {
     section: 'Subscrição',
     title: 'Plano e faturação',
     description:
-      'Resumo do teu plano, estado da subscrição e comprovativos de pagamento. As decisões de compra e mudança de plano acontecem em /plans.',
+      'Resumo do teu plano, estado da subscrição e comprovativos de pagamento. Para mudar de plano, usa a página de planos.',
     settings: 'Definições',
     billingLabel: 'Faturação',
     receipts: 'Recibos',
@@ -1427,7 +1429,7 @@ export const pt = {
       'Mostra ou esconde a barbearia na descoberta pública.',
     locationInfo: 'Localização e informações',
     locationDescriptionLong: 'Morada, mapa e características do espaço.',
-    searchAddress: 'Pesquise a rua, número ou código postal…',
+    searchAddress: 'Pesquisa a rua, número ou código postal…',
     selectedAddress: 'Morada selecionada: {address}',
     parking: 'Estacionamento',
     noParking: 'Não tem',

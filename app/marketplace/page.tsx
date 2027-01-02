@@ -598,7 +598,9 @@ export default function MarketplacePage() {
               </div>
             ) : products.length === 0 ? (
               <p className="max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
-                {t('storefront.noFilteredProducts')}
+                {q || category || shopId
+                  ? t('storefront.noFilteredProducts')
+                  : t('storefront.noProducts')}
               </p>
             ) : (
               <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -828,7 +830,7 @@ export default function MarketplacePage() {
                       type="button"
                       disabled={!cart.length}
                       onClick={openCheckout}
-                      className={`${publicPrimary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
+                      className={`${publicPrimary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#A3A3A3]`}
                     >
                       {t('storefront.continue')}
                     </button>
@@ -1039,7 +1041,7 @@ export default function MarketplacePage() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className={`${publicPrimary} w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#8F8F8F]`}
+                      className={`${publicPrimary} w-full disabled:cursor-not-allowed disabled:bg-[#202020] disabled:text-[#A3A3A3]`}
                     >
                       {saving
                         ? t('storefront.creatingOrder')

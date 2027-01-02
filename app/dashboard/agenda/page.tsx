@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarOff, Plus, Search, Scissors, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -961,7 +962,9 @@ export default function AgendaPage() {
                 ).map(([label, value]) => (
                   <div key={label} className="silentra-stat">
                     <dt className="silentra-stat-label">{label}</dt>
-                    <dd className="silentra-stat-value">{value}</dd>
+                    <dd className="silentra-stat-value">
+                      <AnimatedNumber value={value} />
+                    </dd>
                   </div>
                 ))}
               </dl>

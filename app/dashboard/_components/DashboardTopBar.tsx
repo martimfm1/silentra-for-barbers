@@ -106,14 +106,13 @@ export function DashboardTopBar() {
           <PwaInstallButton locale={locale === 'en' ? 'en' : 'pt'} />
           <Link
             href="/"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-400 transition-colors hover:bg-[#191919] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] px-3 text-sm font-medium text-zinc-400 transition-colors hover:bg-[#191919] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-3.5"
             aria-label={t('dashboard.backToSite')}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">
               {t('dashboard.backToSite')}
             </span>
-            <span className="sm:hidden">Site</span>
           </Link>
         </div>
       </div>

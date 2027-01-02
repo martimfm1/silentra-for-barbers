@@ -497,7 +497,7 @@ export function BookingForm({
                 className="text-xs font-medium text-zinc-400"
               >
                 {t('bookingForm.existingCustomer')}{' '}
-                <span className="font-normal text-zinc-600">
+                <span className="font-normal text-zinc-400">
                   ({t('bookingForm.optional')})
                 </span>
               </label>
@@ -610,7 +610,7 @@ export function BookingForm({
                       ? 'booking-client-results-status'
                       : undefined
                   }
-                  className="min-h-12 w-full rounded-md border border-white/10 bg-[#202020] pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full rounded-md border border-white/10 bg-[#202020] pl-10 pr-11 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-400"
                 />
                 {selectedClient ? (
                   <button
@@ -735,7 +735,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('name_complete', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-400"
                 />
               </div>
               <div className="grid min-w-0 gap-1.5">
@@ -759,7 +759,7 @@ export function BookingForm({
                   onChange={(event) =>
                     updateCustomer('num_phone', event.target.value)
                   }
-                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                  className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-400"
                 />
               </div>
             </div>
@@ -785,7 +785,7 @@ export function BookingForm({
                 }
                 placeholder={t('bookingForm.emailPlaceholder')}
                 aria-describedby="booking-email-help"
-                className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-600"
+                className="min-h-12 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3.5 text-base text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] placeholder:text-zinc-400"
               />
               <p
                 id="booking-email-help"
@@ -802,7 +802,7 @@ export function BookingForm({
                     ? 'Customer details (optional)'
                     : 'Detalhes do cliente (opcional)'}
                 </span>
-                <span className="text-zinc-600 transition group-open:rotate-180">
+                <span className="text-zinc-400 transition group-open:rotate-180">
                   ⌄
                 </span>
               </summary>
@@ -812,7 +812,7 @@ export function BookingForm({
                   className="text-xs font-medium text-zinc-400"
                 >
                   {t('bookingForm.birthDate')}{' '}
-                  <span className="font-normal text-zinc-600">
+                  <span className="font-normal text-zinc-400">
                     ({t('bookingForm.optional')})
                   </span>
                 </label>
@@ -965,7 +965,7 @@ export function BookingForm({
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
                     <Clock3 className="size-3.5" aria-hidden="true" />
                     {Number(selectedService.duration)} min
-                    <span className="text-zinc-700">·</span>
+                    <span className="text-zinc-400">·</span>
                     <span className="font-medium text-zinc-300">
                       {formatPrice(selectedService.price)}
                     </span>
@@ -1090,7 +1090,7 @@ export function BookingForm({
                       <p className="text-xs font-medium text-zinc-300">
                         {locale === 'en' ? 'Choose a day' : 'Escolhe o dia'}
                       </p>
-                      <p className="mt-0.5 text-xs text-zinc-600">
+                      <p className="mt-0.5 text-xs text-zinc-400">
                         {locale === 'en'
                           ? 'Next 42 days · days off and full days are identified'
                           : 'Próximas 6 semanas · folgas e dias sem vagas identificados'}
@@ -1325,7 +1325,7 @@ export function BookingForm({
                                 ? 'Start time'
                                 : 'Hora de início'}
                             </p>
-                            <p className="text-xs text-zinc-600">
+                            <p className="text-xs text-zinc-400">
                               {locale === 'en'
                                 ? 'Unavailable times show the reason'
                                 : 'Os horários ocupados mostram o motivo'}
@@ -1408,7 +1408,7 @@ export function BookingForm({
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
                         <span className="inline-flex items-center gap-1">
                           <span className="size-2 rounded-full bg-emerald-400" />
                           {locale === 'en' ? 'Available' : 'Livre'}
@@ -1495,12 +1495,12 @@ export function BookingForm({
                     }
                     className="color-scheme-dark box-border block min-h-12 w-full min-w-0 max-w-full rounded-md border border-white/10 bg-zinc-900 px-2.5 text-sm text-white outline-none transition focus:border-emerald-400/40 focus:ring-4 focus:ring-emerald-400/[0.08] sm:px-3.5 sm:text-base"
                   />
-                  <p className="text-xs leading-4 text-zinc-600">
+                  <p className="text-xs leading-4 text-zinc-400">
                     {t('bookingForm.recurrenceHint')}
                   </p>
                 </div>
               ) : (
-                <p className="flex min-w-0 items-center text-xs leading-5 text-zinc-600">
+                <p className="flex min-w-0 items-center text-xs leading-5 text-zinc-400">
                   {t('bookingForm.recurrenceOffHint')}
                 </p>
               )}

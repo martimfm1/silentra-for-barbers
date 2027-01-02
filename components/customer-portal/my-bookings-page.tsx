@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -2091,9 +2092,13 @@ export function MyBookingsPage({
                             )?.durationMinutes
                           }{' '}
                           min ·{' '}
-                          {serviceOptions
-                            .find((service) => service.id === editServiceId)
-                            ?.price.toFixed(2)}{' '}
+                          {formatDecimal(
+                            serviceOptions.find(
+                              (service) => service.id === editServiceId,
+                            )?.price ?? 0,
+                            locale,
+                            2,
+                          )}{' '}
                           €
                         </p>
                       ) : null}

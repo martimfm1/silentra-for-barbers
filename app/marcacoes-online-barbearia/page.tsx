@@ -18,35 +18,65 @@ export default function OnlineBarbershopBookingsPage() {
         eyebrow: 'Sistema de marcações online para barbearias',
         title: 'Transforma pedidos de marcação numa rotina simples.',
         intro:
-          'Dá aos clientes uma forma direta de pedir marcações online e mantém a operação da barbearia organizada. Com a Silentra, serviços, disponibilidade, equipa e clientes ficam ligados num único painel — e quem marca não precisa de criar conta.',
+          'Em vez de trocares mensagens para combinar uma hora, envias um link. O cliente vê os serviços, os preços e as horas livres, e marca em poucos passos, sem criar conta.',
         primaryCta: 'Começar gratuitamente',
         secondaryCta: 'Comparar planos',
         sections: [
           {
-            title: 'Uma página para receber reservas',
-            body: 'Os clientes podem abrir a página pública da barbearia, consultar os serviços e avançar com o pedido de marcação no browser.',
-            bullets: [
-              'Sem instalar uma aplicação',
-              'Sem criar conta de cliente',
-              'Link e QR code para partilhar',
+            title: 'Um link para partilhar',
+            body: 'A tua barbearia fica com uma página própria. Este código abre a página de uma barbearia a sério: experimenta com o telemóvel.',
+            visual: 'share',
+            points: [
+              [
+                'Onde o pôr',
+                'Na bio do Instagram, na resposta do WhatsApp ou num código QR ao balcão, para descarregar e imprimir.',
+              ],
+              [
+                'Sem conta e sem instalar nada',
+                'O cliente abre o link no browser, escolhe e marca. Só precisa do nome e do contacto.',
+              ],
+              [
+                'Incluído no Free',
+                'A página, o link e o código QR não têm custo, e as marcações são ilimitadas.',
+              ],
             ],
           },
           {
-            title: 'Informação certa antes da marcação',
-            body: 'Apresenta os serviços e organiza os horários para que o processo de reserva seja claro para os clientes e para a equipa.',
-            bullets: [
-              'Serviços, preços e duração configuráveis',
-              'Disponibilidade e horários da equipa',
-              'Calendário central para acompanhar pedidos',
+            title: 'O cliente sabe o que está a marcar',
+            body: 'Cada serviço tem preço e duração à vista. É a duração que decide que horas aparecem livres.',
+            visual: 'services',
+            points: [
+              [
+                'Preço antes de chegar à cadeira',
+                'O valor aparece na página e na confirmação. Ninguém precisa de perguntar quanto custa.',
+              ],
+              [
+                'Escolha do barbeiro',
+                'Com equipa, o cliente marca com quem quer e cada barbeiro tem o seu horário.',
+              ],
+              [
+                'Pagamento antecipado por MB WAY, no Pro',
+                'Pedes um valor antes da visita e confirmas tu quando o recebes.',
+              ],
             ],
           },
           {
-            title: 'Gestão que continua depois da reserva',
-            body: 'Acompanha clientes e marcações a partir do painel e utiliza as ferramentas disponíveis para apoiar o relacionamento com os clientes.',
-            bullets: [
-              'Gestão de clientes e histórico',
-              'Confirmações e lembretes por email',
-              'Estatísticas, relatórios e fidelização conforme o plano',
+            title: 'Depois da marcação, ficas com o histórico',
+            body: 'Cada visita fica na ficha do cliente e conta para os números da barbearia.',
+            visual: 'closing',
+            points: [
+              [
+                'Ficha de cliente',
+                'O que fez, quando e com quem. No Pro, podes juntar etiquetas e fotos dos cortes.',
+              ],
+              [
+                'Pontos e aniversários, no Pro',
+                'Cada visita soma pontos e o cliente recebe os parabéns por email no dia certo.',
+              ],
+              [
+                'Contas do dia',
+                'No Free vês o resumo e a receita. No Pro vês por serviço e por barbeiro, e exportas relatórios.',
+              ],
             ],
           },
         ],
@@ -70,12 +100,12 @@ export default function OnlineBarbershopBookingsPage() {
           {
             question: 'Posso acompanhar clientes e resultados?',
             answer:
-              'Sim. A plataforma inclui gestão de clientes e, conforme o plano, estatísticas, relatórios e ferramentas de fidelização.',
+              'Sim. Todos os planos têm o histórico de cada cliente e a receita. O Pro acrescenta estatísticas por serviço e por barbeiro, relatórios para exportar e pontos de fidelização.',
           },
           {
             question: 'Quanto custa utilizar a Silentra?',
             answer:
-              'Existe um plano Free e opções pagas com ferramentas adicionais para fidelização, análise e gestão de equipas.',
+              'O Free custa 0 € e inclui 1 barbeiro com marcações ilimitadas. O Pro custa 9,90 €/mês, para até 5 barbeiros. O Enterprise é por proposta.',
           },
         ],
         closingTitle:
@@ -87,35 +117,65 @@ export default function OnlineBarbershopBookingsPage() {
         eyebrow: 'Online booking system for barbershops',
         title: 'Make appointment requests part of a simpler routine.',
         intro:
-          'Give customers a direct way to request appointments online and keep your barbershop operations organised. With Silentra, services, availability, staff and customers are connected in one dashboard — and customers do not need an account.',
+          'Instead of trading messages to agree on a time, you send a link. Customers see your services, prices and free times, and book in a few steps, without an account.',
         primaryCta: 'Start for free',
         secondaryCta: 'Compare plans',
         sections: [
           {
-            title: 'One page to receive bookings',
-            body: 'Customers can open your public barbershop page, browse services and continue with an appointment request in their browser.',
-            bullets: [
-              'No app installation',
-              'No customer account required',
-              'Shareable link and QR code',
+            title: 'One link to share',
+            body: 'Your barbershop gets its own page. This code opens the page of a real barbershop: try it with your phone.',
+            visual: 'share',
+            points: [
+              [
+                'Where to put it',
+                'In your Instagram bio, in a WhatsApp reply or as a QR code on the counter, ready to download and print.',
+              ],
+              [
+                'No account, nothing to install',
+                'Customers open the link in the browser, choose and book. All they need is a name and a contact.',
+              ],
+              [
+                'Included in Free',
+                'The page, the link and the QR code cost nothing, and bookings are unlimited.',
+              ],
             ],
           },
           {
-            title: 'Clear information before booking',
-            body: 'Present your services and organise schedules so the booking process is clear for customers and staff.',
-            bullets: [
-              'Configurable services, prices and durations',
-              'Staff availability and opening hours',
-              'Central calendar to follow requests',
+            title: 'Customers know what they are booking',
+            body: 'Each service shows its price and duration. The duration decides which times appear as free.',
+            visual: 'services',
+            points: [
+              [
+                'The price before they sit down',
+                'The amount is on the page and in the confirmation. Nobody has to ask how much it costs.',
+              ],
+              [
+                'A choice of barber',
+                'With a team, customers book whoever they want and each barber has their own hours.',
+              ],
+              [
+                'MB WAY prepayment, on Pro',
+                'You ask for an amount before the visit and confirm it yourself when it arrives.',
+              ],
             ],
           },
           {
-            title: 'Management beyond the booking',
-            body: 'Manage customers and appointments from your dashboard and use available tools to support customer relationships.',
-            bullets: [
-              'Customer management and history',
-              'Email confirmations and reminders',
-              'Analytics, reports and loyalty depending on plan',
+            title: 'After the booking, you keep the history',
+            body: 'Every visit stays on the customer record and counts towards your numbers.',
+            visual: 'closing',
+            points: [
+              [
+                'Customer record',
+                'What they had, when and with whom. On Pro, you can add tags and photos of the cuts.',
+              ],
+              [
+                'Points and birthdays, on Pro',
+                'Every visit earns points and customers get a birthday email on the right day.',
+              ],
+              [
+                'The day’s numbers',
+                'Free shows the summary and revenue. Pro breaks it down by service and barber, and exports reports.',
+              ],
             ],
           },
         ],
@@ -139,12 +199,12 @@ export default function OnlineBarbershopBookingsPage() {
           {
             question: 'Can I track customers and business results?',
             answer:
-              'Yes. The platform includes customer management and, depending on the plan, analytics, reports and loyalty tools.',
+              'Yes. Every plan keeps each customer’s history and your revenue. Pro adds statistics by service and by barber, reports to export and loyalty points.',
           },
           {
             question: 'How much does Silentra cost?',
             answer:
-              'A Free plan and paid options add tools for customer loyalty, analytics and team management.',
+              'Free costs €0 and includes 1 barber with unlimited bookings. Pro costs €9.90/month, for up to 5 barbers. Enterprise is by proposal.',
           },
         ],
         closingTitle:

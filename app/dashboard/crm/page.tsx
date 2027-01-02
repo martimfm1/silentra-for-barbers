@@ -1,5 +1,6 @@
 'use client';
 
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -231,7 +232,7 @@ export default function CRMPage() {
     [clients.length],
   );
 
-  if (billingLoading) return <div className="" />;
+  if (billingLoading) return <DashboardSkeleton variant="crm" />;
   if (!allowed)
     return (
       <div className="">

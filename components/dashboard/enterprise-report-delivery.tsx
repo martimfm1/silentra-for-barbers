@@ -164,9 +164,9 @@ export function EnterpriseReportDelivery() {
               }}
               rows={2}
               placeholder="direcao@empresa.pt, financeiro@empresa.pt"
-              className="w-full resize-y rounded-md border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none ring-emerald-300/30 placeholder:text-zinc-600 focus:ring-2"
+              className="w-full resize-y rounded-md border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none ring-emerald-300/30 placeholder:text-zinc-400 focus:ring-2"
             />
-            <span className="block text-xs text-zinc-600">
+            <span className="block text-xs text-zinc-400">
               {text(
                 'Até 10 endereços, separados por vírgula ou ponto e vírgula.',
                 'Up to 10 addresses, separated by commas or semicolons.',
@@ -215,7 +215,7 @@ export function EnterpriseReportDelivery() {
             <p className="text-xs font-medium text-zinc-300">
               {text('Localizações incluídas', 'Included locations')}
             </p>
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-zinc-400">
               {settings.locationIds.length} / {locations.length}
             </span>
           </div>
@@ -288,7 +288,7 @@ export function EnterpriseReportDelivery() {
             {text('Definições guardadas.', 'Settings saved.')}
           </p>
         ) : null}
-        <p className="flex items-start gap-2 text-xs leading-5 text-zinc-600">
+        <p className="flex items-start gap-2 text-xs leading-5 text-zinc-400">
           <CalendarClock className="mt-0.5 size-3.5 shrink-0" />
           {text(
             'Os envios são processados diariamente de manhã. Os relatórios semanais são enviados à segunda-feira e os mensais no primeiro dia do mês.',

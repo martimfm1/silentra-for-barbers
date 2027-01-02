@@ -1,5 +1,6 @@
 'use client';
 
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
@@ -2342,7 +2343,7 @@ export default function POSPage() {
     );
   }
 
-  if (billingLoading) return <div className="" />;
+  if (billingLoading) return <DashboardSkeleton variant="pos" />;
   if (!allowed)
     return (
       <div className="">

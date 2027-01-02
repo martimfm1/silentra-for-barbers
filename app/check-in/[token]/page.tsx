@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { use, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -11,7 +12,7 @@ import {
   accountSubmit,
 } from '@/components/auth/account-shell';
 import { AuthField } from '@/components/auth/auth-field';
-import { LightPanel } from '@/components/marketing/public-ui';
+import { LightPanel, publicOutline } from '@/components/marketing/public-ui';
 import { Button } from '@/components/ui/button';
 
 type CheckInData = {
@@ -199,6 +200,30 @@ export default function WalkInCheckInPage({
             />
           </div>
         </LightPanel>
+      </AccountShell>
+    );
+  }
+
+  if (!loading && !data) {
+    return (
+      <AccountShell
+        navbar={false}
+        title={isEnglish ? 'Check-in is unavailable' : 'Check-in indisponível'}
+        intro={
+          <p role="alert">
+            {error}{' '}
+            {isEnglish
+              ? 'Scan the code on the counter again or talk to the team.'
+              : 'Volta a ler o código do balcão ou fala com a equipa.'}
+          </p>
+        }
+      >
+        <Link
+          href="/barbershops"
+          className={'w-full sm:w-fit ' + publicOutline}
+        >
+          {isEnglish ? 'Find a barbershop' : 'Procurar uma barbearia'}
+        </Link>
       </AccountShell>
     );
   }

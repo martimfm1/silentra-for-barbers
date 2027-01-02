@@ -147,7 +147,7 @@ export async function FooterSection() {
               <p className="font-heading text-lg font-semibold leading-6 tracking-tight">
                 Silentra
               </p>
-              <p className="text-[11px] tracking-[0.14em] text-[var(--text-secondary)]">
+              <p className="text-xs tracking-[0.14em] text-[var(--text-secondary)]">
                 BUILT FOR THE CRAFT.
               </p>
             </div>
