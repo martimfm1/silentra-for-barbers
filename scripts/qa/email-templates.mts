@@ -43,6 +43,19 @@ for (const alias of aliases) {
   assert.ok(Buffer.byteLength(email.htmlContent) < 102_000, `${alias}: Gmail clips emails above 102 KB`);
   if (!/Aviso interno da equipa Silentra/.test(email.htmlContent))
     assert.match(email.htmlContent, /href="https:\/\/barbers\.silentra\.me\/help"/, `${alias}: no help link`);
+
+  // Names, notes and messages are written by people: none may become markup.
+  const hostile = Object.fromEntries(
+    Object.entries(sampleValues(alias)).map(([key, value]) => [
+      key,
+      /_HTML$/.test(key) ? value : `${value}<img src=x>"'\r\nBcc: x`,
+    ]),
+  );
+  for (const language of ['pt', 'en'] as const) {
+    const attacked = silentraEmail(alias, hostile, { language });
+    assert.ok(!attacked.htmlContent.includes('<img src=x>'), `${alias}: value not escaped`);
+    assert.doesNotMatch(attacked.subject, /[\r\n]/, `${alias}: line break in the subject`);
+  }
 }
 
 for (const name of Object.keys(SUPABASE_AUTH_EMAILS))
