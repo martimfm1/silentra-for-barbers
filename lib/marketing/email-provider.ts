@@ -1,4 +1,5 @@
 import { sendEmail } from '@/lib/email/transport';
+import type { renderMarketingEmail } from '@/lib/marketing/email-template';
 
 export type MarketingSendResult =
   | { success: true; messageId?: string }
@@ -18,20 +19,18 @@ export async function sendSms(_input: {
 export async function sendMarketingEmail(input: {
   to: string;
   toName?: string;
-  subject: string;
-  html: string;
   senderName?: string;
-  templateVariables?: Record<string, string | number>;
+  barbershopId: string;
+  /** From renderMarketingEmail, sent with the 'marketing-campaign' template. */
+  email: ReturnType<typeof renderMarketingEmail>;
 }): Promise<MarketingSendResult> {
   const result = await sendEmail({
     to: input.to,
     toName: input.toName,
-    subject: input.subject,
-    htmlContent: input.html,
-    templateId: 'marketing-campaign',
-    templateVariables: input.templateVariables,
+    ...input.email,
     senderName: input.senderName,
-    senderPurpose: 'transactional',
+    barbershopId: input.barbershopId,
+    senderPurpose: 'marketing',
   });
   return result.success
     ? { success: true, messageId: result.messageId }

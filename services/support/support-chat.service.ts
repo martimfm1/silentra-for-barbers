@@ -1,5 +1,6 @@
 import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type SupportPlan = 'free' | 'pro' | 'team' | 'enterprise';
@@ -99,20 +100,6 @@ export async function getPlatformSupportEmail(admin: SupabaseClient) {
     return null;
   }
   return data.user?.email ?? null;
-}
-
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] ?? character,
-  );
 }
 
 function getBaseUrl() {
@@ -266,38 +253,30 @@ export async function deliverSupportEmailNotification(
     : english
       ? 'The Silentra team has replied to your support conversation.'
       : 'A equipa Silentra respondeu à tua conversa de suporte.';
-  const excerpt = String(messageResult.data.body).slice(0, 600);
-  const htmlContent = `
-    <div style="background:#f4f4f5;padding:32px 12px;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-      <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:28px">
-        <p style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#71717a;font-weight:700">Silentra · ${english ? 'Support' : 'Suporte'}</p>
-        <h1 style="font-size:22px;line-height:1.3;margin:14px 0;color:#18181b">${escapeHtml(title)}</h1>
-        <p style="font-size:14px;line-height:1.7;color:#52525b">${escapeHtml(description)}</p>
-        <div style="margin:22px 0;padding:16px;border-radius:10px;background:#f4f4f5;font-size:14px;line-height:1.7;color:#3f3f46;white-space:pre-wrap">${escapeHtml(excerpt)}${String(messageResult.data.body).length > 600 ? '…' : ''}</div>
-        <a href="${getBaseUrl()}${target}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#18181b;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${isAdminRecipient ? (english ? 'Open Silentra Admin' : 'Abrir Silentra Admin') : english ? 'Open conversation' : 'Abrir conversa'}</a>
-        <p style="margin-top:24px;font-size:11px;line-height:1.6;color:#a1a1aa">${english ? 'You received this email because a new message was sent in your Silentra support conversation. Reply directly in the platform.' : 'Recebeste este email porque foi enviada uma nova mensagem na tua conversa de suporte Silentra. Responde diretamente na plataforma.'}</p>
-      </div>
-    </div>`;
-
+  const messageBody = String(messageResult.data.body);
+  const excerpt = `${messageBody.slice(0, 600)}${messageBody.length > 600 ? '…' : ''}`;
   const delivery = await sendEmail({
     to: row.recipient_email,
     toName: row.recipient_name || undefined,
-    subject: `[Silentra Support] ${title}`,
-    htmlContent,
-    ...(english ? {} : {
-      templateId: 'support-notification',
-      templateVariables: {
-        RECIPIENT_NAME: row.recipient_name || 'Cliente',
+    ...silentraEmail(
+      'support-notification',
+      {
+        RECIPIENT_NAME: row.recipient_name || (english ? 'there' : 'cliente'),
         BARBERSHOP_NAME: shopName,
         NOTIFICATION_TITLE: title,
         NOTIFICATION_DESCRIPTION: description,
         MESSAGE_EXCERPT: excerpt,
         CONVERSATION_URL: `${getBaseUrl()}${target}`,
-        ACTION_LABEL: isAdminRecipient ? 'Abrir Silentra Admin' : 'Abrir conversa',
-        TICKET_REFERENCE: String(row.id),
+        ACTION_LABEL: isAdminRecipient
+          ? english
+            ? 'Open Silentra Admin'
+            : 'Abrir no Silentra Admin'
+          : english
+            ? 'Open conversation'
+            : 'Abrir conversa',
       },
-    }),
-    senderName: 'Silentra Support',
+      { language: english ? 'en' : 'pt' },
+    ),
     senderPurpose: 'support',
   });
 

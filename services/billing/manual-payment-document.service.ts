@@ -67,12 +67,11 @@ export class ManualPaymentDocumentService {
     const result = await sendEmail(
       { email: document.customer_email, userId: document.user_id },
       {
-        subject: `Comprovativo de pagamento ${document.document_number} — Silentra`,
+        subject: t.subject,
         body: t.text,
         html: t.html,
         templateId: t.templateId,
         templateVariables: t.templateVariables,
-        senderName: 'Silentra Billing',
         senderPurpose: 'billing',
         attachments: [
           {

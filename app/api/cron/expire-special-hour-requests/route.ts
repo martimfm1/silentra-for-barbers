@@ -6,16 +6,24 @@ import {
 } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailDateTime } from '@/lib/email/format';
 
-const HTML_ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character);
+/** Values shared by the two emails about a request that ran out of time. */
+function emailValues(item: any) {
+  const one = (relation: any) => (Array.isArray(relation) ? relation[0] : relation);
+  const shop = one(item.shops);
+  return {
+    CUSTOMER_NAME: String(item.customer_name ?? 'Cliente'),
+    BARBERSHOP_NAME: shop?.name ?? 'barbearia',
+    BOOKING_DATE_TIME: formatEmailDateTime(item.requested_at, {
+      timeZone: one(item.locations)?.timezone,
+    }),
+    BOOKING_URL: shop?.slug
+      ? `https://barbers.silentra.me/barbershops/${encodeURIComponent(shop.slug)}`
+      : 'https://barbers.silentra.me/barbershops',
+  };
+}
 
 function authorized(request:Request) {
   const cronSecret=process.env.CRON_SECRET;
@@ -34,7 +42,7 @@ async function GET__unobserved(request:Request) {
     const admin=createAdminClient();
     const now=new Date().toISOString();
     const {data:expired,error:readError}=await (admin as any).from('special_hour_requests')
-      .select('id,customer_name,customer_email,requested_at,barbershop_id,locations(timezone)')
+      .select('id,customer_name,customer_email,requested_at,barbershop_id,locations(timezone),shops(name,slug)')
       .eq('status','pending').lte('expires_at',now).order('expires_at',{ascending:true}).limit(250);
     if(readError) throw readError;
     const ids=(expired??[]).map((item:any)=>item.id);
@@ -47,16 +55,12 @@ async function GET__unobserved(request:Request) {
     }
     const notifications=(expired??[]).filter((item:any)=>expiredIds.has(item.id)).map(async(item:any)=>{
       try {
-        const location=Array.isArray(item.locations)?item.locations[0]:item.locations;
-        const timeZone=typeof location?.timezone==='string'&&location.timezone?location.timezone:'Europe/Lisbon';
-        const formatted=new Intl.DateTimeFormat('pt-PT',{dateStyle:'full',timeStyle:'short',timeZone}).format(new Date(item.requested_at));
-        const safeName=escapeHtml(String(item.customer_name??''));
         await sendEmail({
           to:item.customer_email,
           toName:item.customer_name,
-          subject:'O teu pedido de horário especial expirou',
-          htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>O pedido expirou</h2><p>Olá ${safeName},</p><p>O barbeiro não respondeu ao teu pedido de horário especial dentro do prazo de 2 horas.</p><p><strong>${formatted}</strong></p><p>Podes enviar um novo pedido ou escolher um horário disponível na agenda.</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
-          textContent:`Olá ${String(item.customer_name??'')}, o teu pedido de horário especial para ${formatted} expirou porque não recebeu resposta dentro de 2 horas.`,
+          barbershopId:item.barbershop_id,
+          senderName:emailValues(item).BARBERSHOP_NAME,
+          ...silentraEmail('special-hour-unanswered',emailValues(item)),
         });
       } catch(error) {
         console.error('[SPECIAL_HOUR_EXPIRY_EMAIL_ERROR]',error instanceof Error?error.name:'UNKNOWN');
@@ -68,7 +72,7 @@ async function GET__unobserved(request:Request) {
     const confirmationExpiryFilter = `confirmation_expires_at.lte.${now},and(confirmation_expires_at.is.null,responded_at.lte.${confirmationFallbackCutoff})`;
     const { data: unconfirmed, error: unconfirmedReadError } = await (admin as any)
       .from('special_hour_requests')
-      .select('id,customer_name,customer_email,requested_at,locations(timezone)')
+      .select('id,customer_name,customer_email,requested_at,barbershop_id,locations(timezone),shops(name,slug)')
       .eq('status', 'accepted')
       .or(confirmationExpiryFilter)
       .order('responded_at', { ascending: true })
@@ -93,16 +97,12 @@ async function GET__unobserved(request:Request) {
       const expiredConfirmationIds = new Set((expiredAccepted ?? []).map((item: any) => item.id));
       await Promise.all((unconfirmed ?? []).filter((item: any) => expiredConfirmationIds.has(item.id)).map(async (item: any) => {
         try {
-          const location = Array.isArray(item.locations) ? item.locations[0] : item.locations;
-          const timeZone = typeof location?.timezone === 'string' && location.timezone ? location.timezone : 'Europe/Lisbon';
-          const formatted = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'full', timeStyle: 'short', timeZone })
-            .format(new Date(item.requested_at));
           await sendEmail({
             to: item.customer_email,
             toName: item.customer_name,
-            subject: 'O prazo para confirmar a tua marcação terminou',
-            htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>O prazo de confirmação terminou</h2><p>Olá ${escapeHtml(String(item.customer_name ?? ''))},</p><p>O horário especial aprovado para <strong>${formatted}</strong> já não está reservado porque a marcação não foi confirmada dentro de 24 horas.</p><p>Podes enviar um novo pedido à barbearia.</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
-            textContent: `Olá ${String(item.customer_name ?? '')}, o prazo de 24 horas para confirmar o horário especial de ${formatted} terminou. Envia um novo pedido à barbearia se ainda pretendes marcar.`,
+            barbershopId: item.barbershop_id,
+            senderName: emailValues(item).BARBERSHOP_NAME,
+            ...silentraEmail('special-hour-not-confirmed', emailValues(item)),
           });
         } catch (emailError) {
           console.error('[SPECIAL_HOUR_CONFIRMATION_EXPIRY_EMAIL_ERROR]', emailError instanceof Error ? emailError.name : 'UNKNOWN');

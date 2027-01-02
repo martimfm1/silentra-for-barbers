@@ -50,6 +50,7 @@ import { Switch } from '@/components/ui/switch';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { SettingsPushNotificationsPanel } from '@/components/dashboard/settings-push-notifications-panel';
 import { ChangelogDashboardPreference } from '@/app/dashboard/settings/changelog-dashboard-preference';
+import { ContactEmailSetting } from '@/app/dashboard/settings/contact-email-setting';
 import { MobileNavigationSettings } from '@/app/dashboard/settings/mobile-navigation-settings';
 import { SettingsSearch } from '@/app/dashboard/settings/settings-search';
 import { SettingsToggleRow } from '@/app/dashboard/settings/_components/settings-primitives';
@@ -1241,6 +1242,7 @@ export default function SettingsPageOrganized() {
                               className={INPUT_CLASS}
                             />
                           </div>
+                          <ContactEmailSetting inputClassName={INPUT_CLASS} />
                           <div className="sm:col-span-2 grid gap-2 border-t border-white/[.07] pt-5">
                             <label
                               htmlFor="settings-default-language"

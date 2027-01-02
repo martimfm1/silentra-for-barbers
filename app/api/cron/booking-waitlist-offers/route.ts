@@ -5,6 +5,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -87,20 +88,6 @@ function authorized(request: Request) {
   const supplied = Buffer.from(signature, 'hex');
   return (
     supplied.length === expected.length && timingSafeEqual(supplied, expected)
-  );
-}
-
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] ?? character,
   );
 }
 
@@ -304,59 +291,6 @@ async function GET__unobserved(request: Request) {
         const serviceName =
           event.service_name?.trim() || (english ? 'Service' : 'Serviço');
         const professional = event.professional_name?.trim() || '';
-        const subject = english
-          ? `A time opened up at ${shopName}`
-          : `Surgiu uma vaga na ${shopName}`;
-
-        const intro = english
-          ? 'A time matching your waitlist request has become available.'
-          : 'Surgiu um horário compatível com o pedido que deixaste na lista de espera.';
-        const availabilityNote = english
-          ? 'This time is not held automatically. It is confirmed only after you complete the booking, and may become unavailable if someone else books first.'
-          : 'Este horário não fica reservado automaticamente. Só fica confirmado depois de concluíres a marcação e poderá deixar de estar disponível se outra pessoa marcar primeiro.';
-        const expiryNote = english
-          ? `Your priority offer expires at ${expiry} (Lisbon time). After that, the opening may be offered to someone else. You can still check current availability on the booking page.`
-          : `A prioridade deste convite termina às ${expiry} (hora de Portugal continental). Depois disso, a vaga poderá ser proposta a outra pessoa. Podes continuar a consultar os horários disponíveis na página de marcação.`;
-        const button = english
-          ? 'Open booking page'
-          : 'Abrir página de marcação';
-        const declineLabel = english
-          ? 'I am not interested in this opening'
-          : 'Não tenho interesse nesta vaga';
-        const declineNote = english
-          ? 'You can decline this offer and let the barbershop contact the next customer.'
-          : 'Podes recusar esta proposta para que a barbearia contacte o próximo cliente.';
-
-        const details = [
-          [english ? 'Service' : 'Serviço', serviceName],
-          ...(professional
-            ? [[english ? 'Professional' : 'Profissional', professional]]
-            : []),
-          [english ? 'Date' : 'Data', date],
-          [english ? 'Time' : 'Hora', time],
-        ] as Array<[string, string]>;
-
-        const htmlContent = `<!doctype html>
-<html lang="${english ? 'en' : 'pt-PT'}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b">
-  <main style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e4e4e7;border-radius:16px">
-    <p style="margin:0 0 8px;color:#71717a;font-size:13px">${escapeHtml(shopName)}</p>
-    <h1 style="margin:0 0 12px;font-size:24px">${english ? 'A waitlist opening is available' : 'Há uma vaga disponível'}</h1>
-    <p style="margin:0 0 20px;line-height:1.6">${escapeHtml(intro)} ${english ? `Hello ${escapeHtml(event.customer_name)},` : `Olá ${escapeHtml(event.customer_name)},`}</p>
-    <table role="presentation" style="width:100%;border-collapse:collapse">
-      ${details.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}
-    </table>
-    <p style="margin:18px 0 8px;line-height:1.6">${escapeHtml(expiryNote)}</p>
-    <p style="margin:0 0 22px;color:#71717a;font-size:13px;line-height:1.6">${escapeHtml(availabilityNote)}</p>
-    <a href="${escapeHtml(bookingUrl.toString())}" style="display:inline-block;padding:13px 20px;border-radius:10px;background:#18181b;color:#fff;text-decoration:none;font-weight:700">${escapeHtml(button)}</a>
-    <p style="margin:20px 0 6px;font-size:13px;line-height:1.5">${escapeHtml(declineNote)}</p>
-    <a href="${escapeHtml(declineUrl.toString())}" style="display:inline-block;padding:10px 14px;border:1px solid #d4d4d8;border-radius:9px;color:#52525b;text-decoration:none;font-size:13px">${escapeHtml(declineLabel)}</a>
-    <p style="margin:22px 0 0;color:#a1a1aa;font-size:12px">${escapeHtml(shopName)} · Silentra for Barbers</p>
-  </main>
-</body>
-</html>`;
-
         if (!(await isCurrentOffer(admin, event))) {
           skipped += 1;
           continue;
@@ -389,22 +323,24 @@ async function GET__unobserved(request: Request) {
           to: email,
           toName: event.customer_name,
           senderName: shopName,
-          subject,
-          htmlContent,
-          ...(english ? {} : {
-            templateId: 'booking-waitlist-offer',
-            templateVariables: {
-              CUSTOMER_NAME: event.customer_name || 'Cliente',
+          barbershopId: event.barbershop_id,
+          ...silentraEmail(
+            'booking-waitlist-offer',
+            {
+              CUSTOMER_NAME:
+                event.customer_name || (english ? 'there' : 'Cliente'),
               BARBERSHOP_NAME: shopName,
               SERVICE_NAME: serviceName,
-              PROFESSIONAL_NAME: professional || 'A definir',
+              PROFESSIONAL_NAME:
+                professional || (english ? 'Any professional' : 'A definir'),
               OFFER_DATE: date,
               OFFER_TIME: time,
               OFFER_EXPIRES_AT: expiry,
               BOOKING_URL: bookingUrl.toString(),
               DECLINE_URL: declineUrl.toString(),
             },
-          }),
+            { language: english ? 'en' : 'pt' },
+          ),
         });
         if (!result.success)
           throw new Error(result.error || 'WAITLIST_EMAIL_DELIVERY_FAILED');

@@ -45,10 +45,8 @@ assert.match(adminConsole, /Criar renovação/);
 
 assert.match(paymentService, /requestType: requestRow\.request_type/);
 assert.match(paymentService, /requestType: row\.request_type/);
-assert.match(templates, /Pedido de renovação antecipada/);
-assert.match(templates, /A tua renovação está pronta/);
-assert.match(templates, /Consultar faturação e estado do pedido/);
-assert.match(templates, /O tempo restante do período anterior foi preservado/);
+assert.match(templates, /'Tipo de pedido', 'Renovação antecipada'/);
+assert.match(templates, /'Renovação confirmada'/);
 assert.match(renewalMigration, /v_start := v_subscription\.current_period_end/);
 
 console.log('Early subscription renewal contracts passed.');

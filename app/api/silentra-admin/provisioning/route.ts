@@ -367,7 +367,7 @@ async function POST__unobserved(request: Request) {
       setupUrl.searchParams.set('type', 'invite');
       const invitationDelivery = await sendResendTemplateEmail({
         to: email,
-        templateId: 'b3ef7424-5d2a-4895-8b67-c27894c1c474',
+        templateId: 'team-account-setup-invitation',
         variables: {
           INVITEE_NAME: ownerName,
           ORGANIZATION_NAME: barbershopName,

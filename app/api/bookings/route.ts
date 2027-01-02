@@ -19,6 +19,8 @@ import {
 import { sendBookingConfirmationEmail } from '@/lib/email/booking-confirmation';
 import { notifyBarbersOfNewBooking } from '@/lib/email/barber-booking-notification';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailDay, formatEmailMoney } from '@/lib/email/format';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import {
@@ -1807,16 +1809,14 @@ async function POST__unobserved(request: Request) {
         const emailResult = await sendEmail({
           to: email,
           toName: name,
-          subject: `Conclui o pagamento da tua marcação — ${barbershopName}`,
-          htmlContent: '<p>Conclui o pagamento MB WAY e acompanha o pedido na tua área de cliente.</p>',
-          templateId: 'mbway-payment-request',
-          idempotencyKey: `mbway-request-${appointment.id}`,
-          templateVariables: {
+          senderName: barbershopName,
+          barbershopId,
+          ...silentraEmail('mbway-payment-request', {
             CUSTOMER_NAME: name,
             BARBERSHOP_NAME: barbershopName,
             SERVICE_NAME: bookingServiceNames,
-            SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(paymentAmount),
-            BOOKING_DATE: bookingDate,
+            SERVICE_PRICE: formatEmailMoney(paymentAmount),
+            BOOKING_DATE: formatEmailDay(bookingDate),
             BOOKING_TIME: bookingTime,
             BARBERSHOP_ADDRESS: barbershopAddress || '—',
             APPOINTMENT_ID: appointment.id,
@@ -1824,7 +1824,8 @@ async function POST__unobserved(request: Request) {
             MBWAY_PHONE: prepaymentSettings!.mbwayPhone,
             PAYMENT_DEADLINE: paymentDeadline,
             PAYMENT_REPORT_URL: 'https://barbers.silentra.me/my-bookings',
-          },
+          }),
+          idempotencyKey: `mbway-request-${appointment.id}`,
         });
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {
@@ -1847,38 +1848,20 @@ async function POST__unobserved(request: Request) {
     } else if (!isPrepayment) {
       emailDeliveryStatus = 'failed';
       emailAttempted = true;
-      const escapeEmailHtml = (value: string) =>
-        value.replace(
-          /[&<>"']/g,
-          (character) =>
-            ({
-              '&': '&amp;',
-              '<': '&lt;',
-              '>': '&gt;',
-              '"': '&quot;',
-              "'": '&#39;',
-            })[character] ?? character,
-        );
       try {
-        const emailResult = await sendEmail({
+        const emailResult = await sendBookingConfirmationEmail({
           to: email,
-          toName: name,
-          senderName: barbershopName,
-          subject: `Pedido de marcação recebido — ${barbershopName}`,
-          htmlContent: `<!doctype html><html lang="pt"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>Recebemos o teu pedido de marcação</h1><p>Olá ${escapeEmailHtml(name)},</p><p>Recebemos o teu pedido para <strong>${escapeEmailHtml(bookingServiceNames)}</strong> no dia <strong>${escapeEmailHtml(bookingDate)}</strong> às <strong>${escapeEmailHtml(bookingTime)}</strong>.</p><p>A marcação ainda não está confirmada. A barbearia irá analisar o pedido e receberás a confirmação quando for aceite.</p><p>Obrigado,<br>${escapeEmailHtml(barbershopName)}</p></body></html>`,
-          templateId: 'booking-pending-confirmation',
-          templateVariables: {
-            CUSTOMER_NAME: name,
-            BARBERSHOP_NAME: barbershopName,
-            SERVICE_NAME: bookingServiceNames,
-            SERVICE_PRICE: new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(totalServicePrice),
-            BOOKING_DATE: bookingDate,
-            BOOKING_TIME: bookingTime,
-            BARBERSHOP_ADDRESS: barbershopAddress || '—',
-            APPOINTMENT_ID: appointment.id,
-            RECURRING_NOTE: '—',
-            CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
-          },
+          clientName: name,
+          serviceName: bookingServiceNames,
+          servicePrice: totalServicePrice,
+          date: bookingDate,
+          time: bookingTime,
+          durationMinutes,
+          status: 'pending',
+          appointmentId: appointment.id,
+          barbershopId,
+          barbershopName,
+          barbershopAddress,
         });
         emailDeliveryStatus = classifyEmailDelivery(emailResult);
         if (!emailResult.success) {

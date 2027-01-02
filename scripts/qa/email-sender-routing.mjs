@@ -39,42 +39,8 @@ const [
 ]);
 
 
-const templateCoverage = new Map(
-  await Promise.all([
-    ['auth-password-reset', 'app/api/auth/forgot-password/route.ts'],
-    ['security-shop-deletion', 'lib/email/barbershop-deletion.ts'],
-    ['loyalty-voucher', 'lib/email/loyalty.ts'],
-    ['loyalty-access-code', 'lib/email/loyalty.ts'],
-    ['customer-portal-code', 'lib/email/customer-booking-portal.ts'],
-    ['booking-confirmation', 'lib/email/booking-confirmation.ts'],
-    ['booking-pending-confirmation', 'lib/email/booking-confirmation.ts'],
-    ['customer-feedback', 'lib/email/review-email.ts'],
-    ['appointment-cancellation', 'lib/email/appointment-cancellation.ts'],
-    ['appointment-update', 'lib/email/appointment-change-notifications.ts'],
-    ['team-appointment-change', 'lib/email/appointment-change-notifications.ts'],
-    ['new-booking-alert', 'lib/email/barber-booking-notification.ts'],
-    ['appointment-reminder', 'app/api/cron/appointment-reminders/route.ts'],
-    ['booking-waitlist-offer', 'app/api/cron/booking-waitlist-offers/route.ts'],
-    ['support-notification', 'services/support/support-chat.service.ts'],
-    ['enterprise-team-invitation', 'app/api/enterprise/team/invites/route.ts'],
-    ['enterprise-quote-request', 'app/api/public/enterprise-quote-requests/route.ts'],
-    ['marketplace-order-receipt', 'app/api/marketplace/orders/route.ts'],
-    ['marketplace-order-status', 'app/api/marketplace/orders/[orderId]/route.ts'],
-    ['enterprise-periodic-report', 'app/api/cron/enterprise-periodic-reports/route.ts'],
-    ['admin-order-review', 'services/billing/email-templates.ts'],
-    ['subscription-payment-ready', 'services/billing/email-templates.ts'],
-    ['subscription-active', 'services/billing/email-templates.ts'],
-    ['free-trial-activation', 'services/billing/email-templates.ts'],
-    ['subscription-rejected', 'services/billing/email-templates.ts'],
-    ['payment-confirmation', 'services/billing/email-templates.ts'],
-    ['subscription-renewal-notice', 'services/billing/email-templates.ts'],
-    ['marketing-campaign', 'lib/marketing/email-provider.ts'],
-    ['custom-marketing-automation', 'lib/automations/dispatch-appointment.ts'],
-  ].map(async ([id, path]) => [id, await readFile(path, 'utf8')]),
-));
-
-assert.equal(templateCoverage.size, 29, 'All published Resend templates must be wired to production flows');
-assert.equal([...resend.matchAll(/^  '[a-z0-9-]+': '[0-9a-f-]{36}',?$/gm)].length, 29, 'All 29 published template IDs must be registered');
+// Which flow sends each template is checked in email-templates.mts.
+assert.equal([...resend.matchAll(/^  '[a-z0-9-]+': '[0-9a-f-]{36}',?$/gm)].length, 34, 'The ids of the original Resend templates must stay registered');
 assert.match(resend, /process\.env\.RESEND_API_KEY/);
 assert.match(resend, /https:\/\/api\.resend\.com\/emails/);
 assert.match(resend, /Idempotency-Key/);
@@ -116,17 +82,6 @@ assert.match(resendWebhook, /applyProviderDeliveryEvent/);
 assert.match(marketingDelivery, /\.select\('id,campaign_id'\)/);
 assert.match(marketingDelivery, /\.select\('id,campaign_id,destination'\)/);
 assert.doesNotMatch(marketingDelivery, /\.select\([^\n]*barbershop_id/);
-for (const [id, source] of templateCoverage) {
-  assert.ok(source.includes(`'${id}'`) || source.includes(`\"${id}\"`), `Missing production Resend template mapping: ${id}`);
-}
-assert.match(billing, /admin-order-review/);
-assert.match(billing, /subscription-payment-ready/);
-assert.match(billing, /subscription-active/);
-assert.match(billing, /free-trial-activation/);
-assert.match(billing, /subscription-rejected/);
-assert.match(billing, /payment-confirmation/);
-assert.match(billing, /subscription-renewal-notice/);
-
 assert.equal(
   stripElementContent(
     '<p>before</p><script data-note="x > y">run()</script\t\n ><p>after</p>',

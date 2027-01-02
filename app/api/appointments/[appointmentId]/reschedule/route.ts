@@ -1096,6 +1096,7 @@ async function PATCH__unobserved(
         const emailResult = await sendCustomerAppointmentRescheduledEmail({
           to: recipientEmail,
           customerName: recipientName,
+          barbershopId,
           barbershopName: String(shop?.name || 'A tua barbearia').trim(),
           locationName: targetLocation?.name ?? undefined,
           locationAddress: targetLocation?.address ?? undefined,
