@@ -27,6 +27,17 @@ const RESOURCES = [
   'waitlist',
   'reference_photo_consents',
   'reference_photos',
+  'client_plans',
+  'client_plan_payments',
+  'customer_tags',
+  'customer_tag_assignments',
+  'loyalty_members',
+  'loyalty_member_transactions',
+  'loyalty_accounts',
+  'loyalty_transactions',
+  'loyalty_rewards',
+  'loyalty_redemptions',
+  'reviews',
   'dashboard_customizations',
 ] as const;
 
@@ -66,6 +77,35 @@ const RESOURCE_LABELS: Record<Resource, { pt: string; en: string }> = {
     pt: 'Metadados das fotografias de referência',
     en: 'Reference photo metadata',
   },
+  client_plans: { pt: 'Planos de clientes', en: 'Client plans' },
+  client_plan_payments: {
+    pt: 'Pagamentos de planos de clientes',
+    en: 'Client plan payments',
+  },
+  customer_tags: { pt: 'Etiquetas de clientes', en: 'Client tags' },
+  customer_tag_assignments: {
+    pt: 'Etiquetas atribuídas a clientes',
+    en: 'Tags assigned to clients',
+  },
+  loyalty_members: {
+    pt: 'Membros do programa de fidelização',
+    en: 'Loyalty members',
+  },
+  loyalty_member_transactions: {
+    pt: 'Movimentos de pontos dos membros',
+    en: 'Loyalty member point history',
+  },
+  loyalty_accounts: {
+    pt: 'Saldos de pontos de clientes',
+    en: 'Client point balances',
+  },
+  loyalty_transactions: {
+    pt: 'Movimentos de pontos de clientes',
+    en: 'Client point history',
+  },
+  loyalty_rewards: { pt: 'Recompensas', en: 'Rewards' },
+  loyalty_redemptions: { pt: 'Recompensas trocadas', en: 'Redeemed rewards' },
+  reviews: { pt: 'Avaliações', en: 'Reviews' },
   dashboard_customizations: {
     pt: 'Personalizações do painel',
     en: 'Dashboard customizations',

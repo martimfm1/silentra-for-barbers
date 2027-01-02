@@ -9,7 +9,7 @@ export const acceptableUsePolicy: Record<
   }
 > = {
   pt: {
-    lastUpdated: '1 de novembro de 2026',
+    lastUpdated: '1 de janeiro de 2027',
     intro:
       'Esta política resume as regras de utilização aceitável da Silentra for Barbers. Aplica-se a titulares de contas, membros de equipas, integrações e pessoas que utilizem funcionalidades públicas ou autenticadas.',
     sections: [
@@ -48,6 +48,7 @@ export const acceptableUsePolicy: Record<
         paragraphs: [
           'És responsável por garantir que tens direitos para publicar logótipos, fotografias, textos, preços, avaliações, marcas e outros conteúdos. Não carregues conteúdos ilícitos, enganadores, discriminatórios, difamatórios ou que infrinjam direitos de terceiros.',
           'A Silentra pode remover ou restringir conteúdo que viole a lei, estes termos ou direitos de terceiros, respeitando os procedimentos e direitos aplicáveis.',
+          'Para denunciar conteúdo ilícito numa página pública, incluindo uma avaliação, escreve para support@silentra.me com o endereço da página, o conteúdo em causa, o motivo e o teu contacto. Confirmamos a receção, analisamos a denúncia e comunicamos a decisão a quem denunciou e, quando o conteúdo for removido ou restringido, a quem o publicou.',
         ],
       },
       {
@@ -67,7 +68,7 @@ export const acceptableUsePolicy: Record<
     ],
   },
   en: {
-    lastUpdated: 'November 1, 2026',
+    lastUpdated: 'January 1, 2027',
     intro:
       'This policy summarizes the acceptable-use rules for Silentra for Barbers. It applies to account owners, team members, integrations, and people using public or authenticated features.',
     sections: [
@@ -106,6 +107,7 @@ export const acceptableUsePolicy: Record<
         paragraphs: [
           'You are responsible for ensuring that you have rights to publish logos, photos, text, prices, reviews, trademarks, and other content. Do not upload unlawful, misleading, discriminatory, defamatory, or third-party-infringing content.',
           'Silentra may remove or restrict content that violates law, these terms, or third-party rights, subject to applicable procedures and rights.',
+          'To report unlawful content on a public page, including a review, write to support@silentra.me with the page address, the content concerned, the reason, and your contact details. We confirm receipt, assess the report, and communicate the decision to the person who reported it and, where content is removed or restricted, to the person who published it.',
         ],
       },
       {

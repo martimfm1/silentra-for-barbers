@@ -10,6 +10,7 @@ import {
   getOwnedBarbershopForDeletion,
   verifyAccountPassword,
 } from '@/lib/security/barbershop-deletion-auth';
+import { removeBarbershopFiles } from '@/lib/security/barbershop-storage-cleanup';
 import { hashBarbershopDeletionCode } from '@/lib/security/barbershop-deletion';
 
 export const runtime = 'nodejs';
@@ -128,14 +129,10 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const storageResults = await Promise.all([
-      admin.storage.from('avatar').remove([`${shop.barbershopId}/avatar.webp`]),
-      admin.storage.from('banner').remove([`${shop.barbershopId}/banner.webp`]),
-    ]);
-    if (storageResults.some((result) => result.error)) {
+    const failedBuckets = await removeBarbershopFiles(admin, shop.barbershopId);
+    if (failedBuckets.length > 0) {
       console.error('[BARBERSHOP_DELETION_STORAGE_CLEANUP_FAILED]', {
-        avatarFailed: Boolean(storageResults[0].error),
-        bannerFailed: Boolean(storageResults[1].error),
+        failedBuckets,
       });
     }
 

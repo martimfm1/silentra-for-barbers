@@ -388,7 +388,7 @@ export default function BarbershopPublicPageFinal({
           <RuledSection
             id="avaliacoes"
             title="Avaliações"
-            intro="Só quem já foi atendido pode avaliar, através da ligação segura enviada por email. Não é preciso criar conta."
+            intro="Só quem já foi atendido pode avaliar, através da ligação segura enviada por email. Não é preciso criar conta. A barbearia pode ocultar avaliações; as ocultadas não contam para a média."
           >
             {shop.reviews.length ? (
               <ul className="-mt-6 divide-y divide-[var(--border-subtle)]">
