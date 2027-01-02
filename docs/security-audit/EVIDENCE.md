@@ -827,3 +827,38 @@ Não foi possível obter configuração efetiva PostgREST via current_setting ou
 
 ### F-009 — metadata de secret atualizada
 Em 2027-01-01 10:52 UTC, Vercel foi consultado com decrypt=false. `SENTRY_AUTH_TOKEN` mantém tipo encrypted e securityIssues `readable-secret` em Production/Preview. `CRON_SECRET` está como sensitive/secret, sem securityIssues, em Production/Preview. Nenhum valor foi lido, guardado ou apresentado.
+
+## Evidência — 2027-01-02 10:11 UTC
+
+### Fonte documental
+Os cinco ficheiros obrigatórios foram lidos na branch `audit/security-baseline-2026-12-28` antes de qualquer consulta externa. HEAD documental no início: `0cecd9d0a26d4936933b11f54329ee63c715380e`.
+
+### GitHub / Vercel
+- Branch main: `ff5429b5e336acc762ed692234560128b01f8ffd`, commit 2027-01-02 10:09:03 UTC, PR #832.
+- CI push run 8816 / ID 53282659539: in_progress. Isolated authenticated E2E run 3577 / ID 53282659566: in_progress.
+- Vercel deployment `dpl_3sqGvEhGt2jeks8RK9S9sHWC7eRn`: READY, production, SHA `7d8ad315e4ca873a5b7bc0655254806ac657a1a7`, criado 2027-01-01 21:41 UTC. GitHub compare: main 6 commits ahead, 0 behind. Aliases devolvidos não incluem explicitamente `barbers.silentra.me`; smoke HTTP ao domínio não pôde ser concluído.
+- GitHub branch API: `protected=true`, `protection.enabled=false`, required status checks enforcement `off`.
+
+### Supabase / PostgreSQL
+- Projeto `silentra for barbers`: ACTIVE_HEALTHY; PostgreSQL 17.12.0.002; eu-west-1.
+- Security Advisor observado em 2027-01-02 10:10:59 UTC: 1 WARN `authenticated_security_definer_function_executable` para `set_special_hour_requests_enabled`; 109 INFO `rls_enabled_no_policy`. Health Advisor: lista vazia.
+- Query read-only catálogo: 179 tabelas public com RLS; 109 sem policies.
+- Query read-only ledger: 462 registos, max version `20270102100000`.
+- Tree GitHub main: 453 ficheiros SQL sob `supabase/migrations/`.
+- RPC `set_special_hour_requests_enabled`: SECURITY DEFINER=true; config `search_path=public`; authenticated EXECUTE=true; anon EXECUTE=false.
+- Quatro funções sync barbershop→shops: SECURITY DEFINER=true; config `search_path=public, pg_temp`; EXECUTE false para authenticated, anon e supabase_auth_admin.
+
+### Vercel env metadata
+Consulta `filter_project_envs(decrypt=false)`; valores não consultados nem incluídos neste registo:
+- `SENTRY_AUTH_TOKEN`: type encrypted; targets Production/Preview; securityIssues `readable-secret`.
+- `CRON_SECRET`: type sensitive; visibility secret; targets Production/Preview; securityIssues vazio.
+
+### Revisão estática de código main
+- `app/api/silentra-admin/email-templates/route.ts`: GET e POST chamam `requirePlatformAdmin`; POST chama `assertSameOrigin`, valida alias através de allowlist `EMAIL_TEMPLATES`, exige confirmação literal e escreve evento de auditoria. O serviço Resend faz PATCH/POST template e POST publish, com timeout de 10s e retry limitado a 429.
+- `app/api/barbershops/contact-email/route.ts`: sessão obrigatória, role owner/admin, query/update filtrados por barbershop_id derivado do perfil, body limitado a 1024 bytes e allowlist de uma chave; sem teste runtime nesta execução.
+- Migration `20270101150000_align_api_and_member_access_rules.sql` altera funções de sync para SECURITY DEFINER, fixa `search_path=public, pg_temp` e revoga EXECUTE a public/anon/authenticated.
+- Migration `20270101220000_delete_managed_clients_with_barbershop.sql` adiciona helpers privados SECURITY DEFINER com search_path vazio e atualiza funções públicas de eliminação de barbearia; sem execução manual nesta auditoria.
+- Migration `20270102100000_barbershop_contact_email.sql` adiciona coluna contact_email e constraint de formato; a versão aparece no ledger live.
+
+### Limitações
+A consulta HTTP ao domínio falhou; não houve smoke runtime. Não foram executados testes de publicação Resend, CSRF, tenant isolation da nova rota, Auth delete, MFA AAL1/AAL2, Storage, webhook replay, queues/outboxes ou backups/PITR. CI/E2E atual estavam em progresso. Nenhuma escrita em produção.
