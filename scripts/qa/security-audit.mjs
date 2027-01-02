@@ -739,8 +739,8 @@ const requestValidationChecks = [
 
   {
     file: 'lib/barbershops/public-profile.ts',
-    markers: ["return plan === 'pro' || plan === 'enterprise';"],
-    label: 'Custom public URLs are available to Pro and Enterprise plans',
+    markers: ['return isPaidPlan(plan);'],
+    label: 'Custom public URLs are available to paid plans',
   },
   {
     file: 'app/api/barbershops/public-profile/route.ts',

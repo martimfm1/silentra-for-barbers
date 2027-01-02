@@ -52,7 +52,7 @@ export class ManualPaymentDocumentService {
       customerName: document.customer_name,
       customerEmail: document.customer_email,
       barbershopName: document.barbershop_name,
-      plan: document.plan as 'pro' | 'enterprise',
+      plan: document.plan as 'pro' | 'team' | 'enterprise',
       billingInterval: document.billing_interval,
       price: document.total,
       currency: document.currency,

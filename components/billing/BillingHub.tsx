@@ -1,5 +1,6 @@
 'use client';
 
+import { getPlanShortName } from '@/lib/billing/plan-tiers';
 import { useDashboardConfirm } from '@/components/dashboard/dashboard-confirm-provider';
 
 import { useEffect, useState } from 'react';
@@ -104,9 +105,9 @@ export function BillingHub() {
       ? manualRequest.plan
       : plan;
   const renewalPlan =
-    canceledPlan === 'pro'
-      ? 'enterprise'
-      : canceledPlan === 'enterprise'
+    canceledPlan === 'team'
+      ? 'team'
+      : canceledPlan === 'pro' || canceledPlan === 'enterprise'
         ? 'enterprise'
         : 'pro';
   const currentPeriodEnd = subscription?.current_period_end ?? null;
@@ -203,7 +204,7 @@ export function BillingHub() {
   const handleResubscribe = async () => {
     try {
       await beginCheckout({
-        plan: renewalPlan === 'enterprise' ? 'enterprise' : 'pro',
+        plan: renewalPlan,
         interval: billingInterval ?? 'month',
       });
     } catch (error) {
@@ -605,8 +606,7 @@ export function BillingHub() {
                     {t('billingHub.payNow')}
                   </a>
                   <span className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-[#202020] px-4 text-xs text-zinc-500">
-                    {manualRequest.plan === 'enterprise' ? 'Enterprise' : 'Pro'}{' '}
-                    ·{' '}
+                    {getPlanShortName(manualRequest.plan, locale)} ·{' '}
                     {manualRequest.billingInterval === 'year'
                       ? t('billingHub.yearly')
                       : t('billingHub.monthly')}{' '}

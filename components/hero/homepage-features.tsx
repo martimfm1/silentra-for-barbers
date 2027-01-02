@@ -265,7 +265,12 @@ const copy: Record<
   },
 };
 
-const PLAN_LABEL = { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' };
+const PLAN_LABEL = {
+  free: 'Free',
+  pro: 'Pro',
+  team: 'Equipa',
+  enterprise: 'Enterprise',
+};
 
 export function HomepageFeatures({
   locale,
@@ -320,7 +325,9 @@ export function HomepageFeatures({
                       <span
                         className={`shrink-0 text-sm font-medium ${plan === 'free' ? 'text-[var(--color-primary)]' : 'text-[var(--text-secondary)]'}`}
                       >
-                        {PLAN_LABEL[plan]}
+                        {plan === 'team' && locale === 'en'
+                          ? 'Team'
+                          : PLAN_LABEL[plan]}
                       </span>
                     </dt>
                     <dd className="mt-1.5 max-w-[46ch] text-pretty text-[15px] leading-6 text-[var(--text-secondary)]">

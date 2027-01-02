@@ -1,5 +1,6 @@
 'use client';
 
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { formatDecimal } from '@/lib/format-decimal';
 import {
   useEffect,
@@ -287,7 +288,7 @@ export function BookingDrawerCanonical({
     useState(false);
   const previousPreselectedLocationIdRef = useRef(preselectedLocationId);
   const [shopPlan, setShopPlan] = useState<
-    'free' | 'pro' | 'enterprise' | null
+    'free' | 'pro' | 'team' | 'enterprise' | null
   >(shop?.plan ?? null);
   const [slots, setSlots] = useState<string[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -3304,8 +3305,7 @@ export function BookingDrawerCanonical({
                             )}
                           </div>
                         ) : null}
-                        {shopPlan === 'enterprise' &&
-                        serviceQuantityTotal === 1 ? (
+                        {isPaidPlan(shopPlan) && serviceQuantityTotal === 1 ? (
                           <Button
                             type="button"
                             variant="outline"

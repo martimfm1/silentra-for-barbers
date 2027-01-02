@@ -22,11 +22,18 @@ export default function AgendaDoVictorPage({
   profile,
   shop,
   services,
+  bookingOffer = null,
   bookingDefaults = null,
 }: {
   profile: Omit<PublicProfileRecord, 'owner_user_id'>;
   shop: AgendaShop;
   services: AgendaService[];
+  bookingOffer?: {
+    serviceId: string;
+    date: string;
+    time: string;
+    professionalId: string | null;
+  } | null;
   bookingDefaults?: {
     serviceId: string;
     serviceIds?: string[];
@@ -36,6 +43,7 @@ export default function AgendaDoVictorPage({
   return (
     <ProBookingPage
       profile={profile}
+      bookingOffer={bookingOffer}
       bookingDefaults={bookingDefaults}
       services={services}
       openingTime={shop.opening_time}

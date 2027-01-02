@@ -1,3 +1,4 @@
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { withApiObservability } from '@/lib/observability/api';
 import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
@@ -15,11 +16,11 @@ import { createCheckoutIntent } from '@/lib/stripe/checkout-intent';
 import { StripePriceService } from '@/services/billing/stripe-price.service';
 import { BillingError } from '@/types/stripe';
 
-type Plan = 'pro' | 'enterprise';
+type Plan = 'pro' | 'team' | 'enterprise';
 type Interval = 'month' | 'year';
 
 function readPlan(value: unknown): Plan | null {
-  return value === PLANS.PRO || value === PLANS.ENTERPRISE ? value : null;
+  return isPaidPlan(value) ? value : null;
 }
 
 function readInterval(value: unknown): Interval {
@@ -120,7 +121,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         {
           error:
-            'Para passar do Pro para Enterprise, contacta a Silentra. Vamos coordenar o fim da subscrição Stripe e preparar a proposta Enterprise.',
+            'Para passar para Enterprise, contacta a Silentra. Vamos coordenar o fim da subscrição Stripe e preparar a proposta Enterprise.',
         },
         { status: 409, headers: { 'Cache-Control': 'no-store' } },
       );

@@ -1,5 +1,6 @@
 'use client';
 
+import { getPlanShortName } from '@/lib/billing/plan-tiers';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import {
   useCallback,
@@ -318,7 +319,7 @@ export default function CustomWebsiteDashboardPage() {
   }
 
   if (!access?.allowed) {
-    const monthlyPrice = (plan === 'pro' ? 4.99 : 6.99).toLocaleString(
+    const monthlyPrice = (plan === 'free' ? 6.99 : 4.99).toLocaleString(
       locale === 'en' ? 'en-GB' : 'pt-PT',
       { style: 'currency', currency: 'EUR' },
     );
@@ -343,8 +344,8 @@ export default function CustomWebsiteDashboardPage() {
               : 'Customers on any plan can purchase this service. Setup costs'}{' '}
             <strong className="text-zinc-100">150 €</strong>{' '}
             {pt
-              ? `e a manutenção mensal para o teu plano ${plan === 'pro' ? 'Pro' : 'Free'} é`
-              : `and the monthly fee for your ${plan === 'pro' ? 'Pro' : 'Free'} plan is`}{' '}
+              ? `e a manutenção mensal para o teu plano ${getPlanShortName(plan, 'pt')} é`
+              : `and the monthly fee for your ${getPlanShortName(plan, 'en')} plan is`}{' '}
             <strong className="text-zinc-100">
               {monthlyPrice}
               {pt ? '/mês' : '/month'}
@@ -355,7 +356,7 @@ export default function CustomWebsiteDashboardPage() {
               : 'The team enables website request and management access after confirming your purchase.'}
           </p>
           <a
-            href={`mailto:support@silentra.me?subject=${encodeURIComponent((pt ? 'Adquirir site próprio' : 'Purchase custom website') + ' — ' + (plan === 'pro' ? 'Pro' : 'Free'))}`}
+            href={`mailto:support@silentra.me?subject=${encodeURIComponent((pt ? 'Adquirir site próprio' : 'Purchase custom website') + ' — ' + getPlanShortName(plan, 'pt'))}`}
             className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-[#101010] hover:bg-primary/85"
           >
             <Mail className="size-4" />

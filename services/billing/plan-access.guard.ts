@@ -52,7 +52,7 @@ export async function resolveAccessPlanForUser(
 
 export function requirePaidPlan(
   plan: BillingPlan,
-): asserts plan is 'pro' | 'enterprise' {
+): asserts plan is 'pro' | 'team' | 'enterprise' {
   if (plan === PLANS.FREE) {
     throw new Error('Este recurso requer um plano pago ativo.');
   }

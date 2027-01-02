@@ -7,17 +7,14 @@ import { useSubscription } from '@/hooks/useSubscription';
 import {
   FEATURE_LABELS,
   hasPlanFeature,
-  PLAN_NAMES,
   PLAN_LIMITS,
-  type EnterpriseFeatureKey,
-  type FreeFeatureKey,
-  type ProFeatureKey,
+  type PlanFeatureKey,
 } from '@/lib/billing/plan-features';
 import { isSellablePlanFeature } from '@/lib/billing/plan-presentation';
+import { getPlanShortName, PLAN_ORDER } from '@/lib/billing/plan-tiers';
 import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
 
-type ComparisonFeatureKey =
-  FreeFeatureKey | ProFeatureKey | EnterpriseFeatureKey;
+type ComparisonFeatureKey = PlanFeatureKey;
 type PublicCapabilities = {
   capabilitiesConfigured: boolean;
   profileFeatures: Array<{
@@ -32,11 +29,6 @@ type PublicCapabilities = {
   }>;
 };
 
-const PLAN_ORDER: readonly BillingPlan[] = [
-  PLANS.FREE,
-  PLANS.PRO,
-  PLANS.ENTERPRISE,
-];
 const ALL_FEATURE_GROUPS: ReadonlyArray<{
   title: string;
   features: readonly ComparisonFeatureKey[];
@@ -172,7 +164,7 @@ function PlanBadge({
   return (
     <span className="block">
       <span className="block text-lg font-semibold tracking-[-0.02em]">
-        {PLAN_NAMES[plan]}
+        Barbers {getPlanShortName(plan, english ? 'en' : 'pt')}
       </span>
       {active ? (
         <span className="mt-0.5 block text-sm font-normal text-[var(--color-primary)]">
@@ -301,23 +293,23 @@ export function PlanComparison() {
         </h2>
         <p className="mt-4 text-pretty text-lg leading-relaxed text-[var(--text-secondary)]">
           {english
-            ? 'Free covers everyday bookings, with email alerts and confirmations. Pro adds reminders before the visit, customer loyalty and advanced insights; Enterprise unlocks larger operations, multiple locations and automatic waitlist recovery.'
-            : 'O Free cobre as marcações do dia a dia, com avisos e confirmações por email. O Pro acrescenta lembretes antes da visita, fidelização e conhecimento da clientela; o Enterprise desbloqueia operações maiores, várias localizações e recuperação automática de vagas através da lista de espera.'}
+            ? 'Free covers everyday bookings, with email alerts and confirmations. Pro adds reminders before the visit, customer loyalty, advanced insights and a waitlist. Team adds commissions, sales and stock for up to 10 barbers. Enterprise brings several locations into one account.'
+            : 'O Free cobre as marcações do dia a dia, com avisos e confirmações por email. O Pro acrescenta lembretes antes da visita, fidelização, conhecimento da clientela e lista de espera. O Equipa junta comissões, caixa e stock, para até 10 barbeiros. O Enterprise reúne várias localizações na mesma conta.'}
         </p>
       </div>
 
       <div className="mt-10 md:hidden">
         <div className="sticky top-[4.75rem] z-20 -mx-4 bg-[#101010] px-4 py-3">
-          <div className="grid grid-cols-3 rounded-[var(--silentra-radius-control)] bg-[#191919] p-1">
+          <div className="grid grid-cols-4 rounded-[var(--silentra-radius-control)] bg-[#191919] p-1">
             {PLAN_ORDER.map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => setMobilePlan(item)}
-                className={`min-h-11 rounded-[0.55rem] px-2 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${mobilePlan === item ? 'bg-[#F5F5F5] text-[#101010]' : 'text-[var(--text-secondary)]'}`}
+                className={`min-h-11 rounded-[0.55rem] px-1 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${mobilePlan === item ? 'bg-[#F5F5F5] text-[#101010]' : 'text-[var(--text-secondary)]'}`}
                 aria-pressed={mobilePlan === item}
               >
-                {PLAN_NAMES[item].replace('Barbers ', '')}
+                {getPlanShortName(item, locale)}
               </button>
             ))}
           </div>
@@ -383,7 +375,7 @@ export function PlanComparison() {
         <table className="w-full table-fixed border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--border-strong)] align-bottom">
-              <th scope="col" className="w-[43%] pb-5">
+              <th scope="col" className="w-[32%] pb-5">
                 <span className="sr-only">
                   {english ? 'Feature' : 'Funcionalidade'}
                 </span>
@@ -426,7 +418,7 @@ export function PlanComparison() {
               <tr className="border-b border-[var(--border-subtle)]">
                 <th
                   scope="colgroup"
-                  colSpan={4}
+                  colSpan={PLAN_ORDER.length + 1}
                   className="pb-4 pt-12 text-xl font-semibold tracking-[-0.03em]"
                 >
                   {groupLabel(group.title)}

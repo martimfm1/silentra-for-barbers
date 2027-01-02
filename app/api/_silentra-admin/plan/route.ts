@@ -4,7 +4,7 @@ import { requirePlatformAdmin } from '@/lib/internal/platform-admin';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const PLANS = new Set(['free', 'pro', 'enterprise']);
+const PLANS = new Set(['free', 'pro', 'team', 'enterprise']);
 
 export async function PATCH(request: Request) {
   try {

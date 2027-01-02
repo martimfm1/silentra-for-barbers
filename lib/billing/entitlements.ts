@@ -1,4 +1,4 @@
-import { PLANS, type BillingPlan } from '@/lib/stripe/constants';
+import type { BillingPlan } from '@/lib/stripe/constants';
 import {
   getPlanLimit,
   hasPlanFeature,
@@ -52,6 +52,4 @@ export function assertWithinLimit(
   }
 }
 
-export function isPaidPlan(plan: BillingPlan): boolean {
-  return plan === PLANS.PRO || plan === PLANS.ENTERPRISE;
-}
+export { isPaidPlan } from '@/lib/billing/plan-tiers';

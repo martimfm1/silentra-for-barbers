@@ -17,7 +17,12 @@ export const dynamic = 'force-dynamic';
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TICKET_SUBJECT_LENGTH = 120;
 const MAX_TICKETS_PER_HOUR = 20;
-const OPEN_TICKET_LIMITS = { free: 1, pro: 2, enterprise: 10 } as const;
+const OPEN_TICKET_LIMITS = {
+  free: 1,
+  pro: 2,
+  team: 2,
+  enterprise: 10,
+} as const;
 const ACTIVE_TICKET_STATUSES = new Set(['pending', 'open', 'waiting_customer']);
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

@@ -1,3 +1,4 @@
+import { PLAN_NAMES } from '@/lib/billing/plan-features';
 import type Stripe from 'stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient } from '@/lib/stripe/server';
@@ -391,11 +392,7 @@ export class BillingService {
           currency: invoice.currency.toUpperCase(),
           status: invoice.status,
           plan:
-            plan === PLANS.ENTERPRISE
-              ? 'Barbers Enterprise'
-              : plan === PLANS.PRO
-                ? 'Barbers Pro'
-                : 'Subscrição',
+plan && plan !== PLANS.FREE ? PLAN_NAMES[plan] : 'Subscrição',
           date: new Date(invoice.created * 1000).toLocaleDateString('pt-PT', {
             day: '2-digit',
             month: 'short',

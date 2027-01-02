@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const TEAM_VIEW_ROLES = ['owner', 'admin', 'manager'] as const;
@@ -36,6 +37,8 @@ const DEFAULT_PERMISSIONS: Record<string, boolean> = {
   qr: false,
   settings: false,
   billing: false,
+  pos: false,
+  inventory: false,
   commissions: false,
   commission_rules: false,
   commission_periods: false,
@@ -208,7 +211,7 @@ async function GET__unobserved(request: Request) {
     (professional) => professional.active !== false,
   ).length;
   const professionalLimit = Number(teamLimit ?? 1);
-  const paidPlan = effectivePlan === 'pro' || effectivePlan === 'enterprise';
+  const paidPlan = isPaidPlan(effectivePlan);
   const teamRoleFor = (member: { id: string; role: string }) => {
     if (member.role !== 'owner') return member.role;
     // On Free the owner is always a barber, even if the paid plan has just
@@ -288,7 +291,7 @@ async function updateOwnerTeamRole(request: Request, role: string) {
       return NextResponse.json(
         {
           error:
-            'No plano Free, o proprietário é sempre barbeiro. Podes escolher outra função no Pro ou no Enterprise.',
+            'No plano Free, o proprietário é sempre barbeiro. Podes escolher outra função nos planos Pro, Equipa ou Enterprise.',
           code: 'OWNER_ROLE_REQUIRES_PAID_PLAN',
         },
         { status: 403 },

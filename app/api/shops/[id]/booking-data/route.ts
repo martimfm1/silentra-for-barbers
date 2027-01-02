@@ -322,7 +322,7 @@ async function GET__unobserved(
       );
       return NextResponse.json(
         {
-          plan: ['free', 'pro', 'enterprise'].includes(
+          plan: ['free', 'pro', 'team', 'enterprise'].includes(
             String(earlyPlan ?? '').toLowerCase(),
           )
             ? String(earlyPlan).toLowerCase()
@@ -444,10 +444,10 @@ async function GET__unobserved(
             .in('status', ['pending', 'scheduled']),
     ]);
     const effectivePlan = planResult.data;
-    const resolvedPlan = ['free', 'pro', 'enterprise'].includes(
+    const resolvedPlan = ['free', 'pro', 'team', 'enterprise'].includes(
       String(effectivePlan ?? '').toLowerCase(),
     )
-      ? (String(effectivePlan).toLowerCase() as 'free' | 'pro' | 'enterprise')
+      ? (String(effectivePlan).toLowerCase() as 'free' | 'pro' | 'team' | 'enterprise')
       : 'free';
     const { data: blockRows, error: blocksError } = blocksResult;
     const { data: appointments, error: appointmentsError } = appointmentsResult;
@@ -617,7 +617,7 @@ async function GET__unobserved(
     const whatsappPhone = String(bookingRelation.phone ?? '').trim();
     const manualPrepaymentEnabled =
       bookingRelation.mbway_enabled === true &&
-      ['pro', 'enterprise'].includes(
+      ['pro', 'team', 'enterprise'].includes(
         String(effectivePlan ?? '').toLowerCase(),
       ) &&
       mbwayPhone.replace(/\D/g, '').length >= 9 &&

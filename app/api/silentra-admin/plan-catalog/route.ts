@@ -6,7 +6,7 @@ import { assertSameOrigin } from '@/services/billing/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const TIERS = new Set(['free', 'pro', 'enterprise']);
+const TIERS = new Set(['free', 'pro', 'team', 'enterprise']);
 const MODES = new Set(['free', 'manual', 'quote']);
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

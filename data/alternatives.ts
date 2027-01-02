@@ -134,7 +134,7 @@ export const silentra = {
   facts: {
     entry: info('Free a 0 € para 1 barbeiro. Pro a 9,90 €/mês.'),
     team: info(
-      'O Pro cobre até 5 barbeiros pelo mesmo preço. A partir de 6, Enterprise sob consulta.',
+      'O Pro cobre até 5 barbeiros pelo mesmo preço. O Equipa vai até 10 por 19,90 €/mês. A partir de 11, Enterprise sob consulta.',
     ),
     freePlan: yes('1 barbeiro, com marcações, clientes e serviços ilimitados.'),
     commission: yes('0% em todos os planos.'),
@@ -149,19 +149,19 @@ export const silentra = {
     channels: plan(
       'Link para o Google e redes em todos os planos. Widget para o teu site no Enterprise.',
     ),
-    waitlist: plan('No Enterprise, com recuperação automática de vagas.'),
+    waitlist: plan('A partir do Pro, com recuperação automática de vagas.'),
     prepayment: plan('MB WAY com confirmação manual, no Pro e no Enterprise.'),
     apps: no('Funciona no browser e pode ser instalada no ecrã inicial.'),
     email: plan(
-      'Lembretes no Pro e no Enterprise. Avisos e confirmações por email em todos os planos.',
+      'Lembretes a partir do Pro. Avisos e confirmações por email em todos os planos.',
     ),
     messages: no('Hoje, os lembretes são enviados apenas por email.'),
-    marketing: plan('Automações de email no Pro e no Enterprise.'),
-    loyalty: plan('Pontos e recompensas no Pro e no Enterprise.'),
+    marketing: plan('Automações de email a partir do Pro.'),
+    loyalty: plan('Pontos e recompensas a partir do Pro.'),
     crm: yes('Histórico no Free. Segmentos e CRM avançado a partir do Pro.'),
-    commissions: plan('No Enterprise.'),
-    stock: plan('No Enterprise.'),
-    pos: plan('No Enterprise.'),
+    commissions: plan('A partir do Equipa.'),
+    stock: plan('A partir do Equipa.'),
+    pos: plan('A partir do Equipa.'),
     locations: plan('No Enterprise, sem limite de localizações.'),
     reports: plan('Receita básica no Free. Relatórios avançados no Pro.'),
     import: no('Não há importação automática a partir de outras plataformas.'),
@@ -252,7 +252,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'Qual fica mais barata para uma equipa de 3?',
         answer:
-          'Com os preços publicados, o Básico da AgendaPro fica em 34 USD por mês e o Pro da Silentra em 9,90 €. Os planos não são iguais: o Básico inclui stock e comissões da equipa, que na Silentra só existem no Enterprise.',
+          'Com os preços publicados, o Básico da AgendaPro fica em 34 USD por mês e o Pro da Silentra em 9,90 €. Os planos não são iguais: o Básico inclui stock e comissões da equipa, que na Silentra começam no Equipa, a 19,90 € por mês.',
       },
     ],
     seo: {
@@ -339,7 +339,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'As funções mudam conforme o plano?',
         answer:
-          'No AppBarber, não: a tabela oficial diz que a única diferença é o número de profissionais. Na Silentra, sim: caixa, stock e lista de espera estão no Enterprise.',
+          'No AppBarber, não: a tabela oficial diz que a única diferença é o número de profissionais. Na Silentra, sim: a lista de espera começa no Pro, e a caixa e o stock começam no Equipa.',
       },
       {
         question: 'Porque não convertem os preços para euros?',
@@ -558,7 +558,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'O BUK tem lista de espera?',
         answer:
-          'A ajuda oficial diz que não há lista de espera automática e sugere uma lista manual com campanhas de SMS. Na Silentra, a lista de espera automática existe no Enterprise.',
+          'A ajuda oficial diz que não há lista de espera automática e sugere uma lista manual com campanhas de SMS. Na Silentra, a lista de espera automática existe a partir do Pro.',
       },
     ],
     seo: {
@@ -1045,7 +1045,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'Qual compensa para uma equipa grande?',
         answer:
-          'A Treatwell mantém 29 € + IVA por mês com qualquer número de pessoas. O Pro da Silentra vai até 5 barbeiros. Acima disso, pede uma proposta Enterprise e compara os dois valores.',
+          'A Treatwell mantém 29 € + IVA por mês com qualquer número de pessoas. O Pro da Silentra vai até 5 barbeiros e o Equipa até 10, por 19,90 € por mês. Acima disso, pede uma proposta Enterprise e compara os dois valores.',
       },
     ],
     seo: {

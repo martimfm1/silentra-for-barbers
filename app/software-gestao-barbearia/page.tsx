@@ -58,7 +58,7 @@ const content = {
       ],
       [
         'Caixa, stock e comissões',
-        'No Enterprise, registas vendas ao balcão, controlas os produtos e calculas o que cabe a cada barbeiro.',
+        'No Equipa, registas vendas ao balcão, controlas os produtos e calculas o que cabe a cada barbeiro.',
       ],
     ],
     plansTitle: 'Pagas pelo tamanho da equipa.',
@@ -71,12 +71,17 @@ const content = {
       [
         'Pro',
         '9,90 €/mês',
-        'Até 5 barbeiros. Lembretes, pontos, estatísticas, relatórios e pré-pagamento por MB WAY.',
+        'Até 5 barbeiros. Lembretes, pontos, estatísticas, relatórios, lista de espera e pré-pagamento por MB WAY.',
+      ],
+      [
+        'Equipa',
+        '19,90 €/mês',
+        'Até 10 barbeiros. Tudo do Pro, mais caixa, stock e comissões.',
       ],
       [
         'Enterprise',
         'Por proposta',
-        'Sem limite de barbeiros e com várias localizações. Lista de espera, caixa, stock e comissões.',
+        'Sem limite de barbeiros e com várias localizações. Tudo do Equipa, para toda a operação.',
       ],
     ],
     whyTitle: 'No fim do dia, as contas estão feitas.',
@@ -157,7 +162,7 @@ const content = {
       ],
       [
         'Till, stock and commissions',
-        'On Enterprise, you record sales at the counter, track products and work out what each barber is owed.',
+        'On Team, you record sales at the counter, track products and work out what each barber is owed.',
       ],
     ],
     plansTitle: 'You pay for the size of your team.',
@@ -170,12 +175,17 @@ const content = {
       [
         'Pro',
         '€9.90/month',
-        'Up to 5 barbers. Reminders, points, statistics, reports and MB WAY prepayment.',
+        'Up to 5 barbers. Reminders, points, statistics, reports, a waitlist and MB WAY prepayment.',
+      ],
+      [
+        'Team',
+        '€19.90/month',
+        'Up to 10 barbers. Everything in Pro, plus till, stock and commissions.',
       ],
       [
         'Enterprise',
         'By proposal',
-        'No limit on barbers, and several locations. Waitlist, till, stock and commissions.',
+        'No limit on barbers, and several locations. Everything in Team, across the whole operation.',
       ],
     ],
     whyTitle: 'At the end of the day, the sums are done.',

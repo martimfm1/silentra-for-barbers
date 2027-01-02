@@ -31,11 +31,15 @@ const faqs = [
   ],
   [
     'Quantos barbeiros estão incluídos em cada plano?',
-    'O Free inclui 1 barbeiro, o Pro inclui até 5 barbeiros e o Enterprise permite barbeiros ilimitados.',
+    'O Free inclui 1 barbeiro, o Pro até 5, o Equipa até 10 e o Enterprise permite barbeiros ilimitados.',
   ],
   [
     'O que está incluído no Pro?',
-    'O Pro acrescenta CRM e gestão avançada de clientes, estatísticas e relatórios, fidelização com pontos e recompensas, aniversários e follow-ups automáticos e lembretes por email 24 horas e 2 horas antes da marcação.',
+    'O Pro acrescenta CRM e gestão avançada de clientes, estatísticas e relatórios, fidelização com pontos e recompensas, aniversários e follow-ups automáticos, lembretes por email 24 horas e 2 horas antes da marcação e lista de espera com recuperação automática de vagas.',
+  ],
+  [
+    'O que muda no Equipa?',
+    'O Equipa inclui tudo do Pro e acrescenta comissões por barbeiro, ponto de venda e gestão de stock, para uma barbearia com até 10 barbeiros. Custa 19,90 €/mês ou 199 €/ano.',
   ],
   [
     'Posso mudar de plano quando quiser?',
@@ -78,11 +82,15 @@ const englishFaqs = [
   ],
   [
     'How many barbers are included in each plan?',
-    'Free includes 1 barber, Pro includes up to 5 barbers, and Enterprise allows unlimited barbers.',
+    'Free includes 1 barber, Pro up to 5, Team up to 10, and Enterprise allows unlimited barbers.',
   ],
   [
     'What is included in Pro?',
-    'Pro adds advanced CRM and customer management, analytics and reports, points and rewards loyalty, automated birthdays and follow-ups, and email reminders 24 hours and 2 hours before the booking.',
+    'Pro adds advanced CRM and customer management, analytics and reports, points and rewards loyalty, automated birthdays and follow-ups, email reminders 24 hours and 2 hours before the booking, and a waitlist that refills cancelled slots.',
+  ],
+  [
+    'What does Team add?',
+    'Team includes everything in Pro and adds commissions per barber, point of sale and stock management, for one barbershop with up to 10 barbers. It costs €19.90 per month or €199 per year.',
   ],
   [
     'Can I change plans whenever I want?',

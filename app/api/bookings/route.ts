@@ -1092,7 +1092,7 @@ async function POST__unobserved(request: Request) {
       };
       if (
         planError ||
-        !['pro', 'enterprise'].includes(
+        !['pro', 'team', 'enterprise'].includes(
           String(effectivePlan ?? '').toLowerCase(),
         )
       )

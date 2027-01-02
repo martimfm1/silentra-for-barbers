@@ -3,9 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import {
+  getPlanShortName,
+  isPaidPlan,
+  planIncludes,
+} from '@/lib/billing/plan-tiers';
 import { hasSupabaseBrowserSession } from '@/lib/supabase/has-browser-session';
 
-type PlanKey = 'free' | 'pro' | 'enterprise';
+type PlanKey = 'free' | 'pro' | 'team' | 'enterprise';
 
 type BillingContext = {
   plan: PlanKey;
@@ -20,6 +25,7 @@ type Props = {
 
 export function PricingCta({ locale, plan, featured }: Props) {
   const pt = locale === 'pt';
+  const planName = getPlanShortName(plan, locale);
   const [billing, setBilling] = useState<BillingContext | null>(null);
   const [billingLoading, setBillingLoading] = useState(true);
 
@@ -63,10 +69,7 @@ export function PricingCta({ locale, plan, featured }: Props) {
         }
 
         setBilling({
-          plan:
-            payload.plan === 'pro' || payload.plan === 'enterprise'
-              ? payload.plan
-              : 'free',
+          plan: isPaidPlan(payload.plan) ? payload.plan : 'free',
           isBillingOwner: payload.isBillingOwner === true,
         });
       } catch {
@@ -92,10 +95,10 @@ export function PricingCta({ locale, plan, featured }: Props) {
         ? pt
           ? 'Começar grátis'
           : 'Start for free'
-        : plan === 'pro'
+        : plan !== 'enterprise'
           ? pt
-            ? 'Escolher o Pro'
-            : 'Choose Pro'
+            ? `Escolher o ${planName}`
+            : `Choose ${planName}`
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';
@@ -120,14 +123,14 @@ export function PricingCta({ locale, plan, featured }: Props) {
         ? pt
           ? 'Manter Free'
           : 'Keep Free'
-        : plan === 'pro'
-          ? billing.plan === 'enterprise'
+        : plan !== 'enterprise'
+          ? planIncludes(billing.plan, plan)
             ? pt
-              ? 'Mudar para Pro'
-              : 'Switch to Pro'
+              ? `Mudar para ${planName}`
+              : `Switch to ${planName}`
             : pt
-              ? 'Escolher o Pro'
-              : 'Choose Pro'
+              ? `Escolher o ${planName}`
+              : `Choose ${planName}`
           : pt
             ? 'Pedir proposta'
             : 'Request a proposal';

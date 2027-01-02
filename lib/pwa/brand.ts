@@ -1,8 +1,9 @@
+import { isPaidPlan, normalizePlan } from '@/lib/billing/plan-tiers';
 import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type PwaBrand = 'barbers' | 'silentra';
-export type EffectivePlan = 'free' | 'pro' | 'enterprise';
+export type EffectivePlan = 'free' | 'pro' | 'team' | 'enterprise';
 
 export async function resolvePwaBrandAccess(request: Request): Promise<{
   userId: string | null;
@@ -58,21 +59,16 @@ export async function resolvePwaBrandAccess(request: Request): Promise<{
     : (subscription?.plan_override ??
       (subscription &&
       ['active', 'trialing'].includes(subscription.status) &&
-      ['pro', 'enterprise'].includes(subscription.plan)
+      ['pro', 'team', 'enterprise'].includes(subscription.plan)
         ? subscription.plan
         : 'free'));
 
-  const plan: EffectivePlan =
-    rawPlan === 'enterprise'
-      ? 'enterprise'
-      : rawPlan === 'pro'
-        ? 'pro'
-        : 'free';
+  const plan: EffectivePlan = normalizePlan(rawPlan);
 
   return {
     userId: user.id,
     plan,
-    canChoose: plan === 'pro' || plan === 'enterprise',
+    canChoose: isPaidPlan(plan),
   };
 }
 

@@ -1,6 +1,6 @@
 import type Stripe from 'stripe';
 
-export type BillingPlan = 'free' | 'pro' | 'enterprise';
+export type BillingPlan = 'free' | 'pro' | 'team' | 'enterprise';
 export type SubscriptionStatus = Stripe.Subscription.Status;
 
 export interface SubscriptionRecord {

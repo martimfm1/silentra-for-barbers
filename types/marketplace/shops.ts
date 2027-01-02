@@ -70,7 +70,7 @@ export interface MarketplaceShop {
   closedDays?: string | null;
   off_days?: number[];
   /** Resolved public subscription tier; required to expose Enterprise-only booking options. */
-  plan?: 'free' | 'pro' | 'enterprise' | null;
+  plan?: 'free' | 'pro' | 'team' | 'enterprise' | null;
   public_profile_enabled?: boolean | null;
 }
 

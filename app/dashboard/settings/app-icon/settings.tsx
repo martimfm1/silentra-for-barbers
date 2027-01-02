@@ -11,7 +11,7 @@ import {
 
 type Preference = {
   brand: 'barbers' | 'silentra';
-  plan: 'free' | 'pro' | 'enterprise';
+  plan: 'free' | 'pro' | 'team' | 'enterprise';
   canChoose: boolean;
 };
 

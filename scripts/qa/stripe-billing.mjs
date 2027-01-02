@@ -29,9 +29,9 @@ assert.match(subscribe, /plan === PLANS\.ENTERPRISE/);
 assert.match(subscribe, /Existing subscriptions never migrate when the global mode changes/);
 assert.match(subscribe, /createCheckoutIntent\(/);
 
-assert.match(stripeIntent, /if \(value === PLANS\.PRO\) return value/);
+assert.match(stripeIntent, /if \(value === PLANS\.PRO \|\| value === PLANS\.TEAM\) return value/);
 assert.match(stripeIntent, /StripePriceService\.resolveVerifiedPrice\(plan, interval\)/);
-assert.match(embeddedCheckout, /intent\.plan !== PLANS\.PRO/);
+assert.match(embeddedCheckout, /intent\.plan === PLANS\.ENTERPRISE/);
 assert.match(embeddedCheckout, /PaymentModeService\.getPaymentMode\(\)/);
 assert.match(embeddedCheckout, /checkout\.sessions\.create\(/);
 assert.match(embeddedCheckout, /mode: 'subscription'/);
@@ -118,7 +118,9 @@ assert.match(prices, /!price\.active/);
 assert.match(prices, /price\.type !== 'recurring'/);
 assert.match(prices, /price\.currency\.toLowerCase\(\) !== 'eur'/);
 assert.match(prices, /mappedPlan !== plan/);
-assert.match(prices, /price.unit_amount !== \(interval === 'year' \? 9900 : 990\)/);
+assert.match(prices, /\[PLANS\.PRO\]: \{ month: 990, year: 9900 \}/);
+assert.match(prices, /\[PLANS\.TEAM\]: \{ month: 1990, year: 19900 \}/);
+assert.match(prices, /price\.unit_amount !== expectedAmount/);
 
 assert.match(stripeServer, /getDeploymentEnvironment\(\)/);
 assert.match(stripeServer, /deploymentEnvironment === 'preview' && isLiveSecret/);
