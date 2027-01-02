@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { renderPanelRows, renderPanelSection } from '@/lib/email/design';
 import { resolveLocationAccessScope } from '@/services/modules/location-authorization';
 import {
   getEnterpriseReportWindow,
@@ -48,20 +50,6 @@ function authorized(request: Request) {
   const bearerMatches = matches(bearerToken);
   const headerMatches = matches(supplied);
   return bearerMatches || headerMatches;
-}
-
-function safeHtml(value: unknown) {
-  return String(value ?? '').replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[char] ?? char,
-  );
 }
 
 function addDays(value: string, days: number) {
@@ -194,317 +182,138 @@ function buildEmail(input: {
       'percent',
     ],
   ];
-  const stats = labels
-    .map(([label, value, kind]) => {
-      const formatted =
-        value === null || value === undefined
-          ? '—'
-          : kind === 'money'
-            ? formatMoney(value, input.language)
-            : kind === 'percent'
-              ? Number(value).toFixed(1) + '%'
-              : kind === 'percentSigned'
-                ? (Number(value) > 0 ? '+' : '') +
-                  Number(value).toFixed(1) +
-                  '%'
-                : String(value);
-      return (
-        '<tr><td style="padding:10px 12px;border-bottom:1px solid #e4e4e7;color:#52525b">' +
-        safeHtml(label) +
-        '</td><td style="padding:10px 12px;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:700;color:#18181b">' +
-        safeHtml(formatted) +
-        '</td></tr>'
-      );
-    })
-    .join('');
-  const locations = (input.aggregate.locations ?? [])
-    .slice(0, 12)
-    .map(
-      (location: Record<string, any>) =>
-        '<tr><td style="padding:8px 10px;border-bottom:1px solid #e4e4e7">' +
-        safeHtml(location.name) +
-        '</td><td style="padding:8px 10px;text-align:right">' +
-        safeHtml(formatMoney(location.revenue, input.language)) +
-        '</td><td style="padding:8px 10px;text-align:right">' +
-        safeHtml(location.appointments ?? 0) +
-        '</td><td style="padding:8px 10px;text-align:right">' +
-        safeHtml(
-          location.occupancyRate == null
-            ? '—'
-            : Number(location.occupancyRate).toFixed(1) + '%',
-        ) +
-        '</td></tr>',
-    )
-    .join('');
-  const occupancyDays = (input.aggregate.occupancyTrend ?? [])
-    .slice(-31)
-    .map(
-      (day: Record<string, any>) =>
-        '<tr><td style="padding:7px 10px;border-bottom:1px solid #e4e4e7">' +
-        safeHtml(day.date) +
-        '</td><td style="padding:7px 10px;text-align:right">' +
-        safeHtml(
-          day.occupancyRate == null
-            ? '—'
-            : Number(day.occupancyRate).toFixed(1) + '%',
-        ) +
-        '</td><td style="padding:7px 10px;text-align:right">' +
-        safeHtml(day.bookedMinutes ?? 0) +
-        ' / ' +
-        safeHtml(day.capacityMinutes ?? 0) +
-        ' min</td></tr>',
-    )
-    .join('');
-  const occupancySection = occupancyDays
-    ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-      safeHtml(t('Evolução diária da ocupação', 'Daily occupancy trend')) +
-      '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px 10px">' +
-      safeHtml(t('Dia', 'Day')) +
-      '</th><th style="text-align:right;padding:7px 10px">' +
-      safeHtml(t('Ocupação observada', 'Observed occupancy')) +
-      '</th><th style="text-align:right;padding:7px 10px">' +
-      safeHtml(t('Reservado / capacidade', 'Booked / capacity')) +
-      '</th></tr></thead><tbody>' +
-      occupancyDays +
-      '</tbody></table>'
-    : '';
-  const services = (input.breakdowns.services ?? [])
-    .slice(0, 5)
-    .map(
-      (service: Record<string, any>) =>
-        '<li style="margin:5px 0">' +
-        safeHtml(service.name) +
-        ' — ' +
-        safeHtml(service.bookings ?? 0) +
-        ' ' +
-        safeHtml(t('marcações', 'bookings')) +
-        ' · ' +
-        safeHtml(formatMoney(service.revenue, input.language)) +
-        '</li>',
-    )
-    .join('');
-  const productTotals = input.productSales?.totals ?? {};
-  const productRows = (input.productSales?.products ?? [])
-    .slice(0, 5)
-    .map(
-      (product: Record<string, any>) =>
-        '<tr><td style="padding:8px 10px;border-bottom:1px solid #e4e4e7">' +
-        safeHtml(product.name) +
-        '<br><span style="font-size:11px;color:#71717a">' +
-        safeHtml(product.locationName) +
-        '</span></td>' +
-        '<td style="padding:8px 10px;text-align:right">' +
-        safeHtml(product.netQuantitySold ?? 0) +
-        '</td>' +
-        '<td style="padding:8px 10px;text-align:right">' +
-        safeHtml(formatMoney(product.netRevenue, input.language)) +
-        '</td></tr>',
-    )
-    .join('');
-  const productSection = input.productSales
-    ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-      safeHtml(t('Vendas POS de produtos', 'POS product sales')) +
-      '</h2>' +
-      '<p style="margin:0 0 10px;color:#52525b">' +
-      safeHtml(
-        t(
-          'Receita líquida POS após descontos e devoluções:',
-          'Net POS sales after discounts and refunds:',
-        ),
-      ) +
-      ' <strong>' +
-      safeHtml(formatMoney(productTotals.netRevenue, input.language)) +
-      '</strong> · ' +
-      safeHtml(t('Descontos:', 'Discounts:')) +
-      ' ' +
-      safeHtml(formatMoney(productTotals.discounts, input.language)) +
-      ' · ' +
-      safeHtml(t('Devoluções:', 'Returns:')) +
-      ' ' +
-      safeHtml(formatMoney(productTotals.refunds, input.language)) +
-      '</p>' +
-      (productRows
-        ? '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' +
-          safeHtml(t('Produto / localização', 'Product / location')) +
-          '</th><th style="text-align:right;padding:8px 10px">' +
-          safeHtml(t('Unidades líquidas', 'Net units')) +
-          '</th><th style="text-align:right;padding:8px 10px">' +
-          safeHtml(t('Receita líquida', 'Net revenue')) +
-          '</th></tr></thead><tbody>' +
-          productRows +
-          '</tbody></table>'
-        : '')
-    : '';
-  const commissionLocationRows = (input.commissionLocations ?? [])
-    .slice(0, 8)
-    .map(
-      (location: Record<string, any>) =>
-        '<tr><td style="padding:7px 10px;border-bottom:1px solid #e4e4e7">' +
-        safeHtml(location.name) +
-        '</td><td style="padding:7px 10px;text-align:right">' +
-        safeHtml(formatMoney(location.commissionAmount, input.language)) +
-        '</td></tr>',
-    )
-    .join('');
-  const commissionProfessionalRows = (input.commissionProfessionals ?? [])
-    .slice(0, 5)
-    .map(
-      (professional: Record<string, any>) =>
-        '<li style="margin:4px 0">' +
-        safeHtml(professional.name) +
-        ' — ' +
-        safeHtml(formatMoney(professional.commissionAmount, input.language)) +
-        '</li>',
-    )
-    .join('');
-  const commission = input.commissionOverview
-    ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-      safeHtml(t('Comissões', 'Commissions')) +
-      '</h2><p style="margin:0;color:#52525b">' +
-      safeHtml(t('Comissões calculadas:', 'Calculated commissions:')) +
-      ' <strong>' +
-      safeHtml(
-        formatMoney(input.commissionOverview.commissionAmount, input.language),
-      ) +
-      '</strong> · ' +
-      safeHtml(t('Pendentes:', 'Pending:')) +
-      ' ' +
-      safeHtml(formatMoney(input.commissionOverview.pending, input.language)) +
-      ' · ' +
-      safeHtml(t('Pagas:', 'Paid:')) +
-      ' ' +
-      safeHtml(formatMoney(input.commissionOverview.paid, input.language)) +
-      '</p>' +
-      (commissionLocationRows
-        ? '<h3 style="margin:16px 0 6px;font-size:13px">' +
-          safeHtml(t('Comissões por localização', 'Commissions by location')) +
-          '</h3><table style="width:100%;border-collapse:collapse;font-size:13px">' +
-          commissionLocationRows +
-          '</table>'
-        : '') +
-      (commissionProfessionalRows
-        ? '<h3 style="margin:16px 0 6px;font-size:13px">' +
-          safeHtml(
-            t('Comissões por profissional', 'Commissions by professional'),
-          ) +
-          '</h3><ul style="padding-left:20px;color:#52525b">' +
-          commissionProfessionalRows +
-          '</ul>'
-        : '')
-    : '';
-  const unavailable = (input.unavailableSections ?? [])
-    .map(
-      (section) =>
-        '<li style="margin:4px 0">' +
-        safeHtml(
-          section === 'product_sales'
-            ? t(
-                'Vendas POS de produtos não disponíveis',
-                'POS product sales data unavailable',
-              )
-            : t(
-                'Dados de comissões não disponíveis',
-                'Commission data unavailable',
-              ),
-        ) +
-        '</li>',
-    )
-    .join('');
-  const unavailableSection = unavailable
-    ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-      safeHtml(
-        t(
-          'Dados não disponíveis nesta execução',
-          'Data unavailable in this run',
-        ),
-      ) +
-      '</h2><ul style="padding-left:20px;color:#71717a">' +
-      unavailable +
-      '</ul>'
-    : '';
-  const periodLabel =
-    input.window.periodStart === input.window.periodEnd
-      ? input.window.periodStart
-      : input.window.periodStart + ' — ' + input.window.periodEnd;
-  const title = t('Relatório de desempenho', 'Performance report');
-  return {
-    templateVariables: {
-      BARBERSHOP_NAME: input.shopName,
-      REPORT_FREQUENCY: input.window.frequency,
-      PERIOD_LABEL: periodLabel,
-      OVERVIEW_ROWS_HTML: stats,
-      REPORT_SECTIONS_HTML: [locations, occupancySection, services, productSection, commission, unavailableSection].filter(Boolean).join(''),
-      DASHBOARD_URL: input.dashboardUrl,
-      REPORT_NOTE: t('Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.', 'Observed or calculated metrics based on recorded data. No forecasts included.'),
-    },
-    subject: t(
-      'Relatório ' + input.window.frequency + ' · ' + input.shopName,
-      input.window.frequency[0].toUpperCase() +
-        input.window.frequency.slice(1) +
-        ' report · ' +
-        input.shopName,
+  const money = (value: unknown) => formatMoney(value, input.language);
+  const percent = (value: unknown, signed = false) =>
+    value === null || value === undefined
+      ? '—'
+      : new Intl.NumberFormat(english ? 'en-GB' : 'pt-PT', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+          ...(signed ? { signDisplay: 'exceptZero' as const } : {}),
+        }).format(Number(value)) + '%';
+  const day = (value: string, style: 'long' | 'medium' = 'long') =>
+    new Intl.DateTimeFormat(english ? 'en-GB' : 'pt-PT', {
+      dateStyle: style,
+      timeZone: 'UTC',
+    }).format(new Date(value + 'T12:00:00Z'));
+  const overviewRows = labels.map(([label, value, kind]): [string, string] => [
+    label,
+    value === null || value === undefined
+      ? '—'
+      : kind === 'money'
+        ? money(value)
+        : kind === 'percent'
+          ? percent(value)
+          : kind === 'percentSigned'
+            ? percent(value, true)
+            : String(value),
+  ]);
+
+  const section = (title: string, rows: Array<[string, string]>) =>
+    rows.length ? renderPanelSection(title, rows) : '';
+  const list = (rows: unknown, limit: number) =>
+    ((rows ?? []) as Array<Record<string, any>>).slice(0, limit);
+  const bookings = (count: unknown) =>
+    `${Number(count ?? 0)} ${Number(count ?? 0) === 1 ? t('marcação', 'booking') : t('marcações', 'bookings')}`;
+
+  const totals = input.productSales?.totals ?? {};
+  const sections = [
+    section(
+      t('Por localização', 'By location'),
+      list(input.aggregate.locations, 12).map((location) => [
+        String(location.name ?? '—'),
+        `${money(location.revenue)}, ${bookings(location.appointments)}, ${t('ocupação', 'occupancy')} ${percent(location.occupancyRate)}`,
+      ]),
     ),
-    html:
-      '<!doctype html><html lang="' +
-      (english ? 'en' : 'pt-PT') +
-      '"><body style="margin:0;background:#f4f4f5;padding:28px 12px;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:680px;margin:0 auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:26px"><p style="margin:0 0 8px;color:#059669;font-size:11px;font-weight:700;letter-spacing:2px">SILENTRA FOR BARBERS · ENTERPRISE</p><h1 style="margin:0;font-size:24px">' +
-      safeHtml(title) +
-      '</h1><p style="color:#71717a;margin:8px 0 20px">' +
-      safeHtml(input.shopName) +
-      ' · ' +
-      safeHtml(periodLabel) +
-      '</p><table style="width:100%;border-collapse:collapse">' +
-      stats +
-      '</table>' +
-      (locations
-        ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-          safeHtml(t('Desempenho por localização', 'Location performance')) +
-          '</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:8px 10px">' +
-          safeHtml(t('Localização', 'Location')) +
-          '</th><th style="text-align:right;padding:8px 10px">' +
-          safeHtml(t('Receita', 'Revenue')) +
-          '</th><th style="text-align:right;padding:8px 10px">' +
-          safeHtml(t('Marcações', 'Bookings')) +
-          '</th><th style="text-align:right;padding:8px 10px">' +
-          safeHtml(t('Ocupação', 'Occupancy')) +
-          '</th></tr></thead><tbody>' +
-          locations +
-          '</tbody></table>'
-        : '') +
-      occupancySection +
-      (services
-        ? '<h2 style="margin:24px 0 8px;font-size:16px">' +
-          safeHtml(t('Serviços mais procurados', 'Most requested services')) +
-          '</h2><ul style="padding-left:20px;color:#52525b">' +
-          services +
-          '</ul>'
-        : '') +
-      productSection +
-      commission +
-      unavailableSection +
-      '<p style="margin:24px 0 0;color:#71717a;font-size:12px;line-height:1.6">' +
-      safeHtml(
-        t(
-          'Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.',
-          'Observed or calculated metrics based on recorded data. No forecasts included.',
-        ),
-      ) +
-      '</p><p style="margin:18px 0 0"><a href="' +
-      safeHtml(input.dashboardUrl) +
-      '" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">' +
-      safeHtml(t('Abrir dashboard Enterprise', 'Open Enterprise dashboard')) +
-      '</a></p></main></body></html>',
-    text:
-      title +
-      ' - ' +
-      input.shopName +
-      ' - ' +
-      periodLabel +
-      '\n' +
-      labels.map(([label, value]) => label + ': ' + (value ?? '—')).join('\n') +
-      '\n' +
-      input.dashboardUrl,
-  };
+    section(
+      t('Serviços mais procurados', 'Most requested services'),
+      list(input.breakdowns.services, 5).map((service) => [
+        String(service.name ?? '—'),
+        `${bookings(service.bookings)}, ${money(service.revenue)}`,
+      ]),
+    ),
+    input.productSales
+      ? section(t('Vendas de produtos no POS', 'POS product sales'), [
+          [t('Receita líquida', 'Net revenue'), money(totals.netRevenue)],
+          [t('Descontos', 'Discounts'), money(totals.discounts)],
+          [t('Devoluções', 'Returns'), money(totals.refunds)],
+          ...list(input.productSales.products, 5).map(
+            (product): [string, string] => [
+              [product.name, product.locationName].filter(Boolean).join(', '),
+              `${Number(product.netQuantitySold ?? 0)} ${t('un.', 'units')}, ${money(product.netRevenue)}`,
+            ],
+          ),
+        ])
+      : '',
+    input.commissionOverview
+      ? section(t('Comissões', 'Commissions'), [
+          [
+            t('Calculadas', 'Calculated'),
+            money(input.commissionOverview.commissionAmount),
+          ],
+          [t('Pendentes', 'Pending'), money(input.commissionOverview.pending)],
+          [t('Pagas', 'Paid'), money(input.commissionOverview.paid)],
+        ])
+      : '',
+    section(
+      t('Comissões por localização', 'Commissions by location'),
+      list(input.commissionLocations, 8).map((location) => [
+        String(location.name ?? '—'),
+        money(location.commissionAmount),
+      ]),
+    ),
+    section(
+      t('Comissões por profissional', 'Commissions by professional'),
+      list(input.commissionProfessionals, 5).map((professional) => [
+        String(professional.name ?? '—'),
+        money(professional.commissionAmount),
+      ]),
+    ),
+    section(
+      t('Ocupação por dia', 'Occupancy by day'),
+      ((input.aggregate.occupancyTrend ?? []) as Array<Record<string, any>>)
+        .slice(-31)
+        .map((entry) => [
+          day(String(entry.date), 'medium'),
+          `${percent(entry.occupancyRate)}, ${Number(entry.bookedMinutes ?? 0)} ${t('de', 'of')} ${Number(entry.capacityMinutes ?? 0)} min`,
+        ]),
+    ),
+    section(
+      t('Dados em falta nesta edição', 'Data missing from this edition'),
+      (input.unavailableSections ?? []).map((name) => [
+        name === 'product_sales'
+          ? t('Vendas de produtos', 'Product sales')
+          : t('Comissões', 'Commissions'),
+        t('Não disponível', 'Unavailable'),
+      ]),
+    ),
+  ];
+
+  const { frequency, periodStart, periodEnd } = input.window;
+  return silentraEmail(
+    'enterprise-periodic-report',
+    {
+      BARBERSHOP_NAME: input.shopName,
+      REPORT_FREQUENCY: english
+        ? frequency
+        : { daily: 'diário', weekly: 'semanal', monthly: 'mensal' }[frequency],
+      PERIOD_LABEL:
+        periodStart === periodEnd
+          ? day(periodStart)
+          : t(
+              `${day(periodStart)} a ${day(periodEnd)}`,
+              `${day(periodStart)} to ${day(periodEnd)}`,
+            ),
+      OVERVIEW_ROWS_HTML: renderPanelRows(overviewRows),
+      REPORT_SECTIONS_HTML: sections.join(''),
+      DASHBOARD_URL: input.dashboardUrl,
+      REPORT_NOTE: t(
+        'Métricas observadas ou calculadas a partir de dados registados. Não inclui previsões.',
+        'Observed or calculated metrics based on recorded data. No forecasts included.',
+      ),
+    },
+    { language: english ? 'en' : 'pt' },
+  );
 }
 
 async function processSetting(
@@ -758,14 +567,7 @@ async function processSetting(
 
         const result = await sendEmail({
           to: recipient,
-          subject: email.subject,
-          htmlContent: email.html,
-          textContent: email.text,
-          senderName: shop.name?.trim() || 'Silentra for Barbers',
-          ...(shop.default_language === 'en' ? {} : {
-            templateId: 'enterprise-periodic-report',
-            templateVariables: email.templateVariables,
-          }),
+          ...email,
           idempotencyKey: idempotencyKey(recipientDeliveryId, recipient),
         });
         const recipientUpdate = await admin

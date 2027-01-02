@@ -4,6 +4,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
 import {
   classifyEmailDelivery,
@@ -46,16 +47,6 @@ function authorized(request: Request) {
   const supplied = Buffer.from(signature, 'hex');
   return (
     supplied.length === expected.length && timingSafeEqual(supplied, expected)
-  );
-}
-
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
-        character
-      ] ?? character,
   );
 }
 
@@ -220,65 +211,36 @@ async function GET__unobserved(request: Request) {
         const shopName = shop.name?.trim() || 'Silentra';
         const isEnglish = language === 'en';
         const isTwoHourReminder = reminderType === '2h';
-        const subject = isEnglish
-          ? isTwoHourReminder
-            ? `Reminder in 2 hours: your appointment at ${shopName}`
-            : `Reminder: your appointment at ${shopName}`
-          : isTwoHourReminder
-            ? `Lembrete daqui a 2 horas — ${shopName}`
-            : `Lembrete da tua marcação — ${shopName}`;
-        const rows = isEnglish
-          ? [
-              ['Service', service?.name ?? 'Appointment'],
-              ['Professional', professional?.name ?? 'Any professional'],
-              ['Date', date.date],
-              ['Time', date.time],
-              ['Address', shop.address ?? 'Contact the barbershop'],
-            ]
-          : [
-              ['Serviço', service?.name ?? 'Marcação'],
-              ['Barbeiro', professional?.name ?? 'A definir'],
-              ['Data', date.date],
-              ['Hora', date.time],
-              ['Morada', shop.address ?? 'Contacta a barbearia'],
-            ];
-        const details = rows
-          .map(
-            ([label, value]) =>
-              `<p style="margin:10px 0"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(String(value))}</p>`,
-          )
-          .join('');
-        const greeting = isEnglish ? 'Hello' : 'Olá';
-        const intro = isEnglish
-          ? isTwoHourReminder
-            ? 'Your appointment is coming up in about 2 hours.'
-            : 'This is a friendly reminder that your appointment is coming up in 24 hours.'
-          : isTwoHourReminder
-            ? 'A tua marcação está prevista para daqui a cerca de 2 horas.'
-            : 'Este é um lembrete de que a tua marcação é daqui a 24 horas.';
-        const footer = isEnglish
-          ? 'If you need to change your booking, please contact the barbershop.'
-          : 'Se precisares de alterar a marcação, contacta diretamente a barbearia.';
+        const t = (pt: string, en: string) => (isEnglish ? en : pt);
+        const reminderWindow = isTwoHourReminder
+          ? t('2 horas', '2 hours')
+          : t('24 horas', '24 hours');
         const result = await sendEmail({
           to: recipient,
           toName: name,
           senderName: shopName,
-          subject,
-          htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><body style="font-family:Arial,sans-serif;line-height:1.6;color:#18181b"><h1>${isEnglish ? 'Appointment reminder' : 'Lembrete de marcação'}</h1><p>${greeting} ${escapeHtml(name)},</p><p>${intro}</p>${details}<p>${footer}</p><p>${escapeHtml(shopName)}</p></body></html>`,
-          ...(isEnglish ? {} : {
-            templateId: 'appointment-reminder',
-            templateVariables: {
+          barbershopId: event.barbershop_id,
+          ...silentraEmail(
+            'appointment-reminder',
+            {
               CUSTOMER_NAME: name,
               BARBERSHOP_NAME: shopName,
-              SERVICE_NAME: service?.name ?? 'Marcação',
-              PROFESSIONAL_NAME: professional?.name ?? 'A definir',
+              SERVICE_NAME: service?.name ?? t('Marcação', 'Appointment'),
+              PROFESSIONAL_NAME:
+                professional?.name ?? t('A definir', 'Any professional'),
               BOOKING_DATE: date.date,
               BOOKING_TIME: date.time,
-              BARBERSHOP_ADDRESS: shop.address ?? 'Contacta a barbearia.',
-              REMINDER_MESSAGE: intro,
-              REMINDER_WINDOW: isTwoHourReminder ? '2 horas' : '24 horas',
+              BARBERSHOP_ADDRESS:
+                shop.address ??
+                t('Contacta a barbearia.', 'Contact the barbershop.'),
+              REMINDER_MESSAGE: t(
+                `A tua marcação é daqui a ${isTwoHourReminder ? 'cerca de ' : ''}${reminderWindow}.`,
+                `Your appointment is in ${isTwoHourReminder ? 'about ' : ''}${reminderWindow}.`,
+              ),
+              REMINDER_WINDOW: reminderWindow,
             },
-          }),
+            { language },
+          ),
           // The outbox event UUID is stable across worker retries. Resend
           // deduplicates this exact email request for its 30-minute TTL.
           idempotencyKey: event.id,

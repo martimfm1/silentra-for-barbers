@@ -2,6 +2,7 @@ import { withApiObservability } from '@/lib/observability/api';
 import { NextResponse } from 'next/server';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 import {
   buildMarketplaceTrackingUrl,
   createMarketplaceTrackingToken,
@@ -27,35 +28,27 @@ type Status = (typeof STATUSES)[number];
 const canCancel = (status: Status) =>
   ['pending', 'confirmed', 'preparing', 'ready'].includes(status);
 
+/** What the new status means for the customer. */
 const customerMessage = (status: Status) => {
   switch (status) {
     case 'confirmed':
-      return 'A tua encomenda foi confirmada.';
+      return 'A barbearia aceitou a encomenda e vai começar a tratar dela.';
     case 'preparing':
-      return 'A tua encomenda está a ser preparada.';
+      return 'A barbearia está a juntar os teus artigos. Recebes outro email quando estiver pronta.';
     case 'ready':
-      return 'A tua encomenda está pronta.';
+      return 'Se escolheste levantamento, já podes passar na barbearia dentro do horário.';
     case 'shipped':
-      return 'A tua encomenda foi enviada.';
+      return 'Vai a caminho da morada que indicaste.';
     case 'delivered':
-      return 'A tua encomenda foi entregue.';
+      return 'Está registada como entregue. Se não a recebeste, contacta a barbearia.';
     case 'completed':
-      return 'A tua encomenda foi concluída.';
+      return 'Está tudo tratado. Obrigado pela compra.';
     case 'cancelled':
-      return 'A tua encomenda foi cancelada.';
+      return 'Se já tinhas pago, contacta a barbearia para tratares do reembolso.';
     default:
       return null;
   }
 };
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
 
 function sanitizeOrderPayload(order: Record<string, unknown>) {
   const safe = { ...order };
@@ -84,16 +77,16 @@ async function notifyCustomer(
   const shopName = shop?.name?.trim() || 'a tua barbearia';
 
   const subjectByStatus: Partial<Record<Status, string>> = {
-    confirmed: 'A sua encomenda foi confirmada',
-    preparing: 'A sua encomenda está a ser preparada',
-    ready: 'A sua encomenda está pronta',
-    shipped: 'A sua encomenda foi enviada',
-    delivered: 'A sua encomenda foi entregue',
-    completed: 'A sua encomenda foi concluída',
-    cancelled: 'A sua encomenda foi cancelada',
+    confirmed: 'A tua encomenda foi confirmada',
+    preparing: 'A tua encomenda está a ser preparada',
+    ready: 'A tua encomenda está pronta',
+    shipped: 'A tua encomenda foi enviada',
+    delivered: 'A tua encomenda foi entregue',
+    completed: 'A tua encomenda foi concluída',
+    cancelled: 'A tua encomenda foi cancelada',
   };
   const subject =
-    subjectByStatus[order.status] || 'Atualização da sua encomenda';
+    subjectByStatus[order.status] || 'Atualização da tua encomenda';
 
   // Issue a fresh capability per status notification. Old receipt and status
   // links remain valid because each hash has its own row.
@@ -127,21 +120,21 @@ async function notifyCustomer(
     const result = await sendEmail({
       to: order.customer_email,
       toName: order.customer_name,
-      subject: `${subject} · ${shopName}`,
       senderName: shopName,
+      barbershopId,
       // Capability links must not be used for recipient click/open analytics.
       contactPixelTrackingConsent: false,
-      htmlContent: `<!doctype html><html lang="pt"><body style="margin:0;background:#09090b;font-family:Arial,Helvetica,sans-serif;color:#f4f4f5"><div style="max-width:620px;margin:0 auto;padding:40px 20px"><div style="border:1px solid #27272a;border-radius:24px;background:#0f0f11;padding:28px"><div style="font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#34d399">SILENTRA · ${escapeHtml(shopName)}</div><h1 style="margin:14px 0 0;font-size:26px;color:#fff">${escapeHtml(subject)}</h1><p style="margin:18px 0 0;color:#d4d4d8;line-height:1.7">Olá ${escapeHtml(order.customer_name)}, ${escapeHtml(message)}</p><div style="margin-top:24px;padding:14px 16px;border-radius:14px;background:#18181b;border:1px solid #27272a;font-size:12px;color:#a1a1aa">Encomenda <span style="font-family:monospace;color:#fff">#${escapeHtml(order.id.slice(0, 8))}</span></div>${trackingUrl ? `<div style="margin-top:22px;text-align:center"><a href="${escapeHtml(trackingUrl)}" style="display:inline-block;padding:13px 18px;border-radius:12px;background:#34d399;color:#052e24;font-weight:700;text-decoration:none">Acompanhar encomenda</a><p style="margin:10px 0 0;font-size:11px;color:#71717a">Link privado, sem necessidade de criar conta.</p></div>` : ''}<p style="margin:20px 0 0;font-size:12px;color:#71717a">Para questões sobre pagamento, levantamento ou entrega, contacta diretamente a barbearia.</p></div></div></body></html>`,
-      templateId: 'marketplace-order-status',
-      templateVariables: {
+      ...silentraEmail('marketplace-order-status', {
         CUSTOMER_NAME: order.customer_name || 'Cliente',
         BARBERSHOP_NAME: shopName,
         ORDER_REFERENCE: order.id.slice(0, 8).toUpperCase(),
         STATUS_SUBJECT: subject,
         STATUS_MESSAGE: message,
-        TRACKING_URL: trackingUrl || '',
-        TRACKING_NOTE: trackingUrl ? 'Link privado, sem necessidade de criar conta.' : 'Contacta a barbearia para acompanhar a encomenda.',
-      },
+        TRACKING_URL: trackingUrl || 'https://barbers.silentra.me/marketplace',
+        TRACKING_NOTE: trackingUrl
+          ? 'Link privado, sem criar conta'
+          : 'Contacta a barbearia',
+      }),
     });
 
     if (!result.success) {

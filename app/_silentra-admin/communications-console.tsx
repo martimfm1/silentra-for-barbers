@@ -31,6 +31,7 @@ export default function CommunicationsConsole() {
   const [recipient, setRecipient] = useState('');
   const [templateId, setTemplateId] = useState('billing.payment_link');
   const [sending, setSending] = useState(false);
+  const [publishing, setPublishing] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -205,6 +206,54 @@ export default function CommunicationsConsole() {
           : 'Falha ao enviar o email de teste.',
       );
     } finally {
+      setSending(false);
+    }
+  };
+
+  const publishTemplates = async () => {
+    if (
+      !window.confirm(
+        'Publicar no Resend a versão atual de todos os modelos de email? A partir daí, os emails enviados aos clientes e às barbearias usam estes modelos.',
+      )
+    )
+      return;
+    setSending(true);
+    setError(null);
+    setNotice(null);
+    setPublishing('A preparar os modelos…');
+    try {
+      const list = await fetch('/api/silentra-admin/email-templates', {
+        cache: 'no-store',
+      });
+      const listPayload = await list.json();
+      if (!list.ok || !Array.isArray(listPayload.templates))
+        throw new Error(
+          listPayload.error || 'Não foi possível carregar os modelos.',
+        );
+      const aliases = listPayload.templates as string[];
+      for (const [index, alias] of aliases.entries()) {
+        setPublishing(`A publicar ${index + 1} de ${aliases.length}…`);
+        const response = await fetch('/api/silentra-admin/email-templates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            alias,
+            confirmation: 'PUBLISH_EMAIL_TEMPLATE',
+          }),
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok)
+          throw new Error(
+            `${index} de ${aliases.length} modelos publicados. Parou em "${alias}": ${payload.error || 'erro desconhecido'}`,
+          );
+      }
+      setNotice(`${aliases.length} modelos publicados no Resend.`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Falha ao publicar os modelos.',
+      );
+    } finally {
+      setPublishing(null);
       setSending(false);
     }
   };
@@ -535,8 +584,27 @@ export default function CommunicationsConsole() {
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] bg-primary px-4 text-sm font-semibold text-[#101010] transition hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send className="size-4" />
-              {sending ? 'A enviar…' : 'Enviar email de teste'}
+              {sending && !publishing ? 'A enviar…' : 'Enviar email de teste'}
             </button>
+            <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="font-semibold text-[var(--text-primary)]">
+                Modelos no Resend
+              </h3>
+              <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                Substitui os modelos guardados no Resend pelos desta versão do
+                site e publica-os. Usa depois de publicares uma versão do site
+                que altere emails.
+              </p>
+              <button
+                type="button"
+                onClick={() => void publishTemplates()}
+                disabled={sending}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#202020] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#2A2A2A] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {publishing ? <Loader2 className="size-4 animate-spin" /> : null}
+                {publishing ?? 'Publicar modelos no Resend'}
+              </button>
+            </div>
           </div>
         </div>
       )}

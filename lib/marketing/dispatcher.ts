@@ -5,7 +5,7 @@ import {
   getMarketingUnsubscribeUrl,
   normalizeMarketingPhone,
 } from '@/lib/marketing/consent';
-import { renderMarketingBody, renderMarketingEmail } from '@/lib/marketing/email-template';
+import { renderMarketingEmail } from '@/lib/marketing/email-template';
 import { DEFAULT_MARKETING_QUOTAS } from '@/lib/marketing/campaigns';
 
 const BATCH_SIZE = 100;
@@ -643,8 +643,11 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
           ? await sendMarketingEmail({
               to: recipient.destination,
               toName: name,
-              subject,
-              html: renderMarketingEmail({
+              senderName: shopName,
+              barbershopId: campaign.barbershop_id,
+              email: renderMarketingEmail({
+                subject,
+                title: campaign.name,
                 body,
                 shopName,
                 bookingUrl,
@@ -657,17 +660,6 @@ export async function processQueuedCampaignRecipients(limit = BATCH_SIZE) {
                     ? 'birthday'
                     : 'campaign',
               }),
-              senderName: shopName,
-              templateVariables: {
-                CAMPAIGN_SUBJECT: subject,
-                SHOP_NAME: shopName,
-                CAMPAIGN_LABEL: campaign.trigger_type === 'birthday' ? 'ANIVERSÁRIO' : 'NOVIDADES DA BARBEARIA',
-                CAMPAIGN_TITLE: campaign.name,
-                CAMPAIGN_INTRO: campaign.trigger_type === 'birthday' ? 'Uma mensagem especial da tua barbearia.' : 'Uma mensagem da tua barbearia.',
-                BODY_HTML: renderMarketingBody(body),
-                BOOKING_URL: bookingUrl,
-                UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(campaign.barbershop_id, recipient.destination),
-              },
             })
           : await sendSms({
               to: recipient.destination,

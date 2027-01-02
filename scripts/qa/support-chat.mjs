@@ -91,7 +91,7 @@ assert.match(service, /supportPriority/i);
 assert.match(service, /sendEmail/i);
 assert.match(
   service,
-  /new message was sent in your Silentra support conversation/i,
+  /The Silentra team has replied to your support conversation/,
 );
 assert.doesNotMatch(service, /if \(messageResult\.data\.read_at\)/);
 assert.match(service, /retryDueSupportEmailNotifications/i);

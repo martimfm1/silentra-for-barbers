@@ -716,9 +716,9 @@ const checks = [
       source.includes('createMarketplaceTrackingToken()') &&
       source.includes("from('marketplace_order_tracking_tokens')") &&
       source.includes('buildMarketplaceTrackingUrl(token)') &&
-      source.includes('Acompanhar encomenda') &&
+      source.includes("silentraEmail('marketplace-order-status'") &&
       source.includes('contactPixelTrackingConsent: false') &&
-      source.includes("completed: 'A sua encomenda foi concluída'"),
+      source.includes("completed: 'A tua encomenda foi concluída'"),
   },
   {
     name: 'Customer tracking experience shows progress, history, delivery and manual refresh',
@@ -1145,9 +1145,9 @@ const checks = [
       source.includes("if (appointment.status === 'scheduled')") &&
       source.includes('else if (!isPrepayment)') &&
       source.includes('prepaymentReview') &&
-      source.includes('sendEmail({') &&
-      source.includes('A marcação ainda não está confirmada.') &&
-      source.includes('Aguarda a confirmação da barbearia.'),
+      /else if \(!isPrepayment\)[\s\S]*?sendBookingConfirmationEmail\(\{[\s\S]*?status: 'pending'/.test(
+        source,
+      ),
   },
   {
     name: 'Marketing cron schedules birthday campaigns and queued delivery',

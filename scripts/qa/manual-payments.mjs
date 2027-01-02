@@ -59,7 +59,7 @@ const documentService = read(
   'services/billing/manual-payment-document.service.ts',
 );
 const paymentProofPdf = read('services/billing/manual-payment-document.ts');
-const billingEmailTemplates = read('services/billing/email-templates.ts');
+const billingEmailCopy = read('lib/email/templates/billing.ts');
 const billingHistory = read('app/api/billing/history/route.ts');
 const billingHub = read('components/billing/BillingHub.tsx');
 const resend = read('lib/email/resend.ts');
@@ -291,15 +291,10 @@ const checks = [
   ],
   [
     'Manual receipt email summarizes the confirmed payment',
-    billingEmailTemplates.includes(
-      "['Barbearia', context.barbershopName || '—']",
-    ) &&
-      billingEmailTemplates.includes(
-        "['Método', 'Pagamento manual validado pela Silentra']",
-      ) &&
-      billingEmailTemplates.includes(
-        "['Total confirmado', money(context.price, context.currency)]",
-      ),
+    billingEmailCopy.includes("title: 'Pagamento recebido.'") &&
+      billingEmailCopy.includes("['Barbearia', v.BARBERSHOP_NAME]") &&
+      billingEmailCopy.includes("['Comprovativo', v.DOCUMENT_NUMBER]") &&
+      billingEmailCopy.includes('Não substitui a fatura ou o recibo fiscal.'),
   ],
   [
     'Manual receipt PDF generation exists',

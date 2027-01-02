@@ -107,7 +107,7 @@ async function POST__unobserved(request: Request) {
       return NextResponse.json(
         {
           error:
-            'O serviÃ§o de recuperaÃ§Ã£o estÃ¡ temporariamente indisponÃ­vel.',
+            'O serviço de recuperação está temporariamente indisponível.',
         },
         { status: 503 },
       );
