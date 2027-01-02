@@ -1,5 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { renderPanelRows } from '@/lib/email/design';
 import { recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 type Recipient = { id: string; email: string; name: string };
@@ -15,18 +17,6 @@ type ReportedMbwayPaymentNotification = {
   amount: number;
   address: string | null;
 };
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) =>
-    ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    })[character] ?? character,
-  );
-}
 
 export async function notifyBarbersOfReportedMbwayPayment(
   input: ReportedMbwayPaymentNotification,
@@ -198,19 +188,24 @@ export async function notifyBarbersOfReportedMbwayPayment(
     const dashboardUrl =
       'https://barbers.silentra.me/dashboard/agenda?appointmentId=' +
       encodeURIComponent(input.appointmentId);
-    const rows: Array<[string, string]> = [
-      [isEnglish ? 'Customer' : 'Cliente', input.customerName],
-      [isEnglish ? 'Services' : 'Serviços', input.serviceName],
-      [isEnglish ? 'Amount' : 'Valor', amount],
-      [isEnglish ? 'Date' : 'Data', date],
-      [isEnglish ? 'Time' : 'Hora', time],
-      ...(locationName ? [[isEnglish ? 'Location' : 'Localização', locationName] as [string, string]] : []),
-      [isEnglish ? 'Address' : 'Morada', locationAddress || '—'],
-    ];
-    const subject = isEnglish
-      ? `MB WAY payment reported — ${input.customerName} — ${date}`
-      : `Pagamento MB WAY comunicado — ${input.customerName} — ${date}`;
-    const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e4e4e7;border-radius:16px"><p style="margin:0 0 8px;color:#71717a;font-size:13px">${escapeHtml(shop.name || 'Silentra for Barbers')}</p><h1 style="margin:0 0 12px;font-size:24px">${isEnglish ? 'The customer has reported the payment' : 'O cliente já comunicou o pagamento'}</h1><p style="margin:0 0 20px;line-height:1.6">${isEnglish ? 'The customer says the MB WAY transfer has been completed. Review the payment manually in the dashboard before confirming the appointment.' : 'O cliente indicou que já efetuou a transferência MB WAY. Verifica o pagamento manualmente no dashboard antes de confirmares a marcação.'}</p><table role="presentation" style="width:100%;border-collapse:collapse">${rows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('')}</table><p style="margin:24px 0 0"><a href="${dashboardUrl}" style="display:inline-block;padding:13px 18px;border-radius:10px;background:#10b981;color:#09090b;text-decoration:none;font-weight:700">${isEnglish ? 'Review payment' : 'Validar pagamento'}</a></p><p style="margin:18px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'The payment is not confirmed automatically. You must review it in the dashboard.' : 'O pagamento não é confirmado automaticamente. Tens de o validar no dashboard.'}</p></main></body></html>`;
+    const email = silentraEmail(
+      'mbway-payment-to-review',
+      {
+        BARBERSHOP_NAME: shop.name || (isEnglish ? 'your barbershop' : 'a tua barbearia'),
+        CUSTOMER_NAME: input.customerName,
+        SERVICE_NAME: input.serviceName,
+        AMOUNT: amount,
+        BOOKING_DATE: date,
+        BOOKING_TIME: time,
+        LOCATION_ADDRESS: locationAddress || '—',
+        APPOINTMENT_ID: input.appointmentId,
+        DASHBOARD_URL: dashboardUrl,
+        DETAIL_ROWS_HTML: renderPanelRows(
+          locationName ? [[isEnglish ? 'Location' : 'Localização', locationName]] : [],
+        ),
+      },
+      { language },
+    );
 
     const results = await Promise.all(
       uniqueRecipients.map((recipient) =>
@@ -218,8 +213,7 @@ export async function notifyBarbersOfReportedMbwayPayment(
           to: recipient.email,
           toName: recipient.name,
           senderName: shop.name || 'Silentra for Barbers',
-          subject,
-          htmlContent,
+          ...email,
           idempotencyKey: `mbway-reported-barber-${input.appointmentId}-${recipient.id}`,
         }),
       ),

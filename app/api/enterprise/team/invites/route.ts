@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { sendEmail, isResendEmailConfigured } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const TEAM_ROLES = [
@@ -184,22 +185,13 @@ async function POST__unobserved(request: Request) {
     .maybeSingle();
   const sent = await sendEmail({
     to: email,
-    subject: 'Cria a tua palavra-passe — convite Silentra for Barbers',
-    htmlContent:
-      '<h1>Foste convidado para uma equipa Silentra</h1><p>O proprietário de uma organização convidou-te para integrares a equipa.</p><p><a href="' +
-      inviteUrl +
-      '">Aceitar convite</a></p><p>Este convite expira em ' +
-      expiresInHours +
-      ' horas e só pode ser aceite com o email convidado.</p>',
-    textContent: 'Aceita o convite da Silentra: ' + inviteUrl,
-    templateId: 'team-account-setup-invitation',
-    templateVariables: {
+    ...silentraEmail('team-account-setup-invitation', {
       INVITEE_NAME: email,
       ORGANIZATION_NAME: organization?.name || 'A tua organização',
       ROLE_NAME: 'Membro da equipa',
       EXPIRY_HOURS: String(expiresInHours),
       SET_PASSWORD_URL: inviteUrl,
-    },
+    }),
     senderPurpose: 'transactional',
   });
   if (!sent.success) {

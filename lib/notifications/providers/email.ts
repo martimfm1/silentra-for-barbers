@@ -33,6 +33,7 @@ export async function sendEmail(
     to: recipient.email,
     subject: message.subject,
     htmlContent: message.html ?? message.body.replace(/\n/g, '<br />'),
+    textContent: message.body,
     senderName: message.senderName,
     senderPurpose: message.senderPurpose,
     templateId: message.templateId,

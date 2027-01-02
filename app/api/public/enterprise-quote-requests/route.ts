@@ -4,6 +4,7 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -169,31 +170,9 @@ async function POST__unobserved(request: Request) {
     const notificationEmail =
       process.env.SILENTRA_ENTERPRISE_LEAD_NOTIFICATION_EMAIL?.trim() ||
       'silentra.contact@gmail.com';
-    const safeOrganization = escapeHtml(organizationName);
-    const safeContact = escapeHtml(contactName);
-    const safeEmail = escapeHtml(email);
-    const safePhone = escapeHtml(phone || 'Não indicado');
-    const safeNeeds = escapeHtml(needs);
-    const safeServices = escapeHtml(services.join(', '));
-    const subject = `Novo pedido Enterprise — ${organizationName}`;
-    const htmlContent = [
-      '<h2>Novo pedido de proposta Enterprise</h2>',
-      `<p><strong>Organização:</strong> ${safeOrganization}</p>`,
-      `<p><strong>Contacto:</strong> ${safeContact}</p>`,
-      `<p><strong>Email:</strong> ${safeEmail}</p>`,
-      `<p><strong>Telefone:</strong> ${safePhone}</p>`,
-      `<p><strong>Localizações:</strong> ${locations}</p>`,
-      `<p><strong>Profissionais:</strong> ${professionals}</p>`,
-      `<p><strong>Serviços:</strong> ${safeServices}</p>`,
-      `<p><strong>Necessidades:</strong><br />${safeNeeds.replace(/\n/g, '<br />')}</p>`,
-      '<p>O pedido também foi guardado no CRM da Silentra.</p>',
-    ].join('');
     const emailResult = await sendEmail({
       to: notificationEmail,
-      subject,
-      htmlContent,
-      templateId: 'enterprise-quote-request',
-      templateVariables: {
+      ...silentraEmail('enterprise-quote-request', {
         ORGANIZATION_NAME: organizationName,
         CONTACT_NAME: contactName,
         CONTACT_EMAIL: email,
@@ -203,18 +182,7 @@ async function POST__unobserved(request: Request) {
         REQUESTED_SERVICES: services.join(', '),
         REQUIREMENTS: needs || '—',
         CRM_URL: 'https://barbers.silentra.me/silentra-admin/enterprise',
-      },
-      textContent: [
-        'Novo pedido de proposta Enterprise',
-        `Organização: ${organizationName}`,
-        `Contacto: ${contactName}`,
-        `Email: ${email}`,
-        `Telefone: ${phone || 'Não indicado'}`,
-        `Localizações: ${locations}`,
-        `Profissionais: ${professionals}`,
-        `Serviços: ${services.join(', ')}`,
-        `Necessidades: ${needs}`,
-      ].join('\n'),
+      }),
       senderPurpose: 'support',
       replyTo: { email, name: contactName },
     });

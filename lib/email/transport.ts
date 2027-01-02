@@ -40,6 +40,21 @@ function sanitizeSenderName(name: string) {
   return name.replace(/[<>\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Silentra for Barbers';
 }
 
+/** Resend rejects template values above this size. */
+const TEMPLATE_VALUE_LIMIT = 2_000;
+
+/**
+ * The template in Resend is missing, unpublished or does not accept these
+ * values. Nothing was sent, so the email rendered by the app can go instead.
+ */
+const TEMPLATE_REJECTED = new Set(['RESEND_HTTP_404', 'RESEND_HTTP_422']);
+
+function fitsTemplate(variables: Record<string, string | number> = {}) {
+  return Object.values(variables).every(
+    (value) => String(value).length <= TEMPLATE_VALUE_LIMIT,
+  );
+}
+
 export function isResendEmailConfigured(): boolean {
   return isResendConfigured();
 }
@@ -79,20 +94,28 @@ export async function sendEmail(input: {
     };
   }
 
-  if (input.templateId) {
-    return sendResendTemplateEmail({
+  let idempotencyKey = input.idempotencyKey;
+  if (input.templateId && fitsTemplate(input.templateVariables)) {
+    const result = await sendResendTemplateEmail({
       to: input.to,
       templateId: input.templateId,
       ...(input.templateVariables ? { variables: input.templateVariables } : {}),
       from: `${defaults.name} <${defaults.email}>`,
       replyTo: replyTo.email.trim(),
-      ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
       ...(input.attachments?.length ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) } : {}),
       tags: [
         { name: 'provider', value: 'resend' },
         { name: 'category', value: purpose },
       ],
     });
+    if (result.success || !TEMPLATE_REJECTED.has(result.errorCode)) return result;
+    console.error('[EMAIL_TEMPLATE_REJECTED]', {
+      templateId: input.templateId,
+      errorCode: result.errorCode,
+    });
+    // A different request needs its own key.
+    if (idempotencyKey) idempotencyKey = `${idempotencyKey.slice(0, 247)}:rendered`;
   }
 
   return sendResendEmail({
@@ -102,7 +125,7 @@ export async function sendEmail(input: {
     ...(input.textContent ? { text: input.textContent } : {}),
     from: `${sanitizeSenderName(input.senderName ?? defaults.name)} <${defaults.email}>`,
     replyTo: replyTo.email.trim(),
-    ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+    ...(idempotencyKey ? { idempotencyKey } : {}),
     ...(input.attachments?.length
       ? { attachments: input.attachments.map(({ content, name }) => ({ content, filename: name })) }
       : {}),

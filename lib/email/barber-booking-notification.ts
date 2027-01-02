@@ -1,5 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { renderPanelRows } from '@/lib/email/design';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
@@ -24,20 +26,6 @@ type BookingNotification = {
 };
 type BookingNotificationOptions = { sendEmail?: boolean };
 type BookingRecipient = { userId: string; email: string | null; name: string };
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] ?? character,
-  );
-}
 
 function formatBookingDate(
   value: string,
@@ -192,64 +180,54 @@ export async function notifyBarbersOfNewBooking(
       : isEnglish
         ? 'Awaiting approval'
         : 'A aguardar confirmação';
-  const subject = input.prepaymentReview
-    ? isEnglish
-      ? `MB WAY prepayment to review — ${input.customerName} — ${date}`
-      : `Pré-pagamento MB WAY para analisar — ${input.customerName} — ${date}`
-    : isEnglish
-      ? `New booking — ${input.customerName} — ${date} at ${input.time}`
-      : `Nova marcação — ${input.customerName} — ${date} às ${input.time}`;
-  const rows: Array<[string, string]> = [
-    [isEnglish ? 'Customer' : 'Cliente', input.customerName],
-    [isEnglish ? 'Phone' : 'Telefone', input.customerPhone],
-    [isEnglish ? 'Email' : 'Email', input.customerEmail],
-    [isEnglish ? 'Service' : 'Serviço', input.serviceName],
-    ...(input.seriesCount && input.seriesCount > 1
-      ? [
+  const t = (pt: string, en: string) => (isEnglish ? en : pt);
+  const optionalRows: Array<[string, string]> = [
+    ...(input.prepaymentReview
+      ? ([
           [
-            isEnglish ? 'Recurring series' : 'Série recorrente',
-            String(input.seriesCount),
-          ] as [string, string],
-        ]
+            t('Pré-pagamento', 'Prepayment'),
+            `${new Intl.NumberFormat(isEnglish ? 'en-IE' : 'pt-PT', {
+              style: 'currency',
+              currency: 'EUR',
+            }).format(input.prepaymentReview.amount)} (MB WAY)`,
+          ],
+          [
+            t('Validar até', 'Review before'),
+            new Date(input.prepaymentReview.expiresAt).toLocaleString(
+              isEnglish ? 'en-GB' : 'pt-PT',
+              { timeZone, dateStyle: 'short', timeStyle: 'short' },
+            ),
+          ],
+        ] as Array<[string, string]>)
+      : []),
+    ...(input.seriesCount && input.seriesCount > 1
+      ? ([
+          [t('Repetição', 'Series'), t(`${input.seriesCount} marcações`, `${input.seriesCount} appointments`)],
+        ] as Array<[string, string]>)
       : []),
     ...(input.locationName
-      ? [
-          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(input.locationAddress
-      ? [
-          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    [isEnglish ? 'Date' : 'Data', date],
-    [isEnglish ? 'Time' : 'Hora', input.time],
-    [isEnglish ? 'Duration' : 'Duração', `${input.durationMinutes} min`],
-    [isEnglish ? 'Status' : 'Estado', statusLabel],
-    ...(input.prepaymentReview
-      ? [
-          [isEnglish ? 'Payment' : 'Pagamento', 'MB WAY'] as [string, string],
-          [
-            isEnglish ? 'Amount to verify' : 'Valor a validar',
-            `${input.prepaymentReview.amount.toFixed(2)} €`,
-          ] as [string, string],
-          [
-            isEnglish ? 'Review before' : 'Validar até',
-            new Date(input.prepaymentReview.expiresAt).toLocaleTimeString(
-              isEnglish ? 'en-GB' : 'pt-PT',
-              { timeZone, hour: '2-digit', minute: '2-digit' },
-            ),
-          ] as [string, string],
-        ]
+      ? ([[t('Localização', 'Location'), input.locationName]] as Array<[string, string]>)
       : []),
   ];
-  const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e4e4e7;border-radius:16px"><p style="margin:0 0 8px;color:#71717a;font-size:13px">${escapeHtml(shop.name)}</p><h1 style="margin:0 0 12px;font-size:24px">${isEnglish ? 'You have a new booking' : 'Tens uma nova marcação'}</h1><p style="margin:0 0 20px;line-height:1.6">${input.prepaymentReview ? (isEnglish ? 'A new booking with MB WAY prepayment is waiting for you to verify the transfer and confirm the appointment.' : 'Tens uma nova marcação com pré-pagamento MB WAY. Verifica a transferência e confirma a marcação na dashboard.') : isEnglish ? 'A new appointment has been booked at your barbershop.' : 'Foi feita uma nova marcação na tua barbearia.'}</p><table role="presentation" style="width:100%;border-collapse:collapse">${rows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('')}</table><p style="margin:20px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
+  const email = silentraEmail(
+    'new-booking-alert',
+    {
+      BARBERSHOP_NAME: shop.name || t('a tua barbearia', 'your barbershop'),
+      BOOKING_STATUS: statusLabel,
+      CUSTOMER_NAME: input.customerName,
+      CUSTOMER_PHONE: input.customerPhone || '—',
+      CUSTOMER_EMAIL: input.customerEmail || '—',
+      SERVICE_NAME: input.serviceName,
+      BOOKING_DATE: date,
+      BOOKING_TIME: input.time,
+      DURATION_MINUTES: input.durationMinutes,
+      LOCATION_ADDRESS: input.locationAddress || shop.address || '—',
+      APPOINTMENT_ID: input.appointmentId,
+      DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
+      DETAIL_ROWS_HTML: renderPanelRows(optionalRows),
+    },
+    { language },
+  );
 
   if (options.sendEmail !== false) {
     const emailRecipients = [
@@ -268,29 +246,7 @@ export async function notifyBarbersOfNewBooking(
           to: recipient.email,
           toName: recipient.name,
           senderName: shop.name || 'Silentra for Barbers',
-          subject,
-          htmlContent,
-          ...(isEnglish ? {} : {
-            templateId: 'new-booking-alert',
-            templateVariables: {
-              BARBERSHOP_NAME: shop.name || 'A tua barbearia',
-              BOOKING_STATUS: statusLabel,
-              CUSTOMER_NAME: input.customerName,
-              CUSTOMER_PHONE: input.customerPhone,
-              CUSTOMER_EMAIL: input.customerEmail,
-              SERVICE_NAME: input.serviceName,
-              BOOKING_DATE: date,
-              BOOKING_TIME: input.time,
-              DURATION_MINUTES: String(input.durationMinutes),
-              LOCATION_NAME: input.locationName || '—',
-              LOCATION_ADDRESS: input.locationAddress || shop.address || '—',
-              PREPAYMENT_AMOUNT: input.prepaymentReview ? `${input.prepaymentReview.amount.toFixed(2)} €` : '—',
-              PREPAYMENT_EXPIRES_AT: input.prepaymentReview ? new Date(input.prepaymentReview.expiresAt).toLocaleString('pt-PT', { timeZone }) : '—',
-              SERIES_COUNT: String(input.seriesCount ?? 1),
-              APPOINTMENT_ID: input.appointmentId,
-              DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
-            },
-          }),
+          ...email,
         });
         if (!result.success)
           console.error('[BARBER_BOOKING_NOTIFICATION_SEND_FAILED]', {

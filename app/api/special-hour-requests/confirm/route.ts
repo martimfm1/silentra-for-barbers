@@ -5,18 +5,10 @@ import { readJsonObject } from '@/lib/security/request-validation';
 import { getClientIp } from '@/lib/security/public-rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailDateTime } from '@/lib/email/format';
 
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
-const HTML_ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character);
-
 async function POST__unobserved(request: Request) {
   try {
     const parsed = await readJsonObject(request, {
@@ -79,22 +71,18 @@ async function POST__unobserved(request: Request) {
         const professional = Array.isArray(details.professionals) ? details.professionals[0] : details.professionals;
         const location = Array.isArray(details.locations) ? details.locations[0] : details.locations;
         const shop = Array.isArray(details.shops) ? details.shops[0] : details.shops;
-        const timeZone = typeof location?.timezone === 'string' && location.timezone ? location.timezone : 'Europe/Lisbon';
-        const formatted = new Intl.DateTimeFormat('pt-PT', {
-          dateStyle: 'full',
-          timeStyle: 'short',
-          timeZone,
-        }).format(new Date(details.requested_at));
-        const safeName = escapeHtml(String(details.customer_name ?? ''));
-        const safeShop = escapeHtml(String(shop?.name ?? 'Silentra for Barbers'));
-        const safeService = escapeHtml(String(service?.name ?? ''));
-        const safeProfessional = escapeHtml(String(professional?.name ?? ''));
         await sendEmail({
           to: details.customer_email,
           toName: details.customer_name,
-          subject: 'Marcação confirmada',
-          htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>Marcação confirmada</h2><p>Olá ${safeName},</p><p>A tua marcação foi confirmada com sucesso.</p><p><strong>${formatted}</strong></p><p>${safeService} · ${safeProfessional}</p><p>${safeShop}</p><p style="font-size:12px;color:#71717a">Silentra for Barbers</p></div>`,
-          textContent: `Olá ${String(details.customer_name ?? '')}, a tua marcação foi confirmada para ${formatted}. ${service?.name ?? ''} · ${professional?.name ?? ''}. ${shop?.name ?? ''}.`,
+          ...silentraEmail('special-hour-confirmed', {
+            CUSTOMER_NAME: String(details.customer_name ?? 'Cliente'),
+            BARBERSHOP_NAME: shop?.name ?? 'barbearia',
+            SERVICE_NAME: service?.name ?? '—',
+            PROFESSIONAL_NAME: professional?.name ?? '—',
+            BOOKING_DATE_TIME: formatEmailDateTime(details.requested_at, {
+              timeZone: location?.timezone,
+            }),
+          }),
         });
       }
     } catch (notificationError) {

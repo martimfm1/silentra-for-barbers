@@ -4,7 +4,7 @@ import {
   getConsentedMarketingEmails,
   getMarketingUnsubscribeUrl,
 } from '@/lib/marketing/consent';
-import { renderMarketingBody, renderMarketingEmail } from '@/lib/marketing/email-template';
+import { renderMarketingEmail } from '@/lib/marketing/email-template';
 
 const TIME_ZONE = 'Europe/Lisbon';
 const MAX_CAMPAIGNS = 25;
@@ -171,7 +171,7 @@ async function sendBirthdayMessage(input: {
 
   let body = renderTokens(input.campaign.body, variables);
   if (input.voucher?.code && !body.includes(input.voucher.code)) {
-    body += `\n\n🎁 Voucher de aniversário\nCódigo: ${input.voucher.code}\nVálido até ${variables.voucherExpiresAt}.`;
+    body += `\n\nVoucher de aniversário\nCódigo: ${input.voucher.code}\nVálido até ${variables.voucherExpiresAt}.`;
   }
   const subject = renderTokens(
     input.campaign.subject?.trim() ||
@@ -185,8 +185,10 @@ async function sendBirthdayMessage(input: {
         ? await sendMarketingEmail({
             to: input.destination,
             toName: input.clientName,
-            subject,
-            html: renderMarketingEmail({
+            senderName: input.shopName,
+            email: renderMarketingEmail({
+              subject,
+              title: input.campaign.name,
               body,
               shopName: input.shopName,
               bookingUrl,
@@ -196,17 +198,6 @@ async function sendBirthdayMessage(input: {
               ),
               kind: 'birthday',
             }),
-            senderName: input.shopName,
-            templateVariables: {
-              CAMPAIGN_SUBJECT: subject,
-              SHOP_NAME: input.shopName,
-              CAMPAIGN_LABEL: 'ANIVERSÁRIO',
-              CAMPAIGN_TITLE: input.campaign.name,
-              CAMPAIGN_INTRO: 'Uma mensagem especial da tua barbearia.',
-              BODY_HTML: renderMarketingBody(body),
-              BOOKING_URL: bookingUrl,
-              UNSUBSCRIBE_URL: getMarketingUnsubscribeUrl(input.campaign.barbershop_id, input.destination),
-            },
           })
         : await sendSms({
             to: input.destination,

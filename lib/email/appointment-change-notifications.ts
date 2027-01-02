@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { renderPanelRows } from '@/lib/email/design';
 import { sendWebPushToUsers } from '@/lib/notifications/providers/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -65,20 +67,6 @@ function createEmailIdempotencyKey(parts: string[]): string {
   return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20, 32)}`;
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] ?? character,
-  );
-}
-
 function safeSubject(value: string): string {
   return value
     .replace(/[\r\n\u0000-\u001f]/g, ' ')
@@ -122,7 +110,7 @@ function appointmentDateTime(
 ): string {
   const date = formatDate(value, language, timeZone);
   const time = formatTime(value, language, timeZone);
-  return time ? `${date} · ${time}` : date;
+  return time ? `${date}, ${time}` : date;
 }
 
 async function getBarberRecipients(
@@ -201,6 +189,15 @@ async function getBarberRecipients(
   }));
 }
 
+/** One optional row; skipped when empty or when the value did not change. */
+function changedRow(
+  label: string,
+  value: string | null | undefined,
+  current?: string,
+): Array<[string, string]> {
+  return value && value !== current ? [[label, value]] : [];
+}
+
 function buildBarberEmail(
   input: BarberAppointmentChange,
   shopName: string,
@@ -221,11 +218,11 @@ function buildBarberEmail(
       : null;
   const subject = cancelled
     ? isEnglish
-      ? `Customer cancelled a booking — ${input.customerName} — ${eventDate}`
-      : `Cliente cancelou uma marcação — ${input.customerName} — ${eventDate}`
+      ? `Appointment cancelled: ${input.customerName}, ${eventDate}`
+      : `Marcação cancelada: ${input.customerName}, ${eventDate}`
     : isEnglish
-      ? `Booking updated — ${input.customerName} — ${eventDate}`
-      : `Marcação atualizada — ${input.customerName} — ${eventDate}`;
+      ? `Appointment updated: ${input.customerName}, ${eventDate}`
+      : `Marcação atualizada: ${input.customerName}, ${eventDate}`;
   const title = cancelled
     ? isEnglish
       ? 'The customer cancelled an appointment'
@@ -249,101 +246,50 @@ function buildBarberEmail(
       : isEnglish
         ? 'The customer updated this appointment through the customer portal. Check the new details below.'
         : 'O cliente atualizou esta marcação através do portal. Consulta os novos detalhes abaixo.';
-  const rows: Array<[string, string]> = [
-    [isEnglish ? 'Customer' : 'Cliente', input.customerName],
-    ...(input.previousServiceName &&
-    input.previousServiceName !== input.serviceName
-      ? [
-          [
-            isEnglish ? 'Previous service' : 'Serviço anterior',
-            input.previousServiceName,
-          ] as [string, string],
-        ]
-      : []),
-    [isEnglish ? 'Service' : 'Serviço', input.serviceName],
-    ...(input.previousLocationName &&
-    input.previousLocationName !== input.locationName
-      ? [
-          [
-            isEnglish ? 'Previous location' : 'Localização anterior',
-            input.previousLocationName,
-          ] as [string, string],
-        ]
-      : []),
-    ...(input.locationName
-      ? [
-          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(input.locationAddress
-      ? [
-          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(input.previousProfessionalName &&
-    input.previousProfessionalName !== input.professionalName
-      ? [
-          [
-            isEnglish ? 'Previous barber' : 'Barbeiro anterior',
-            input.previousProfessionalName,
-          ] as [string, string],
-        ]
-      : []),
-    ...(input.professionalName
-      ? [
-          [isEnglish ? 'Barber' : 'Barbeiro', input.professionalName] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(previousDate
-      ? [
-          [isEnglish ? 'Previous time' : 'Horário anterior', previousDate] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    [
-      isEnglish
-        ? cancelled
-          ? 'Cancelled time'
-          : 'New time'
-        : cancelled
-          ? 'Horário cancelado'
-          : 'Novo horário',
+  const changedRows: Array<[string, string]> = [
+    ...changedRow(
+      isEnglish ? 'Previous time' : 'Horário anterior',
+      previousDate,
       eventDate,
-    ],
+    ),
+    ...changedRow(
+      isEnglish ? 'Previous service' : 'Serviço anterior',
+      input.previousServiceName,
+      input.serviceName,
+    ),
+    ...changedRow(
+      isEnglish ? 'Previous barber' : 'Barbeiro anterior',
+      input.previousProfessionalName,
+      input.professionalName,
+    ),
+    ...changedRow(
+      isEnglish ? 'Previous location' : 'Localização anterior',
+      input.previousLocationName,
+      input.locationName,
+    ),
+    ...changedRow(isEnglish ? 'Location' : 'Localização', input.locationName),
+    ...changedRow(isEnglish ? 'Address' : 'Morada', input.locationAddress),
   ];
 
   return {
-    subject: safeSubject(subject),
-    templateVariables: {
-      EVENT_SUBJECT: safeSubject(subject),
-      CUSTOMER_NAME: input.customerName,
-      BARBERSHOP_NAME: shopName,
-      EVENT_TITLE: title,
-      EVENT_DESCRIPTION: description,
-      SERVICE_NAME: input.serviceName,
-      PREVIOUS_SERVICE_NAME: input.previousServiceName ?? '',
-      PROFESSIONAL_NAME: input.professionalName ?? '',
-      PREVIOUS_PROFESSIONAL_NAME: input.previousProfessionalName ?? '',
-      LOCATION_NAME: input.locationName ?? '',
-      PREVIOUS_LOCATION_NAME: input.previousLocationName ?? '',
-      LOCATION_ADDRESS: input.locationAddress ?? '',
-      PREVIOUS_DATE_TIME: previousDate ?? '',
-      BOOKING_DATE_TIME: eventDate,
-      APPOINTMENT_ID: input.appointmentId,
-      DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
-    },
-    htmlContent: `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b"><main style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e4e4e7;border-radius:16px"><p style="margin:0 0 8px;color:#71717a;font-size:13px">${escapeHtml(shopName)}</p><h1 style="margin:0 0 12px;font-size:24px">${title}</h1><p style="margin:0 0 20px;line-height:1.6">${description}</p><table role="presentation" style="width:100%;border-collapse:collapse">${rows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('')}</table><p style="margin:20px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p><p style="margin:18px 0 0;color:#71717a;font-size:12px">${isEnglish ? 'Open your dashboard to view the appointment.' : 'Abre a tua dashboard para consultares a marcação.'}</p></main></body></html>`,
+    content: silentraEmail(
+      'team-appointment-change',
+      {
+        EVENT_SUBJECT: safeSubject(subject),
+        EVENT_TITLE: title,
+        EVENT_DESCRIPTION: description,
+        CUSTOMER_NAME: input.customerName,
+        BARBERSHOP_NAME: shopName,
+        SERVICE_NAME: input.serviceName,
+        PROFESSIONAL_NAME:
+          input.professionalName || (isEnglish ? 'No preference' : 'Sem preferência'),
+        BOOKING_DATE_TIME: eventDate,
+        APPOINTMENT_ID: input.appointmentId,
+        DASHBOARD_URL: 'https://barbers.silentra.me/dashboard/agenda',
+        DETAIL_ROWS_HTML: renderPanelRows(changedRows),
+      },
+      { language },
+    ),
     title,
     pushBody: cancelled
       ? `${input.customerName} · ${input.serviceName} · ${eventDate}`
@@ -462,12 +408,7 @@ export async function notifyBarberOfAppointmentChange(
                 to: recipient.email!,
                 toName: recipient.name,
                 senderName: shopName,
-                subject: email.subject,
-                htmlContent: email.htmlContent,
-                ...(language === 'pt' ? {
-                  templateId: 'team-appointment-change',
-                  templateVariables: email.templateVariables,
-                } : {}),
+                ...email.content,
                 idempotencyKey: createEmailIdempotencyKey([
                   'barber-appointment-change',
                   input.event,
@@ -584,21 +525,9 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
   const customerName =
     input.customerName || (isEnglish ? 'Customer' : 'Cliente');
   const serviceName = input.serviceName || (isEnglish ? 'Service' : 'Serviço');
-  const subject = isEnglish
-    ? `Your appointment was updated — ${shopName}`
-    : `A tua marcação foi atualizada — ${shopName}`;
-  const title = isEnglish
-    ? 'Your appointment was updated'
-    : 'A tua marcação foi atualizada';
   const previousServiceName = input.previousServiceName?.trim() || '';
   const previousProfessionalName = input.previousProfessionalName?.trim() || '';
   const professionalName = input.professionalName?.trim() || '';
-  const serviceChanged = Boolean(
-    previousServiceName && previousServiceName !== serviceName,
-  );
-  const professionalChanged = Boolean(
-    previousProfessionalName && previousProfessionalName !== professionalName,
-  );
   const timeChanged =
     new Date(input.previousDateHour).getTime() !==
     new Date(input.newDateHour).getTime();
@@ -615,80 +544,51 @@ export async function sendCustomerAppointmentRescheduledEmail(input: {
         ? 'Your appointment is still awaiting confirmation from the barbershop. The updated details will be used once it is confirmed.'
         : 'A tua marcação continua pendente de confirmação da barbearia. Os dados atualizados serão utilizados assim que for confirmada.';
 
-  const detailRows = [
-    ...(serviceChanged
-      ? [
-          [
-            isEnglish ? 'Previous service' : 'Serviço anterior',
-            previousServiceName,
-          ] as [string, string],
-        ]
-      : []),
-    [isEnglish ? 'Service' : 'Serviço', serviceName] as [string, string],
-    ...(professionalChanged
-      ? [
-          [
-            isEnglish ? 'Previous barber' : 'Barbeiro anterior',
-            previousProfessionalName,
-          ] as [string, string],
-        ]
-      : []),
-    ...(professionalName
-      ? [
-          [isEnglish ? 'Barber' : 'Barbeiro', professionalName] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(input.previousLocationName &&
-    input.previousLocationName !== input.locationName
-      ? [
-          [
-            isEnglish ? 'Previous location' : 'Localização anterior',
-            input.previousLocationName,
-          ] as [string, string],
-        ]
-      : []),
-    ...(input.locationName
-      ? [
-          [isEnglish ? 'Location' : 'Localização', input.locationName] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-    ...(input.locationAddress
-      ? [
-          [isEnglish ? 'Address' : 'Morada', input.locationAddress] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
+  const detailRows: Array<[string, string]> = [
+    ...changedRow(
+      isEnglish ? 'Previous service' : 'Serviço anterior',
+      previousServiceName,
+      serviceName,
+    ),
+    ...changedRow(
+      isEnglish ? 'Previous barber' : 'Barbeiro anterior',
+      previousProfessionalName,
+      professionalName,
+    ),
+    ...changedRow(
+      isEnglish ? 'Previous location' : 'Localização anterior',
+      input.previousLocationName,
+      input.locationName,
+    ),
+    ...changedRow(isEnglish ? 'Location' : 'Localização', input.locationName),
+    ...changedRow(isEnglish ? 'Address' : 'Morada', input.locationAddress),
   ];
-  const htmlContent = `<!doctype html><html lang="${isEnglish ? 'en' : 'pt-PT'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:24px;background:#f4f4f5;color:#18181b;font-family:Arial,sans-serif;line-height:1.6"><main style="max-width:560px;margin:auto;padding:28px;border:1px solid #e4e4e7;border-radius:16px;background:#fff"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;color:#52525b">${escapeHtml(shopName)}</p><h1 style="font-size:24px;margin-bottom:12px">${title}</h1><p>${isEnglish ? 'Hello' : 'Olá'} ${escapeHtml(customerName)},</p><p>${isEnglish ? 'The details of your appointment have been updated. Check the new information below.' : 'Os detalhes da tua marcação foram atualizados. Consulta a nova informação abaixo.'}</p><p>${statusMessage}</p><table role="presentation" style="width:100%;border-collapse:collapse">${detailRows.map(([label, value]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#71717a">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`).join('')}</table><div style="margin:20px 0;padding:16px;border-radius:12px;background:#f4f4f5"><p style="margin:0 0 8px;color:#71717a;font-size:12px">${isEnglish ? 'PREVIOUS TIME' : 'HORÁRIO ANTERIOR'}</p><p style="margin:0;text-decoration:line-through">${escapeHtml(previousDate)}</p><p style="margin:18px 0 8px;color:#047857;font-size:12px;font-weight:bold">${isEnglish ? 'NEW TIME' : 'NOVO HORÁRIO'}</p><p style="margin:0;font-size:18px;font-weight:bold">${escapeHtml(newDate)}</p></div><p>${isEnglish ? 'If the new details do not work for you, contact the barbershop.' : 'Se os novos detalhes não te forem convenientes, contacta a barbearia.'}</p><p style="margin-top:28px;color:#71717a;font-size:12px">${isEnglish ? 'Automatic message sent by Silentra for Barbers.' : 'Mensagem automática enviada pela Silentra for Barbers.'}</p><p style="margin-top:12px;color:#71717a;font-size:11px">${isEnglish ? 'Booking reference' : 'Referência da marcação'}: ${escapeHtml(input.appointmentId)}</p></main></body></html>`;
 
   return sendEmail({
     to: input.to,
     toName: customerName,
     senderName: shopName,
-    subject: safeSubject(subject),
-    htmlContent,
-    ...(isEnglish ? {} : {
-      templateId: 'appointment-update',
-      templateVariables: {
+    ...silentraEmail(
+      'appointment-update',
+      {
         CUSTOMER_NAME: customerName,
         BARBERSHOP_NAME: shopName,
         SERVICE_NAME: serviceName,
-        PROFESSIONAL_NAME: professionalName || 'A definir',
-        PREVIOUS_DATE_TIME: previousDate,
+        PROFESSIONAL_NAME:
+          professionalName || (isEnglish ? 'To be confirmed' : 'A definir'),
+        PREVIOUS_DATE_TIME: timeChanged
+          ? previousDate
+          : isEnglish
+            ? 'Same time'
+            : 'Sem alteração',
         NEW_DATE_TIME: newDate,
         STATUS_MESSAGE: statusMessage,
         APPOINTMENT_ID: input.appointmentId,
         CUSTOMER_PORTAL_URL: 'https://barbers.silentra.me/my-bookings',
+        DETAIL_ROWS_HTML: renderPanelRows(detailRows),
       },
-    }),
+      { language },
+    ),
     idempotencyKey: createEmailIdempotencyKey([
       'customer-appointment-rescheduled',
       input.appointmentId,
