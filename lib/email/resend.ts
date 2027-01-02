@@ -86,6 +86,9 @@ const RESEND_TEMPLATE_IDS: Record<string, string> = {
   'team-account-setup-invitation': 'b3ef7424-5d2a-4895-8b67-c27894c1c474',
 };
 
+/** Resend id of a template. The ones created by the site are addressed by alias. */
+export const resendTemplateId = (alias: string) => RESEND_TEMPLATE_IDS[alias] ?? alias;
+
 const RESEND_TEMPLATE_HTML_VARIABLES = new Set([
   'BODY_HTML',
   'DETAIL_ROWS_HTML',
@@ -123,7 +126,7 @@ export async function sendResendTemplateEmail(input: {
   idempotencyKey?: string;
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<ResendEmailResult> {
-  const templateId = RESEND_TEMPLATE_IDS[input.templateId] ?? input.templateId;
+  const templateId = resendTemplateId(input.templateId);
   const recipient = input.to.trim();
   if (
     !EMAIL_PATTERN.test(recipient) ||

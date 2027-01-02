@@ -64,7 +64,7 @@ assert.match(templates, /daysRemaining: 0 \| 1 \| 3/);
 assert.match(templates, /Your subscription has ended/);
 assert.match(templates, /A tua subscrição terminou/);
 assert.match(templates, /timeZone: 'Europe\/Lisbon'/);
-assert.match(templates, /lang: isEnglish \? 'en' : 'pt'/);
+assert.match(templates, /isEnglish \? 'en' : 'pt',\n/);
 assert.match(
   originalMigration,
   /unique \(subscription_id, period_end, days_before\)/,

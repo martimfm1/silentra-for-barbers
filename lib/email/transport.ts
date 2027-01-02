@@ -55,6 +55,11 @@ function fitsTemplate(variables: Record<string, string | number> = {}) {
   );
 }
 
+export const senderAddress = (purpose: EmailSenderPurpose) => ({
+  from: `${DEFAULT_SENDERS[purpose].name} <${DEFAULT_SENDERS[purpose].email}>`,
+  replyTo: DEFAULT_SENDERS[purpose].replyTo.email,
+});
+
 export function isResendEmailConfigured(): boolean {
   return isResendConfigured();
 }

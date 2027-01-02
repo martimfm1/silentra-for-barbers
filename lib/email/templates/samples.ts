@@ -138,12 +138,12 @@ const specific: Partial<Record<EmailTemplateAlias, Record<string, string>>> = {
     ]),
     REPORT_SECTIONS_HTML:
       renderPanelSection('Por localização', [
-        ['Cedofeita', '1 840,00 €, 96 marcações, ocupação 81,3%'],
-        ['Matosinhos', '1 120,00 €, 58 marcações, ocupação 64,0%'],
+        ['Cedofeita', '740,00 €, 50 marcações, ocupação 78,1%'],
+        ['Matosinhos', '500,00 €, 34 marcações, ocupação 63,4%'],
       ]) +
       renderPanelSection('Serviços mais procurados', [
-        ['Corte e barba', '71 marcações, 1 420,00 €'],
-        ['Corte', '52 marcações, 780,00 €'],
+        ['Corte e barba', '36 marcações, 648,00 €'],
+        ['Corte', '28 marcações, 336,00 €'],
       ]),
   },
   'auth-password-reset': { RESET_URL: SITE },
