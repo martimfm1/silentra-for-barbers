@@ -1,4 +1,4 @@
-import { EMAIL_SHELL_MARKER, renderEmailFragment, renderEmailTitle } from './design';
+import { EMAIL_SHELL_MARKER, htmlToText, renderEmailFragment, renderEmailTitle } from './design';
 import { stripElementContent } from './html-cleaner.mjs';
 
 function normalizeInlineStyle(style: string): string {
@@ -176,7 +176,7 @@ export function renderSilentraEmail(html: string, subject: string): string {
 
   const extracted = extractEmailBody(html);
   const title = subject.trim() || 'Silentra for Barbers';
-  const preheader = extracted.preheader.replace(/<[^>]*>/g, '').trim();
+  const preheader = htmlToText(extracted.preheader);
   return renderEmailFragment({
     language: /<html\b[^>]*\blang=["']en(?:-|["'])/i.test(html) ? 'en' : 'pt',
     title,
