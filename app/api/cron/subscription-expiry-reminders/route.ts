@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 import {
@@ -48,10 +49,7 @@ function authorized(request: Request): boolean {
     process.env.SUBSCRIPTION_EXPIRY_CRON_SECRET ?? process.env.CRON_SECRET
   )?.trim();
   if (!secret) return false;
-  if (
-    request.headers.get('authorization') === `Bearer ${secret}` ||
-    request.headers.get('x-cron-secret') === secret
-  )
+  if (hasValidCronSecret(request, secret))
     return true;
 
   const timestamp =

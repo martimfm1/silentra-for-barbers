@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import Link from 'next/link';
+import { Reveal } from '@/components/motion/reveal';
 import {
   LightPanel,
   PublicHero,
@@ -47,6 +48,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
   const en = locale === 'en';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
   const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('');
   const [selectedServices, setSelectedServices] = useState<Service[]>([
     'booking',
@@ -71,6 +73,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setSent(false);
     setWhatsappFallbackUrl('');
 
     const whatsappText = [
@@ -132,6 +135,7 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
         setWhatsappFallbackUrl(whatsappUrl);
       }
 
+      setSent(true);
       setForm({
         organizationName: '',
         contactName: '',
@@ -159,43 +163,63 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
 
   const copy = en
     ? {
-        title: 'One platform. Every location. Your way.',
+        title: 'One platform for every location.',
         intro:
-          'A commercial setup designed around your team size, locations and operational requirements — with a clear proposal before anything is activated.',
-        starting: 'Starting price',
-        perMonth: '/ month',
-        custom: 'Custom final price',
-        customBody:
-          'Your final price is calculated from the published catalogue and tailored to the number of professionals, locations, selected services and agreed terms.',
-        benefitsTitle: 'Built for growing operations',
+          'For barbershops with more than 5 barbers or more than one location. Tell us how you work, get a proposal with a custom price and only then decide.',
+        benefitsTitle: 'Everything in Pro, plus what a bigger team needs.',
         benefits: [
           [
-            'Multi-location control',
-            'Manage teams, schedules and operations across your organization.',
+            'Several locations',
+            'Each shop keeps its own page, calendar, team and services. You switch between them without signing out.',
           ],
           [
-            'Flexible team capacity',
-            'Pricing adapts to the number of professionals and your actual structure.',
+            'No limit on barbers',
+            'Every barber has their own hours, breaks, days off and bookings.',
           ],
           [
-            'A tailored commercial scope',
-            'Choose websites, integrations, implementation and support where needed.',
+            'One view of the whole business',
+            'See bookings and revenue for all locations together, and compare them.',
           ],
           [
-            'Clear billing terms',
-            'Review components, discounts, billing interval and conditions in your proposal.',
+            'Permissions by role and location',
+            'Reception sees the calendar, the manager sees the shop, the owner sees everything.',
+          ],
+          [
+            'Waitlist',
+            'When someone cancels, the slot is offered to whoever is waiting.',
+          ],
+          [
+            'Till and products',
+            'Record sales at the counter and keep stock up to date with each one.',
+          ],
+          [
+            'Commissions',
+            'Set what each barber earns and see the totals when it is time to pay.',
+          ],
+          [
+            'Website',
+            'A landing page on a Silentra address is included. You can add a website of your own.',
           ],
         ],
-        featuresTitle: 'What stays connected',
-        features: [
-          'Centralized scheduling and booking',
-          'Professional and location management',
-          'Customer management and reporting',
-          'Organization-level websites and integrations',
-          'Commercial terms and support aligned to your needs',
+        stepsTitle: 'From request to start',
+        steps: [
+          [
+            'You send the request',
+            'Number of locations, number of barbers and what you need to solve. The form below takes a couple of minutes.',
+          ],
+          [
+            'You get a proposal by email',
+            'With each component, the discounts, the billing interval and the terms written out.',
+          ],
+          [
+            'You answer online',
+            'Accept, ask for changes or decline, in the same link. Nothing is activated or charged before you accept.',
+          ],
         ],
+        formIntro:
+          'When you send it, WhatsApp opens with the request already written, in case you prefer to talk there.',
+        sent: 'Request received. We will get back to you by email.',
         formTitle: 'Request an Enterprise proposal',
-        formIntro: 'Tell us about your company and what you need.',
         org: 'Organization name',
         contact: 'Contact person',
         email: 'Business email',
@@ -206,53 +230,68 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
         services: 'Services you are interested in',
         send: 'Request proposal',
         sending: 'Sending…',
-        required: 'Required fields',
         privacy:
           'Your information is used only to assess and respond to this commercial request.',
-        unavailable: 'Starting price available on request',
-        loading: 'Loading published catalogue…',
-        faq: 'How does pricing work?',
-        faqBody:
-          'Every Enterprise proposal is prepared privately around the requested organization, team, locations, services and agreed conditions. No prices are displayed publicly.',
       }
     : {
-        title: 'Uma plataforma. Todas as localizações. À tua medida.',
+        title: 'Uma plataforma para todas as localizações.',
         intro:
-          'Uma configuração comercial pensada para a dimensão da tua equipa, localizações e necessidades operacionais — com uma proposta clara antes de qualquer ativação.',
-        starting: 'Preço inicial',
-        perMonth: '/ mês',
-        custom: 'Preço final personalizado',
-        customBody:
-          'O preço final é calculado a partir do catálogo publicado e ajustado ao número de profissionais, localizações, serviços selecionados e condições acordadas.',
-        benefitsTitle: 'Preparado para operações em crescimento',
+          'Para barbearias com mais de 5 barbeiros ou mais de uma localização. Contas-nos como trabalhas, recebes uma proposta com preço personalizado e só depois decides.',
+        benefitsTitle:
+          'Tudo o que há no Pro, mais o que uma equipa grande precisa.',
         benefits: [
           [
-            'Controlo multi-localização',
-            'Gere equipas, agendas e operações em toda a organização.',
+            'Várias localizações',
+            'Cada barbearia tem a sua página, agenda, equipa e serviços. Mudas de uma para outra sem sair da conta.',
           ],
           [
-            'Capacidade flexível',
-            'O preço adapta-se ao número de profissionais e à estrutura real.',
+            'Barbeiros sem limite',
+            'Cada um com o seu horário, pausas, folgas e marcações.',
           ],
           [
-            'Âmbito comercial à medida',
-            'Escolhe websites, integrações, implementação e suporte conforme necessário.',
+            'Uma vista de todo o negócio',
+            'Vês as marcações e a receita de todas as localizações juntas e podes compará-las.',
           ],
           [
-            'Faturação transparente',
-            'Consulta componentes, descontos, periodicidade e condições na proposta.',
+            'Permissões por função e localização',
+            'A receção vê a agenda, o gerente vê a sua barbearia e o dono vê tudo.',
+          ],
+          [
+            'Lista de espera',
+            'Quando alguém cancela, a vaga é oferecida a quem está à espera.',
+          ],
+          [
+            'Caixa e produtos',
+            'Registas as vendas ao balcão e o stock fica atualizado com cada uma.',
+          ],
+          [
+            'Comissões',
+            'Defines quanto ganha cada barbeiro e vês os totais na altura de pagar.',
+          ],
+          [
+            'Site',
+            'Uma landing page num endereço Silentra está incluída. Podes juntar um site só teu.',
           ],
         ],
-        featuresTitle: 'O que fica ligado',
-        features: [
-          'Agenda e marcações centralizadas',
-          'Gestão de profissionais e localizações',
-          'Gestão de clientes e relatórios',
-          'Websites e integrações ao nível da organização',
-          'Condições comerciais e suporte ajustados às necessidades',
+        stepsTitle: 'Do pedido ao arranque',
+        steps: [
+          [
+            'Envias o pedido',
+            'Número de localizações, número de barbeiros e o que precisas de resolver. O formulário abaixo demora poucos minutos.',
+          ],
+          [
+            'Recebes a proposta por email',
+            'Com cada componente, os descontos, a periodicidade e as condições por escrito.',
+          ],
+          [
+            'Respondes online',
+            'Aceitas, pedes alterações ou recusas, no mesmo link. Nada é ativado nem cobrado antes de aceitares.',
+          ],
         ],
+        formIntro:
+          'Ao enviares, abre-se o WhatsApp com o pedido já escrito, caso prefiras falar por lá.',
+        sent: 'Pedido recebido. Respondemos-te por email.',
         formTitle: 'Pedir proposta Enterprise',
-        formIntro: 'Conta-nos o que a tua empresa precisa.',
         org: 'Nome da organização',
         contact: 'Pessoa de contacto',
         email: 'Email profissional',
@@ -263,14 +302,8 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
         services: 'Serviços que te interessam',
         send: 'Solicitar proposta',
         sending: 'A enviar…',
-        required: 'Campos obrigatórios',
         privacy:
           'Os teus dados serão utilizados apenas para avaliar e responder a este pedido comercial.',
-        unavailable: 'Preço inicial disponível mediante pedido',
-        loading: 'A carregar catálogo publicado…',
-        faq: 'Como funciona a proposta?',
-        faqBody:
-          'Cada proposta Enterprise é preparada de forma privada, tendo em conta a organização, equipa, localizações, serviços e condições acordadas. Não são apresentados preços publicamente.',
       };
 
   return (
@@ -302,21 +335,31 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <RuledSection className="mt-8 lg:mt-12" title={copy.featuresTitle}>
-        <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
-          {copy.features.map((feature) => (
-            <li
-              key={feature}
-              className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
-            >
-              {feature}
-            </li>
-          ))}
-        </ul>
-      </RuledSection>
-
-      <RuledSection title={copy.faq}>
-        <p className="max-w-2xl text-lg leading-relaxed">{copy.faqBody}</p>
+      <RuledSection className="mt-8 lg:mt-12" title={copy.stepsTitle}>
+        <Reveal>
+          <ol className="-my-5 divide-y divide-[var(--border-subtle)]">
+            {copy.steps.map(([title, body], index) => (
+              <li
+                key={title}
+                data-rise=""
+                style={{ '--i': index } as CSSProperties}
+                className="grid grid-cols-[2rem_1fr] py-5"
+              >
+                <span className="text-xl font-semibold tabular-nums leading-snug text-[var(--text-secondary)]">
+                  {index + 1}
+                </span>
+                <div>
+                  <p className="text-xl font-semibold leading-snug tracking-[-0.03em]">
+                    {title}
+                  </p>
+                  <p className="mt-2 max-w-[60ch] text-pretty text-base leading-relaxed text-[var(--text-secondary)]">
+                    {body}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </RuledSection>
 
       <div id="pedido" className="scroll-mt-28">
@@ -462,6 +505,11 @@ export function EnterpriseLanding({ locale }: { locale: Locale }) {
                 />
               </label>
             </div>
+            {sent && (
+              <p role="status" className="text-base font-semibold">
+                {copy.sent}
+              </p>
+            )}
             {whatsappFallbackUrl && (
               <a
                 href={whatsappFallbackUrl}

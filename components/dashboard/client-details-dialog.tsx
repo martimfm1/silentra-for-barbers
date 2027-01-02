@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useEffect, useState } from 'react';
 import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -416,7 +417,11 @@ export function ClientDetailsDialog({
                       {t('crmDetail.appointmentHistory')}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {appointments.length + upcomingAppointments.length}
+                      <AnimatedNumber
+                        value={
+                          appointments.length + upcomingAppointments.length
+                        }
+                      />
                     </p>
                   </CardContent>
                 </Card>
@@ -426,7 +431,7 @@ export function ClientDetailsDialog({
                       {t('crmDetail.completedBookings')}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {completedAppointments.length}
+                      <AnimatedNumber value={completedAppointments.length} />
                     </p>
                   </CardContent>
                 </Card>

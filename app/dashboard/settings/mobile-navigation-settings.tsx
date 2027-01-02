@@ -111,7 +111,7 @@ export function MobileNavigationSettings({
           <p className="text-xs font-semibold text-zinc-400">
             {isEnglish ? 'Your mobile navigation' : 'A tua navegação móvel'}
           </p>
-          <span className="text-xs text-zinc-600">
+          <span className="text-xs text-zinc-400">
             {isEnglish ? 'Order' : 'Ordem'}
           </span>
         </div>

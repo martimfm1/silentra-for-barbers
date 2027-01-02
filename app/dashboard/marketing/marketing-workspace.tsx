@@ -1,5 +1,7 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
+import { formatDecimal } from '@/lib/format-decimal';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
@@ -779,7 +781,7 @@ export function MarketingWorkspace({
                     <div>
                       <p className="text-xs text-muted-foreground">{label}</p>
                       <p className="mt-1 text-2xl font-semibold tabular-nums">
-                        {value}
+                        <AnimatedNumber value={value} />
                       </p>
                     </div>
                     <Icon className={`size-5 ${tone}`} aria-hidden="true" />
@@ -1206,7 +1208,9 @@ export function MarketingWorkspace({
                       {item.label}
                     </p>
                     <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-100">
-                      {loading && !birthdayAudience ? '—' : item.value}
+                      <AnimatedNumber
+                        value={loading && !birthdayAudience ? '—' : item.value}
+                      />
                     </p>
                     <p className="mt-1 text-xs text-zinc-500">{item.detail}</p>
                     <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#292929]">
@@ -1477,7 +1481,12 @@ export function MarketingWorkspace({
                                 {services.map((service) => (
                                   <option key={service.id} value={service.id}>
                                     {service.name} ·{' '}
-                                    {Number(service.price).toFixed(2)} €
+                                    {formatDecimal(
+                                      Number(service.price),
+                                      'pt',
+                                      2,
+                                    )}{' '}
+                                    €
                                   </option>
                                 ))}
                               </select>

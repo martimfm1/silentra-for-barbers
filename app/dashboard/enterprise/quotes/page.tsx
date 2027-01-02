@@ -855,6 +855,7 @@ export default function EnterpriseQuotesPage() {
                 )}
               </p>
               <select
+                aria-label={label('Regra de aprovação', 'Approval rule')}
                 value={ruleKey}
                 onChange={(e) => setRuleKey(e.target.value as typeof ruleKey)}
                 className="mb-2 h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
@@ -881,6 +882,7 @@ export default function EnterpriseQuotesPage() {
               <Input
                 type="number"
                 min="0"
+                aria-label={label('Limite da regra', 'Rule threshold')}
                 value={ruleThreshold}
                 onChange={(e) => setRuleThreshold(e.target.value)}
                 className="mb-3"

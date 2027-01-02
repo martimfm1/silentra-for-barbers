@@ -104,6 +104,7 @@ jobs:
       - name: Legal and consent contracts
         run: |
           pnpm qa:legal
+          pnpm qa:barbershop-storage-cleanup
           pnpm qa:cookies
           pnpm qa:copy
           pnpm qa:hcaptcha
@@ -115,6 +116,8 @@ jobs:
         run: |
           pnpm qa:plans
           pnpm qa:product
+          pnpm qa:email-templates
+          pnpm qa:email-reply-routing
           pnpm qa:new-year-2027-campaign
           pnpm qa:manual-payments
           pnpm qa:stripe-billing

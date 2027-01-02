@@ -33,6 +33,13 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
       group: 'Negócio',
     },
     {
+      id: 'settings-contact-email',
+      title: 'Email para os clientes',
+      description: 'Onde chegam as respostas aos emails de marcação.',
+      keywords: ['email', 'contacto', 'resposta', 'responder', 'clientes'],
+      group: 'Negócio',
+    },
+    {
       id: 'settings-default-language',
       title: 'Idioma predefinido',
       description: 'Define o idioma inicial da experiência da barbearia.',
@@ -299,6 +306,13 @@ const ENTRIES: Record<'pt' | 'en', SearchEntry[]> = {
       title: 'Contact phone',
       description: 'Phone number associated with the barbershop.',
       keywords: ['phone', 'mobile', 'contact', 'number'],
+      group: 'Business',
+    },
+    {
+      id: 'settings-contact-email',
+      title: 'Email for customers',
+      description: 'Where replies to booking emails arrive.',
+      keywords: ['email', 'contact', 'reply', 'customers'],
       group: 'Business',
     },
     {

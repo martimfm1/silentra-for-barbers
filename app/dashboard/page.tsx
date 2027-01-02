@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useBarbershop } from '@/context/BarbershopContext';
 import { toast } from 'sonner';
@@ -1266,7 +1267,7 @@ export default function DashboardPage() {
                         {loadingInitial ? (
                           <Skeleton className="h-9 w-24 bg-[#292929]" />
                         ) : (
-                          metric.value
+                          <AnimatedNumber value={metric.value} />
                         )}
                       </dd>
                     </div>

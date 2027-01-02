@@ -83,10 +83,15 @@ const RESEND_TEMPLATE_IDS: Record<string, string> = {
   'marketplace-order-receipt': '258b0725-5908-4c06-80d2-cd8a5f4f3e63',
   'marketplace-order-status': '3bac062b-8b3c-4dd8-b0a3-c1f0b9d1103c',
   'custom-marketing-automation': 'f9b6bc53-69dd-4def-b718-3a3a34ecd339',
+  'team-account-setup-invitation': 'b3ef7424-5d2a-4895-8b67-c27894c1c474',
 };
+
+/** Resend id of a template. The ones created by the site are addressed by alias. */
+export const resendTemplateId = (alias: string) => RESEND_TEMPLATE_IDS[alias] ?? alias;
 
 const RESEND_TEMPLATE_HTML_VARIABLES = new Set([
   'BODY_HTML',
+  'DETAIL_ROWS_HTML',
   'EMAIL_BODY_HTML',
   'ORDER_ITEMS_HTML',
   'OVERVIEW_ROWS_HTML',
@@ -103,13 +108,8 @@ function sanitizeResendTemplateVariables(
         return [key, value] as const;
       }
       const escaped = /(?:URL|LINK)$/i.test(key)
-        ? value.replace(/[&<>"']/g, (char) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;',
-          })[char] ?? char)
+        // Percent-encoded, so the same value works in the HTML and plain text parts.
+        ? value.replace(/[<>"']/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
         : value.replace(/[<>]/g, (char) => char === '<' ? '&lt;' : '&gt;');
       return [key, escaped] as const;
     }),
@@ -126,7 +126,7 @@ export async function sendResendTemplateEmail(input: {
   idempotencyKey?: string;
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<ResendEmailResult> {
-  const templateId = RESEND_TEMPLATE_IDS[input.templateId] ?? input.templateId;
+  const templateId = resendTemplateId(input.templateId);
   const recipient = input.to.trim();
   if (
     !EMAIL_PATTERN.test(recipient) ||

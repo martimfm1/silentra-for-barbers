@@ -594,6 +594,7 @@ async function POST__unobserved(
         const result = await sendCustomerAppointmentRescheduledEmail({
           to: customerEmail,
           customerName,
+          barbershopId: tenant.barbershopId,
           barbershopName,
           serviceName,
           previousDateHour: metadata.from as string,
@@ -612,6 +613,7 @@ async function POST__unobserved(
           professionalName: professionalResult.data?.name?.trim() || null,
           dateHour: appointment.date_hour,
           appointmentId: appointment.id,
+          barbershopId: tenant.barbershopId,
           barbershopName,
           language,
         });

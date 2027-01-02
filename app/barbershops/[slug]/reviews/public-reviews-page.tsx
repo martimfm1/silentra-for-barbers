@@ -167,6 +167,8 @@ export function PublicReviewsPage({
         retry: 'Try again',
         error: 'Could not load reviews.',
         verified: 'Customer review',
+        collection:
+          'Reviews are requested by email after a completed appointment. The barbershop can hide reviews; hidden ones are not shown or counted in the average.',
       }
     : {
         title: 'Avaliações',
@@ -194,6 +196,8 @@ export function PublicReviewsPage({
         retry: 'Tentar novamente',
         error: 'Não foi possível carregar as avaliações.',
         verified: 'Avaliação de cliente',
+        collection:
+          'As avaliações são pedidas por email depois de um atendimento concluído. A barbearia pode ocultar avaliações; as ocultadas não aparecem nem contam para a média.',
       };
 
   const hasFilters =
@@ -277,6 +281,10 @@ export function PublicReviewsPage({
             className="mt-12 grid gap-4 border-t border-[var(--border-subtle)] pt-8 sm:mt-16"
             aria-label={copy.title}
           >
+            <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+              {copy.collection}
+            </p>
+
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
               <input
                 type="search"

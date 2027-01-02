@@ -102,7 +102,7 @@ export function AppointmentMobileCard({
               {phone}
             </span>
           ) : (
-            <span className="mt-1.5 block text-xs text-zinc-600">
+            <span className="mt-1.5 block text-xs text-zinc-400">
               {isEnglish ? 'No phone number' : 'Sem telefone'}
             </span>
           )}
@@ -121,7 +121,7 @@ export function AppointmentMobileCard({
 
       <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
         <div className="silentra-tile min-w-0">
-          <span className="text-xs font-semibold text-zinc-600">
+          <span className="text-xs font-semibold text-zinc-400">
             {isEnglish ? 'Service' : 'Serviço'}
           </span>
           <p className="mt-1 truncate text-sm font-medium text-zinc-200">
@@ -129,7 +129,7 @@ export function AppointmentMobileCard({
           </p>
         </div>
         <div className="silentra-tile min-w-0">
-          <span className="text-xs font-semibold text-zinc-600">
+          <span className="text-xs font-semibold text-zinc-400">
             {isEnglish ? 'Barber' : 'Barbeiro'}
           </span>
           <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-sm font-medium text-zinc-200">

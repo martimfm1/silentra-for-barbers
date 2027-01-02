@@ -4,6 +4,8 @@ import { getPortalSession } from '@/lib/customer-booking-portal';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordAppointmentActivity, recordAppointmentNotificationDelivery, classifyEmailDelivery } from '@/lib/appointments/activity';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailMoney } from '@/lib/email/format';
 import { notifyBarbersOfReportedMbwayPayment } from '@/lib/email/mbway-payment-reported-notification';
 
 export const runtime = 'nodejs';
@@ -152,9 +154,9 @@ async function POST__unobserved(
     ? serviceItems.map((item: any) => `${item.service_name}${Number(item.quantity ?? 1) > 1 ? ` × ${item.quantity}` : ''}`).join(' + ')
     : service?.name || 'Serviço';
   const date = new Date(appointment.date_hour);
-  const dateLabel = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long', timeZone: 'Europe/Lisbon' }).format(date);
+  const dateLabel = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'full', timeZone: 'Europe/Lisbon' }).format(date);
   const timeLabel = new Intl.DateTimeFormat('pt-PT', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Lisbon' }).format(date);
-  const price = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(appointment.payment_amount ?? appointment.service_price ?? service?.price ?? 0));
+  const price = formatEmailMoney(appointment.payment_amount ?? appointment.service_price ?? service?.price);
   const barbershopName = shop?.name?.trim() || 'A tua barbearia';
 
   await recordAppointmentActivity(admin, {
@@ -177,11 +179,10 @@ async function POST__unobserved(
       const result = await sendEmail({
         to: customerEmail,
         toName: customerName,
-        subject: `Recebemos a tua comunicação de pagamento — ${barbershopName}`,
-        htmlContent: '<p>Recebemos a tua comunicação de pagamento MB WAY. Aguarda a validação da barbearia.</p>',
-        templateId: 'mbway-payment-reported',
+        senderName: barbershopName,
+        barbershopId: appointment.barbershop_id,
         idempotencyKey: `mbway-reported-${appointmentId}`,
-        templateVariables: {
+        ...silentraEmail('mbway-payment-reported', {
           CUSTOMER_NAME: customerName,
           BARBERSHOP_NAME: barbershopName,
           SERVICE_NAME: serviceName,
@@ -192,7 +193,7 @@ async function POST__unobserved(
           APPOINTMENT_ID: appointmentId,
           CUSTOMER_PORTAL_URL: `https://barbers.silentra.me/my-bookings/appointments?appointmentId=${encodeURIComponent(appointmentId)}`,
           PAYMENT_REPORTED_AT: new Intl.DateTimeFormat('pt-PT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Lisbon' }).format(now),
-        },
+        }),
       });
       deliveryStatus = classifyEmailDelivery(result);
       if (!result.success) {

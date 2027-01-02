@@ -21,9 +21,10 @@ assert.match(api, /consumePublicRateLimit/);
 assert.match(api, /'barbershop-data-export'/);
 assert.match(api, /format !== 'json' && format !== 'csv'/);
 assert.match(api, /CSV_RESOURCES/);
-assert.match(api, /from\(table\)\s*\.select\('\*'\)/);
+assert.match(api, /from\(table\)\s*\.select\(select\)/);
 assert.match(api, /PRIVATE_FIELD_PATTERN/);
-assert.match(api, /PRIVATE_PREFIX_PATTERN/);
+assert.match(api, /PRIVATE_PREFIX_PATTERN\.test\(key\)/);
+assert.match(api, /filterColumn: 'shops\.barbershop_id'/);
 assert.match(api, /storagepath/); // Sanitizer normalizes storage_path before filtering.
 assert.match(api, /function safeCsvCell/);
 assert.match(api, /HYPERLINK|formula|spreadsheet/i);

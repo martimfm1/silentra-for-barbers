@@ -192,7 +192,7 @@ export const FEATURE_LABELS: Record<
   basic_dashboard: 'Dashboard básico',
   basic_revenue: 'Receita básica',
   basic_client_history: 'Histórico do cliente',
-  basic_notifications: 'Notificações essenciais',
+  basic_notifications: 'Avisos de marcações por email',
   team_management: 'Gestão de equipa',
   directory_visibility: 'Controlar ocultação no diretório',
   manual_mbway_prepayment: 'Pré-pagamento MB WAY',

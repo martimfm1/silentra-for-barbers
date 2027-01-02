@@ -10,7 +10,7 @@ Use the public website as the canonical source for current product capabilities,
 
 Checked on 31 December 2026. Confirm prices on the live plans page before quoting them.
 
-- Free: 0 € for 1 barber, without automatic reminders.
+- Free: 0 € for 1 barber, with booking alerts, confirmations, changes and cancellations by email. Automatic reminders before the visit start on Pro.
 - Pro: 9,90 € per month for up to 5 barbers.
 - Enterprise: on request, for 6 or more barbers or several locations.
 - No plan charges a commission per booking.

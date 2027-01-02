@@ -14,6 +14,8 @@ import 'leaflet/dist/leaflet.css';
 import type { MapInnerProps } from '@/types/marketplace/components';
 import type { MarketplaceShop } from '@/types/marketplace/shops';
 import { Navigation, Star } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import { formatDecimal } from '@/lib/format-decimal';
 import { PLATFORM_MAP_PIN_SVG } from '@/components/ui/platform-icons';
 
 const shopIcon = L.divIcon({
@@ -72,6 +74,7 @@ export default function MapInner({
   onSelectShop,
   userLocation,
 }: MapInnerProps) {
+  const { locale } = useLanguage();
   const defaultCenter: [number, number] = userLocation
     ? [userLocation.latitude, userLocation.longitude]
     : [38.7223, -9.1393];
@@ -214,7 +217,7 @@ export default function MapInner({
                     <p className="mt-2 text-xs leading-5 text-zinc-300">
                       {shop.city}
                       {shop.distanceKm > 0
-                        ? ` · ${shop.distanceKm.toFixed(1)} km`
+                        ? ` · ${formatDecimal(shop.distanceKm, locale, 1)} km`
                         : ''}{' '}
                       · {shop.price}
                     </p>

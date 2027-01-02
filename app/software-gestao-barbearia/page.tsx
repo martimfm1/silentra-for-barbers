@@ -2,7 +2,11 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { SiteNavbar } from '@/components/site-navbar';
+import { ClosingVisual } from '@/components/hero/homepage-visuals';
+import { AnimatedNumber } from '@/components/motion/animated-number';
+import { Reveal } from '@/components/motion/reveal';
 import {
+  DetailList,
   LightPanel,
   PublicHero,
   QuestionList,
@@ -25,68 +29,72 @@ const content = {
     eyebrow: 'Software de gestão para barbearias',
     title: 'Menos tempo na gestão. Mais tempo na cadeira.',
     intro:
-      'Organiza a agenda, simplifica as marcações e mantém a operação da tua barbearia num único lugar. Os clientes reservam pelo browser, sem instalar uma app nem criar uma conta.',
+      'Marcações, agenda, clientes, equipa e contas no mesmo sítio. Abre no browser do computador ou do telemóvel, e os clientes marcam sem instalar uma app nem criar conta.',
     primaryCta: 'Começar grátis',
     secondaryCta: 'Comparar planos',
-    reassurance: [
-      'Plano gratuito disponível',
-      'Sem cartão para começar',
-      'Reservas sem conta do cliente',
-    ],
-    sectionEyebrow: 'Uma plataforma, não mais folhas e mensagens',
-    sectionTitle: 'Tudo o que precisas para gerir a barbearia.',
+    sectionTitle: 'O que a Silentra faz pela barbearia.',
     sectionIntro:
-      'A Silentra liga a experiência de marcação às tarefas diárias do negócio, para não teres de saltar entre ferramentas.',
+      'Cada parte funciona sozinha, mas usa a mesma informação: o que configuras uma vez serve para a página, a agenda e as contas.',
     features: [
       [
-        'Agenda e marcações',
-        'Gere disponibilidade, duração dos serviços, pausas e marcações num calendário central.',
+        'Agenda por barbeiro',
+        'Horário, pausas, folgas e duração de cada serviço decidem as horas livres. Vês o mês e o dia de toda a equipa.',
       ],
       [
-        'Clientes e equipa',
-        'Mantém histórico de clientes e organiza a equipa com funções e permissões adequadas.',
+        'Página de marcações',
+        'Serviços, preços, morada e equipa num endereço só teu, com código QR para o balcão.',
       ],
       [
-        'Página pública e reservas',
-        'Apresenta serviços e informações da barbearia numa página que os clientes podem abrir e partilhar.',
+        'Clientes',
+        'Quem veio, quando, com quem e o que fez. No Pro, juntas etiquetas e fotos dos cortes.',
       ],
       [
-        'Confirmações e lembretes',
-        'Mantém os clientes informados com confirmações, lembretes e notificações automáticas de marcações.',
+        'Emails automáticos',
+        'Em todos os planos, recebes o aviso de cada marcação e o cliente recebe a confirmação. O Pro junta os lembretes, 24 horas e 2 horas antes, e os parabéns.',
       ],
       [
-        'Fidelização e crescimento',
-        'Cria motivos para os clientes voltarem com ferramentas de fidelização, campanhas e recompensas, conforme o plano.',
+        'Pontos e recompensas',
+        'No Pro, cada visita soma pontos. Tu decides quanto valem e o que se ganha.',
       ],
       [
-        'Métricas do negócio',
-        'Acompanha a atividade e os indicadores disponíveis para perceber como está a evoluir a barbearia.',
+        'Caixa, stock e comissões',
+        'No Enterprise, registas vendas ao balcão, controlas os produtos e calculas o que cabe a cada barbeiro.',
       ],
     ],
-    workflowEyebrow: 'Vantagens da Silentra',
-    workflowTitle: 'Mais controlo em cada etapa da operação.',
-    workflow: [
+    plansTitle: 'Pagas pelo tamanho da equipa.',
+    plans: [
       [
-        'Marcações sem fricção',
-        'Os clientes escolhem serviço e horário online, sem conta nem comissão por reserva.',
+        'Free',
+        '0 €',
+        '1 barbeiro. Marcações, clientes e serviços sem limite, página, código QR e avisos por email. Sem cartão.',
       ],
       [
-        'Relações duradouras',
-        'Histórico, pontos, recompensas e aniversários ajudam a transformar visitas em clientes regulares.',
+        'Pro',
+        '9,90 €/mês',
+        'Até 5 barbeiros. Lembretes, pontos, estatísticas, relatórios e pré-pagamento por MB WAY.',
       ],
       [
-        'Controlo operacional',
-        'Agenda, equipa, clientes e métricas reunidos numa única plataforma.',
+        'Enterprise',
+        'Por proposta',
+        'Sem limite de barbeiros e com várias localizações. Lista de espera, caixa, stock e comissões.',
       ],
     ],
-    whyTitle: 'Uma experiência mais simples para quem marca.',
+    whyTitle: 'No fim do dia, as contas estão feitas.',
     whyText:
-      'A Silentra acompanha toda a jornada do cliente — da primeira reserva à próxima visita — e mantém a agenda, a equipa e os indicadores do negócio alinhados.',
+      'Cada marcação concluída entra nos números. Não precisas de passar nada para uma folha.',
     benefits: [
-      'Reservas online sem conta para os clientes.',
-      'Sem comissões por marcação.',
-      'Histórico de clientes, pontos e recompensas para incentivar o regresso.',
-      'Planos que acompanham a dimensão e as necessidades da barbearia.',
+      [
+        'Receita do dia, em todos os planos',
+        'Vês o resumo e quanto já faturaste assim que entras.',
+      ],
+      [
+        'Por serviço e por barbeiro, no Pro',
+        'Percebes o que traz mais receita e quem tem horas por preencher.',
+      ],
+      [
+        'Relatórios para exportar, no Pro',
+        'Levas os números do mês para o contabilista ou para outra ferramenta.',
+      ],
     ],
     faqTitle: 'Perguntas frequentes',
     faqs: [
@@ -120,68 +128,72 @@ const content = {
     eyebrow: 'Barbershop management software',
     title: 'Less time managing. More time behind the chair.',
     intro:
-      'Organise your schedule, simplify bookings and keep your barbershop operations in one place. Customers book in their browser without installing an app or creating an account.',
+      'Bookings, calendar, customers, team and numbers in one place. It runs in your computer or phone browser, and customers book without installing an app or creating an account.',
     primaryCta: 'Start for free',
     secondaryCta: 'Compare plans',
-    reassurance: [
-      'Free plan available',
-      'No card to get started',
-      'Customers book without an account',
-    ],
-    sectionEyebrow: 'One platform, not more spreadsheets and messages',
-    sectionTitle: 'Everything you need to run your barbershop.',
+    sectionTitle: 'What Silentra does for your barbershop.',
     sectionIntro:
-      'Silentra connects the booking experience with day-to-day operations, so you do not have to jump between tools.',
+      'Each part works on its own but shares the same information: what you set up once serves your page, your calendar and your numbers.',
     features: [
       [
-        'Schedule and bookings',
-        'Manage availability, service duration, breaks and bookings in one central calendar.',
+        'A calendar for each barber',
+        'Hours, breaks, days off and the duration of each service decide the free times. See the month and the day for the whole team.',
       ],
       [
-        'Customers and team',
-        'Keep customer history and organise the team with suitable roles and permissions.',
+        'Booking page',
+        'Services, prices, address and team at your own address, with a QR code for the counter.',
       ],
       [
-        'Public profile and bookings',
-        'Show services and barbershop information on a page customers can open and share.',
+        'Customers',
+        'Who came, when, with whom and what they had. On Pro, you add tags and photos of the cuts.',
       ],
       [
-        'Confirmations and reminders',
-        'Keep customers informed with automatic booking confirmations, reminders and notifications.',
+        'Automatic emails',
+        'On every plan, you get an alert for each booking and the customer gets the confirmation. Pro adds reminders, 24 hours and 2 hours before, and birthday messages.',
       ],
       [
-        'Loyalty and growth',
-        'Give customers reasons to return with loyalty tools, campaigns and rewards, depending on the plan.',
+        'Points and rewards',
+        'On Pro, every visit earns points. You decide what they are worth and what they unlock.',
       ],
       [
-        'Business metrics',
-        'Track activity and the available metrics to understand how your barbershop is performing.',
+        'Till, stock and commissions',
+        'On Enterprise, you record sales at the counter, track products and work out what each barber is owed.',
       ],
     ],
-    workflowEyebrow: 'Why Silentra',
-    workflowTitle: 'More control across every part of your operation.',
-    workflow: [
+    plansTitle: 'You pay for the size of your team.',
+    plans: [
       [
-        'Effortless online bookings',
-        'Customers choose a service and time online, without an account or booking commission.',
+        'Free',
+        '€0',
+        '1 barber. Unlimited bookings, customers and services, a page, a QR code and email alerts. No card.',
       ],
       [
-        'Stronger customer relationships',
-        'Customer history, points, rewards and birthday automations encourage repeat visits.',
+        'Pro',
+        '€9.90/month',
+        'Up to 5 barbers. Reminders, points, statistics, reports and MB WAY prepayment.',
       ],
       [
-        'Operational control',
-        'Schedules, staff, customers and business metrics in one platform.',
+        'Enterprise',
+        'By proposal',
+        'No limit on barbers, and several locations. Waitlist, till, stock and commissions.',
       ],
     ],
-    whyTitle: 'A simpler booking experience for customers.',
+    whyTitle: 'At the end of the day, the sums are done.',
     whyText:
-      'Silentra supports the full customer journey — from the first booking to the next visit — while keeping schedules, staff and business performance aligned.',
+      'Every completed booking goes into the numbers. There is nothing to copy into a spreadsheet.',
     benefits: [
-      'Online bookings without a customer account.',
-      'No commission on bookings.',
-      'Customer history, points and rewards that encourage repeat visits.',
-      'Plans that grow with your barbershop and its team.',
+      [
+        'The day’s revenue, on every plan',
+        'See the summary and how much you have made as soon as you sign in.',
+      ],
+      [
+        'By service and by barber, on Pro',
+        'See what brings in the most revenue and who has time to fill.',
+      ],
+      [
+        'Reports to export, on Pro',
+        'Take the month’s numbers to your accountant or another tool.',
+      ],
     ],
     faqTitle: 'Frequently asked questions',
     faqs: [
@@ -330,19 +342,30 @@ export default async function BarbershopManagementSoftwarePage() {
         </section>
 
         <LightPanel className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <h2 className={publicH2}>{copy.workflowTitle}</h2>
-          <div className="-my-6 divide-y divide-[#D4D4D4]">
-            {copy.workflow.map(([title, description]) => (
-              <article key={title} className="py-6">
-                <h3 className="text-xl font-semibold tracking-[-0.03em] sm:text-2xl">
-                  {title}
-                </h3>
-                <p className="mt-2 max-w-xl text-base leading-relaxed text-[#5C5C5C]">
-                  {description}
-                </p>
-              </article>
-            ))}
+          <div>
+            <h2 className={publicH2}>{copy.plansTitle}</h2>
+            <Link
+              href="/plans"
+              className="mt-4 inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4"
+            >
+              {copy.secondaryCta}
+            </Link>
           </div>
+          <dl className="-my-6 divide-y divide-[#D4D4D4]">
+            {copy.plans.map(([name, price, description]) => (
+              <div key={name} className="py-6">
+                <dt className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-xl font-semibold tracking-[-0.03em] sm:text-2xl">
+                  {name}
+                  <span className="tabular-nums">
+                    <AnimatedNumber value={price} />
+                  </span>
+                </dt>
+                <dd className="mt-2 max-w-xl text-base leading-relaxed text-[#5C5C5C]">
+                  {description}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </LightPanel>
 
         <RuledSection
@@ -350,16 +373,15 @@ export default async function BarbershopManagementSoftwarePage() {
           title={copy.whyTitle}
           intro={copy.whyText}
         >
-          <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
-            {copy.benefits.map((benefit) => (
-              <li
-                key={benefit}
-                className="py-5 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-2xl"
-              >
-                {benefit}
-              </li>
-            ))}
-          </ul>
+          <Reveal className="mb-12">
+            <ClosingVisual locale={locale} />
+            <p className="mt-4 text-sm text-[var(--text-secondary)]">
+              {locale === 'pt'
+                ? 'Nomes e valores de exemplo.'
+                : 'Example names and amounts.'}
+            </p>
+          </Reveal>
+          <DetailList items={copy.benefits} />
         </RuledSection>
 
         <RuledSection title={copy.faqTitle}>

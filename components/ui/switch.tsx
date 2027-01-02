@@ -65,18 +65,16 @@ export function Switch({
           'pointer-events-none absolute left-0 top-1/2 block -translate-y-1/2 rounded-full border  transition-colors duration-100 ease-out motion-reduce:transition-none',
           checked
             ? 'border-primary/50 bg-primary '
-            : 'border-white/10 bg-[#202020] group-hover:border-white/20 group-hover:bg-[#292929]',
+            : 'border-white/30 bg-[#202020] group-hover:border-white/40 group-hover:bg-[#292929]',
         )}
         style={{ width: dimensions.width, height: dimensions.height }}
       />
       {disabled && (
-        <span
+        <Lock
           aria-hidden="true"
-          className="pointer-events-none absolute left-0.5 top-1/2 z-0 inline-flex -translate-y-1/2 items-center gap-px rounded-full border border-amber-400/20 bg-amber-400/[0.1] px-1 py-px text-[5px] font-semibold uppercase tracking-[0.06em] text-amber-300"
-        >
-          <Lock className="size-1" aria-hidden="true" />
-          Pro
-        </span>
+          className="pointer-events-none absolute top-1/2 z-0 size-2.5 -translate-y-1/2 text-zinc-400"
+          style={{ left: checked ? 5 : dimensions.width - 15 }}
+        />
       )}
       <span
         aria-hidden="true"

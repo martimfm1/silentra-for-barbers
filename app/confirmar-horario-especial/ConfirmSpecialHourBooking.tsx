@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { publicOutline } from '@/components/marketing/public-ui';
 import {
   AccountNotice,
   AccountShell,
@@ -14,6 +16,7 @@ export default function ConfirmSpecialHourBooking() {
   const { locale } = useLanguage();
   const en = locale === 'en';
   const [token, setToken] = useState('');
+  const [invalid, setInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +25,7 @@ export default function ConfirmSpecialHourBooking() {
     const value =
       new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '';
     setToken(value);
+    setInvalid(!/^[a-f0-9]{64}$/.test(value));
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
@@ -71,6 +75,27 @@ export default function ConfirmSpecialHourBooking() {
         }
       >
         {null}
+      </AccountShell>
+    );
+  }
+
+  if (invalid) {
+    return (
+      <AccountShell
+        navbar={false}
+        title={en ? 'This link does not work' : 'Este link não funciona'}
+        intro={
+          en
+            ? 'It may be incomplete or already used. Open the button in the email you received, or ask the barbershop for a new link.'
+            : 'Pode estar incompleto ou já ter sido usado. Abre o botão do email que recebeste ou pede um novo link à barbearia.'
+        }
+      >
+        <Link
+          href="/my-bookings"
+          className={'w-full sm:w-fit ' + publicOutline}
+        >
+          {en ? 'See my bookings' : 'Ver as minhas marcações'}
+        </Link>
       </AccountShell>
     );
   }

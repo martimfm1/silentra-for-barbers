@@ -20,6 +20,7 @@ const [
   appointmentAutomations,
   appointmentCompletionRoute,
   appointmentDetailDialog,
+  customerEmailCopy,
 ] = await Promise.all([
   readFile('app/api/bookings/route.ts', 'utf8'),
   readFile('lib/email/barber-booking-notification.ts', 'utf8'),
@@ -42,6 +43,7 @@ const [
   readFile('lib/automations/dispatch-appointment.ts', 'utf8'),
   readFile('app/api/appointments/[appointmentId]/complete/route.ts', 'utf8'),
   readFile('components/dashboard/appointment-detail-dialog.tsx', 'utf8'),
+  readFile('lib/email/templates/customer.ts', 'utf8'),
 ]);
 assert.match(bookingRoute, /notifyBarbersOfNewBooking\(/);
 assert.match(bookingRoute, /professionalId:\s*normalizedProfessionalId/);
@@ -55,16 +57,16 @@ assert.match(notification, /sendEmail\(/);
 assert.match(notification, /default_language/);
 assert.match(notification, /input\.customerPhone/);
 assert.match(notification, /input\.customerEmail/);
-assert.match(notification, /escapeHtml\(/);
+assert.match(notification, /silentraEmail\(\s*'new-booking-alert'/);
 assert.match(customerPortalAppointments, /event: 'cancelled'/);
 assert.match(customerPortalAppointments, /event: 'rescheduled'/);
 assert.match(customerPortalAppointments, /barberEmailsSent/);
 assert.match(appointmentChangeNotifications, /sendEmail\(/);
 assert.match(appointmentChangeNotifications, /sendWebPushToUsers\(/);
-assert.match(appointmentChangeNotifications, /Customer cancelled a booking/);
-assert.match(appointmentChangeNotifications, /Cliente cancelou uma marcação/);
-assert.match(appointmentChangeNotifications, /Booking updated/);
-assert.match(appointmentChangeNotifications, /Marcação atualizada/);
+assert.match(appointmentChangeNotifications, /O cliente cancelou a marcação/);
+assert.match(appointmentChangeNotifications, /O horário ficou novamente disponível/);
+assert.match(appointmentChangeNotifications, /O cliente atualizou a marcação/);
+assert.match(appointmentChangeNotifications, /A barbearia atualizou a marcação/);
 assert.match(appointmentChangeNotifications, /excludedEmails\.has/);
 assert.match(
   appointmentChangeNotifications,
@@ -130,9 +132,9 @@ assert.doesNotMatch(
   /customerEmail = client\?\.email/,
 );
 assert.doesNotMatch(appointmentAutomations, /client\?\.email/);
-assert.match(cancellationEmail, /A tua marcação foi cancelada pela barbearia/);
+assert.match(customerEmailCopy, /A tua marcação foi cancelada pela barbearia/);
 assert.match(
-  cancellationEmail,
+  customerEmailCopy,
   /Your appointment was cancelled by the barbershop/,
 );
 assert.match(cancellationEmail, /sendEmail\(/);

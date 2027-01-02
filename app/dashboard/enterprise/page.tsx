@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -1378,7 +1379,9 @@ export default function EnterpriseDashboardPage() {
                               {text('Receita', 'Revenue')}
                             </p>
                             <p className="mt-1 text-2xl font-semibold tracking-tight text-white tabular-nums">
-                              {money(location.revenue, locale)}
+                              <AnimatedNumber
+                                value={money(location.revenue, locale)}
+                              />
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-4">

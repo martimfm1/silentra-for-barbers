@@ -138,7 +138,7 @@ function normalizeName(value: string) {
 }
 
 const fieldClass =
-  'min-h-11 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]';
+  'min-h-11 w-full min-w-0 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-400 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]';
 
 const sectionClass =
   'space-y-4 rounded-2xl border border-white/[0.08] bg-[#191919] p-4 shadow-none sm:p-5';
@@ -443,7 +443,7 @@ export function RegisterCompletedAppointmentDialog({
                   className="text-xs font-medium text-zinc-400"
                 >
                   {isEnglish ? 'Existing customer' : 'Cliente existente'}{' '}
-                  <span className="font-normal text-zinc-600">
+                  <span className="font-normal text-zinc-400">
                     ({isEnglish ? 'optional' : 'opcional'})
                   </span>
                 </label>
@@ -827,7 +827,7 @@ export function RegisterCompletedAppointmentDialog({
                     className="text-xs font-medium text-zinc-400"
                   >
                     {isEnglish ? 'Extra products (€)' : 'Produtos extra (€)'}
-                    <span className="ml-1 font-normal text-zinc-600">
+                    <span className="ml-1 font-normal text-zinc-400">
                       ({isEnglish ? 'optional' : 'opcional'})
                     </span>
                   </label>
@@ -852,13 +852,13 @@ export function RegisterCompletedAppointmentDialog({
                     {isEnglish
                       ? 'Extra product details'
                       : 'Descrição dos produtos extra'}
-                    <span className="ml-1 font-normal text-zinc-600">
+                    <span className="ml-1 font-normal text-zinc-400">
                       ({isEnglish ? 'optional' : 'opcional'})
                     </span>
                   </label>
                   <div className="relative">
                     <Package
-                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600"
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
                       aria-hidden="true"
                     />
                     <input

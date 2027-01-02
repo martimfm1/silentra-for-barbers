@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailMoney } from '@/lib/email/format';
 import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
 
 export const runtime = 'nodejs';
@@ -12,13 +15,9 @@ const MAX_EMAIL_ATTEMPTS = 5;
 const RETRY_WINDOW_DAYS = 7;
 
 function authorized(request: Request) {
-  const secret = (
-    process.env.BOOKING_OUTBOX_CRON_SECRET ?? process.env.CRON_SECRET
-  )?.trim();
-  return Boolean(
-    secret &&
-      (request.headers.get('authorization') === `Bearer ${secret}` ||
-        request.headers.get('x-cron-secret') === secret),
+  return hasValidCronSecret(
+    request,
+    process.env.BOOKING_OUTBOX_CRON_SECRET ?? process.env.CRON_SECRET,
   );
 }
 
@@ -207,10 +206,7 @@ async function GET__unobserved(request: Request) {
         CUSTOMER_NAME: customerName,
         BARBERSHOP_NAME: barbershopName,
         SERVICE_NAME: serviceName,
-        SERVICE_PRICE: new Intl.NumberFormat('pt-PT', {
-          style: 'currency',
-          currency: 'EUR',
-        }).format(servicePrice),
+        SERVICE_PRICE: formatEmailMoney(servicePrice),
         BOOKING_DATE: date,
         BOOKING_TIME: time,
         BARBERSHOP_ADDRESS: shop?.address?.trim() || '—',
@@ -237,11 +233,10 @@ async function GET__unobserved(request: Request) {
         const result = await sendEmail({
           to: recipient,
           toName: customerName,
-          subject: `O prazo de pagamento terminou — ${barbershopName}`,
-          htmlContent: '<p>O pedido de pré-pagamento MB WAY expirou. Contacta a barbearia antes de efetuares outro pagamento.</p>',
-          templateId: 'mbway-payment-expired',
+          senderName: barbershopName,
+          barbershopId: appointment.barbershop_id,
+          ...silentraEmail('mbway-payment-expired', variables),
           idempotencyKey: `mbway-expired-${appointment.id}`,
-          templateVariables: variables,
         });
         deliveryStatus = classifyEmailDelivery(result);
         if (!result.success) {

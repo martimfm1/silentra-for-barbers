@@ -4,19 +4,11 @@ import { withApiObservability } from '@/lib/observability/api';
 import { readJsonObject } from '@/lib/security/request-validation';
 import { UUID_PATTERN } from '@/lib/validation';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { formatEmailDateTime } from '@/lib/email/format';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
 
 const ROLES = ['owner','admin','manager','barber','receptionist','staff'] as const;
-const HTML_ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character);
-
 async function authorize(request: Request) {
   const tenant = await requireTenantAuthorization(request, ROLES);
   if (!tenant.ok) return { response: NextResponse.json({success:false,error:'Sem autorização.'},{status:tenant.status}) };
@@ -101,36 +93,48 @@ async function PATCH__unobserved(request: Request) {
     }
     try {
       const [{data:shop},{data:requestDetails}] = await Promise.all([
-        access.tenant.admin.from('barbershops').select('name').eq('id',data.barbershop_id).maybeSingle(),
+        access.tenant.admin.from('barbershops').select('name,slug,default_language').eq('id',data.barbershop_id).maybeSingle(),
         access.tenant.admin.from('special_hour_requests')
           .select('requested_at,services(name),professionals(name),locations(timezone)')
           .eq('id',id).eq('barbershop_id',access.tenant.barbershopId).maybeSingle(),
       ]);
-      const en = request.headers.get('accept-language')?.toLowerCase().includes('en') ?? false;
+      const language = String(shop?.default_language ?? '').toLowerCase().startsWith('en') ? 'en' : 'pt';
       const serviceRelation = Array.isArray(requestDetails?.services)?requestDetails.services[0]:requestDetails?.services;
       const professionalRelation = Array.isArray(requestDetails?.professionals)?requestDetails.professionals[0]:requestDetails?.professionals;
       const locationRelation = Array.isArray(requestDetails?.locations)?requestDetails.locations[0]:requestDetails?.locations;
-      const timeZone = typeof locationRelation?.timezone === 'string' && locationRelation.timezone ? locationRelation.timezone : 'Europe/Lisbon';
-      const formatted = new Intl.DateTimeFormat(en?'en-GB':'pt-PT',{dateStyle:'full',timeStyle:'short',timeZone}).format(new Date(data.requested_at));
-      const safeName = escapeHtml(data.customer_name);
-      const safeShopName = escapeHtml(shop?.name ?? 'Silentra for Barbers');
-      const safeServiceName = escapeHtml(serviceRelation?.name ?? '');
-      const safeProfessionalName = escapeHtml(professionalRelation?.name ?? '');
-      const subject = decision==='accepted'
-        ? (en?'Your special-hour request was accepted':'O teu pedido de horário especial foi aceite')
-        : (en?'Your special-hour request was declined':'O teu pedido de horário especial foi recusado');
-      const confirmationAction = confirmationUrl
-        ? `<p><a href="${confirmationUrl}" style="display:inline-block;background:#10b981;color:#052e24;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">${en?'Confirm appointment':'Confirmar marcação'}</a></p><p style="color:#71717a;font-size:12px">${en?'This link expires in 24 hours and can only be used once.':'Este link expira em 24 horas e só pode ser utilizado uma vez.'}</p>`
-        : decision === 'accepted'
-          ? `<p>${en?'Contact the barbershop to complete your booking.':'Contacta a barbearia para concluir a marcação.'}</p>`
-          : '';
-      const htmlContent = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18181b"><h2>${subject}</h2><p>${en?'Hello':'Olá'} ${safeName},</p><p>${decision==='accepted'?(en?'The barber can receive you at the requested time.':'O barbeiro tem disponibilidade para te receber no horário pedido.'):(en?'Unfortunately, the barber cannot receive you at that time.':'Infelizmente, o barbeiro não te consegue receber nesse horário.')}</p><p><strong>${formatted}</strong></p><p>${safeServiceName} · ${safeProfessionalName}</p><p>${safeShopName}</p>${decision==='accepted' ? confirmationAction : ''}<p style="color:#71717a;font-size:12px">${decision==='accepted'?(en?'Your appointment is only confirmed after you use the link above.':'A marcação só fica confirmada depois de utilizares o link acima.'):(en?'This response does not create a confirmed appointment.':'Esta resposta não cria uma marcação confirmada.')}</p></div>`;
+      const values = {
+        CUSTOMER_NAME: String(data.customer_name ?? 'Cliente'),
+        BARBERSHOP_NAME: shop?.name ?? 'barbearia',
+        SERVICE_NAME: serviceRelation?.name ?? '—',
+        PROFESSIONAL_NAME: professionalRelation?.name ?? '—',
+        BOOKING_DATE_TIME: formatEmailDateTime(data.requested_at, {
+          language,
+          timeZone: locationRelation?.timezone,
+        }),
+      };
+      const email = decision === 'accepted'
+        ? silentraEmail(
+            'special-hour-accepted',
+            { ...values, CONFIRMATION_URL: confirmationUrl ?? '' },
+            // The template always has a button, so it needs a link.
+            { language, useTemplate: Boolean(confirmationUrl) },
+          )
+        : silentraEmail(
+            'special-hour-declined',
+            {
+              ...values,
+              ...(shop?.slug
+                ? { BOOKING_URL: `https://barbers.silentra.me/barbershops/${encodeURIComponent(shop.slug)}` }
+                : {}),
+            },
+            { language },
+          );
       await sendEmail({
-        to:data.customer_email,
-        toName:data.customer_name,
-        subject,
-        htmlContent,
-        textContent:`${subject}\\n${formatted}\\n${serviceRelation?.name??''} · ${professionalRelation?.name??''}\\n${confirmationUrl ? `${en?'Confirm your appointment':'Confirma a tua marcação'}: ${confirmationUrl}` : decision==='accepted' ? (en?'Contact the barbershop to complete your booking.':'Contacta a barbearia para concluir a marcação.') : (en?'This is not a confirmed appointment.':'Esta resposta não é uma marcação confirmada.')}`,
+        to: data.customer_email,
+        toName: data.customer_name,
+        barbershopId: access.tenant.barbershopId,
+        senderName: shop?.name,
+        ...email,
       });
     } catch (notificationError) {
       console.error('[SPECIAL_HOUR_CUSTOMER_EMAIL_ERROR]',notificationError instanceof Error?notificationError.name:'UNKNOWN');

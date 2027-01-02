@@ -2,6 +2,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendBookingReviewRequestEmail } from '@/lib/email/review-email';
 import { sendEmail } from '@/lib/email/transport';
+import { silentraEmail } from '@/lib/email/templates';
+import { renderPanelParagraphs } from '@/lib/email/design';
 import { dispatchMarketingEvent } from '@/lib/marketing/dispatcher';
 import { isReviewRequestContent } from '@/lib/reviews/is-review-request';
 import {
@@ -171,6 +173,7 @@ export async function dispatchAppointmentAutomations(
             clientName: name,
             serviceName:
               event.serviceName || serviceRelation?.name || 'o teu atendimento',
+            barbershopId: event.barbershopId,
             barbershopName: reviewShop.name || shop?.name || 'a barbearia',
             reviewUrl: reviewUrl.toString(),
           });
@@ -270,17 +273,17 @@ export async function dispatchAppointmentAutomations(
       const result = await sendEmail({
         to: email,
         toName: name,
-        subject,
-        htmlContent: `<div style="font-family:Arial,sans-serif;line-height:1.6">${html(body)}</div><p style="font-size:12px;color:#71717a">Se não quiseres receber estas comunicações, podes <a href="${html(unsubscribeUrl)}">cancelar a subscrição</a>.</p>`,
-        templateId: 'custom-marketing-automation',
-        templateVariables: {
+        senderName: variables.barbearia,
+        barbershopId: event.barbershopId,
+        senderPurpose: 'marketing',
+        ...silentraEmail('custom-marketing-automation', {
           EMAIL_SUBJECT: subject,
           CUSTOMER_NAME: name || 'Cliente',
           BARBERSHOP_NAME: variables.barbearia,
-          EMAIL_BODY_HTML: `<div>${html(body)}</div>`,
+          EMAIL_BODY_HTML: renderPanelParagraphs(body),
           BOOKING_URL: 'https://barbers.silentra.me/my-bookings',
           UNSUBSCRIBE_URL: unsubscribeUrl,
-        },
+        }),
       });
       const { error: runUpdateError } = await admin
         .from('automation_runs')

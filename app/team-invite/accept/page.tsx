@@ -22,6 +22,7 @@ export default function PublicTeamInviteAcceptancePage() {
   const { locale } = useLanguage();
   const isEnglish = locale === 'en';
   const router = useRouter();
+  const [invalid, setInvalid] = useState(false);
   const [token, setToken] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,10 +50,11 @@ export default function PublicTeamInviteAcceptancePage() {
     const stored = window.localStorage.getItem(TOKEN_KEY) ?? '';
     setToken(stored);
     if (!/^[a-f0-9]{64}$/i.test(stored)) {
+      setInvalid(true);
       setStatus(
         isEnglish
-          ? 'This invitation link is invalid or has expired.'
-          : 'Este convite não é válido ou já expirou.',
+          ? 'This invitation link is invalid or has expired. Ask whoever runs the barbershop to send you a new one.'
+          : 'Este convite não é válido ou já expirou. Pede a quem gere a barbearia que te envie um novo.',
       );
     }
 
@@ -196,6 +198,11 @@ export default function PublicTeamInviteAcceptancePage() {
         </p>
       }
     >
+      {invalid ? (
+        <Link href="/login" className={'w-full sm:w-fit ' + publicOutline}>
+          {isEnglish ? 'Sign in to your account' : 'Entrar na minha conta'}
+        </Link>
+      ) : null}
       {token && !authenticated ? (
         <>
           <form className="grid gap-5" onSubmit={handleSetupPassword}>
@@ -230,6 +237,29 @@ export default function PublicTeamInviteAcceptancePage() {
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
             />
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {isEnglish
+                ? 'By creating your account, you accept the'
+                : 'Ao criares a conta, aceitas os'}{' '}
+              <Link
+                href="/terms"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {isEnglish ? 'Terms and Conditions' : 'Termos e Condições'}
+              </Link>{' '}
+              {isEnglish
+                ? 'and confirm that you have read the'
+                : 'e confirmas que leste a'}{' '}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {isEnglish ? 'Privacy Policy' : 'Política de Privacidade'}
+              </Link>
+              .
+            </p>
             {setupError ? (
               <AccountNotice tone="error">{setupError}</AccountNotice>
             ) : null}

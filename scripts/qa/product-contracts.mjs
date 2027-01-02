@@ -718,9 +718,9 @@ const checks = [
       source.includes('createMarketplaceTrackingToken()') &&
       source.includes("from('marketplace_order_tracking_tokens')") &&
       source.includes('buildMarketplaceTrackingUrl(token)') &&
-      source.includes('Acompanhar encomenda') &&
+      source.includes("silentraEmail('marketplace-order-status'") &&
       source.includes('contactPixelTrackingConsent: false') &&
-      source.includes("completed: 'A sua encomenda foi concluída'"),
+      source.includes("completed: 'A tua encomenda foi concluída'"),
   },
   {
     name: 'Customer tracking experience shows progress, history, delivery and manual refresh',
@@ -1147,9 +1147,9 @@ const checks = [
       source.includes("if (appointment.status === 'scheduled')") &&
       source.includes('else if (!isPrepayment)') &&
       source.includes('prepaymentReview') &&
-      source.includes('sendEmail({') &&
-      source.includes('A marcação ainda não está confirmada.') &&
-      source.includes('Aguarda a confirmação da barbearia.'),
+      /else if \(!isPrepayment\)[\s\S]*?sendBookingConfirmationEmail\(\{[\s\S]*?status: 'pending'/.test(
+        source,
+      ),
   },
   {
     name: 'Marketing cron schedules birthday campaigns and queued delivery',
@@ -1444,6 +1444,7 @@ const checks = [
       source.includes(".eq('barbershop_id', payload.barbershopId)") &&
       source.includes(".in('status', ['pending', 'scheduled'])") &&
       source.includes('verifyBarbershopCalendarFeedToken') &&
+      source.includes('getMemberAgendaAccess') &&
       source.includes("from('schedule_blocks')") &&
       source.includes('lisbonLocalDateTime') &&
       source.includes('.range(offset, offset + appointmentPageSize - 1)') &&
@@ -1462,7 +1463,7 @@ const checks = [
     name: 'Calendar subscription management checks agenda access and supports revocation',
     file: 'app/api/calendar/feed/settings/route.ts',
     test: (source) =>
-      source.includes('hasAgendaGrant') &&
+      source.includes('getMemberAgendaAccess') &&
       source.includes('calendar_feed_version') &&
       source.includes('calendar_feed_enabled: false') &&
       source.includes('assertSameOrigin(request)') &&
@@ -1706,8 +1707,7 @@ const checks = [
       source.includes('verify_barbershop_deletion_code') &&
       source.includes('stripe.subscriptions.cancel') &&
       source.includes('delete_barbershop_after_verification') &&
-      source.includes("storage.from('avatar').remove") &&
-      source.includes("storage.from('banner').remove"),
+      source.includes('removeBarbershopFiles(admin, shop.barbershopId)'),
   },
   {
     name: 'Barbershop deletion password reauthentication forwards hCaptcha and distinguishes auth failures',

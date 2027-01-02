@@ -5,7 +5,7 @@ const [homepage, demo, calculator, metadata] = await Promise.all([
   readFile('components/hero/localized-homepage.tsx', 'utf8'),
   readFile('components/hero/booking-demo.tsx', 'utf8'),
   readFile('components/marketing/savings-calculator.tsx', 'utf8'),
-  readFile('app/page.tsx', 'utf8'),
+  readFile('lib/seo/pages.ts', 'utf8'),
 ]);
 
 assert.match(homepage, /SavingsCalculator/);
@@ -41,7 +41,7 @@ assert.match(calculator, /current > 100000/);
 assert.doesNotMatch(calculator, /Booksy.*[0-9]+[,.][0-9]{2}/);
 assert.doesNotMatch(calculator, /Fresha.*[0-9]+[,.][0-9]{2}/);
 
-assert.match(metadata, /não cobra comissão por marcação/);
+assert.match(metadata, /sem comissão/);
 assert.match(metadata, /9,90 €/);
 
 console.log(

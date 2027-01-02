@@ -240,6 +240,7 @@ async function POST__unobserved(request: Request) {
       await sendLoyaltyRedemptionEmail({
         email: member.email,
         customerName: member.name,
+        barbershopId: tenant.barbershopId,
         barbershopName: barbershop.name,
         rewardName: reward.name,
         rewardDescription: reward.description,

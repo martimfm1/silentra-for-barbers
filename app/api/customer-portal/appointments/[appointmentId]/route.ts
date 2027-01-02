@@ -1087,6 +1087,7 @@ async function PATCH__unobserved(
               appointment.manual_name?.trim() ||
               appointment.client_name ||
               'Cliente',
+            barbershopId: appointment.barbershop_id,
             barbershopName: String(shop?.name || 'A tua barbearia').trim(),
             serviceName: String(nextService.name || 'Serviço').trim(),
             previousServiceName: String(service?.name || 'Serviço').trim(),

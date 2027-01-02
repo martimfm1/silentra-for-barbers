@@ -393,7 +393,10 @@ export default function MarketplaceOrderTrackingClient() {
                 {t('orderTracking.retry')}
               </button>
             )}
-            <Link href="/marketplace" className={publicLink}>
+            <Link
+              href="/marketplace"
+              className={'inline-flex min-h-11 items-center ' + publicLink}
+            >
               {t('storefront.backToMarketplace')}
             </Link>
           </div>

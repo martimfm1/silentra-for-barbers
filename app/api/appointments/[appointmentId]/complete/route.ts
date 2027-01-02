@@ -314,6 +314,7 @@ async function POST__unobserved(
             to: customerEmail,
             clientName: customerName,
             serviceName,
+            barbershopId: tenant.barbershopId,
             barbershopName: shop.name || 'a barbearia',
             reviewUrl: reviewUrlObject.toString(),
           });

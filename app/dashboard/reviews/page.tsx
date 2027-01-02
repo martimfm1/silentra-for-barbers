@@ -1,5 +1,7 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
+import { formatDecimal } from '@/lib/format-decimal';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   MessageSquareText,
@@ -317,7 +319,9 @@ export default function ReviewsDashboardPage() {
               <div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-5xl font-semibold tracking-[-0.06em] text-zinc-50 tabular-nums">
-                    {stats.average.toFixed(1)}
+                    <AnimatedNumber
+                      value={formatDecimal(stats.average, locale, 1)}
+                    />
                   </span>
                   <span className="text-base text-zinc-400">/ 5</span>
                 </div>

@@ -30,6 +30,8 @@ Canal publicado: `support@silentra.me`. Até existir um portal automatizado, os 
 6. Para apagamento, avaliar obrigações legais de conservação, disputas, prevenção de fraude, backups e propagação a subprocessadores antes de executar.
 7. Registar conclusão e exceções sem armazenar uma cópia desnecessária dos dados exportados.
 
+Ao eliminar uma barbearia, são apagados os registos de clientes criados por ela e todos os ficheiros guardados em `{barbershopId}/` (avatar, banner, fotografias de profissionais e de clientes). Clientes com conta própria ou com registos noutra barbearia mantêm esses dados. Os documentos de faturação da Silentra também são apagados: guardar antes, fora da plataforma, os que a lei obrigue a conservar.
+
 A barbearia já pode exportar os seus dados em Definições > Dados e privacidade e pedir a eliminação da barbearia nas definições, com palavra-passe e código. Os pedidos de titulares individuais (por exemplo, um cliente de uma barbearia) continuam a seguir o processo manual acima.
 
 ## 3. Retenção e eliminação
