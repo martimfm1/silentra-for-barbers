@@ -563,3 +563,16 @@ Sem autorização específica, não criar nem aplicar migration/DDL; não testar
 
 ### F-009 — autorização necessária
 O metadado Vercel atual continua a assinalar `SENTRY_AUTH_TOKEN` como `readable-secret`. A alteração exata proposta é mudar o tipo/visibilidade da variável para Secret write-only e avaliar a rotação do token Sentry caso a credencial tenha sido legível por utilizadores não autorizados. Impacto: reduz exposição da credencial e pode exigir atualizar o token no pipeline de upload de source maps. Risco: builds/release uploads podem falhar até a variável estar corretamente configurada. Testes: verificar metadata sem decrypt, executar build/release controlada e confirmar upload de source maps sem revelar o valor. Rollback: restaurar a configuração anterior apenas se necessário, mas preferir novo token com scope mínimo e rotação coordenada. **Nenhuma alteração executada; manter BLOQUEADO À ESPERA DE AUTORIZAÇÃO.**
+
+## Plano revisto — 2027-01-02
+
+1. **F-012 — deployment drift:** main `ff5429b5e336acc762ed692234560128b01f8ffd`; deployment production READY está em `7d8ad315e4ca873a5b7bc0655254806ac657a1a7`, seis commits atrás. Aguardar CI #8816 e E2E #3577; depois confirmar alias customizado e smoke HTTP. Não disparar deploy sem autorização.
+2. **F-013 — Auth delete:** migration `20270101150000_align_api_and_member_access_rules.sql` já refletida no ledger live; catálogo confirma as quatro funções sync como SECURITY DEFINER, search_path fixado e sem EXECUTE por roles cliente/Auth admin. Estado RESOLVIDO — A VALIDAR. Executar teste isolado de eliminação Auth, FK SET NULL, trigger e integridade shops; sem deletes em produção.
+3. **F-014 — MFA RPC:** permanece warning do Security Advisor. Preparar correção que verifica explicitamente assurance AAL2, mantém tenant + owner/admin, search_path seguro e EXECUTE restrito; matriz AAL1/AAL2/sem fator/tenant errado/role errado. Não aplicar DDL/migration sem autorização específica.
+4. **F-003 — migration drift:** ledger 462/max `20270102100000`, main 453 ficheiros. Reconciliar nove entradas por versão, nome e conteúdo/checksum; não executar migration repair/db push nem alterar ledger.
+5. **F-009 — Sentry token:** metadados ainda mostram `readable-secret`. Alterar tipo/visibilidade para Secret write-only e avaliar rotação/scope só após autorização específica; validar build/upload de source maps e plano de rollback. Não ler valores.
+6. **F-010 — proteção GitHub:** API mostra proteção clássica desativada e checks enforcement off. Preparar regras PR obrigatório, uma aprovação e checks nomeados; alterar apenas com autorização.
+7. **F-002:** confirmar configuração efetiva PostgREST por via suportada; não alterar grants/pg_net.
+8. **Novas rotas de email:** adicionar testes runtime de owner/admin, tenant isolation, same-origin/CSRF e limites; a revisão estática não substitui testes. Publicação Resend deve continuar exclusiva a platform admin e não ser executada em auditoria.
+9. Manter F-005/F-006/F-007/F-008 e áreas críticas de Storage, Auth/session revocation, webhooks/replay, queues/outboxes, cron, backups/PITR e supply chain nos estados registados até evidência suficiente.
+10. Sem migrations, SQL de escrita, DDL, grants/policies, secrets, configuração, ruleset, merge ou deploy sem autorização explícita.
