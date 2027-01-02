@@ -41,8 +41,8 @@ const footer = read('components/hero/footer-section.tsx');
 const sitemap = read('app/sitemap.ts');
 const seoPages = read('lib/seo/pages.ts');
 
-assert.match(terms, /TERMS_LAST_UPDATED = '30 de dezembro de 2026'/);
-assert.match(terms, /lastUpdated: 'December 30, 2026'/);
+assert.match(terms, /TERMS_LAST_UPDATED = '1 de janeiro de 2027'/);
+assert.match(terms, /lastUpdated: 'January 1, 2027'/);
 assert.match(currentTerms, /currentTerms = termsAndConditions/);
 assert.match(drawer, /currentTerms/);
 assert.doesNotMatch(drawer, /August 16, 2026/);
@@ -89,7 +89,7 @@ for (const vendor of [/hCaptcha/g, /Trustpilot/g]) {
   assert.ok((privacy.match(vendor) ?? []).length >= 2);
   assert.ok((extraPolicies.match(vendor) ?? []).length >= 2);
 }
-assert.match(terms, /TERMS_VERSION = '2026-12-30'/);
+assert.match(terms, /TERMS_VERSION = '2027-01-01'/);
 assert.match(
   read('app/api/auth/register/route.ts'),
   /terms_version: TERMS_VERSION/,

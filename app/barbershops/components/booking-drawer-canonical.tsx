@@ -4029,6 +4029,18 @@ export function BookingDrawerCanonical({
                               ? 'Read the Booking Policy'
                               : 'Consultar a Política de Reservas'}
                           </a>
+                          {locale === 'en' ? ' and the ' : ' e a '}
+                          <a
+                            href="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-[var(--bk-text)] underline underline-offset-2 hover:text-[var(--bk-text)]"
+                          >
+                            {locale === 'en'
+                              ? 'Privacy Policy'
+                              : 'Política de Privacidade'}
+                          </a>
+                          .
                         </span>
                       </label>
                     </>

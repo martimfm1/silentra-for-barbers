@@ -146,14 +146,14 @@ export const bookingPolicy: LocalizedPolicy = {
 
 export const billingPolicy: LocalizedPolicy = {
   pt: {
-    lastUpdated: PT_DATE,
+    lastUpdated: '1 de janeiro de 2027',
     intro:
       'Esta política explica como funcionam os planos de subscrição da Silentra for Barbers, os métodos de pagamento, a renovação, o cancelamento e a gestão de pedidos de reembolso.',
     sections: [
       {
         title: '1. Planos e informação antes da compra',
         paragraphs: [
-          'A Silentra disponibiliza planos Free, Pro e Enterprise. As funcionalidades, quotas, limites, número de profissionais, localizações e serviços incluídos dependem do plano e da informação apresentada na página de planos e no checkout.',
+          'A Silentra disponibiliza um plano gratuito (Free) e os planos pagos apresentados na página de planos. As funcionalidades, quotas, limites, número de profissionais, localizações e serviços incluídos dependem do plano e da informação apresentada na página de planos e no checkout.',
           'Antes de confirmares uma subscrição, verifica o preço total, a periodicidade, os impostos aplicáveis, eventuais descontos, a data de renovação e o método de pagamento. Se algo não estiver claro, contacta-nos antes de concluir a compra.',
           'Uma funcionalidade visível na interface não significa que esteja incluída no plano da conta. O acesso é determinado server-side pelo estado efetivo da subscrição e pelas permissões aplicáveis.',
         ],
@@ -185,7 +185,7 @@ export const billingPolicy: LocalizedPolicy = {
         title: '5. Faturas, impostos e dados de faturação',
         paragraphs: [
           'Deves manter os dados de faturação corretos e completos, incluindo a identificação fiscal quando aplicável. Os documentos fiscais são emitidos de acordo com a configuração e o processo de faturação aplicáveis à conta.',
-          'Os impostos, incluindo IVA quando devido, são apresentados ou calculados no fluxo de compra de acordo com a informação fiscal disponível. Se os dados fiscais estiverem incorretos, contacta o suporte e indica o número do documento, sem enviares dados de pagamento completos.',
+          'O valor apresentado no pedido é o total a pagar. Se for devido IVA, o tratamento fiscal aplicável consta do documento fiscal correspondente. O comprovativo de pagamento disponível na área de faturação não substitui esse documento. Se os dados fiscais estiverem incorretos, contacta o suporte e indica o número do documento, sem enviares dados de pagamento completos.',
         ],
       },
       {
@@ -213,14 +213,14 @@ export const billingPolicy: LocalizedPolicy = {
     ],
   },
   en: {
-    lastUpdated: EN_DATE,
+    lastUpdated: 'January 1, 2027',
     intro:
       'This policy explains how Silentra for Barbers subscriptions, payment methods, renewals, cancellations, and refund requests work.',
     sections: [
       {
         title: '1. Plans and information before purchase',
         paragraphs: [
-          'Silentra offers Free, Pro, and Enterprise plans. Features, quotas, limits, number of professionals, locations, and included services depend on the plan and the information shown on the plans page and checkout.',
+          'Silentra offers a free plan (Free) and the paid plans shown on the plans page. Features, quotas, limits, number of professionals, locations, and included services depend on the plan and the information shown on the plans page and checkout.',
           'Before confirming a subscription, review the total price, billing interval, applicable taxes, any discount, renewal date, and payment method. Contact us before purchase if anything is unclear.',
           'A feature visible in the interface is not necessarily included in your account plan. Access is determined server-side by the effective subscription state and applicable permissions.',
         ],
@@ -252,7 +252,7 @@ export const billingPolicy: LocalizedPolicy = {
         title: '5. Invoices, taxes, and billing information',
         paragraphs: [
           'You must keep billing information accurate and complete, including tax identification where applicable. Fiscal documents are issued under the billing configuration and process that apply to the account.',
-          'Taxes, including VAT where due, are shown or calculated in the purchase flow according to the available tax information. If billing details are incorrect, contact support and provide the document number without sending full payment details.',
+          'The amount shown in the request is the total to pay. If VAT is due, the applicable tax treatment is stated in the corresponding fiscal document. The payment receipt available in the billing area does not replace that document. If billing details are incorrect, contact support and provide the document number without sending full payment details.',
         ],
       },
       {
@@ -445,15 +445,16 @@ export const dataProcessingAddendum: LocalizedPolicy = {
 
 export const subprocessorsPolicy: LocalizedPolicy = {
   pt: {
-    lastUpdated: '31 de dezembro de 2026',
+    lastUpdated: '1 de janeiro de 2027',
     intro:
       'Esta página identifica os fornecedores tecnológicos que podem tratar dados pessoais quando utilizas a Silentra for Barbers. A intervenção concreta depende da funcionalidade, da configuração ativa e das preferências de consentimento. Um fornecedor indicado como condicional não é necessariamente utilizado em todos os pedidos ou contas.',
     sections: [
       {
         title: '1. Alojamento, base de dados e segurança',
         paragraphs: [
-          'Vercel — alojamento da aplicação, entrega de conteúdo e execução de funções da plataforma. Pode tratar dados técnicos de pedidos e registos operacionais necessários à prestação e segurança do serviço.',
-          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizado pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas.',
+          'Vercel — alojamento da aplicação, entrega de conteúdo e execução de funções da plataforma. Pode tratar dados técnicos de pedidos e registos operacionais necessários à prestação e segurança do serviço. Região de execução das funções: Dublin, Irlanda.',
+          'Cloudflare — gestão do domínio e alojamento de uma versão de teste que utiliza a mesma base de dados. Está prevista a sua utilização como alojamento principal, em substituição da Vercel. Pode tratar dados técnicos de pedidos, incluindo o endereço IP, e registos operacionais.',
+          'Supabase — base de dados, autenticação e armazenamento de ficheiros utilizado pela plataforma. Pode tratar dados de conta, barbearias, reservas, CRM, ficheiros e metadados técnicos de acordo com as funcionalidades utilizadas. Região dos dados: Irlanda.',
           'hCaptcha — proteção dos formulários de acesso, registo e recuperação de conta e de algumas confirmações sensíveis contra abuso automatizado. Pode tratar o endereço IP, dados técnicos do dispositivo e a interação com o desafio.',
           'AWS S3 — armazenamento de objetos e ficheiros quando a integração S3 está configurada e é utilizada. Os dados transmitidos dependem do tipo de ficheiro e da funcionalidade que o utiliza.',
         ],
@@ -475,14 +476,15 @@ export const subprocessorsPolicy: LocalizedPolicy = {
       {
         title: '4. Email e comunicações',
         paragraphs: [
-          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com contas, reservas, notificações, faturação e suporte. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega.',
+          'Resend — envio de email transacional e operacional, incluindo mensagens relacionadas com contas, reservas, notificações, faturação e suporte. Pode tratar o endereço de email, o nome do destinatário e metadados de entrega. Região de envio: Irlanda.',
+          'Serviços de notificações dos navegadores e sistemas operativos (Google, Apple, Mozilla e Microsoft) — entrega das notificações push que ativares. Recebem o endereço técnico da subscrição e o conteúdo cifrado da notificação.',
         ],
       },
       {
         title: '5. Estatísticas, desempenho, diagnóstico e marketing',
         paragraphs: [
           'Vercel Analytics e Vercel Speed Insights — medição de utilização e desempenho, quando a categoria de estatísticas está autorizada.',
-          'PostHog — análise de produto, eventos de utilização e gravações de sessão com máscaras de texto e campos de entrada, quando a categoria de estatísticas está autorizada.',
+          'PostHog — análise de produto, eventos de utilização e gravações de sessão com máscaras de texto e campos de entrada, quando a categoria de estatísticas está autorizada. Região dos dados: União Europeia.',
           'Sentry — diagnóstico de erros, desempenho e gravações de sessão com regras de máscara e filtragem, quando a categoria de estatísticas está autorizada.',
           'Whop — pixel de medição de campanhas e eventos, quando a categoria de marketing está autorizada.',
           'Trustpilot — widget de avaliações no rodapé do site, carregado apenas quando a categoria de marketing está autorizada. Pode tratar o endereço IP e dados técnicos do navegador.',
@@ -506,15 +508,16 @@ export const subprocessorsPolicy: LocalizedPolicy = {
     ],
   },
   en: {
-    lastUpdated: 'December 31, 2026',
+    lastUpdated: 'January 1, 2027',
     intro:
       'This page identifies technology providers that may process personal data when you use Silentra for Barbers. Actual involvement depends on the feature, active configuration, and consent preferences. A provider marked as conditional is not necessarily used for every request or account.',
     sections: [
       {
         title: '1. Hosting, database, and security',
         paragraphs: [
-          'Vercel — application hosting, content delivery, and execution of platform functions. It may process technical request data and operational logs needed to provide and secure the service.',
-          'Supabase — database, authentication, and file storage used by the platform. It may process account, barbershop, booking, CRM, file, and technical metadata according to the features used.',
+          'Vercel — application hosting, content delivery, and execution of platform functions. It may process technical request data and operational logs needed to provide and secure the service. Function region: Dublin, Ireland.',
+          'Cloudflare — domain management and hosting of a test version that uses the same database. It is planned as the main hosting provider, replacing Vercel. It may process technical request data, including the IP address, and operational logs.',
+          'Supabase — database, authentication, and file storage used by the platform. It may process account, barbershop, booking, CRM, file, and technical metadata according to the features used. Data region: Ireland.',
           'hCaptcha — protection of sign-in, registration, and account-recovery forms and some sensitive confirmations against automated abuse. It may process the IP address, technical device data, and interaction with the challenge.',
           'AWS S3 — object and file storage when the S3 integration is configured and used. The data transmitted depends on the file type and the feature using it.',
         ],
@@ -536,14 +539,15 @@ export const subprocessorsPolicy: LocalizedPolicy = {
       {
         title: '4. Email and communications',
         paragraphs: [
-          'Resend — sending transactional and operational email, including account, booking, notification, billing, and support messages. It may process email address, recipient name, and delivery metadata.',
+          'Resend — sending transactional and operational email, including account, booking, notification, billing, and support messages. It may process email address, recipient name, and delivery metadata. Sending region: Ireland.',
+          'Browser and operating-system notification services (Google, Apple, Mozilla, and Microsoft) — delivery of push notifications you turn on. They receive the technical subscription address and the encrypted notification content.',
         ],
       },
       {
         title: '5. Analytics, performance, diagnostics, and marketing',
         paragraphs: [
           'Vercel Analytics and Vercel Speed Insights — usage and performance measurement when the analytics category is authorized.',
-          'PostHog — product analytics, usage events, and session recordings with text and input masking when the analytics category is authorized.',
+          'PostHog — product analytics, usage events, and session recordings with text and input masking when the analytics category is authorized. Data region: European Union.',
           'Sentry — error, performance, and session-replay diagnostics with masking and filtering rules when the analytics category is authorized.',
           'Whop — campaign and event measurement pixel when the marketing category is authorized.',
           'Trustpilot — review widget in the site footer, loaded only when the marketing category is authorized. It may process the IP address and technical browser data.',
