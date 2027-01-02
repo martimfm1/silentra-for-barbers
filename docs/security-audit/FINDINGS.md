@@ -909,3 +909,51 @@ O `supabase/config.toml` atual na main expõe `public` e `graphql_public`, exclu
 - **Método/evidência:** `filter_project_envs(decrypt=false)`; `SENTRY_AUTH_TOKEN` continua `type=encrypted` e securityIssues inclui `readable-secret`. Não foi consultado qualquer valor.
 - **Impacto:** pessoas com permissões adequadas de leitura de configuração podem ter acesso a uma credencial que deve ser write-only; impacto real depende do scope do token, não consultado.
 - **Próximo passo:** autorização específica para alterar o tipo/visibilidade para Secret e, após isso, avaliar rotação do token Sentry e validar upload de source maps. Não alterar configuração/secret sem autorização.
+
+
+## Revalidação — 2027-01-02 10:11 UTC
+
+### F-012 — deployment drift
+- **Severidade:** Média.
+- **Estado:** ABERTO.
+- **Confiança:** Alta.
+- **Ambiente/data:** GitHub/Vercel production, 2027-01-02 10:11 UTC.
+- **Commit:** main `ff5429b5e336acc762ed692234560128b01f8ffd`; deployment production `7d8ad315e4ca873a5b7bc0655254806ac657a1a7`.
+- **Método/evidência:** Vercel `open_deployments` devolveu READY; GitHub compare confirma seis commits de main à frente do SHA de produção. Aliases listados não incluem o domínio customizado `barbers.silentra.me`. Consulta web ao domínio não acessível.
+- **Impacto:** produção não contém seis commits atuais de main; paridade de release comprometida.
+- **Causa-raiz:** deployment automático de produção ainda não acompanhou main.
+- **Limitações:** não foi feito deploy; CI/E2E do HEAD atual ainda estavam in_progress; não houve smoke HTTP independente.
+- **Próximo passo:** aguardar CI/E2E, confirmar domínio/alias e planear publicação; deploy requer autorização.
+
+### F-013 — função de sincronização durante eliminação Auth
+- **Severidade:** Alta.
+- **Estado:** RESOLVIDO — A VALIDAR.
+- **Confiança:** Alta para a alteração de catálogo; média para a resolução funcional completa.
+- **Ambiente/data:** Supabase produção, 2027-01-02 10:11 UTC.
+- **Commit/migration:** migration main `20270101150000_align_api_and_member_access_rules.sql`; ledger live tem 462 entradas e max version `20270102100000`.
+- **Método/evidência:** query read-only ao catálogo confirma `sync_barbershop_details_to_shops`, `sync_barbershop_address_to_shops`, `sync_barbershop_name_to_shops` e `sync_barbershop_phone_to_shops` como SECURITY DEFINER, `search_path=public, pg_temp`; EXECUTE negado a authenticated, anon e supabase_auth_admin. A migration que altera estas funções está refletida no ledger live.
+- **Impacto:** a causa-raiz anterior (trigger invoker sem UPDATE em shops) foi tratada estruturalmente no catálogo live.
+- **Causa-raiz/correção:** funções de trigger agora executam com privilégios do owner e search_path fixado; sem grants adicionais aos roles de cliente/Auth admin.
+- **Limitações:** não foi executado delete de utilizador em produção (proibido); não foi concluído nesta execução teste descartável independente que prove o fluxo completo e ausência de efeitos laterais.
+- **Próximo passo:** teste isolado com barbershop/identidade sintéticos, verificar FK SET NULL, sincronização shops e cleanup; só depois promover a RESOLVIDO.
+
+### F-014 — RPC de Horário Especial/MFA
+- **Severidade:** Média.
+- **Estado:** ABERTO.
+- **Confiança:** Alta.
+- **Ambiente/data:** Supabase produção, 2027-01-02 10:11 UTC.
+- **Método/evidência:** catálogo read-only confirma SECURITY DEFINER, `search_path=public`, EXECUTE authenticated=true e anon=false. Security Advisor confirma WARN `authenticated_security_definer_function_executable` para `public.set_special_hour_requests_enabled(uuid,boolean)`.
+- **Impacto:** qualquer utilizador authenticated pode invocar RPC privilegiado; a garantia MFA explícita continua sem validação/correção demonstrada.
+- **Próximo passo:** preservar checks tenant e owner/admin, exigir assurance AAL2 no RPC e testar AAL1/AAL2/sem fator/tenant e role incorretos em Supabase descartável; DDL/migration exige autorização.
+
+### F-003 — reconciliação de migrations
+Query read-only em produção: 462 registos no ledger, versão máxima `20270102100000`. Tree recursiva de main: 453 ficheiros SQL de migrations. Diferença de nove continua sem reconciliação por conteúdo/checksum; manter ABERTO, sem migration repair/db push.
+
+### F-009 — metadados Vercel
+Revalidação 2027-01-02 10:11 UTC, decrypt=false: `SENTRY_AUTH_TOKEN` type encrypted e securityIssues `readable-secret` em Production/Preview. F-009 permanece BLOQUEADO À ESPERA DE AUTORIZAÇÃO. `CRON_SECRET` continua sensitive/secret sem warnings.
+
+### F-010 — proteção de main
+GitHub branch endpoint devolve `protected=true`, mas `protection.enabled=false` e required status checks enforcement `off`. Confirma a ausência de proteção clássica/checks obrigatórios na API consultada; rulesets efetivos/bypass e permissões administrativas não foram totalmente auditados. Manter estado anterior e não alterar regras.
+
+### F-015 — cron de suporte
+Mantém RESOLVIDO com base na execução agendada bem-sucedida de 2027-01-01. Metadados Vercel de 2027-01-02 confirmam CRON_SECRET sensitive/secret sem securityIssues; não foi executado novo dispatch nem lido valor.
