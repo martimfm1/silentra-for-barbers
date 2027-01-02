@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
@@ -26,10 +27,7 @@ function authorized(request: Request) {
     process.env.BOOKING_OUTBOX_CRON_SECRET ?? process.env.CRON_SECRET
   )?.trim();
   if (!secret) return false;
-  if (
-    request.headers.get('authorization') === `Bearer ${secret}` ||
-    request.headers.get('x-cron-secret') === secret
-  )
+  if (hasValidCronSecret(request, secret))
     return true;
 
   const timestamp = request.headers.get('x-reminder-timestamp') ?? '';

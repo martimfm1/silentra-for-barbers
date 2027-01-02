@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { dispatchAppointmentAutomations } from '@/lib/automations/dispatch-appointment';
 import { NextResponse } from 'next/server';
@@ -18,10 +19,7 @@ function authorized(request: Request) {
 
   // Bearer auth remains available for controlled manual invocation. Supabase
   // Cron uses HMAC so the shared secret is never placed in pg_net's HTTP queue.
-  if (
-    request.headers.get('authorization') === `Bearer ${secret}` ||
-    request.headers.get('x-cron-secret') === secret
-  )
+  if (hasValidCronSecret(request, secret))
     return true;
 
   const timestamp = request.headers.get('x-booking-timestamp') ?? '';

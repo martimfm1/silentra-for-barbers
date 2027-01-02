@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import {
+  hasValidCronSecret,
+  hasValidSignedCronRequest,
+} from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 
@@ -14,10 +18,14 @@ const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character);
 
 function authorized(request:Request) {
-  const expected=process.env.CRON_SECRET;
-  return Boolean(expected) && (
-    request.headers.get('authorization')===`Bearer ${expected}` ||
-    request.headers.get('x-cron-secret')===expected
+  const cronSecret=process.env.CRON_SECRET;
+  return (
+    hasValidCronSecret(request,cronSecret) ||
+    hasValidSignedCronRequest(
+      request,
+      process.env.BOOKING_OUTBOX_CRON_SECRET ?? cronSecret,
+      'expire-special-hour-requests',
+    )
   );
 }
 async function GET__unobserved(request:Request) {
