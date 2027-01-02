@@ -705,9 +705,16 @@ export const en = {
     clientsAvailable: 'clients available',
     servicesAvailable: 'services',
     barbersAvailable: 'barbers',
+    calendarRelinkTitle: 'Reconnect the agenda to your Calendar',
+    calendarRelinkDescription:
+      'Each team member now has their own link and the previous ones have stopped working. If you see the agenda on your iPhone, delete the old calendar and add the new link.',
+    calendarRelinkCopy: 'Copy my link',
+    calendarRelinkCopied:
+      'Link copied. Add it as a subscribed calendar on your iPhone.',
+    calendarRelinkDone: 'Done',
     calendarSyncTitle: 'Sync with iPhone',
     calendarSyncDescription:
-      'Add your barbershop calendar to the iPhone Calendar app. The private link only includes the service, professional, time and address — never customer details.',
+      'Add your barbershop calendar to the iPhone Calendar app. The link is yours alone and shows the customer name, service, time, address and customer notes. It never shows phone numbers or emails.',
     calendarSyncLoading: 'Loading sync settings…',
     calendarSyncLoadFailed: 'Could not load calendar sync settings.',
     calendarSyncRetry: 'Try again',
@@ -718,7 +725,7 @@ export const en = {
     calendarSyncEnabled: 'Calendar sync enabled.',
     calendarSyncActive: 'Sync active · read-only',
     calendarSyncPrivacyNotice:
-      'Treat this link like a password: anyone who has it can view the calendar. Do not share it publicly.',
+      'Treat this link like a password: anyone who has it can view the calendar. Each team member has their own link, which stops working when they leave the team.',
     calendarSyncUrlLabel: 'Private calendar link',
     calendarSyncCopy: 'Copy link',
     calendarSyncCopied: 'Link copied.',
@@ -752,10 +759,10 @@ export const en = {
       'This is a read-only subscription. Make changes in Silentra; they will appear on your iPhone when Calendar refreshes the feed.',
     calendarSyncRotate: 'Generate new link',
     calendarSyncRotateConfirm:
-      'Generating a new link invalidates the current one. You will need to update the subscription on your iPhone. Continue?',
+      'Generating a new link invalidates the links of the whole team. Each person will need to copy their new link and update the subscription on their iPhone. Continue?',
     calendarSyncDisable: 'Disable',
     calendarSyncDisableConfirm:
-      'Disabling sync invalidates the link and removes access from subscribed devices. Continue?',
+      'Disabling sync invalidates the links of the whole team and removes access from subscribed devices. Continue?',
     calendarSyncDisabled: 'Calendar sync disabled.',
     calendarSyncSaveFailed: 'Could not update calendar sync settings.',
   },
