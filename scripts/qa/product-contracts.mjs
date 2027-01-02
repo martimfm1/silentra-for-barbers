@@ -1442,6 +1442,7 @@ const checks = [
       source.includes(".eq('barbershop_id', payload.barbershopId)") &&
       source.includes(".in('status', ['pending', 'scheduled'])") &&
       source.includes('verifyBarbershopCalendarFeedToken') &&
+      source.includes('getMemberAgendaAccess') &&
       source.includes("from('schedule_blocks')") &&
       source.includes('lisbonLocalDateTime') &&
       source.includes('.range(offset, offset + appointmentPageSize - 1)') &&
@@ -1460,7 +1461,7 @@ const checks = [
     name: 'Calendar subscription management checks agenda access and supports revocation',
     file: 'app/api/calendar/feed/settings/route.ts',
     test: (source) =>
-      source.includes('hasAgendaGrant') &&
+      source.includes('getMemberAgendaAccess') &&
       source.includes('calendar_feed_version') &&
       source.includes('calendar_feed_enabled: false') &&
       source.includes('assertSameOrigin(request)') &&

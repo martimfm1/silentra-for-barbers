@@ -116,8 +116,8 @@ const CARD_LABELS: Partial<Record<PlanCardFeatureKey, CardLabel>> = {
   },
   basic_notifications: {
     seeded: 'Notificações essenciais',
-    pt: 'Notificações de novas marcações',
-    en: 'New booking notifications',
+    pt: 'Avisos de marcações por email',
+    en: 'Booking alerts by email',
   },
   directory_visibility: {
     seeded: 'Controlo de visibilidade no diretório',
@@ -141,13 +141,13 @@ const CARD_LABELS: Partial<Record<PlanCardFeatureKey, CardLabel>> = {
   },
   automated_reminders: {
     seeded: 'Lembretes automáticos por email',
-    pt: 'Lembretes automáticos por email',
-    en: 'Automated email reminders',
+    pt: 'Lembretes por email 24 h e 2 h antes',
+    en: 'Email reminders 24 h and 2 h before',
   },
   automated_followups: {
     seeded: 'Follow-ups automáticos',
-    pt: 'Emails automáticos depois da marcação ou da visita',
-    en: 'Automated emails after a booking or a visit',
+    pt: 'Emails de seguimento automáticos, escritos por ti',
+    en: 'Automated follow-up emails, written by you',
   },
   marketing_campaigns: {
     seeded: 'Automações de email',

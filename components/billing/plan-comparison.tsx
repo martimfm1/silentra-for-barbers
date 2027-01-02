@@ -117,13 +117,13 @@ const FEATURE_LABELS_EN: Record<ComparisonFeatureKey, string> = {
   basic_dashboard: 'Basic dashboard',
   basic_revenue: 'Basic revenue',
   basic_client_history: 'Customer history',
-  basic_notifications: 'Essential notifications',
+  basic_notifications: 'Booking alerts by email',
   team_management: 'Team management',
   directory_visibility: 'Hide from public directory',
   manual_mbway_prepayment: 'Manual MB WAY prepayment',
   advanced_crm: 'Advanced CRM',
   advanced_analytics: 'Advanced analytics',
-  automated_reminders: 'Automated email reminders',
+  automated_reminders: 'Email reminders 24 h and 2 h before',
   automated_followups: 'Automated follow-ups',
   marketing_campaigns: 'Email automations',
   customer_segments: 'Customer segments',
@@ -293,8 +293,8 @@ export function PlanComparison() {
         </h2>
         <p className="mt-4 text-pretty text-lg leading-relaxed text-[var(--text-secondary)]">
           {english
-            ? 'Free covers everyday bookings. Pro adds customer loyalty, advanced insights, email automation and a waitlist. Team adds commissions, sales and stock for up to 10 barbers. Enterprise brings several locations into one account.'
-            : 'O Free cobre as marcações do dia a dia. O Pro acrescenta fidelização, conhecimento da clientela, automações por email e lista de espera. O Equipa junta comissões, caixa e stock, para até 10 barbeiros. O Enterprise reúne várias localizações na mesma conta.'}
+            ? 'Free covers everyday bookings, with email alerts and confirmations. Pro adds reminders before the visit, customer loyalty, advanced insights and a waitlist. Team adds commissions, sales and stock for up to 10 barbers. Enterprise brings several locations into one account.'
+            : 'O Free cobre as marcações do dia a dia, com avisos e confirmações por email. O Pro acrescenta lembretes antes da visita, fidelização, conhecimento da clientela e lista de espera. O Equipa junta comissões, caixa e stock, para até 10 barbeiros. O Enterprise reúne várias localizações na mesma conta.'}
         </p>
       </div>
 

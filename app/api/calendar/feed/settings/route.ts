@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { getMemberAgendaAccess } from '@/lib/calendar/agenda-access';
 import { createBarbershopCalendarFeedToken } from '@/lib/calendar/feed-token';
 import { getPublicAppUrl } from '@/lib/email/calendar-link';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
@@ -31,12 +32,6 @@ type ContextResult =
     }
   | { ok: false; status: number; message: string };
 
-function hasAgendaGrant(value: unknown): boolean {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  const permissions = value as Record<string, unknown>;
-  return permissions.agenda === true || permissions.appointments === true;
-}
-
 async function getAuthorizedContext(request: Request): Promise<ContextResult> {
   const tenant = await requireTenantAuthorization(request, AGENDA_ROLES);
   if (!tenant.ok) {
@@ -50,51 +45,23 @@ async function getAuthorizedContext(request: Request): Promise<ContextResult> {
     };
   }
 
-  if (tenant.role !== 'owner') {
-    const { data: grant, error: grantError } = await tenant.admin
-      .from('barbershop_member_permissions')
-      .select('permissions')
-      .eq('barbershop_id', tenant.barbershopId)
-      .eq('user_id', tenant.userId)
-      .maybeSingle();
-
-    if (grantError) {
-      return {
-        ok: false,
-        status: 503,
-        message: 'Não foi possível validar as permissões da agenda.',
-      };
-    }
-
-    let allowed = grant ? hasAgendaGrant(grant.permissions) : false;
-    if (!grant) {
-      const { data: legacyGrant, error: legacyError } = await tenant.admin
-        .from('staff_permissions')
-        .select('allowed')
-        .eq('barbershop_id', tenant.barbershopId)
-        .eq('user_id', tenant.userId)
-        .in('permission', ['agenda', 'appointments'])
-        .eq('allowed', true)
-        .limit(1)
-        .maybeSingle();
-
-      if (legacyError) {
-        return {
+  const access = await getMemberAgendaAccess(
+    tenant.admin,
+    tenant.barbershopId,
+    tenant.userId,
+  );
+  if (access !== 'allowed') {
+    return access === 'unavailable'
+      ? {
           ok: false,
           status: 503,
           message: 'Não foi possível validar as permissões da agenda.',
+        }
+      : {
+          ok: false,
+          status: 403,
+          message: 'Não tem permissão para sincronizar a agenda.',
         };
-      }
-      allowed = legacyGrant?.allowed === true;
-    }
-
-    if (!allowed) {
-      return {
-        ok: false,
-        status: 403,
-        message: 'Não tem permissão para sincronizar a agenda.',
-      };
-    }
   }
 
   const { data: shop, error: shopError } = await tenant.admin
@@ -125,11 +92,15 @@ async function getAuthorizedContext(request: Request): Promise<ContextResult> {
   };
 }
 
-function buildFeedUrl(barbershopId: string, version: number): string {
+function buildFeedUrl(
+  barbershopId: string,
+  version: number,
+  userId: string,
+): string {
   const url = new URL('/api/calendar/feed', getPublicAppUrl());
   url.searchParams.set(
     'token',
-    createBarbershopCalendarFeedToken(barbershopId, version),
+    createBarbershopCalendarFeedToken(barbershopId, version, userId),
   );
   return url.toString();
 }
@@ -150,6 +121,7 @@ async function GET__unobserved(request: Request) {
         ? buildFeedUrl(
             context.tenant.barbershopId,
             context.shop.calendar_feed_version,
+            context.tenant.userId,
           )
         : null,
     },
@@ -204,6 +176,7 @@ async function POST__unobserved(request: Request) {
       feedUrl: buildFeedUrl(
         context.tenant.barbershopId,
         Number(updated.calendar_feed_version),
+        context.tenant.userId,
       ),
     },
     { headers: { 'Cache-Control': 'no-store' } },

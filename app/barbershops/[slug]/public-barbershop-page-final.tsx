@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDecimal } from '@/lib/format-decimal';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -243,7 +244,7 @@ export default function BarbershopPublicPageFinal({
                   className={`${publicLink} inline-flex min-h-11 items-center gap-1.5`}
                 >
                   <Star className="size-4 fill-current" aria-hidden="true" />
-                  {rating.toFixed(1)} ({shop.reviewsCount})
+                  {formatDecimal(rating, locale, 1)} ({shop.reviewsCount})
                 </a>
               )}
             </div>

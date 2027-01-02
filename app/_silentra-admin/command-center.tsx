@@ -1524,6 +1524,7 @@ export default function SilentraAdminCommandCenter({
                     <input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
+                      aria-label="Pesquisar organizações"
                       placeholder="Nome, slug ou ID…"
                       className="h-11 w-full rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] bg-[#101010] pl-10 pr-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--border-subtle)]"
                     />

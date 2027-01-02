@@ -1,6 +1,7 @@
 'use client';
 
 import { planIncludes } from '@/lib/billing/plan-tiers';
+import { formatDecimal } from '@/lib/format-decimal';
 import { StatItem } from '@/components/ui/stat-item';
 import Link from 'next/link';
 import {
@@ -474,7 +475,7 @@ export default function AnalyticsPage() {
           revenueChange >= 0
             ? 'analyticsPage.revenueUp'
             : 'analyticsPage.revenueDown',
-          { percent: Math.abs(revenueChange).toFixed(1) },
+          { percent: formatDecimal(Math.abs(revenueChange), locale, 1) },
         ),
         positive: revenueChange >= 0,
       });
@@ -508,7 +509,7 @@ export default function AnalyticsPage() {
           locale,
           data.overview.cancelledAppointments +
             ' marcações canceladas (' +
-            data.overview.cancellationRate.toFixed(1) +
+            formatDecimal(data.overview.cancellationRate, locale, 1) +
             '% do total). Acompanha a evolução para perceber se existe um padrão.',
           data.overview.cancelledAppointments +
             ' cancelled bookings (' +
@@ -653,34 +654,34 @@ export default function AnalyticsPage() {
             'Navegação dos relatórios',
             'Report navigation',
           )}
-          className="flex min-w-0 flex-wrap gap-x-4 gap-y-2 border-b border-border/60 pb-3 text-xs font-medium text-muted-foreground"
+          className="flex min-w-0 flex-wrap gap-x-4 border-b border-border/60 pb-1 text-xs font-medium text-muted-foreground"
         >
           <a
-            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             href="#overview"
           >
             {copy(locale, 'Resumo', 'Overview')}
           </a>
           <a
-            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             href="#revenue"
           >
             {copy(locale, 'Faturação', 'Revenue')}
           </a>
           <a
-            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             href="#customers"
           >
             {copy(locale, 'Clientes', 'Customers')}
           </a>
           <a
-            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             href="#team"
           >
             {copy(locale, 'Equipa e serviços', 'Team & services')}
           </a>
           <a
-            className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             href="#exports"
           >
             {copy(locale, 'Exportar', 'Export')}
@@ -878,7 +879,11 @@ export default function AnalyticsPage() {
                             (data.overview.revenueChangePercent >= 0
                               ? '+'
                               : '') +
-                            data.overview.revenueChangePercent.toFixed(1),
+                            formatDecimal(
+                              data.overview.revenueChangePercent,
+                              locale,
+                              1,
+                            ),
                         })
                   }
                   icon={<Wallet className="size-4" aria-hidden="true" />}
@@ -927,7 +932,8 @@ export default function AnalyticsPage() {
                   value={
                     data.overview.rebookingRate === null
                       ? '—'
-                      : data.overview.rebookingRate.toFixed(1) + '%'
+                      : formatDecimal(data.overview.rebookingRate, locale, 1) +
+                        '%'
                   }
                   detail={
                     data.overview.rebookingRate === null
@@ -948,7 +954,11 @@ export default function AnalyticsPage() {
                   title={t('analyticsPage.cancellationRate')}
                   value={
                     data.overview.appointments > 0
-                      ? data.overview.cancellationRate.toFixed(1) + '%'
+                      ? formatDecimal(
+                          data.overview.cancellationRate,
+                          locale,
+                          1,
+                        ) + '%'
                       : '—'
                   }
                   detail={t('analyticsPage.cancellations', {
@@ -978,7 +988,8 @@ export default function AnalyticsPage() {
                   title={copy(locale, 'Avaliações', 'Reviews')}
                   value={
                     data.reviewStats.total > 0
-                      ? data.reviewStats.average.toFixed(1) + '/5'
+                      ? formatDecimal(data.reviewStats.average, locale, 1) +
+                        '/5'
                       : '—'
                   }
                   detail={
@@ -1252,7 +1263,7 @@ export default function AnalyticsPage() {
                       'Média de marcações por dia',
                       'Average bookings per day',
                     )}
-                    value={dailyAverage.toFixed(1)}
+                    value={formatDecimal(dailyAverage, locale, 1)}
                   />
                   <div className="border-t border-border/60 pt-3">
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
@@ -1260,7 +1271,7 @@ export default function AnalyticsPage() {
                         {t('analyticsPage.completionRate')}
                       </span>
                       <span className="font-semibold tabular-nums">
-                        {completionRate.toFixed(1)}%
+                        {formatDecimal(completionRate, locale, 1)}%
                       </span>
                     </div>
                     <div
@@ -1269,7 +1280,9 @@ export default function AnalyticsPage() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.min(100, Math.max(0, completionRate))}
-                      aria-valuetext={completionRate.toFixed(1) + '%'}
+                      aria-valuetext={
+                        formatDecimal(completionRate, locale, 1) + '%'
+                      }
                       className="h-2 overflow-hidden rounded-full bg-muted/70"
                     >
                       <div
@@ -1386,7 +1399,12 @@ export default function AnalyticsPage() {
                           )}
                         </span>
                         <span className="font-semibold tabular-nums">
-                          {(data.overview.rebookingRate ?? 0).toFixed(1)}%
+                          {formatDecimal(
+                            data.overview.rebookingRate ?? 0,
+                            locale,
+                            1,
+                          )}
+                          %
                         </span>
                       </div>
                       <div
@@ -1403,7 +1421,11 @@ export default function AnalyticsPage() {
                           Math.max(0, data.overview.rebookingRate ?? 0),
                         )}
                         aria-valuetext={
-                          (data.overview.rebookingRate ?? 0).toFixed(1) + '%'
+                          formatDecimal(
+                            data.overview.rebookingRate ?? 0,
+                            locale,
+                            1,
+                          ) + '%'
                         }
                         className="h-2 overflow-hidden rounded-full bg-muted/70"
                       >
@@ -2095,7 +2117,7 @@ function RevenueMix({
         />
       </div>
       <p className="mt-1 text-right text-xs text-muted-foreground">
-        {percent.toFixed(1)}%
+        {formatDecimal(percent, locale, 1)}%
       </p>
     </div>
   );

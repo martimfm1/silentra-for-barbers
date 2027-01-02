@@ -1,6 +1,7 @@
 'use client';
 
 import { useTheme } from 'next-themes';
+import { useLanguage } from '@/context/LanguageContext';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 import {
   IconCircleCheck,
@@ -12,6 +13,7 @@ import {
 
 const Toaster = () => {
   const { theme = 'system' } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <Sonner
@@ -38,6 +40,7 @@ const Toaster = () => {
         } as React.CSSProperties
       }
       toastOptions={{
+        closeButtonAriaLabel: t('common.close'),
         classNames: {
           toast: 'silentra-toast group',
           success: 'silentra-toast-success',

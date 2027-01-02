@@ -152,7 +152,9 @@ export const silentra = {
     waitlist: plan('A partir do Pro, com recuperação automática de vagas.'),
     prepayment: plan('MB WAY com confirmação manual, no Pro e no Enterprise.'),
     apps: no('Funciona no browser e pode ser instalada no ecrã inicial.'),
-    email: plan('Automáticos a partir do Pro.'),
+    email: plan(
+      'Lembretes a partir do Pro. Avisos e confirmações por email em todos os planos.',
+    ),
     messages: no('Hoje, os lembretes são enviados apenas por email.'),
     marketing: plan('Automações de email a partir do Pro.'),
     loyalty: plan('Pontos e recompensas a partir do Pro.'),
@@ -171,7 +173,7 @@ export const silentra = {
         ? { amount: '9,90 €', plan: 'Pro, até 5 barbeiros' }
         : { amount: 'Sob consulta', plan: 'Enterprise' },
   priceNote:
-    'O Free não inclui lembretes automáticos. Os impostos aplicáveis são indicados antes de confirmares a subscrição.',
+    'O Free inclui avisos e confirmações por email. Os lembretes automáticos antes da visita começam no Pro. Os impostos aplicáveis são indicados antes de confirmares a subscrição.',
 };
 
 export const alternatives: CompetitorComparison[] = [
@@ -546,7 +548,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'O BUK e a Silentra têm ambos plano gratuito?',
         answer:
-          'Sim, os dois para uma pessoa. O do BUK inclui 100 lembretes por email por mês. O da Silentra não inclui lembretes automáticos, que começam no Pro.',
+          'Sim, os dois para uma pessoa. O do BUK inclui 100 lembretes por email por mês. O da Silentra inclui avisos e confirmações por email, mas os lembretes antes da visita começam no Pro.',
       },
       {
         question: 'Qual fica mais barato para 3 barbeiros?',
@@ -648,7 +650,7 @@ export const alternatives: CompetitorComparison[] = [
       {
         question: 'O Calendly tem lembretes?',
         answer:
-          'Sim, a partir do Standard. Na Silentra, os lembretes por email começam no Pro.',
+          'Sim, a partir do Standard. Na Silentra, os lembretes por email começam no Pro. Os avisos e as confirmações por email estão em todos os planos.',
       },
       {
         question: 'Porque há tantos pontos por confirmar?',

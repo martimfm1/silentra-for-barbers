@@ -2,6 +2,7 @@ import { isPaidPlan } from '@/lib/billing/plan-tiers';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { getPublicProfileById } from '@/lib/barbershops/public-profile';
 import { sendEmail } from '@/lib/email/transport';
 import { sendWebPushToCustomerEmail } from '@/lib/notifications/providers/push';
@@ -63,10 +64,7 @@ function authorized(request: Request) {
   )?.trim();
   if (!secret) return false;
 
-  if (
-    request.headers.get('authorization') === `Bearer ${secret}` ||
-    request.headers.get('x-cron-secret') === secret
-  ) {
+  if (hasValidCronSecret(request, secret)) {
     return true;
   }
 

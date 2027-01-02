@@ -1,5 +1,7 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
+import { formatDecimal } from '@/lib/format-decimal';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownRight,
@@ -108,7 +110,7 @@ function insights(report: Report, locale: string) {
       description: copy(
         locale,
         (up ? 'Subiu ' : 'Desceu ') +
-          Math.abs(data.revenueChangePercent).toFixed(1) +
+          formatDecimal(Math.abs(data.revenueChangePercent), locale, 1) +
           '% face ao período anterior.',
         'It ' +
           (up ? 'increased' : 'decreased') +
@@ -123,7 +125,7 @@ function insights(report: Report, locale: string) {
       title: copy(locale, 'Atenção aos cancelamentos', 'Review cancellations'),
       description: copy(
         locale,
-        data.cancellationRate.toFixed(1) +
+        formatDecimal(data.cancellationRate, locale, 1) +
           '% das marcações foram canceladas. Revê os horários com mais cancelamentos e reforça os lembretes.',
         data.cancellationRate.toFixed(1) +
           '% of bookings were cancelled. Review the busiest cancellation slots and reinforce reminders.',
@@ -144,7 +146,7 @@ function insights(report: Report, locale: string) {
       description: copy(
         locale,
         'Apenas ' +
-          data.rebookingRate.toFixed(1) +
+          formatDecimal(data.rebookingRate, locale, 1) +
           '% dos clientes com marcações concluídas já têm outra visita agendada. Sugere a próxima visita antes de saírem.',
         'Only ' +
           data.rebookingRate.toFixed(1) +
@@ -237,7 +239,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
     ],
     [
       copy(locale, 'Cancelamentos', 'Cancellations'),
-      data.cancellationRate.toFixed(1) + '%',
+      formatDecimal(data.cancellationRate, locale, 1) + '%',
       data.cancelledAppointments + ' ' + copy(locale, 'marcações', 'bookings'),
       CalendarDays,
     ],
@@ -270,7 +272,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
               {copy(locale, 'Faturação registada', 'Recorded revenue')}
             </p>
             <p className="mt-1 break-words text-3xl font-semibold tracking-[-0.045em] tabular-nums sm:text-4xl">
-              {money(data.revenue, locale)}
+              <AnimatedNumber value={money(data.revenue, locale)} />
             </p>
             {change !== null ? (
               <span
@@ -287,7 +289,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
                   <ArrowDownRight className="size-3.5" />
                 )}
                 {change >= 0 ? '+' : '−'}
-                {Math.abs(change).toFixed(1)}%
+                {formatDecimal(Math.abs(change), locale, 1)}%
                 <span className="font-medium opacity-80">
                   {copy(
                     locale,
@@ -316,7 +318,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
               </span>
             </div>
             <p className="relative mt-3 break-words text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
-              {value}
+              <AnimatedNumber value={value} />
             </p>
             <p className="relative mt-1 min-h-8 text-xs leading-4 text-muted-foreground sm:text-xs">
               {detail}
@@ -410,7 +412,7 @@ function ReportDetails({ report, locale }: { report: Report; locale: string }) {
               <strong className="shrink-0 tabular-nums">
                 {data.rebookedClients}
                 {data.rebookingRate !== null
-                  ? ' · ' + data.rebookingRate.toFixed(1) + '%'
+                  ? ' · ' + formatDecimal(data.rebookingRate, locale, 1) + '%'
                   : ''}
               </strong>
             </div>
@@ -852,7 +854,9 @@ export function PeriodReportsHistory() {
                     ) : null}
                   </div>
                   <p className="mt-5 break-words text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-[1.75rem]">
-                    {money(report.data.revenue, locale)}
+                    <AnimatedNumber
+                      value={money(report.data.revenue, locale)}
+                    />
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {report.data.completedAppointments}{' '}

@@ -719,7 +719,7 @@ export default function SilentraDemoBarbershop() {
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <p className="mb-4 text-xs font-semibold text-[#94673e]">
+              <p className="mb-4 text-xs font-semibold text-[#7a5230]">
                 {copy.serviceKicker}
               </p>
               <h2 className="font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
@@ -738,7 +738,7 @@ export default function SilentraDemoBarbershop() {
               >
                 <div className="flex items-start justify-between gap-5">
                   <div className="flex min-w-0 gap-4">
-                    <span className="pt-1 font-serif text-sm italic text-[#a17c56]">
+                    <span className="pt-1 font-serif text-sm italic text-[#7a5230]">
                       0{index + 1}
                     </span>
                     <div className="min-w-0">
@@ -753,10 +753,10 @@ export default function SilentraDemoBarbershop() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#75695d]">
+                      <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#655848]">
                         {service.description}
                       </p>
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#9a8875]">
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#655848]">
                         <Clock3 className="size-3.5" aria-hidden="true" />
                         {service.duration} {copy.minutes}
                       </p>
@@ -780,7 +780,7 @@ export default function SilentraDemoBarbershop() {
             ))}
           </div>
           <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-[#b9ab99] pt-7 sm:flex-row sm:items-center">
-            <p className="text-xs text-[#807466]">
+            <p className="text-xs text-[#655848]">
               {copy.featuredLabel} · {copy.serviceText}
             </p>
             <a
@@ -1004,7 +1004,7 @@ export default function SilentraDemoBarbershop() {
       >
         <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20 lg:px-14">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="mb-5 text-xs font-semibold text-[#94673e]">
+            <p className="mb-5 text-xs font-semibold text-[#7a5230]">
               {copy.bookingKicker}
             </p>
             <h2 className="font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
@@ -1013,12 +1013,12 @@ export default function SilentraDemoBarbershop() {
                 {copy.bookingTitleB}
               </span>
             </h2>
-            <p className="mt-7 max-w-[400px] text-sm leading-7 text-[#75695d]">
+            <p className="mt-7 max-w-[400px] text-sm leading-7 text-[#655848]">
               {copy.bookingText}
             </p>
-            <div className="mt-7 flex items-start gap-3 border-l-2 border-[#b88450] bg-[#dfd5c7] p-4 text-xs leading-6 text-[#6e5b48]">
+            <div className="mt-7 flex items-start gap-3 border-l-2 border-[#b88450] bg-[#dfd5c7] p-4 text-xs leading-6 text-[#655848]">
               <Sparkles
-                className="mt-0.5 size-4 shrink-0 text-[#94673e]"
+                className="mt-0.5 size-4 shrink-0 text-[#7a5230]"
                 aria-hidden="true"
               />
               {copy.bookingDemo}
@@ -1031,13 +1031,13 @@ export default function SilentraDemoBarbershop() {
                 <span className="flex size-14 items-center justify-center rounded-full bg-[#dce4d7] text-[#496849]">
                   <Check className="size-7" aria-hidden="true" />
                 </span>
-                <p className="mt-7 text-xs font-semibold text-[#94673e]">
+                <p className="mt-7 text-xs font-semibold text-[#7a5230]">
                   {copy.featuredLabel}
                 </p>
                 <h3 className="mt-3 font-serif text-3xl sm:text-4xl">
                   {copy.simulatedTitle}
                 </h3>
-                <p className="mt-5 max-w-[520px] text-sm leading-7 text-[#75695d]">
+                <p className="mt-5 max-w-[520px] text-sm leading-7 text-[#655848]">
                   {copy.simulatedText}
                 </p>
                 <div className="mt-8 w-full border-y border-[#c8b9a7] py-5">
@@ -1077,7 +1077,7 @@ export default function SilentraDemoBarbershop() {
             ) : (
               <>
                 <div>
-                  <p className="text-xs font-semibold text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#7a5230]">
                     {copy.stepService}
                   </p>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -1097,7 +1097,7 @@ export default function SilentraDemoBarbershop() {
                           <span className="block font-serif text-lg leading-tight">
                             {service.name}
                           </span>
-                          <span className="mt-1 block text-xs text-[#88796a]">
+                          <span className="mt-1 block text-xs text-[#655848]">
                             {service.duration} {copy.minutes}
                           </span>
                         </span>
@@ -1110,7 +1110,7 @@ export default function SilentraDemoBarbershop() {
                 </div>
 
                 <div className="mt-9 border-t border-[#c8b9a7] pt-8">
-                  <p className="text-xs font-semibold text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#7a5230]">
                     {copy.stepDay}
                   </p>
                   {dates.length ? (
@@ -1130,27 +1130,27 @@ export default function SilentraDemoBarbershop() {
                               : 'border-[#d4c8b9] bg-white/35 hover:border-[#aa8866]',
                           ].join(' ')}
                         >
-                          <span className="text-xs font-semibold text-[#8b7968]">
+                          <span className="text-xs font-semibold text-[#655848]">
                             {date.weekday}
                           </span>
                           <span className="mt-1 font-serif text-2xl">
                             {date.day}
                           </span>
-                          <span className="mt-0.5 text-xs text-[#8b7968]">
+                          <span className="mt-0.5 text-xs text-[#655848]">
                             {date.label}
                           </span>
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-4 text-sm text-[#88796a]">
+                    <p className="mt-4 text-sm text-[#655848]">
                       {copy.noDates}
                     </p>
                   )}
                 </div>
 
                 <div className="mt-9 border-t border-[#c8b9a7] pt-8">
-                  <p className="text-xs font-semibold text-[#94673e]">
+                  <p className="text-xs font-semibold text-[#7a5230]">
                     {copy.stepTime}
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1173,12 +1173,12 @@ export default function SilentraDemoBarbershop() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-3 text-xs text-[#8b7968]">{copy.noTimes}</p>
+                  <p className="mt-3 text-xs text-[#655848]">{copy.noTimes}</p>
                 </div>
 
                 <div className="mt-9 flex flex-col justify-between gap-5 border-t border-[#c8b9a7] pt-7 sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-xs text-[#88796a]">
+                    <p className="text-xs text-[#655848]">
                       {selectedService.name}
                     </p>
                     <p className="mt-1 font-serif text-3xl">
@@ -1280,7 +1280,7 @@ export default function SilentraDemoBarbershop() {
             <Scissors className="size-4 text-[#c99560]" aria-hidden="true" />
             <span className="text-xs font-semibold ">SILENTRA FOR BARBERS</span>
           </Link>
-          <p className="text-xs text-[#817365]">{copy.allRights}</p>
+          <p className="text-xs text-[#a99a88]">{copy.allRights}</p>
           <a
             href="#topo"
             onClick={(event) => {

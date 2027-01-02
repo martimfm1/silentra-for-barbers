@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Clock3, RefreshCw, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -117,7 +118,7 @@ export default function SpecialHourRequestsPage() {
             {en ? 'Awaiting response' : 'A aguardar resposta'}
           </p>
           <p className="mt-2 text-2xl font-semibold text-white tabular-nums">
-            {pending.length}
+            <AnimatedNumber value={pending.length} />
           </p>
         </div>
         <div className="silentra-panel">
@@ -125,11 +126,13 @@ export default function SpecialHourRequestsPage() {
             {en ? 'Accepted / confirmed' : 'Aceites / confirmadas'}
           </p>
           <p className="mt-2 text-2xl font-semibold text-white tabular-nums">
-            {
-              requests.filter(
-                (x) => x.status === 'accepted' || x.status === 'confirmed',
-              ).length
-            }
+            <AnimatedNumber
+              value={
+                requests.filter(
+                  (x) => x.status === 'accepted' || x.status === 'confirmed',
+                ).length
+              }
+            />
           </p>
         </div>
         <div className="silentra-panel">
@@ -137,11 +140,13 @@ export default function SpecialHourRequestsPage() {
             {en ? 'Declined or expired' : 'Recusados ou expirados'}
           </p>
           <p className="mt-2 text-2xl font-semibold text-white tabular-nums">
-            {
-              requests.filter(
-                (x) => x.status === 'declined' || x.status === 'expired',
-              ).length
-            }
+            <AnimatedNumber
+              value={
+                requests.filter(
+                  (x) => x.status === 'declined' || x.status === 'expired',
+                ).length
+              }
+            />
           </p>
         </div>
       </div>

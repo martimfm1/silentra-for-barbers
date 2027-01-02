@@ -270,6 +270,7 @@ export default function HighRiskConsole() {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  aria-label="Pesquisar registos"
                   placeholder={
                     recordType === 'barbershop'
                       ? 'Nome, slug ou ID da barbearia'

@@ -26,8 +26,8 @@ const faqs = [
     'Não. Podem abrir a página pública da barbearia através do link ou QR code, escolher o serviço e o horário e reservar sem criar conta.',
   ],
   [
-    'Que tipo de lembretes está disponível?',
-    'As confirmações e os lembretes automáticos são enviados por email. Não disponibilizamos lembretes por WhatsApp ou SMS.',
+    'Que emails são enviados em cada plano?',
+    'Em todos os planos, incluindo o Free, a barbearia recebe um email quando entra uma marcação e o cliente recebe a confirmação, as alterações e o cancelamento. O Pro acrescenta os lembretes automáticos, 24 horas e 2 horas antes. Não disponibilizamos lembretes por WhatsApp ou SMS.',
   ],
   [
     'Quantos barbeiros estão incluídos em cada plano?',
@@ -35,7 +35,7 @@ const faqs = [
   ],
   [
     'O que está incluído no Pro?',
-    'O Pro acrescenta CRM e gestão avançada de clientes, estatísticas e relatórios, fidelização com pontos e recompensas, aniversários e follow-ups automáticos, lembretes por email e lista de espera com recuperação automática de vagas.',
+    'O Pro acrescenta CRM e gestão avançada de clientes, estatísticas e relatórios, fidelização com pontos e recompensas, aniversários e follow-ups automáticos, lembretes por email 24 horas e 2 horas antes da marcação e lista de espera com recuperação automática de vagas.',
   ],
   [
     'O que muda no Equipa?',
@@ -77,8 +77,8 @@ const englishFaqs = [
     'No. They can open the barbershop public page through its link or QR code, choose a service and time, and book without creating an account.',
   ],
   [
-    'Which reminder channels are available?',
-    'Automatic confirmations and reminders are sent by email. WhatsApp and SMS reminders are not currently available.',
+    'Which emails are sent on each plan?',
+    'On every plan, including Free, the barbershop gets an email when a booking comes in and the customer gets the confirmation, changes and cancellation. Pro adds automatic reminders, 24 hours and 2 hours before. WhatsApp and SMS reminders are not currently available.',
   ],
   [
     'How many barbers are included in each plan?',
@@ -86,7 +86,7 @@ const englishFaqs = [
   ],
   [
     'What is included in Pro?',
-    'Pro adds advanced CRM and customer management, analytics and reports, points and rewards loyalty, automated birthdays and follow-ups, email reminders, and a waitlist that refills cancelled slots.',
+    'Pro adds advanced CRM and customer management, analytics and reports, points and rewards loyalty, automated birthdays and follow-ups, email reminders 24 hours and 2 hours before the booking, and a waitlist that refills cancelled slots.',
   ],
   [
     'What does Team add?',

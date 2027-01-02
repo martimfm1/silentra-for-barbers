@@ -689,6 +689,7 @@ export default function POSInventoryPage() {
             <select
               value={locationId}
               onChange={(event) => setLocationId(event.target.value)}
+              aria-label={text(language, 'Localização', 'Location')}
               className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
             >
               <option value="">
@@ -804,59 +805,73 @@ export default function POSInventoryPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={createProduct} className="space-y-3">
-              <Input
-                value={newProductName}
-                onChange={(event) => setNewProductName(event.target.value)}
-                placeholder={text(language, 'Nome do produto', 'Product name')}
-                maxLength={160}
-                className="border-white/10 bg-[#202020] text-white"
-                required
-              />
-              <div className="grid gap-2 sm:grid-cols-2">
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>{text(language, 'Nome do produto', 'Product name')}</span>
                 <Input
-                  value={newProductSku}
-                  onChange={(event) => setNewProductSku(event.target.value)}
-                  placeholder="SKU / referência"
-                  maxLength={80}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={newProductBarcode}
-                  onChange={(event) => setNewProductBarcode(event.target.value)}
-                  placeholder={text(language, 'Código de barras', 'Barcode')}
-                  maxLength={80}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={newProductPrice}
-                  onChange={(event) => setNewProductPrice(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(
-                    language,
-                    'Preço de venda (€)',
-                    'Retail price (€)',
-                  )}
+                  value={newProductName}
+                  onChange={(event) => setNewProductName(event.target.value)}
+                  maxLength={160}
                   className="border-white/10 bg-[#202020] text-white"
                   required
                 />
-                <Input
-                  value={newProductCost}
-                  onChange={(event) => setNewProductCost(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(
-                    language,
-                    'Custo de aquisição (€)',
-                    'Unit cost (€)',
-                  )}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={newProductMinimum}
-                  onChange={(event) => setNewProductMinimum(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(language, 'Stock mínimo', 'Minimum stock')}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
+              </label>
+              <div className="grid items-end gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'SKU / referência', 'SKU / reference')}
+                  </span>
+                  <Input
+                    value={newProductSku}
+                    onChange={(event) => setNewProductSku(event.target.value)}
+                    maxLength={80}
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Código de barras', 'Barcode')}</span>
+                  <Input
+                    value={newProductBarcode}
+                    onChange={(event) =>
+                      setNewProductBarcode(event.target.value)
+                    }
+                    maxLength={80}
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'Preço de venda (€)', 'Retail price (€)')}
+                  </span>
+                  <Input
+                    value={newProductPrice}
+                    onChange={(event) => setNewProductPrice(event.target.value)}
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'Custo de aquisição (€)', 'Unit cost (€)')}
+                  </span>
+                  <Input
+                    value={newProductCost}
+                    onChange={(event) => setNewProductCost(event.target.value)}
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Stock mínimo', 'Minimum stock')}</span>
+                  <Input
+                    value={newProductMinimum}
+                    onChange={(event) =>
+                      setNewProductMinimum(event.target.value)
+                    }
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
               </div>
               <label className="flex items-center gap-2 text-xs text-zinc-400">
                 <input
@@ -903,42 +918,48 @@ export default function POSInventoryPage() {
           <CardContent className="space-y-4">
             <form
               onSubmit={createSupplier}
-              className="grid gap-2 sm:grid-cols-2"
+              className="grid items-end gap-3 sm:grid-cols-2"
             >
-              <Input
-                value={supplierName}
-                onChange={(event) => setSupplierName(event.target.value)}
-                placeholder={text(
-                  language,
-                  'Nome do fornecedor',
-                  'Supplier name',
-                )}
-                required
-                maxLength={160}
-                className="border-white/10 bg-[#202020] text-white"
-              />
-              <Input
-                value={supplierPhone}
-                onChange={(event) => setSupplierPhone(event.target.value)}
-                placeholder={text(language, 'Telefone', 'Phone')}
-                maxLength={40}
-                className="border-white/10 bg-[#202020] text-white"
-              />
-              <Input
-                value={supplierEmail}
-                onChange={(event) => setSupplierEmail(event.target.value)}
-                placeholder="Email"
-                type="email"
-                maxLength={254}
-                className="border-white/10 bg-[#202020] text-white"
-              />
-              <Input
-                value={supplierTaxNumber}
-                onChange={(event) => setSupplierTaxNumber(event.target.value)}
-                placeholder={text(language, 'NIF / VAT', 'Tax number')}
-                maxLength={40}
-                className="border-white/10 bg-[#202020] text-white"
-              />
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>
+                  {text(language, 'Nome do fornecedor', 'Supplier name')}
+                </span>
+                <Input
+                  value={supplierName}
+                  onChange={(event) => setSupplierName(event.target.value)}
+                  required
+                  maxLength={160}
+                  className="border-white/10 bg-[#202020] text-white"
+                />
+              </label>
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>{text(language, 'Telefone', 'Phone')}</span>
+                <Input
+                  value={supplierPhone}
+                  onChange={(event) => setSupplierPhone(event.target.value)}
+                  maxLength={40}
+                  className="border-white/10 bg-[#202020] text-white"
+                />
+              </label>
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>Email</span>
+                <Input
+                  value={supplierEmail}
+                  onChange={(event) => setSupplierEmail(event.target.value)}
+                  type="email"
+                  maxLength={254}
+                  className="border-white/10 bg-[#202020] text-white"
+                />
+              </label>
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>{text(language, 'NIF / VAT', 'Tax number')}</span>
+                <Input
+                  value={supplierTaxNumber}
+                  onChange={(event) => setSupplierTaxNumber(event.target.value)}
+                  maxLength={40}
+                  className="border-white/10 bg-[#202020] text-white"
+                />
+              </label>
               <Button
                 type="submit"
                 disabled={savingSupplier || supplierName.trim().length < 2}
@@ -997,7 +1018,7 @@ export default function POSInventoryPage() {
                   )}
                 </p>
               )}
-              <label className="block space-y-1 text-xs text-zinc-400">
+              <label className="block space-y-1.5 text-sm text-zinc-300">
                 <span>{text(language, 'Fornecedor', 'Supplier')}</span>
                 <select
                   value={purchaseSupplierId}
@@ -1005,7 +1026,7 @@ export default function POSInventoryPage() {
                     setPurchaseSupplierId(event.target.value)
                   }
                   required
-                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(
@@ -1021,7 +1042,7 @@ export default function POSInventoryPage() {
                   ))}
                 </select>
               </label>
-              <label className="block space-y-1 text-xs text-zinc-400">
+              <label className="block space-y-1.5 text-sm text-zinc-300">
                 <span>
                   {text(language, 'Produto / variante', 'Product / variant')}
                 </span>
@@ -1029,7 +1050,7 @@ export default function POSInventoryPage() {
                   value={purchaseProductId}
                   onChange={(event) => setPurchaseProductId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(language, 'Seleciona um produto', 'Choose product')}
@@ -1044,36 +1065,46 @@ export default function POSInventoryPage() {
                   ))}
                 </select>
               </label>
-              <div className="grid gap-2 sm:grid-cols-3">
-                <Input
-                  value={purchaseQuantity}
-                  onChange={(event) => setPurchaseQuantity(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(language, 'Quantidade', 'Quantity')}
-                  aria-label={text(language, 'Quantidade', 'Quantity')}
-                  className="border-white/10 bg-[#202020] text-white"
-                  required
-                />
-                <Input
-                  value={purchaseUnitCost}
-                  onChange={(event) => setPurchaseUnitCost(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(language, 'Custo unitário', 'Unit cost')}
-                  aria-label={text(language, 'Custo unitário', 'Unit cost')}
-                  className="border-white/10 bg-[#202020] text-white"
-                  required
-                />
-                <Input
-                  value={purchaseInvoice}
-                  onChange={(event) => setPurchaseInvoice(event.target.value)}
-                  placeholder={text(
-                    language,
-                    'Fatura / referência',
-                    'Invoice / reference',
-                  )}
-                  maxLength={120}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
+              <div className="grid items-end gap-3 sm:grid-cols-3">
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Quantidade', 'Quantity')}</span>
+                  <Input
+                    value={purchaseQuantity}
+                    onChange={(event) =>
+                      setPurchaseQuantity(event.target.value)
+                    }
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Custo unitário', 'Unit cost')}</span>
+                  <Input
+                    value={purchaseUnitCost}
+                    onChange={(event) =>
+                      setPurchaseUnitCost(event.target.value)
+                    }
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(
+                      language,
+                      'Fatura / referência',
+                      'Invoice / reference',
+                    )}
+                  </span>
+                  <Input
+                    value={purchaseInvoice}
+                    onChange={(event) => setPurchaseInvoice(event.target.value)}
+                    maxLength={120}
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
               </div>
               <Button
                 type="submit"
@@ -1123,13 +1154,13 @@ export default function POSInventoryPage() {
                   )}
                 </p>
               )}
-              <label className="block space-y-1 text-xs text-zinc-400">
+              <label className="block space-y-1.5 text-sm text-zinc-300">
                 <span>{text(language, 'Produto', 'Product')}</span>
                 <select
                   value={movementProductId}
                   onChange={(event) => setMovementProductId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(language, 'Seleciona um produto', 'Choose product')}
@@ -1141,49 +1172,57 @@ export default function POSInventoryPage() {
                   ))}
                 </select>
               </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <select
-                  value={movementReason}
-                  onChange={(event) => setMovementReason(event.target.value)}
-                  className="min-h-10 rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
-                >
-                  <option value="manual_in">
-                    {text(language, 'Entrada manual', 'Manual inbound')}
-                  </option>
-                  <option value="manual_out">
-                    {text(language, 'Saída manual', 'Manual outbound')}
-                  </option>
-                  <option value="return">
-                    {text(language, 'Devolução', 'Return')}
-                  </option>
-                  <option value="waste">
-                    {text(language, 'Perda / desperdício', 'Waste')}
-                  </option>
-                  <option value="damaged">
-                    {text(language, 'Produto danificado', 'Damaged goods')}
-                  </option>
-                </select>
-                <Input
-                  value={movementQuantity}
-                  onChange={(event) => setMovementQuantity(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(language, 'Quantidade', 'Quantity')}
-                  aria-label={text(language, 'Quantidade', 'Quantity')}
-                  className="border-white/10 bg-[#202020] text-white"
-                  required
-                />
+              <div className="grid items-end gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'Tipo de movimento', 'Movement type')}
+                  </span>{' '}
+                  <select
+                    value={movementReason}
+                    onChange={(event) => setMovementReason(event.target.value)}
+                    className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  >
+                    <option value="manual_in">
+                      {text(language, 'Entrada manual', 'Manual inbound')}
+                    </option>
+                    <option value="manual_out">
+                      {text(language, 'Saída manual', 'Manual outbound')}
+                    </option>
+                    <option value="return">
+                      {text(language, 'Devolução', 'Return')}
+                    </option>
+                    <option value="waste">
+                      {text(language, 'Perda / desperdício', 'Waste')}
+                    </option>
+                    <option value="damaged">
+                      {text(language, 'Produto danificado', 'Damaged goods')}
+                    </option>
+                  </select>
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Quantidade', 'Quantity')}</span>
+                  <Input
+                    value={movementQuantity}
+                    onChange={(event) =>
+                      setMovementQuantity(event.target.value)
+                    }
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
               </div>
-              <Input
-                value={movementNotes}
-                onChange={(event) => setMovementNotes(event.target.value)}
-                placeholder={text(
-                  language,
-                  'Motivo / observações',
-                  'Reason / notes',
-                )}
-                maxLength={500}
-                className="border-white/10 bg-[#202020] text-white"
-              />
+              <label className="block space-y-1.5 text-sm text-zinc-300">
+                <span>
+                  {text(language, 'Motivo / observações', 'Reason / notes')}
+                </span>
+                <Input
+                  value={movementNotes}
+                  onChange={(event) => setMovementNotes(event.target.value)}
+                  maxLength={500}
+                  className="border-white/10 bg-[#202020] text-white"
+                />
+              </label>
               <Button
                 type="submit"
                 disabled={
@@ -1217,13 +1256,13 @@ export default function POSInventoryPage() {
                   )}
                 </p>
               )}
-              <label className="block space-y-1 text-xs text-zinc-400">
+              <label className="block space-y-1.5 text-sm text-zinc-300">
                 <span>{text(language, 'Produto base', 'Parent product')}</span>
                 <select
                   value={variantParentId}
                   onChange={(event) => setVariantParentId(event.target.value)}
                   required
-                  className="min-h-10 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
+                  className="min-h-11 w-full rounded-md border border-white/10 bg-[#202020] px-3 text-sm text-white"
                 >
                   <option value="">
                     {text(
@@ -1243,63 +1282,75 @@ export default function POSInventoryPage() {
                     ))}
                 </select>
               </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Input
-                  value={variantLabel}
-                  onChange={(event) => setVariantLabel(event.target.value)}
-                  placeholder={text(
-                    language,
-                    'Variante (ex.: 250 ml)',
-                    'Variant (e.g. 250 ml)',
-                  )}
-                  maxLength={120}
-                  className="border-white/10 bg-[#202020] text-white"
-                  required
-                />
-                <Input
-                  value={variantSku}
-                  onChange={(event) => setVariantSku(event.target.value)}
-                  placeholder="SKU / referência"
-                  maxLength={80}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={variantBarcode}
-                  onChange={(event) => setVariantBarcode(event.target.value)}
-                  placeholder={text(language, 'Código de barras', 'Barcode')}
-                  maxLength={80}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={variantPrice}
-                  onChange={(event) => setVariantPrice(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(
-                    language,
-                    'Preço de venda (€)',
-                    'Retail price (€)',
-                  )}
-                  className="border-white/10 bg-[#202020] text-white"
-                  required
-                />
-                <Input
-                  value={variantCost}
-                  onChange={(event) => setVariantCost(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(
-                    language,
-                    'Custo de aquisição (€)',
-                    'Unit cost (€)',
-                  )}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
-                <Input
-                  value={variantMinimum}
-                  onChange={(event) => setVariantMinimum(event.target.value)}
-                  inputMode="decimal"
-                  placeholder={text(language, 'Stock mínimo', 'Minimum stock')}
-                  className="border-white/10 bg-[#202020] text-white"
-                />
+              <div className="grid items-end gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(
+                      language,
+                      'Variante (ex.: 250 ml)',
+                      'Variant (e.g. 250 ml)',
+                    )}
+                  </span>
+                  <Input
+                    value={variantLabel}
+                    onChange={(event) => setVariantLabel(event.target.value)}
+                    maxLength={120}
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'SKU / referência', 'SKU / reference')}
+                  </span>
+                  <Input
+                    value={variantSku}
+                    onChange={(event) => setVariantSku(event.target.value)}
+                    maxLength={80}
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Código de barras', 'Barcode')}</span>
+                  <Input
+                    value={variantBarcode}
+                    onChange={(event) => setVariantBarcode(event.target.value)}
+                    maxLength={80}
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'Preço de venda (€)', 'Retail price (€)')}
+                  </span>
+                  <Input
+                    value={variantPrice}
+                    onChange={(event) => setVariantPrice(event.target.value)}
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                    required
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>
+                    {text(language, 'Custo de aquisição (€)', 'Unit cost (€)')}
+                  </span>
+                  <Input
+                    value={variantCost}
+                    onChange={(event) => setVariantCost(event.target.value)}
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm text-zinc-300">
+                  <span>{text(language, 'Stock mínimo', 'Minimum stock')}</span>
+                  <Input
+                    value={variantMinimum}
+                    onChange={(event) => setVariantMinimum(event.target.value)}
+                    inputMode="decimal"
+                    className="border-white/10 bg-[#202020] text-white"
+                  />
+                </label>
               </div>
               <label className="flex items-center gap-2 text-xs text-zinc-400">
                 <input

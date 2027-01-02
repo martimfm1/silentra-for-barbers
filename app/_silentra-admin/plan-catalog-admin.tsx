@@ -782,7 +782,7 @@ export default function PlanCatalogAdmin() {
             ) : null}
 
             <section className={surface + ''}>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Características comerciais da oferta
@@ -812,7 +812,7 @@ export default function PlanCatalogAdmin() {
                       },
                     ])
                   }
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] disabled:opacity-40"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--silentra-radius-control)] border border-[var(--border-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] disabled:opacity-40"
                 >
                   <Plus className="size-3.5" />
                   Adicionar característica
@@ -827,6 +827,7 @@ export default function PlanCatalogAdmin() {
                     <div className="space-y-2">
                       <input
                         className={field}
+                        aria-label="Título da característica"
                         placeholder="Título da característica"
                         value={item.label}
                         onChange={(e) =>
@@ -841,6 +842,7 @@ export default function PlanCatalogAdmin() {
                       />
                       <input
                         className={field}
+                        aria-label="Descrição da característica"
                         placeholder="Descrição opcional"
                         value={item.description}
                         onChange={(e) =>
@@ -857,6 +859,7 @@ export default function PlanCatalogAdmin() {
                     <div className="space-y-2">
                       <select
                         className={field}
+                        aria-label="Capacidade técnica associada"
                         value={item.feature_key ?? ''}
                         onChange={(e) =>
                           setCharacteristics((items) =>

@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarOff, Plus, Search, Scissors, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,6 +34,7 @@ import { RegisterCompletedAppointmentDialog } from '@/components/dashboard/regis
 import { AppointmentMobileCard } from '@/components/dashboard/appointment-mobile-card';
 import { ManagementAppointmentsTable } from '@/components/dashboard/appointments-table';
 import { AgendaLinesSkeleton } from './agenda-view-skeletons';
+import { CalendarRelinkNotice } from '@/components/dashboard/calendar-relink-notice';
 import { CalendarSyncCard } from '@/components/dashboard/calendar-sync-card';
 import { AgendaCalendarView } from './agenda-calendar-view';
 import { useAgendaViewPreference } from '@/app/dashboard/settings/agenda-view-settings';
@@ -877,6 +879,8 @@ export default function AgendaPage() {
           </section>
         ) : null}
 
+        <CalendarRelinkNotice />
+
         {!isCalendarView ? <CalendarSyncCard /> : null}
 
         {isCalendarView && (loadingInitial || hasLoadedInitialData) ? (
@@ -958,7 +962,9 @@ export default function AgendaPage() {
                 ).map(([label, value]) => (
                   <div key={label} className="silentra-stat">
                     <dt className="silentra-stat-label">{label}</dt>
-                    <dd className="silentra-stat-value">{value}</dd>
+                    <dd className="silentra-stat-value">
+                      <AnimatedNumber value={value} />
+                    </dd>
                   </div>
                 ))}
               </dl>

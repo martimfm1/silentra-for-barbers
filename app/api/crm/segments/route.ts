@@ -1,7 +1,9 @@
 import { withApiObservability } from '@/lib/observability/api';
-import { getCurrentUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import {
+  moduleErrorResponse,
+  requireModuleContext,
+} from '@/services/modules/authorization';
 import { UUID_PATTERN } from '@/lib/validation';
 
 export const runtime = 'nodejs';
@@ -29,28 +31,13 @@ function parseDays(value: string | null): number {
 
 async function GET__unobserved(request: Request) {
   try {
-    const user = await getCurrentUser(request);
-    if (!user) {
+    const tenant = await requireModuleContext('clients', 'clients', request);
+    const { admin, barbershopId } = tenant;
+    const locationIds =
+      tenant.scopeType === 'locations' ? tenant.locationIds : null;
+    if (locationIds && locationIds.length === 0) {
       return NextResponse.json(
-        { error: 'Não autenticado.', code: 'UNAUTHORIZED' },
-        { status: 401 },
-      );
-    }
-
-    const admin = createAdminClient();
-    const { data: staff, error: staffError } = await admin
-      .from('users')
-      .select('barbershop_id, role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (
-      staffError ||
-      !staff?.barbershop_id ||
-      !['admin', 'owner', 'staff'].includes(staff.role ?? 'staff')
-    ) {
-      return NextResponse.json(
-        { error: 'Acesso negado.', code: 'FORBIDDEN' },
+        { error: 'Localização não autorizada.', code: 'FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -63,7 +50,7 @@ async function GET__unobserved(request: Request) {
     const { data: clients, error: clientsError } = await admin
       .from('users')
       .select('id, name_complete, name, email, num_phone, created_at')
-      .eq('barbershop_id', staff.barbershop_id)
+      .eq('barbershop_id', barbershopId)
       .eq('role', 'client')
       .order('created_at', { ascending: false })
       .limit(1000);
@@ -73,13 +60,16 @@ async function GET__unobserved(request: Request) {
     const clientIds = (clients ?? [])
       .map((client) => client.id)
       .filter((id): id is string => UUID_PATTERN.test(id));
+    let appointmentsQuery = admin
+      .from('appointments')
+      .select('client_id, date_hour, value_products')
+      .eq('barbershop_id', barbershopId)
+      .in('client_id', clientIds)
+      .in('status', ['scheduled', 'completed']);
+    if (locationIds)
+      appointmentsQuery = appointmentsQuery.in('location_id', locationIds);
     const { data: appointments, error: appointmentsError } = clientIds.length
-      ? await admin
-          .from('appointments')
-          .select('client_id, date_hour, value_products')
-          .eq('barbershop_id', staff.barbershop_id)
-          .in('client_id', clientIds)
-          .in('status', ['scheduled', 'completed'])
+      ? await appointmentsQuery
       : { data: [], error: null };
 
     if (appointmentsError) throw appointmentsError;
@@ -109,6 +99,8 @@ async function GET__unobserved(request: Request) {
     }
 
     const result = (clients ?? [])
+      // A member limited to some locations only sees clients seen there.
+      .filter((client) => !locationIds || stats.has(client.id))
       .map((client) => {
         const current = stats.get(client.id) ?? {
           visits: 0,
@@ -144,6 +136,8 @@ async function GET__unobserved(request: Request) {
       meta: { segment, days, total: result.length },
     });
   } catch (error) {
+    const response = moduleErrorResponse(error);
+    if (response) return response;
     console.error('[CRM_SEGMENTS_GET]', error);
     return NextResponse.json(
       {

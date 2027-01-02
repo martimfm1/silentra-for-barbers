@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
@@ -326,7 +327,7 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
                       {en ? 'Contracted locations' : 'Localizações contratadas'}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {c.locationsContracted}
+                      <AnimatedNumber value={c.locationsContracted} />
                     </p>
                   </div>
                   <div>
@@ -334,7 +335,7 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
                       {en ? 'Billable locations' : 'Localizações faturáveis'}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {c.billableLocations}
+                      <AnimatedNumber value={c.billableLocations} />
                     </p>
                   </div>
                   <div>
@@ -344,7 +345,7 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
                         : 'Profissionais contratados'}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {c.professionalsContracted}
+                      <AnimatedNumber value={c.professionalsContracted} />
                     </p>
                   </div>
                   <div>
@@ -354,7 +355,7 @@ export function EnterpriseCommercialPortal({ locale }: { locale: Locale }) {
                         : 'Profissionais faturáveis'}
                     </p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
-                      {c.billableProfessionals}
+                      <AnimatedNumber value={c.billableProfessionals} />
                     </p>
                   </div>
                 </div>

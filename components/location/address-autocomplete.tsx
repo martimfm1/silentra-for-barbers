@@ -22,6 +22,7 @@ interface AddressAutocompleteProps {
   onSelect: (suggestion: AddressSuggestion) => void;
   placeholder?: string;
   inputId?: string;
+  ariaLabel?: string;
   disabled?: boolean;
   className?: string;
   userLocation?: { latitude: number; longitude: number } | null;
@@ -33,6 +34,7 @@ export function AddressAutocomplete({
   onSelect,
   placeholder = 'Ex.: Rua Garrett, Lisboa',
   inputId,
+  ariaLabel,
   disabled,
   className,
   userLocation,
@@ -155,6 +157,7 @@ export function AddressAutocomplete({
         />
         <Input
           id={id}
+          aria-label={ariaLabel}
           value={value}
           onChange={(event) => handleChange(event.target.value)}
           onFocus={() => suggestions.length > 0 && setIsOpen(true)}
@@ -249,7 +252,7 @@ export function AddressAutocomplete({
               ) : null}
             </button>
           ))}
-          <p className="px-3 py-2 text-xs text-zinc-600">
+          <p className="px-3 py-2 text-xs text-zinc-400">
             Pesquisa de moradas · © Mapbox
           </p>
         </div>

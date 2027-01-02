@@ -1,5 +1,7 @@
 'use client';
 
+import { DashboardSkeleton } from '@/app/dashboard/_components/dashboard-skeleton';
+import { formatDecimal } from '@/lib/format-decimal';
 import { FeaturePlanBadge } from '@/components/billing/FeaturePlanBadge';
 import {
   ClientVisitInsights,
@@ -102,7 +104,7 @@ export default function CRMClientPage({ params }: Props) {
     };
   }, [allowed, billingLoading, clientId, t]);
 
-  if (billingLoading) return <div className="" />;
+  if (billingLoading) return <DashboardSkeleton variant="crm" />;
   if (!allowed)
     return (
       <div className="">
@@ -192,7 +194,12 @@ export default function CRMClientPage({ params }: Props) {
                         </div>
                         {item.value_products ? (
                           <span className="text-sm">
-                            €{Number(item.value_products).toFixed(2)}
+                            {formatDecimal(
+                              Number(item.value_products),
+                              locale,
+                              2,
+                            )}{' '}
+                            €
                           </span>
                         ) : null}
                       </div>

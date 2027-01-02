@@ -38,6 +38,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'Página da barbearia com marcação online',
             'Código QR da barbearia',
             'Agenda, horários e pausas',
+            'Avisos e confirmações por email',
           ],
         },
         {
@@ -49,7 +50,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           featured: true,
           features: [
             'Até 5 barbeiros',
-            'Lembretes automáticos por email',
+            'Lembretes por email 24 h e 2 h antes',
             'Fidelização com pontos e recompensas',
             'Aniversários e seguimentos automáticos',
             'Ficha de cliente com etiquetas e fotos',
@@ -98,6 +99,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
             'Barbershop page with online booking',
             'Barbershop QR code',
             'Calendar, working hours and breaks',
+            'Alerts and confirmations by email',
           ],
         },
         {
@@ -109,7 +111,7 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
           featured: true,
           features: [
             'Up to 5 barbers',
-            'Automatic email reminders',
+            'Email reminders 24 h and 2 h before',
             'Points and rewards loyalty',
             'Automatic birthdays and follow-ups',
             'Client profiles with tags and photos',
@@ -219,7 +221,11 @@ export function LocalizedPricingSection({ locale }: { locale: 'pt' | 'en' }) {
               <p className="max-w-[72ch] text-pretty text-sm leading-6 text-[var(--text-secondary)]">
                 {campaignDetails}
               </p>
-              <Link prefetch={false} href="/plans#precos" className={`${textLink} mt-2`}>
+              <Link
+                prefetch={false}
+                href="/plans#precos"
+                className={`${textLink} mt-2`}
+              >
                 {pt ? 'Ver condições da oferta' : 'See the offer terms'}
               </Link>
             </div>

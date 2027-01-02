@@ -430,7 +430,7 @@ export function DashboardSidebar() {
         href={item.href}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs',
+          'dashboard-dock-item group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-[11px] font-medium transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-xs',
           active
             ? 'bg-white/[0.09] text-white'
             : 'text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100',
@@ -830,14 +830,14 @@ export function DashboardSidebar() {
                     aria-label={
                       locale === 'en' ? 'Create appointment' : 'Criar marcação'
                     }
-                    className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md bg-primary px-2 text-[10px] font-semibold text-[#101010] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                    className="group relative flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md bg-primary px-2 text-[11px] font-semibold text-[#101010] transition-[background-color,box-shadow,transform] duration-100 ease-out active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                   >
                     <Plus
                       className="size-5 shrink-0"
                       strokeWidth={2.5}
                       aria-hidden="true"
                     />
-                    <span className="max-w-full truncate text-[10px] sm:text-xs">
+                    <span className="max-w-full truncate text-[11px] sm:text-xs">
                       {locale === 'en' ? 'Create' : 'Criar'}
                     </span>
                   </button>
@@ -867,14 +867,14 @@ export function DashboardSidebar() {
                 aria-expanded={moreOpen}
                 aria-controls="dashboard-more-panel"
                 className={cn(
-                  'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+                  'dashboard-dock-item flex min-h-12 min-w-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] font-medium transition-[background-color,color,transform] duration-100 active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
                   moreOpen || moreActive
                     ? 'bg-white/[0.09] text-white'
-                    : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100',
+                    : 'text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100',
                 )}
               >
                 <MoreHorizontal className="size-4" aria-hidden="true" />
-                <span className="max-w-full truncate text-[10px] sm:text-xs">
+                <span className="max-w-full truncate text-[11px] sm:text-xs">
                   {locale === 'en' ? 'More' : 'Mais'}
                 </span>
               </button>

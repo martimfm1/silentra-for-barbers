@@ -1000,7 +1000,7 @@ export default function SupportPage() {
               </div>
               <Link
                 href="/dashboard/billing"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
               >
                 {pt ? 'Ver planos' : 'View plans'}{' '}
                 <ArrowUpRight className="size-4" />
