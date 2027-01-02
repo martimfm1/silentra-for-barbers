@@ -711,6 +711,13 @@ export const pt = {
     clientsAvailable: 'clientes disponíveis',
     servicesAvailable: 'serviços',
     barbersAvailable: 'barbeiros',
+    calendarRelinkTitle: 'Volta a ligar a agenda ao teu Calendário',
+    calendarRelinkDescription:
+      'Cada pessoa da equipa tem agora o seu link e os anteriores deixaram de funcionar. Se vês a agenda no iPhone, apaga o calendário antigo e adiciona o novo link.',
+    calendarRelinkCopy: 'Copiar o meu link',
+    calendarRelinkCopied:
+      'Link copiado. Adiciona-o como calendário assinado no iPhone.',
+    calendarRelinkDone: 'Já está',
     calendarSyncTitle: 'Sincronizar com o iPhone',
     calendarSyncDescription:
       'Adiciona a agenda da barbearia à app Calendário. O link é só teu e mostra o nome do cliente, o serviço, o horário, a morada e as notas do cliente. Nunca mostra o telemóvel nem o email.',

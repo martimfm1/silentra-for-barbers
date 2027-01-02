@@ -33,6 +33,7 @@ import { RegisterCompletedAppointmentDialog } from '@/components/dashboard/regis
 import { AppointmentMobileCard } from '@/components/dashboard/appointment-mobile-card';
 import { ManagementAppointmentsTable } from '@/components/dashboard/appointments-table';
 import { AgendaLinesSkeleton } from './agenda-view-skeletons';
+import { CalendarRelinkNotice } from '@/components/dashboard/calendar-relink-notice';
 import { CalendarSyncCard } from '@/components/dashboard/calendar-sync-card';
 import { AgendaCalendarView } from './agenda-calendar-view';
 import { useAgendaViewPreference } from '@/app/dashboard/settings/agenda-view-settings';
@@ -876,6 +877,8 @@ export default function AgendaPage() {
             </Button>
           </section>
         ) : null}
+
+        <CalendarRelinkNotice />
 
         {!isCalendarView ? <CalendarSyncCard /> : null}
 

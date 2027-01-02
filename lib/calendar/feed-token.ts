@@ -40,9 +40,7 @@ export function createBarbershopCalendarFeedToken(
   return `${encodedPayload}.${sign(encodedPayload)}`;
 }
 
-export function verifyBarbershopCalendarFeedToken(
-  token: string,
-): BarbershopCalendarFeedPayload | null {
+function readSignedFields(token: string): string[] | null {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
 
@@ -60,23 +58,46 @@ export function verifyBarbershopCalendarFeedToken(
     }
 
     const payload = Buffer.from(encodedPayload, 'base64url').toString('utf8');
-    // Links issued before they were personal have no user and are refused.
-    const fields = payload.split(':');
-    if (fields.length !== 3) return null;
-
-    const [barbershopId, rawVersion, userId] = fields;
-    const version = Number(rawVersion);
-    if (
-      !UUID_PATTERN.test(barbershopId) ||
-      !UUID_PATTERN.test(userId) ||
-      !Number.isSafeInteger(version) ||
-      version < 1
-    ) {
-      return null;
-    }
-
-    return { barbershopId, version, userId };
+    return payload.split(':');
   } catch {
     return null;
   }
+}
+
+function isValidShopVersion(barbershopId: string, version: number): boolean {
+  return (
+    UUID_PATTERN.test(barbershopId) &&
+    Number.isSafeInteger(version) &&
+    version >= 1
+  );
+}
+
+export function verifyBarbershopCalendarFeedToken(
+  token: string,
+): BarbershopCalendarFeedPayload | null {
+  const fields = readSignedFields(token);
+  if (fields?.length !== 3) return null;
+
+  const [barbershopId, rawVersion, userId] = fields;
+  const version = Number(rawVersion);
+  if (!isValidShopVersion(barbershopId, version) || !UUID_PATTERN.test(userId))
+    return null;
+  return { barbershopId, version, userId };
+}
+
+/**
+ * Links issued before they became personal name no user. They no longer open
+ * the agenda; the feed only answers them with a reminder to get a new link.
+ */
+export function verifySharedCalendarFeedToken(
+  token: string,
+): Omit<BarbershopCalendarFeedPayload, 'userId'> | null {
+  const fields = readSignedFields(token);
+  if (fields?.length !== 2) return null;
+
+  const [barbershopId, rawVersion] = fields;
+  const version = Number(rawVersion);
+  return isValidShopVersion(barbershopId, version)
+    ? { barbershopId, version }
+    : null;
 }

@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
 import { getMemberAgendaAccess } from '@/lib/calendar/agenda-access';
-import { verifyBarbershopCalendarFeedToken } from '@/lib/calendar/feed-token';
+import {
+  verifyBarbershopCalendarFeedToken,
+  verifySharedCalendarFeedToken,
+} from '@/lib/calendar/feed-token';
+import { getPublicAppUrl } from '@/lib/email/calendar-link';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
@@ -123,9 +127,47 @@ function textCalendar(lines: string[]): string {
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }
 
+const CALENDAR_HEADERS = {
+  'Content-Type': 'text/calendar; charset=utf-8',
+  'Content-Disposition': 'inline; filename="silentra-agenda.ics"',
+  'Cache-Control': 'private, no-store, max-age=0',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+
+/** Replaces the agenda on a retired shared link. Carries no tenant data. */
+function relinkReminderCalendar(now: Date): string {
+  const day = (value: Date) => lisbonDate(value).replace(/-/g, '');
+  const agendaUrl = new URL('/dashboard/agenda', getPublicAppUrl()).toString();
+  return textCalendar([
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Silentra for Barbers//Calendar Feed 1.0//PT',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Silentra — Atualizar link',
+    'X-WR-TIMEZONE:Europe/Lisbon',
+    'BEGIN:VEVENT',
+    'UID:atualizar-link@calendar.silentra.me',
+    `DTSTAMP:${formatUtc(now)}`,
+    `DTSTART;VALUE=DATE:${day(now)}`,
+    `DTEND;VALUE=DATE:${day(new Date(now.getTime() + 24 * 60 * 60 * 1000))}`,
+    `SUMMARY:${escapeIcs('Silentra: volta a ligar a agenda')}`,
+    `DESCRIPTION:${escapeIcs(
+      `Este link deixou de mostrar a agenda. Abre ${agendaUrl}, copia o teu novo link e adiciona-o ao Calendário. Depois apaga este calendário.`,
+    )}`,
+    `URL:${agendaUrl}`,
+    'TRANSP:TRANSPARENT',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ]);
+}
+
 async function GET__unobserved(request: Request) {
   const token = new URL(request.url).searchParams.get('token') ?? '';
-  const payload = verifyBarbershopCalendarFeedToken(token);
+  const personal = verifyBarbershopCalendarFeedToken(token);
+  const payload = personal ?? verifySharedCalendarFeedToken(token);
   if (!payload) {
     return new NextResponse('Calendar not found.', {
       status: 404,
@@ -160,10 +202,17 @@ async function GET__unobserved(request: Request) {
     });
   }
 
+  if (!personal) {
+    return new NextResponse(relinkReminderCalendar(new Date()), {
+      status: 200,
+      headers: CALENDAR_HEADERS,
+    });
+  }
+
   const access = await getMemberAgendaAccess(
     admin,
-    payload.barbershopId,
-    payload.userId,
+    personal.barbershopId,
+    personal.userId,
   );
   if (access !== 'allowed') {
     const unavailable = access === 'unavailable';
@@ -353,14 +402,7 @@ async function GET__unobserved(request: Request) {
   lines.push('END:VCALENDAR');
   return new NextResponse(textCalendar(lines), {
     status: 200,
-    headers: {
-      'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="silentra-agenda.ics"',
-      'Cache-Control': 'private, no-store, max-age=0',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-      'X-Robots-Tag': 'noindex, nofollow',
-    },
+    headers: CALENDAR_HEADERS,
   });
 }
 

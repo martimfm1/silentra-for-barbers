@@ -705,6 +705,13 @@ export const en = {
     clientsAvailable: 'clients available',
     servicesAvailable: 'services',
     barbersAvailable: 'barbers',
+    calendarRelinkTitle: 'Reconnect the agenda to your Calendar',
+    calendarRelinkDescription:
+      'Each team member now has their own link and the previous ones have stopped working. If you see the agenda on your iPhone, delete the old calendar and add the new link.',
+    calendarRelinkCopy: 'Copy my link',
+    calendarRelinkCopied:
+      'Link copied. Add it as a subscribed calendar on your iPhone.',
+    calendarRelinkDone: 'Done',
     calendarSyncTitle: 'Sync with iPhone',
     calendarSyncDescription:
       'Add your barbershop calendar to the iPhone Calendar app. The link is yours alone and shows the customer name, service, time, address and customer notes. It never shows phone numbers or emails.',
