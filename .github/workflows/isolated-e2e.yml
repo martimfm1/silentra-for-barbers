@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/isolated-e2e.yml'
-      - 'proxy.ts'
+      - 'middleware.ts'
       - 'lib/supabase/proxy.ts'
       - 'app/layout.tsx'
       - 'components/marketing/consented-analytics.tsx'
@@ -20,7 +20,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/isolated-e2e.yml'
-      - 'proxy.ts'
+      - 'middleware.ts'
       - 'lib/supabase/proxy.ts'
       - 'app/layout.tsx'
       - 'components/marketing/consented-analytics.tsx'
@@ -78,30 +78,62 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const path = 'supabase/config.toml';
-          const config = fs.readFileSync(path, 'utf8');
-          const start = config.indexOf('[db]\n');
-          const end = config.indexOf('\n[db.pooler]', start);
-          if (start < 0 || end < 0) throw new Error('Unable to locate the [db] section.');
-          const section = config.slice(start, end);
-          if (!/^port = 54322$/m.test(section) || !/^shadow_port = 54320$/m.test(section)) {
-            throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
+          let config = fs.readFileSync(path, 'utf8');
+
+          function replaceSection(source, startHeader, endHeader, transform) {
+            const start = source.indexOf(startHeader);
+            const end = source.indexOf(endHeader, start + startHeader.length);
+            if (start < 0 || end < 0) {
+              throw new Error(`Unable to locate Supabase config section ${startHeader.trim()}.`);
+            }
+            return (
+              source.slice(0, start) +
+              transform(source.slice(start, end)) +
+              source.slice(end)
+            );
           }
-          const dbSection = section
-            .replace(/^port = 54322$/m, 'port = 56433')
-            .replace(/^shadow_port = 54320$/m, 'shadow_port = 56431');
-          const authCaptchaStart = config.indexOf('[auth.captcha]\n');
-          const authCaptchaEnd = config.indexOf('\n[auth.email]', authCaptchaStart);
-          if (authCaptchaStart < 0 || authCaptchaEnd < 0) {
-            throw new Error('Unable to locate the local Supabase [auth.captcha] section.');
+
+          const redirectBaseline = 'additional_redirect_urls = ["http://127.0.0.1:3000"]';
+          if (!config.includes(redirectBaseline)) {
+            throw new Error('Unexpected Supabase redirect baseline; refusing unsafe replacement.');
           }
-          const captchaSection = config.slice(authCaptchaStart, authCaptchaEnd);
-          if (!/^enabled = true$/m.test(captchaSection)) {
-            throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
+          config = config.replace(
+            redirectBaseline,
+            'additional_redirect_urls = ["http://127.0.0.1:3000", "http://127.0.0.1:8787"]',
+          );
+
+          config = replaceSection(config, '[db]\n', '\n[db.pooler]', (section) => {
+            if (!/^port = 54322$/m.test(section) || !/^shadow_port = 54320$/m.test(section)) {
+              throw new Error('Unexpected Supabase database port defaults; refusing unsafe replacement.');
+            }
+            return section
+              .replace(/^port = 54322$/m, 'port = 56433')
+              .replace(/^shadow_port = 54320$/m, 'shadow_port = 56431');
+          });
+
+          config = replaceSection(config, '[auth.captcha]\n', '\n[auth.email]', (section) => {
+            if (!/^enabled = true$/m.test(section)) {
+              throw new Error('Unexpected local Supabase captcha setting; refusing unsafe replacement.');
+            }
+            return section.replace(/^enabled = true$/m, 'enabled = false');
+          });
+
+          for (const required of [
+            'additional_redirect_urls = ["http://127.0.0.1:3000", "http://127.0.0.1:8787"]',
+            'port = 56433',
+            'shadow_port = 56431',
+            '[db.pooler]',
+            '[auth.captcha]',
+            '[auth.email]',
+            'enabled = false',
+          ]) {
+            if (!config.includes(required)) {
+              throw new Error(`Supabase test config validation failed: missing ${required}`);
+            }
           }
-          const localCaptchaSection = captchaSection.replace(/^enabled = true$/m, 'enabled = false');
-          const withPorts = config.slice(0, start) + dbSection + config.slice(end);
-          const next = withPorts.slice(0, authCaptchaStart) + localCaptchaSection + withPorts.slice(authCaptchaEnd);
-          fs.writeFileSync(path, next);
+
+          fs.writeFileSync(path, config);
+          console.log('Disposable Supabase configuration patched and structurally validated.');
           NODE
 
       - name: Start disposable local Supabase
@@ -176,6 +208,145 @@ jobs:
 
       - name: Run isolated Silentra Admin plans and assisted provisioning journey
         run: node scripts/e2e/platform-admin-operations.mjs
+
+      - name: Write local-only Cloudflare Worker variables
+        shell: bash
+        run: |
+          set -euo pipefail
+          nextauth_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$nextauth_secret"
+          {
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$NEXT_PUBLIC_SUPABASE_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'RATE_LIMIT_SECRET=%s\n' "$RATE_LIMIT_SECRET"
+            printf 'CRON_SECRET=%s\n' "$CRON_SECRET"
+            printf 'SILENTRA_PLATFORM_ADMIN_EMAIL=%s\n' "$SILENTRA_PLATFORM_ADMIN_EMAIL"
+            printf 'NEXT_PUBLIC_HCAPTCHA_SITE_KEY=%s\n' "$NEXT_PUBLIC_HCAPTCHA_SITE_KEY"
+            printf 'HCAPTCHA_SECRET_KEY=%s\n' "$HCAPTCHA_SECRET_KEY"
+            printf 'NEXTAUTH_SECRET=%s\n' "$nextauth_secret"
+            printf 'NEXTAUTH_URL=http://127.0.0.1:8787\n'
+            printf 'NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787\n'
+          } > .dev.vars
+
+      - name: Build and start OpenNext Worker against disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:8787
+          export NEXTAUTH_URL=http://127.0.0.1:8787
+          pnpm cf:typegen
+          pnpm cf:preview > /tmp/silentra-e2e-cloudflare.log 2>&1 &
+          PREVIEW_PID=$!
+          echo "$PREVIEW_PID" > /tmp/silentra-e2e-cloudflare.pid
+
+          for attempt in $(seq 1 120); do
+            STATUS=$(curl --silent --max-time 10 --output /tmp/silentra-e2e-cloudflare-health.json --write-out '%{http_code}' http://127.0.0.1:8787/api/health || true)
+            if [ "$STATUS" = "200" ]; then
+              node -e "
+                const fs = require('node:fs');
+                const assert = require('node:assert/strict');
+                const health = JSON.parse(fs.readFileSync('/tmp/silentra-e2e-cloudflare-health.json', 'utf8'));
+                assert.equal(health.status, 'healthy');
+                assert.equal(health.service, 'silentra-for-barbers');
+              "
+              exit 0
+            fi
+            if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+              cat /tmp/silentra-e2e-cloudflare.log
+              exit 1
+            fi
+            sleep 2
+          done
+
+          cat /tmp/silentra-e2e-cloudflare.log
+          echo "OpenNext Worker did not become healthy against disposable Supabase."
+          exit 1
+
+      - name: Verify database-backed sitemap ISR uses persistent Worker cache
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FIRST_STATUS=$(curl --silent --max-time 20 \
+            --dump-header /tmp/silentra-e2e-sitemap-first.headers \
+            --output /tmp/silentra-e2e-sitemap-first.xml \
+            --write-out '%{http_code}' \
+            http://127.0.0.1:8787/sitemap.xml || true)
+
+          if [ "$FIRST_STATUS" != "200" ]; then
+            cat /tmp/silentra-e2e-cloudflare.log
+            cat /tmp/silentra-e2e-sitemap-first.headers || true
+            head -c 8192 /tmp/silentra-e2e-sitemap-first.xml || true
+            echo "Cloudflare sitemap ISR returned HTTP ${FIRST_STATUS}."
+            exit 1
+          fi
+
+          if ! grep -Eiq '^content-type:.*(application/xml|text/xml)' /tmp/silentra-e2e-sitemap-first.headers; then
+            cat /tmp/silentra-e2e-sitemap-first.headers
+            echo "The sitemap response did not use an XML content type."
+            exit 1
+          fi
+
+          if ! grep -Eiq '^cache-control:.*s-maxage=3600' /tmp/silentra-e2e-sitemap-first.headers; then
+            cat /tmp/silentra-e2e-sitemap-first.headers
+            echo "The sitemap response did not advertise its one-hour ISR window."
+            exit 1
+          fi
+
+          if ! grep -q '<urlset' /tmp/silentra-e2e-sitemap-first.xml; then
+            head -c 8192 /tmp/silentra-e2e-sitemap-first.xml
+            echo "The sitemap did not return a valid urlset document."
+            exit 1
+          fi
+
+          SECOND_STATUS=$(curl --silent --max-time 20 \
+            --output /tmp/silentra-e2e-sitemap-second.xml \
+            --write-out '%{http_code}' \
+            http://127.0.0.1:8787/sitemap.xml || true)
+
+          if [ "$SECOND_STATUS" != "200" ] || ! cmp -s /tmp/silentra-e2e-sitemap-first.xml /tmp/silentra-e2e-sitemap-second.xml; then
+            cat /tmp/silentra-e2e-cloudflare.log
+            echo "Repeated sitemap requests did not return the same cached ISR document."
+            exit 1
+          fi
+
+          echo "Cloudflare sitemap returned XML with a one-hour ISR window and a stable cached second response."
+
+      - name: Run synthetic onboarding, invite, booking and tenant-isolation journeys on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/booking-tenant-isolation.mjs
+
+      - name: Run synthetic TOTP AAL1/AAL2 and PostgREST MFA assurance journey on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/customer-mfa-assurance.mjs
+
+      - name: Run isolated Silentra Admin plans and assisted provisioning journey on Cloudflare Workers
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8787
+        run: node scripts/e2e/platform-admin-operations.mjs
+
+      - name: Show Cloudflare Worker logs after authenticated E2E failure
+        if: failure()
+        shell: bash
+        run: |
+          echo '--- local Cloudflare Worker log (last 300 lines) ---'
+          if [ -f /tmp/silentra-e2e-cloudflare.log ]; then
+            tail -n 300 /tmp/silentra-e2e-cloudflare.log
+          else
+            echo 'Cloudflare Worker log not found.'
+          fi
+
+      - name: Stop OpenNext Worker preview
+        if: always()
+        shell: bash
+        run: |
+          if [ -f /tmp/silentra-e2e-cloudflare.pid ]; then
+            kill "$(cat /tmp/silentra-e2e-cloudflare.pid)" 2>/dev/null || true
+          fi
+
 
       - name: Show production server logs after E2E failure
         if: failure()

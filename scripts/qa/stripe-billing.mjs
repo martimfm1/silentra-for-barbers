@@ -122,9 +122,9 @@ assert.match(prices, /\[PLANS\.PRO\]: \{ month: 990, year: 9900 \}/);
 assert.match(prices, /\[PLANS\.TEAM\]: \{ month: 1990, year: 19900 \}/);
 assert.match(prices, /price\.unit_amount !== expectedAmount/);
 
-assert.match(stripeServer, /VERCEL_ENV/);
-assert.match(stripeServer, /vercelEnvironment === 'preview' && isLiveSecret/);
-assert.match(stripeServer, /vercelEnvironment === 'production' && isTestSecret/);
+assert.match(stripeServer, /getDeploymentEnvironment\(\)/);
+assert.match(stripeServer, /deploymentEnvironment === 'preview' && isLiveSecret/);
+assert.match(stripeServer, /deploymentEnvironment === 'production' && isTestSecret/);
 assert.match(stripeServer, /publishableIsLive/);
 assert.match(stripeServer, /publishableIsTest/);
 

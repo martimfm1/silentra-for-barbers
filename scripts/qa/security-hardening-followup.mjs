@@ -53,7 +53,7 @@ assert.match(resendWebhook, /RESEND_WEBHOOK_SECRET/);
 assert.match(resendWebhook, /MAX_CLOCK_SKEW_SECONDS/);
 assert.match(resendWebhook, /crypto\.subtle\.sign/);
 
-const documentProxy = read('proxy.ts');
+const documentProxy = read('middleware.ts');
 const embedDocument = read('app/embed/booking/[publicKey]/route.ts');
 const nextConfig = read('next.config.ts');
 assert.match(documentProxy, /"object-src 'none'"/);
@@ -69,7 +69,7 @@ assert.ok(genericHeaderStart >= 0 && genericHeaderEnd > genericHeaderStart);
 assert.doesNotMatch(
   nextConfig.slice(genericHeaderStart, genericHeaderEnd),
   /Content-Security-Policy/,
-  'Generic Next.js headers must not overwrite the request-specific CSP from proxy.ts or the partner embed route.',
+  'Generic Next.js headers must not overwrite the request-specific CSP from middleware.ts or the partner embed route.',
 );
 
 const supabaseProxy = read('lib/supabase/proxy.ts');
@@ -192,7 +192,17 @@ assert.match(
   mediaUploadRoute,
   /tenant\.role === 'barber' && bucket !== 'professional'/,
 );
-assert.ok(mediaUploadRoute.includes("metadata.format !== 'webp'"));
+const imageNormalizer = read('lib/images/normalize.ts');
+assert.ok(mediaUploadRoute.includes("expectedFormat: 'webp'"));
+assert.ok(mediaUploadRoute.includes('normalizeImageToWebp'));
+assert.ok(mediaUploadRoute.includes('ImageNormalizationError'));
+assert.match(imageNormalizer, /case 'webp'/);
+assert.match(imageNormalizer, /actualFormat !== options\.expectedFormat/);
+assert.match(imageNormalizer, /maxImageDimension/);
+assert.match(imageNormalizer, /maxImagePixels/);
+assert.match(imageNormalizer, /stripWebpMetadata/);
+assert.match(imageNormalizer, /import\('sharp'\)/);
+assert.doesNotMatch(mediaUploadRoute, /import sharp from 'sharp'/);
 assert.ok(mediaUploadRoute.includes('tenant.admin.storage'));
 assert.ok(mediaUploadRoute.includes('tenant.barbershopId'));
 assert.ok(mediaUploadRoute.includes('consumePublicRateLimit'));

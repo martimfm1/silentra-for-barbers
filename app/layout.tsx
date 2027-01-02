@@ -52,7 +52,11 @@ export default async function RootLayout({
   const storedLocale = cookieStore.get('locale')?.value;
   const initialLocale = storedLocale === 'en' ? 'en' : 'pt';
   const initialTranslations = getTranslationsForLocale(initialLocale);
-  const enableVercelTelemetry = process.env.NODE_ENV === 'production';
+  // Vercel-specific beacons stay enabled on the existing Vercel production
+  // deployment. Cloudflare opts out explicitly through its Worker vars.
+  const enableVercelTelemetry =
+    process.env.NODE_ENV === 'production' &&
+    process.env.SILENTRA_DISABLE_VERCEL_TELEMETRY !== 'true';
   const cookieConsent = parseCookieConsent(
     cookieStore.get(COOKIE_CONSENT_COOKIE)?.value,
   );

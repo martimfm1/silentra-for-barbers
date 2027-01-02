@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 const [maintenance, homepage, proxy, migration, rlsTest] = await Promise.all([
   readFile('lib/internal/platform-maintenance.ts', 'utf8'),
   readFile('app/page.tsx', 'utf8'),
-  readFile('proxy.ts', 'utf8'),
+  readFile('middleware.ts', 'utf8'),
   readFile('supabase/migrations/20261229000100_fix_public_booking_location_read_policies.sql', 'utf8'),
   readFile('supabase/tests/public_booking_services_security.test.sql', 'utf8'),
 ]);

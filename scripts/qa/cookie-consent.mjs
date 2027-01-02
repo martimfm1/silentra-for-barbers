@@ -108,6 +108,11 @@ assert.match(layout, /parseCookieConsent/);
 assert.match(layout, /allowMarketing \? \(/);
 assert.match(layout, /allowAnalytics && allowMarketing \? \(/);
 assert.match(layout, /enableVercelTelemetry && allowAnalytics/);
+assert.match(
+  layout,
+  /process\.env\.NODE_ENV === 'production' &&\s+process\.env\.SILENTRA_DISABLE_VERCEL_TELEMETRY !== 'true'/,
+  'Vercel telemetry must stay enabled by default and be disabled explicitly on Workers.',
+);
 assert.match(layout, /GOOGLE_TAG_MANAGER_ID/);
 assert.match(consentedAnalytics, /gtmId=\{GOOGLE_TAG_MANAGER_ID\}/);
 assert.doesNotMatch(layout, /from ['"]@next\/third-parties\/google['"]/);

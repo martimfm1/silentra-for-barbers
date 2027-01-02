@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
+import {
+  ImageNormalizationError,
+  normalizeImageToWebp,
+} from '@/lib/images/normalize';
 import { withApiObservability } from '@/lib/observability/api';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
 import { requireTenantAuthorization } from '@/services/modules/tenant-authorization';
@@ -66,43 +69,36 @@ async function POST__unobserved(request: Request) {
       );
     }
 
-    const input = Buffer.from(await image.arrayBuffer());
-    const metadata = await sharp(input, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    }).metadata();
-
     const expectedFormat = image.type === 'image/png' ? 'png' : 'jpeg';
-    if (
-      metadata.format !== expectedFormat ||
-      !metadata.width ||
-      !metadata.height ||
-      metadata.width > MAX_IMAGE_DIMENSION ||
-      metadata.height > MAX_IMAGE_DIMENSION ||
-      metadata.width * metadata.height > MAX_IMAGE_PIXELS
-    ) {
-      return NextResponse.json(
+    let webp: Uint8Array;
+    try {
+      const normalized = await normalizeImageToWebp(
+        new Uint8Array(await image.arrayBuffer()),
         {
-          error:
-            'A imagem enviada não é válida ou tem dimensões demasiado grandes.',
+          expectedFormat,
+          maxImagePixels: MAX_IMAGE_PIXELS,
+          maxImageDimension: MAX_IMAGE_DIMENSION,
+          width: 1400,
+          height: 1400,
+          fit: 'scale-down',
         },
-        { status: 422 },
       );
+      webp = normalized.bytes;
+    } catch (error) {
+      if (
+        error instanceof ImageNormalizationError &&
+        (error.reason === 'format' || error.reason === 'dimensions')
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'A imagem enviada não é válida ou tem dimensões demasiado grandes.',
+          },
+          { status: 422 },
+        );
+      }
+      throw error;
     }
-
-    const webp = await sharp(input, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    })
-      .rotate()
-      .resize({
-        width: 1400,
-        height: 1400,
-        fit: 'inside',
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 85, effort: 4 })
-      .toBuffer();
 
     if (webp.length === 0) {
       return NextResponse.json(

@@ -7,8 +7,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 const AGENDA_DO_VICTOR_SHOP_SLUG = 'silveira-salon-6f1e9637';
 
-// Refresh database-backed URLs hourly without querying on every crawler request.
-export const revalidate = 3600;
+// The Worker caches successful sitemap responses for one hour per Cloudflare data center.
+// A cache miss regenerates the sitemap from Supabase; no persistent ISR store is needed.
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 type Entry = MetadataRoute.Sitemap[number];
 

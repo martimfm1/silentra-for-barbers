@@ -52,6 +52,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Cloudflare migration staging guardrails
+        run: pnpm qa:cloudflare-migration
+
+      - name: Cloudflare cron routing contracts
+        run: pnpm qa:cloudflare-cron-routing
+
+      - name: Cloudflare Sentry cron check-in contracts
+        run: pnpm qa:cloudflare-sentry-cron
+
+      - name: WebP metadata sanitizer contracts
+        run: pnpm qa:webp-sanitizer
+
       - name: Lint
         run: pnpm lint
 
@@ -85,6 +97,7 @@ jobs:
           pnpm qa:csrf
           pnpm qa:env-contract
           pnpm qa:deps
+          pnpm qa:client-reference-photos
           pnpm qa:e2e-safety
 
       # Legal texts, consent and the code that depends on them must stay in step.

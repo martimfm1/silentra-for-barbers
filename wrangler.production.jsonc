@@ -1,0 +1,81 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "silentra-for-barbers",
+  "minify": true,
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "barbers.silentra.me",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "0 0 * * *",
+      "10 1 * * *",
+      "15 8 * * *",
+      "*/15 * * * *"
+    ]
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "placement": {
+    "region": "aws:eu-west-1"
+  },
+  "secrets": {
+    "required": [
+      "BOOKING_OUTBOX_CRON_SECRET",
+      "CRON_SECRET",
+      "HCAPTCHA_SECRET_KEY",
+      "LOYALTY_REDEMPTION_SECRET",
+      "MANUAL_PROMO_CODES_JSON",
+      "MAPBOX_ACCESS_TOKEN",
+      "RATE_LIMIT_SECRET",
+      "RESEND_API_KEY",
+      "RESEND_WEBHOOK_SECRET",
+      "SILENTRA_PLATFORM_ADMIN_EMAIL",
+      "SILENTRA_PLATFORM_ADMIN_USER_ID",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "VAPID_PRIVATE_KEY"
+    ]
+  },
+  "vars": {
+    "SENTRY_ENVIRONMENT": "production",
+    "SILENTRA_RUNTIME": "cloudflare",
+    "SILENTRA_DEPLOYMENT_ENV": "production",
+    "SILENTRA_DISABLE_VERCEL_TELEMETRY": "true",
+    "SILENTRA_DISABLE_POSTHOG_LOG_EXPORT": "true",
+    "NEXT_PUBLIC_SITE_URL": "https://barbers.silentra.me",
+    "NEXT_PUBLIC_APP_URL": "https://barbers.silentra.me",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://yzrdpwsfqsazxvwsjobf.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6cmRwd3NmcXNhenh2d3Nqb2JmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNDY3NjEsImV4cCI6MjA5NTcyMjc2MX0.1ienmg9Z1jmHSUjBTY50Apn1r56HzPpIlPW8ZcQKXB8",
+    "NEXT_PUBLIC_CARTO_API_KEY": "cb1_2wjc_1_fb56be1b48101e9ffdd3600e",
+    "NEXT_PUBLIC_HCAPTCHA_SITE_KEY": "92d82c46-10ce-49c6-ab4a-23b28c702f36",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_51SwKtCFMDqdhes45Rh6GGgaJ9nvSLHPfkQklpEP21bJEZspxawEohzum1EjfgRNQ9f2pSJSUJ6MK7IiFtfqB0t0500UZqaCQzT",
+    "NEXT_PUBLIC_SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
+    "SENTRY_DSN": "https://9d4841c09008ae50bbb4a6e95f5db5ee@o4512415650152448.ingest.de.sentry.io/4512418554118224",
+    "STRIPE_PRICE_PRO_MONTHLY": "price_1U1QXbFMDqdhes45LY6MNgAS",
+    "STRIPE_PRICE_PRO_YEARLY": "price_1U1QY7FMDqdhes45gg0IMJf0",
+    "STRIPE_PRICE_ENTERPRISE_MONTHLY": "price_1U1QYhFMDqdhes45s346Ju6H",
+    "STRIPE_PRICE_ENTERPRISE_YEARLY": "price_1U1QZDFMDqdhes45zjlGWknO",
+    "VAPID_SUBJECT": "mailto:support@silentra.me",
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BE1LVzn6yvY7eCTUw3yhcpq7xxPT2FvadV7QyDHOpmQp_IvQuT0RTmKpkdvcsIDFpEcmUyR1xVypfISfIDmAKdI",
+    "SMS_ENABLED": "false"
+  },
+  "keep_vars": true
+}

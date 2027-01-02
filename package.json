@@ -53,6 +53,7 @@
     "qa:marketing-conversion": "node scripts/qa/marketing-conversion.mjs",
     "qa:ai-search": "node scripts/qa/ai-search-visibility.mjs",
     "qa:status": "node scripts/qa/status-page.mjs",
+    "qa:cloudflare-migration": "node scripts/qa/cloudflare-migration.mjs",
     "qa:pwa": "node scripts/qa/pwa-installability.mjs",
     "qa:pwa-brand-selection": "node scripts/qa/pwa-brand-selection.mjs",
     "qa:support": "node scripts/qa/support-chat.mjs",
@@ -127,7 +128,15 @@
     "qa:enterprise-pricing-customer-experience": "node scripts/qa/enterprise-pricing-customer-experience.mjs",
     "qa:reviews": "node scripts/qa/reviews.mjs",
     "qa:silentra-admin-workflows": "node scripts/qa/silentra-admin-workflows.mjs",
-    "qa:stripe-billing": "node scripts/qa/stripe-billing.mjs"
+    "qa:stripe-billing": "node scripts/qa/stripe-billing.mjs",
+    "cf:build": "SILENTRA_BUILD_TARGET=cloudflare opennextjs-cloudflare build",
+    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "cf:versions": "opennextjs-cloudflare --version && wrangler --version",
+    "qa:cloudflare-cron-routing": "tsx scripts/qa/cloudflare-cron-routing.ts",
+    "qa:deployment-environment": "tsx scripts/qa/deployment-environment.ts",
+    "qa:webp-sanitizer": "tsx scripts/qa/webp-sanitizer.ts",
+    "qa:cloudflare-sentry-cron": "tsx scripts/qa/cloudflare-sentry-cron.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
@@ -193,7 +202,9 @@
     "supabase": "^2.106.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@opennextjs/cloudflare": "1.21.2",
+    "wrangler": "4.177.0"
   },
   "packageManager": "pnpm@12.29.0"
 }

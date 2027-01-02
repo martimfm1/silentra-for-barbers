@@ -370,7 +370,7 @@ const checks = [
       ),
   },
   {
-    name: 'Server-side branding conversion validates tenant access, payload size and image signatures before using Sharp',
+    name: 'Server-side branding conversion validates tenant access, payload size and uses the shared runtime-safe WebP normalizer',
     file: 'app/api/barbershops/image-convert/route.ts',
     test: (source) =>
       source.includes(
@@ -378,8 +378,10 @@ const checks = [
       ) &&
       source.includes('consumePublicRateLimit') &&
       source.includes('MAX_IMAGE_BYTES') &&
-      source.includes('metadata.format !== expectedFormat') &&
-      source.includes('.webp({ quality: 85, effort: 4 })'),
+      source.includes('normalizeImageToWebp') &&
+      source.includes('ImageNormalizationError') &&
+      source.includes("fit: 'scale-down'") &&
+      !source.includes("import sharp from 'sharp'"),
   },
   {
     name: 'Dashboard branding uploads remain pending until the global settings save',

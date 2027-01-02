@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { GET as getDashboard } from '@/app/api/enterprise/dashboard/route';
+import { GET as getInventoryReports } from '@/app/api/enterprise/inventory/reports/route';
+import { GET as getCommissions } from '@/app/api/enterprise/commissions/route';
 import { withApiObservability } from '@/lib/observability/api';
 import {
   moduleErrorResponse,
@@ -533,6 +536,8 @@ function makePdf(data: Dashboard, rows: ReportRow[]) {
   return pdf;
 }
 
+type InternalHandler = (request: Request) => Promise<Response | void>;
+
 async function GET__unobserved(request: Request) {
   try {
     const context = await requireModuleContext(
@@ -548,9 +553,17 @@ async function GET__unobserved(request: Request) {
         { status: 400 },
       );
     }
-    const internalOrigin = process.env.VERCEL_URL
-      ? 'https://' + process.env.VERCEL_URL
-      : 'http://localhost:' + (process.env.PORT ?? '3000');
+    // Call sibling handlers in-process. A Worker cannot reach localhost, and
+    // an HTTP round trip to its own domain would repeat edge and auth work.
+    const internalOrigin = url.origin;
+    const forwardedHeaders = new Headers();
+    const cookie = request.headers.get('cookie');
+    const authorization = request.headers.get('authorization');
+    if (cookie) forwardedHeaders.set('cookie', cookie);
+    if (authorization) forwardedHeaders.set('authorization', authorization);
+    const runInternal = async (handler: InternalHandler, target: URL) =>
+      (await handler(new Request(target, { headers: forwardedHeaders }))) ??
+      new Response(null, { status: 500 });
     const dashboardUrl = new URL('/api/enterprise/dashboard', internalOrigin);
     for (const key of [
       'from',
@@ -562,13 +575,7 @@ async function GET__unobserved(request: Request) {
       const value = url.searchParams.get(key);
       if (value !== null) dashboardUrl.searchParams.set(key, value);
     }
-    const dashboardResponse = await fetch(dashboardUrl, {
-      headers: {
-        cookie: request.headers.get('cookie') ?? '',
-        authorization: request.headers.get('authorization') ?? '',
-      },
-      cache: 'no-store',
-    });
+    const dashboardResponse = await runInternal(getDashboard, dashboardUrl);
     const dashboardData = await dashboardResponse.json();
     if (!dashboardResponse.ok)
       return NextResponse.json(dashboardData, {
@@ -576,19 +583,14 @@ async function GET__unobserved(request: Request) {
       });
     const data = dashboardData as Dashboard;
 
-    const forwardedHeaders = new Headers();
-    const cookie = request.headers.get('cookie');
-    const authorization = request.headers.get('authorization');
-    if (cookie) forwardedHeaders.set('cookie', cookie);
-    if (authorization) forwardedHeaders.set('authorization', authorization);
-    const internalGet = async (path: string, query: URLSearchParams) => {
+    const internalGet = async (
+      handler: InternalHandler,
+      path: string,
+      query: URLSearchParams,
+    ) => {
       const target = new URL(path, internalOrigin);
       target.search = query.toString();
-      const response = await fetch(target, {
-        headers: forwardedHeaders,
-        cache: 'no-store',
-        redirect: 'manual',
-      });
+      const response = await runInternal(handler, target);
       return {
         ok: response.ok,
         status: response.status,
@@ -606,10 +608,12 @@ async function GET__unobserved(request: Request) {
     }
     const [inventoryResult, commissionResult] = await Promise.all([
       internalGet(
+        getInventoryReports,
         '/api/enterprise/inventory/reports',
         new URLSearchParams(scopeQuery),
       ),
       internalGet(
+        getCommissions,
         '/api/enterprise/commissions',
         new URLSearchParams(scopeQuery),
       ),

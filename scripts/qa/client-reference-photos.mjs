@@ -5,6 +5,8 @@ const read = (file) => readFile(file, 'utf8');
 const [
   collectionApi,
   photoApi,
+  imageNormalizer,
+  webpSanitizer,
   component,
   crmPage,
   migration,
@@ -15,6 +17,8 @@ const [
 ] = await Promise.all([
   read('app/api/crm/clients/[clientId]/reference-photos/route.ts'),
   read('app/api/crm/clients/[clientId]/reference-photos/[photoId]/route.ts'),
+  read('lib/images/normalize.ts'),
+  read('lib/images/webp.ts'),
   read('app/dashboard/_components/ClientReferencePhotos.tsx'),
   read('app/dashboard/crm/[clientId]/page.tsx'),
   read('supabase/migrations/20261206234004_crm_client_reference_photos.sql'),
@@ -44,10 +48,14 @@ assert.match(
 assert.match(collectionApi, /hasValidImageSignature/);
 assert.match(collectionApi, /isUploadedFile/);
 assert.match(collectionApi, /CRM_REFERENCE_PHOTOS_IMAGE_DECODE_ERROR/);
-assert.match(collectionApi, /import sharp from 'sharp'/);
-assert.match(collectionApi, /limitInputPixels: MAX_IMAGE_PIXELS/);
-assert.match(collectionApi, /\.webp\(\{ quality: 85, effort: 4 \}\)/);
-assert.match(collectionApi, /Re-encode on the server to strip EXIF\/GPS/);
+assert.match(collectionApi, /normalizeImageToWebp/);
+assert.match(collectionApi, /rejectAnimated: true/);
+assert.match(collectionApi, /ImageNormalizationError/);
+assert.doesNotMatch(collectionApi, /import sharp from 'sharp'/);
+assert.match(imageNormalizer, /import\('sharp'\)/);
+assert.match(imageNormalizer, /stripWebpMetadata/);
+assert.match(webpSanitizer, /EXIF, XMP, ICC profiles, C2PA\/JUMBF/);
+assert.match(webpSanitizer, /WEBP_METADATA_FLAGS/);
 assert.match(collectionApi, /MAX_FILE_BYTES = 2 \* 1024 \* 1024/);
 assert.match(collectionApi, /SIGNED_URL_SECONDS = 300/);
 assert.match(

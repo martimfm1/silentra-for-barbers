@@ -97,8 +97,28 @@ assert.match(
 );
 assert.match(
   workflow,
-  /localCaptchaSection = captchaSection\.replace\(\/\^enabled = true\$\/m, 'enabled = false'\)/,
+  /config = replaceSection\(config, '\[auth\.captcha\]\\n', '\\n\[auth\.email\]'/,
+  'Only the disposable E2E Supabase config may patch the CAPTCHA section.',
+);
+assert.match(
+  workflow,
+  /return section\.replace\(\/\^enabled = true\$\/m, 'enabled = false'\)/,
   'Only the disposable E2E Supabase config may disable external CAPTCHA verification.',
+);
+assert.match(
+  workflow,
+  /fs\.writeFileSync\(path, config\)/,
+  'The patched Supabase config must be written only inside the isolated E2E job.',
+);
+assert.match(
+  workflow,
+  /const redirectBaseline = 'additional_redirect_urls = \["http:\/\/127\.0\.0\.1:3000"\]'/,
+  'E2E must preserve the committed loopback redirect baseline before adding Worker-only redirects.',
+);
+assert.match(
+  workflow,
+  /additional_redirect_urls = \["http:\/\/127\.0\.0\.1:3000", "http:\/\/127\.0\.0\.1:8787"\]/,
+  'Only the disposable E2E config may allow the local Worker origin.',
 );
 assert.match(
   supabaseConfig,
@@ -635,6 +655,19 @@ assert.ok(
   mfaRunner.includes('portalSessionsRevoked') &&
     mfaRunner.includes('remainingSessions'),
   'MFA E2E must verify that the customer session-revocation endpoint removes all linked portal sessions.',
+);
+
+assert.ok(
+  workflow.includes('Verify database-backed sitemap ISR uses persistent Worker cache'),
+  'Worker E2E must exercise database-backed sitemap ISR.',
+);
+assert.ok(
+  workflow.includes('s-maxage=3600'),
+  'Worker E2E must verify the one-hour ISR cache window.',
+);
+assert.ok(
+  workflow.includes('cmp -s /tmp/silentra-e2e-sitemap-first.xml /tmp/silentra-e2e-sitemap-second.xml'),
+  'Worker E2E must verify stable cached sitemap output.',
 );
 
 console.log('Isolated authenticated E2E safety contracts passed.');

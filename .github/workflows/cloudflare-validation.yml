@@ -1,0 +1,186 @@
+name: Cloudflare Workers compatibility
+
+on:
+  push:
+    branches:
+      - migration/cloudflare-workers
+    paths:
+      - app/**
+      - components/**
+      - lib/**
+      - services/**
+      - proxy.ts
+      - middleware.ts
+      - instrumentation.ts
+      - worker.ts
+      - next.config.ts
+      - open-next.config.ts
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - scripts/qa/cloudflare-migration.mjs
+      - scripts/qa/cloudflare-cron-routing.ts
+      - scripts/qa/cloudflare-sentry-cron.ts
+      - tsconfig.json
+      - wrangler.jsonc
+      - wrangler.candidate.jsonc
+      - wrangler.production.jsonc
+      - lib/images/**
+      - scripts/qa/webp-sanitizer.ts
+      - CLOUDFLARE_MIGRATION.md
+      - .dev.vars.example
+      - .gitignore
+      - .github/workflows/cloudflare-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-placeholder
+
+jobs:
+  preview:
+    name: OpenNext build and Workers runtime smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@5eea8caf49c844361c1e9ddc1324e179c54b58e9
+        with:
+          version: 12.29.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate isolated staging configuration
+        run: pnpm qa:cloudflare-migration && pnpm qa:cloudflare-cron-routing && pnpm qa:deployment-environment && pnpm qa:cloudflare-sentry-cron && pnpm qa:webp-sanitizer
+
+      - name: Confirm pinned toolchain
+        run: pnpm cf:versions
+
+      - name: Generate Cloudflare Worker types
+        run: pnpm cf:typegen
+
+      - name: Enable the local-only Images binding smoke test
+        run: printf 'CF_LOCAL_TESTS=true\n' > .dev.vars
+
+      - name: Build and start the local Workers preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm cf:preview > /tmp/cloudflare-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          cleanup() {
+            kill "$PREVIEW_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          print_preview_failure() {
+            local label="$1"
+            local status="$2"
+            local headers="$3"
+            local body="$4"
+            echo "Workers preview check failed: ${label} (HTTP ${status:-no response})."
+            [ -f "$headers" ] && cat "$headers"
+            if [ -f "$body" ]; then
+              echo "--- response body (first 8 KiB) ---"
+              head -c 8192 "$body" || true
+              echo
+            fi
+            echo "--- OpenNext/Wrangler preview log (last 200 lines) ---"
+            tail -n 200 /tmp/cloudflare-preview.log || true
+          }
+
+          HEALTH_READY=0
+          for attempt in $(seq 1 120); do
+            HEALTH_STATUS=$(curl --silent --max-time 10 --output /tmp/cloudflare-health.json --write-out '%{http_code}' \
+              http://127.0.0.1:8787/api/health || true)
+            if [ "$HEALTH_STATUS" = "200" ]; then
+              HEALTH_READY=1
+              break
+            fi
+
+            if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+              print_preview_failure "health endpoint process exited" "$HEALTH_STATUS" /dev/null /tmp/cloudflare-health.json
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          if [ "$HEALTH_READY" -ne 1 ]; then
+            print_preview_failure "health endpoint did not become ready" "$HEALTH_STATUS" /dev/null /tmp/cloudflare-health.json
+            exit 1
+          fi
+
+          node -e "
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const health = JSON.parse(fs.readFileSync('/tmp/cloudflare-health.json', 'utf8'));
+            assert.equal(health.status, 'healthy');
+            assert.equal(health.service, 'silentra-for-barbers');
+          "
+
+          echo "Checking root document and nonce CSP..."
+          HOME_STATUS=$(curl --silent --max-time 15 --dump-header /tmp/cloudflare-home.headers --output /tmp/cloudflare-home.html --write-out '%{http_code}' http://127.0.0.1:8787/ || true)
+          if [ "$HOME_STATUS" != "200" ]; then
+            print_preview_failure "root document" "$HOME_STATUS" /tmp/cloudflare-home.headers /tmp/cloudflare-home.html
+            exit 1
+          fi
+          if ! grep -Eiq '^content-security-policy:.*nonce-' /tmp/cloudflare-home.headers; then
+            print_preview_failure "nonce-based CSP header missing" "$HOME_STATUS" /tmp/cloudflare-home.headers /tmp/cloudflare-home.html
+            exit 1
+          fi
+
+          echo "Checking a generated share image..."
+          OG_STATUS=$(curl --silent --max-time 20 --dump-header /tmp/cloudflare-og.headers --output /tmp/cloudflare-og.png --write-out '%{http_code}' http://127.0.0.1:8787/og/home.png || true)
+          if [ "$OG_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/png' /tmp/cloudflare-og.headers || ! file /tmp/cloudflare-og.png | grep -q '1200 x 630'; then
+            print_preview_failure "share image" "$OG_STATUS" /tmp/cloudflare-og.headers /dev/null
+            exit 1
+          fi
+
+          echo "Checking Next.js image optimization through the Images binding..."
+          IMAGE_STATUS=$(curl --silent --max-time 20 -H 'Accept: image/webp' --dump-header /tmp/cloudflare-next-image.headers --output /tmp/cloudflare-next-image.webp --write-out '%{http_code}' 'http://127.0.0.1:8787/_next/image?url=%2Ficon-192.png&w=64&q=75' || true)
+          if [ "$IMAGE_STATUS" != "200" ] || ! grep -Eiq '^content-type: image/webp' /tmp/cloudflare-next-image.headers; then
+            print_preview_failure "Next.js image optimization" "$IMAGE_STATUS" /tmp/cloudflare-next-image.headers /tmp/cloudflare-next-image.webp
+            exit 1
+          fi
+
+          echo "Checking local-only Images binding normalization endpoint..."
+          IMAGES_SMOKE_STATUS=$(curl --silent --max-time 20 --dump-header /tmp/cloudflare-images-smoke.headers --output /tmp/cloudflare-images-smoke.json --write-out '%{http_code}' "http://127.0.0.1:8787/__cloudflare_local/images-smoke" || true)
+          if [ "$IMAGES_SMOKE_STATUS" != "200" ]; then
+            print_preview_failure "local Images binding normalization" "$IMAGES_SMOKE_STATUS" /tmp/cloudflare-images-smoke.headers /tmp/cloudflare-images-smoke.json
+            exit 1
+          fi
+
+          node -e "
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const result = JSON.parse(fs.readFileSync('/tmp/cloudflare-images-smoke.json', 'utf8'));
+            assert.equal(result.status, 'ok');
+          "
+
+          pnpm exec wrangler deploy --dry-run --outdir /tmp/cloudflare-worker-bundle
+          pnpm exec wrangler deploy --dry-run --config wrangler.candidate.jsonc --outdir /tmp/cloudflare-candidate-bundle
+          pnpm exec wrangler deploy --dry-run --config wrangler.production.jsonc --outdir /tmp/cloudflare-production-bundle
+
+          echo "OpenNext Workers preview passed health, nonce-CSP, Next.js WebP optimization, local Images binding normalization, and Wrangler dry-run checks."
+          echo "OpenNext and Wrangler build log:"
+          tail -n 120 /tmp/cloudflare-preview.log

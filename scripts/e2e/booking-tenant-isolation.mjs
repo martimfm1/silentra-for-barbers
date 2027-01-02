@@ -1355,7 +1355,8 @@ async function createPublicBooking(
       customerBirthDate: '1990-02-03',
       ...(prepayment ? { prepayment: true } : {}),
     },
-    { 'x-real-ip': testIp },
+    // The Worker trusts only CF-Connecting-IP; every other host ignores it.
+    { 'x-real-ip': testIp, 'cf-connecting-ip': testIp },
   );
   const result = assertStatus(response, 201, 'Public booking ' + label);
   assert.equal(result.success, true);

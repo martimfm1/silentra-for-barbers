@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { serviceRoleHeaders } from '@/lib/supabase/service-headers';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -31,8 +32,7 @@ async function GET__unobserved() {
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
+        ...serviceRoleHeaders(serviceRoleKey),
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },

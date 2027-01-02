@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { withApiObservability } from '@/lib/observability/api';
+import { withSentryCronMonitor } from '@/lib/observability/sentry-cron';
 import { notifyPublishedChangelog } from '@/services/changelog/publish-notifications';
 
 export const runtime = 'nodejs';
@@ -55,7 +56,19 @@ async function GET__unobserved(request: Request) {
   }
 }
 
+async function GET__monitored(request: Request) {
+  if (!hasValidCronSecret(request, process.env.CRON_SECRET)) {
+    return GET__unobserved(request);
+  }
+
+  return withSentryCronMonitor(
+    'silentra-for-barbers-publish-changelog',
+    '0 0 * * *',
+    () => GET__unobserved(request),
+  );
+}
+
 export const GET = withApiObservability(
   '/api/cron/publish-changelog',
-  GET__unobserved,
+  GET__monitored,
 );

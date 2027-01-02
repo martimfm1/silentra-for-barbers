@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Buffer } from 'node:buffer';
-import sharp from 'sharp';
 import { NextResponse } from 'next/server';
+import {
+  ImageNormalizationError,
+  normalizeImageToWebp,
+  type SupportedInputImageFormat,
+} from '@/lib/images/normalize';
 import { withApiObservability } from '@/lib/observability/api';
 import { UUID_PATTERN } from '@/lib/validation';
 import {
@@ -19,7 +23,7 @@ const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const SIGNED_URL_SECONDS = 300;
 const MAX_IMAGE_PIXELS = 2_500_000;
 const MAX_IMAGE_DIMENSION = 1600;
-const IMAGE_FORMATS = new Map([
+const IMAGE_FORMATS = new Map<string, SupportedInputImageFormat>([
   ['image/jpeg', 'jpeg'],
   ['image/png', 'png'],
   ['image/webp', 'webp'],
@@ -299,73 +303,49 @@ async function POST__unobserved(req: Request, { params }: Params) {
       );
     }
 
-    const metadata = await sharp(bytes, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    })
-      .metadata()
-      .catch((imageError: unknown) => {
-        console.error(
-          '[CRM_REFERENCE_PHOTOS_IMAGE_DECODE_ERROR]',
-          imageError instanceof Error
-            ? imageError.message.slice(0, 180)
-            : 'UNKNOWN',
-        );
-        return null;
-      });
-    if (!metadata) {
-      return NextResponse.json(
-        { error: 'Não foi possível descodificar a imagem.' },
-        { status: 415 },
-      );
-    }
-    if (
-      metadata.format !== expectedFormat ||
-      !metadata.width ||
-      !metadata.height ||
-      metadata.width > MAX_IMAGE_DIMENSION ||
-      metadata.height > MAX_IMAGE_DIMENSION ||
-      metadata.width * metadata.height > MAX_IMAGE_PIXELS ||
-      (metadata.pages ?? 1) !== 1
-    ) {
-      return NextResponse.json(
+    let normalizedImage: Uint8Array;
+    try {
+      const normalized = await normalizeImageToWebp(
+        new Uint8Array(bytes),
         {
-          error:
-            'A imagem não é válida, é animada ou excede as dimensões permitidas.',
+          expectedFormat,
+          maxImagePixels: MAX_IMAGE_PIXELS,
+          maxImageDimension: MAX_IMAGE_DIMENSION,
+          width: 1400,
+          height: 1400,
+          fit: 'scale-down',
+          rejectAnimated: true,
         },
-        { status: 422 },
       );
-    }
-
-    // Re-encode on the server to strip EXIF/GPS and other source metadata.
-    const normalizedImage = await sharp(bytes, {
-      failOn: 'error',
-      limitInputPixels: MAX_IMAGE_PIXELS,
-    })
-      .rotate()
-      .resize({
-        width: 1400,
-        height: 1400,
-        fit: 'inside',
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 85, effort: 4 })
-      .toBuffer()
-      .catch((imageError: unknown) => {
+      normalizedImage = normalized.bytes;
+    } catch (imageError) {
+      if (imageError instanceof ImageNormalizationError) {
+        if (imageError.reason === 'dimensions' || imageError.reason === 'animated' || imageError.reason === 'format') {
+          return NextResponse.json(
+            {
+              error:
+                'A imagem não é válida, é animada ou excede as dimensões permitidas.',
+            },
+            { status: 422 },
+          );
+        }
         console.error(
-          '[CRM_REFERENCE_PHOTOS_IMAGE_NORMALIZE_ERROR]',
-          imageError instanceof Error
-            ? imageError.message.slice(0, 180)
-            : 'UNKNOWN',
+          imageError.reason === 'decode'
+            ? '[CRM_REFERENCE_PHOTOS_IMAGE_DECODE_ERROR]'
+            : '[CRM_REFERENCE_PHOTOS_IMAGE_NORMALIZE_ERROR]',
+          imageError.message.slice(0, 180),
         );
-        return null;
-      });
-
-    if (!normalizedImage) {
-      return NextResponse.json(
-        { error: 'Não foi possível otimizar a imagem.' },
-        { status: 415 },
-      );
+        return NextResponse.json(
+          {
+            error:
+              imageError.reason === 'decode'
+                ? 'Não foi possível descodificar a imagem.'
+                : 'Não foi possível otimizar a imagem.',
+          },
+          { status: 415 },
+        );
+      }
+      throw imageError;
     }
     if (
       normalizedImage.length === 0 ||

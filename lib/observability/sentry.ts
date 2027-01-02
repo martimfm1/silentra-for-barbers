@@ -142,7 +142,8 @@ export function initializeSentry(dsn: string | undefined) {
     enabled: true,
     integrations,
     environment:
-      process.env.NODE_ENV === 'production' ? 'production' : 'development',
+      process.env.SENTRY_ENVIRONMENT?.trim() ||
+      (process.env.NODE_ENV === 'production' ? 'production' : 'development'),
     dataCollection: {
       userInfo: false,
       cookies: false,
@@ -221,8 +222,19 @@ export function setSentryAnalyticsConsent(consented: boolean) {
     return;
   }
 
-  const replay = Sentry.getReplay();
-  if (replay) void replay.stop({ flush: false }).catch(() => undefined);
+  // getReplay() is a client-only export in @sentry/nextjs. This module is
+  // also imported by server runtimes, so resolve the browser integration from
+  // the already initialized client instead of importing a client-only symbol.
+  const replay = Sentry.getClient()?.getIntegrationByName('Replay') as
+    | { stop: (options: { flush: false }) => Promise<unknown> }
+    | undefined;
+  if (replay && typeof replay.stop === 'function') {
+    try {
+      void Promise.resolve(replay.stop({ flush: false })).catch(() => undefined);
+    } catch {
+      // Consent withdrawal must still detach the client if Replay is unavailable.
+    }
+  }
 
   if (sentryInitialized) {
     // Detach the client immediately so no new events are sent after withdrawal.
