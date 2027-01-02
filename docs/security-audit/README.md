@@ -521,3 +521,17 @@ Estado global: auditoria NÃO concluída.
 ### Adenda de verificação de secrets — 2027-01-01 10:52 UTC
 
 A leitura de metadados Vercel foi feita com `decrypt=false`; nenhum valor de secret foi lido ou exposto. F-009 continua confirmado: `SENTRY_AUTH_TOKEN` está como tipo encrypted, mas a metadata de segurança ainda assinala `readable-secret`, para Production e Preview. Mantém-se bloqueado para autorização de rotação/configuração. `CRON_SECRET` em Vercel aparece como sensitive/secret, sem securityIssues, para Production e Preview; a execução agendada GitHub Actions bem-sucedida confirma que o workflow conseguiu invocar o worker.
+
+## Execução — 2027-01-02 10:11 UTC
+
+Releitura integral dos cinco documentos autoritativos concluída antes das verificações. Main atual confirmado em `ff5429b5e336acc762ed692234560128b01f8ffd`; o commit inclui o PR #832 e foi criado em 2027-01-02 10:09:03 UTC. O deployment Vercel production READY continua no SHA `7d8ad315e4ca873a5b7bc0655254806ac657a1a7`, seis commits atrás de main. CI #8816 e E2E isolado #3577 do SHA atual estavam `in_progress`; não foram considerados aprovados.
+
+Supabase ACTIVE_HEALTHY, PostgreSQL 17.12.0.002. Security Advisor: 1 warning `authenticated_security_definer_function_executable` (F-014) e 109 notices informativos `rls_enabled_no_policy`. Query read-only: 179 tabelas públicas com RLS, 109 sem policies. Ledger: 462 migrations, última versão `20270102100000`; main contém 453 ficheiros SQL de migrations. F-003 mantém diferença de nove registos, sem inferir quais estão ausentes/renomeados sem reconciliação por conteúdo.
+
+F-013: catálogo live confirma que as quatro funções de sincronização barbershop→shops passaram a SECURITY DEFINER, `search_path=public, pg_temp`, sem EXECUTE para authenticated/anon/supabase_auth_admin. Isto corresponde à alteração corretiva já registada no ledger, mas falta validação independente do fluxo real de eliminação; estado atualizado para RESOLVIDO — A VALIDAR, não RESOLVIDO.
+
+F-009 revalidado por metadados Vercel com decrypt=false: `SENTRY_AUTH_TOKEN` continua `encrypted` com `readable-secret` em Production/Preview; `CRON_SECRET` continua sensitive/secret sem warnings. Nenhum valor foi consultado. F-012 mantém-se ABERTO: deployment está seis commits atrás de main. O ruleset/API de branch indica proteção clássica desativada e checks enforcement off (F-010).
+
+Revisão estática limitada das novas rotas de email: endpoint de publicação exige `requirePlatformAdmin` e same-origin no POST; endpoint de email de contacto valida utilizador, role owner/admin, body limitado e atualiza apenas a barbearia do perfil. Não foram executados testes runtime/CSRF nem chamadas de publicação ao Resend. Não foi criado branch de código porque não houve trabalho de correção autorizado; apenas a branch documental foi atualizada.
+
+Nenhuma migration, SQL de escrita, DDL, grants/policies, secret, configuração, deploy, merge ou alteração de permissões foi executada. Auditoria permanece incompleta.
