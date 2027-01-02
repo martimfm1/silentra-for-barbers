@@ -250,7 +250,7 @@ export const guides: readonly Guide[] = [
           },
           {
             kind: 'text',
-            text: 'Na Silentra, o Free custa 0 € para 1 barbeiro, sem lembretes automáticos. O Pro custa 9,90 € por mês para até 5 barbeiros. A partir de 6, o Enterprise é sob consulta. Não há comissão por marcação em nenhum plano.',
+            text: 'Na Silentra, o Free custa 0 € para 1 barbeiro, com avisos e confirmações por email. Os lembretes automáticos começam no Pro. O Pro custa 9,90 € por mês para até 5 barbeiros. A partir de 6, o Enterprise é sob consulta. Não há comissão por marcação em nenhum plano.',
           },
         ],
       },

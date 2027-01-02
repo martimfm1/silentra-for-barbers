@@ -145,7 +145,7 @@ export function DashboardAppointmentsTable({
 
             <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
               <div className="silentra-tile">
-                <dt className="text-zinc-600">
+                <dt className="text-zinc-400">
                   {t('appointmentsTable.dateTime')}
                 </dt>
                 <dd className="mt-1 text-zinc-300">
@@ -153,7 +153,7 @@ export function DashboardAppointmentsTable({
                 </dd>
               </div>
               <div className="silentra-tile">
-                <dt className="text-zinc-600">
+                <dt className="text-zinc-400">
                   {t('appointmentsTable.barber')}
                 </dt>
                 <dd className="mt-1 truncate text-zinc-300">

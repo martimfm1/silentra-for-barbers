@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AnimatedNumber } from '@/components/motion/animated-number';
 import { cn } from '@/lib/utils';
 
 /**
@@ -26,7 +27,7 @@ export function StatItem({
           attention === 'danger' && 'text-rose-300',
         )}
       >
-        {value}
+        <AnimatedNumber value={value} />
       </p>
       {note ? <div className="silentra-stat-note">{note}</div> : null}
     </div>

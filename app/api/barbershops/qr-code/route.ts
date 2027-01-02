@@ -11,7 +11,7 @@ import {
 
 const QR_MANAGE_ROLES = ['owner', 'admin'] as const;
 const DEFAULT_QR_TEXT =
-  'Scaneia para conhecer a nossa barbearia e marcar o teu proximo servico.';
+  'Lê o código para conhecer a nossa barbearia e marcar o teu próximo serviço.';
 const AGENDA_DO_VICTOR_BARBERSHOP_ID = 'f9cf1bca-22ec-4782-87ca-c338d51fc30d';
 const PUBLIC_ORIGIN = (
   process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://barbers.silentra.me'

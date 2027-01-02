@@ -110,6 +110,28 @@ export function RuledSection({
   );
 }
 
+/** What something does, one line per point, with the detail under it. */
+export function DetailList({
+  items,
+}: {
+  items: ReadonlyArray<readonly [title: string, body: string]>;
+}) {
+  return (
+    <ul className="-my-5 divide-y divide-[var(--border-subtle)]">
+      {items.map(([title, body]) => (
+        <li key={title} className="py-5">
+          <p className="text-xl font-semibold leading-snug tracking-[-0.03em]">
+            {title}
+          </p>
+          <p className="mt-2 max-w-[60ch] text-pretty text-base leading-relaxed text-[var(--text-secondary)]">
+            {body}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function QuestionList({
   items,
 }: {

@@ -45,7 +45,7 @@ Capabilities depend on the barbershop's active plan and configuration. The live 
 
 ### Customers and communications
 - Customer records and appointment history are managed inside the authenticated dashboard.
-- Booking confirmations and reminders are sent by email. The Free plan does not include automatic reminders. Silentra for Barbers does not send SMS or WhatsApp messages.
+- New booking alerts, confirmations, changes and cancellations are sent by email on every plan, including Free. Automatic reminders before the visit (24 h and 2 h) start on Pro. Silentra for Barbers does not send SMS or WhatsApp messages.
 - Customer automations, loyalty and growth features vary by plan and configuration.
 - Private customer records are never part of the public directory or this guide.
 

@@ -658,7 +658,7 @@ export function BillingHub() {
             </p>
           </div>
           {hasSubscription && !isAdministrativePlan && (
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-zinc-400">
               {t('billingHub.last12')}
             </span>
           )}
@@ -739,7 +739,7 @@ export function BillingHub() {
                         : t('billingHub.viewInvoice')}
                   </a>
                 ) : (
-                  <span className="text-xs text-zinc-600">
+                  <span className="text-xs text-zinc-400">
                     {t('billingHub.receiptUnavailable')}
                   </span>
                 )}
@@ -749,7 +749,7 @@ export function BillingHub() {
         </div>
       </section>
 
-      <div className="flex items-center gap-2 text-xs text-zinc-600">
+      <div className="flex items-center gap-2 text-xs text-zinc-400">
         <Check className="size-3.5 text-emerald-400" />{' '}
         {t('billingHub.securePayments')}
       </div>

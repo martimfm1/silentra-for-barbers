@@ -906,6 +906,8 @@ export const en = {
     catalog: 'Catalogue',
     availableProducts: 'Available products',
     noFilteredProducts: 'No products match these filters.',
+    noProducts:
+      'There are no products for sale yet. They appear here as soon as a barbershop publishes them.',
     details: 'View details',
     pickupOrDelivery: 'Pickup or delivery by the barbershop',
     add: 'Add',
@@ -1169,7 +1171,7 @@ export const en = {
     section: 'Subscription',
     title: 'Plan and billing',
     description:
-      'Review your plan, subscription status and payment receipts. Purchases and plan changes take place in /plans.',
+      'Review your plan, subscription status and payment receipts. To change plan, use the plans page.',
     settings: 'Settings',
     billingLabel: 'Billing',
     receipts: 'Receipts',

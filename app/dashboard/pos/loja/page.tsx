@@ -684,7 +684,7 @@ export default function POSStorePage() {
           <div>
             <Link
               href="/dashboard/pos"
-              className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
             >
               <ArrowLeft className="size-4" />
               {localizedText(activeLocale, 'Voltar ao POS', 'Back to POS')}
