@@ -672,3 +672,31 @@ Não foi possível confirmar a configuração efetiva de schemas PostgREST via S
 Consulta `filter_project_envs(decrypt=false)`; não foram lidos valores.
 - `SENTRY_AUTH_TOKEN`: tipo encrypted, targets Production/Preview, securityIssues contém `readable-secret`. F-009 permanece bloqueado à espera de autorização para corrigir o tipo/visibilidade e, se necessário, rodar a credencial.
 - `CRON_SECRET`: tipo sensitive, visibility secret, targets Production/Preview, sem securityIssues. A execução agendada de 01/01 foi bem-sucedida.
+
+
+## Estado operacional — 2027-01-02 10:11 UTC
+
+### GitHub / Vercel
+- HEAD atual de main: `ff5429b5e336acc762ed692234560128b01f8ffd`, commit 2027-01-02 10:09:03 UTC (#832).
+- CI push #8816 e Isolated authenticated E2E #3577 associados ao SHA atual: ambos `in_progress` no momento da consulta; não contar como sucesso.
+- Deployment Vercel production: `dpl_3sqGvEhGt2jeks8RK9S9sHWC7eRn`, READY, SHA `7d8ad315e4ca873a5b7bc0655254806ac657a1a7`; comparação GitHub confirma main seis commits à frente e zero atrás. Aliases devolvidos pelo deployment não incluem explicitamente `barbers.silentra.me`; não foi possível validar o alias customizado nem smoke HTTP (a consulta web ao domínio falhou). F-012 ABERTO.
+- Branch API: `protected=true` mas `protection.enabled=false`, required status checks enforcement `off`; F-010 continua sem proteção clássica/checks obrigatórios confirmados.
+
+### Supabase / produção
+- ACTIVE_HEALTHY; PostgreSQL 17.12.0.002; eu-west-1.
+- Query read-only: 179 tabelas públicas com RLS; 109 destas sem policies. Security Advisor confirma 109 notices INFO `rls_enabled_no_policy`; não equivalem automaticamente a exposição. Advisor também confirma 1 WARN `authenticated_security_definer_function_executable`, a função F-014.
+- Ledger `supabase_migrations.schema_migrations`: 462 entradas; versão máxima `20270102100000`. Main tem 453 ficheiros `supabase/migrations/*.sql`; diferença de nove, F-003 mantém-se.
+- `set_special_hour_requests_enabled`: SECURITY DEFINER, `search_path=public`, EXECUTE authenticated=true, anon=false. F-014 permanece ABERTO.
+- Quatro funções sync de barbershop→shops: SECURITY DEFINER, `search_path=public, pg_temp`; EXECUTE false para authenticated, anon e supabase_auth_admin. F-013 passa a RESOLVIDO — A VALIDAR, pendente de teste runtime independente do delete Auth.
+- Performance Advisor foi consultado; notices de FKs/índices não justificam alterações automáticas. Health Advisor devolveu lista vazia nesta consulta.
+
+### Secrets (Vercel metadata, decrypt=false)
+- `SENTRY_AUTH_TOKEN`: type encrypted, securityIssues `readable-secret`, targets Production/Preview. F-009 continua BLOQUEADO À ESPERA DE AUTORIZAÇÃO.
+- `CRON_SECRET`: type sensitive, visibility secret, sem securityIssues, Production/Preview. F-015 mantém RESOLVIDO, sujeito a monitorização.
+
+### Código revisto nesta execução
+- `app/api/silentra-admin/email-templates/route.ts`: GET/POST exigem `requirePlatformAdmin`; POST chama `assertSameOrigin`, valida alias e confirmação explícita, regista resultado em audit_logs. Sem teste runtime nesta execução.
+- `app/api/barbershops/contact-email/route.ts`: exige sessão e role owner/admin, limita JSON a 1024 bytes e chave contactEmail, valida email e filtra update pelo barbershop_id do perfil. Sem teste runtime cross-tenant/CSRF nesta execução.
+
+### Limitações
+Não foram repetidos testes runtime de Auth delete, MFA AAL1/AAL2, Storage cross-tenant, webhooks/replay, queues/outboxes, backups/PITR, todos os endpoints/IDOR, nem reconciliação de migration contents. Smoke HTTP custom domain não concluído. Não foram consultados valores de secrets.
