@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { consumePublicRateLimit } from '@/lib/security/public-rate-limit';
+import { readJsonObject } from '@/lib/security/request-validation';
 import {
   buildMarketplaceTrackingUrl,
   createMarketplaceTrackingToken,
@@ -148,27 +149,26 @@ async function GET__unobserved(request: Request) {
 
 async function POST__unobserved(request: Request) {
   try {
-    const body = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
+    const bodyResult = await readJsonObject(request);
+    if (!bodyResult.ok) return bodyResult.response;
+    const body = bodyResult.value;
     const customerName =
-      typeof body?.customerName === 'string' ? body.customerName.trim() : '';
+      typeof body.customerName === 'string' ? body.customerName.trim() : '';
     const customerEmail =
-      typeof body?.customerEmail === 'string'
+      typeof body.customerEmail === 'string'
         ? body.customerEmail.trim().toLowerCase()
         : '';
     const customerPhone =
-      typeof body?.customerPhone === 'string' ? body.customerPhone.trim() : '';
-    const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+      typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';
+    const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
     const shopId =
-      typeof body?.barbershopId === 'string' ? body.barbershopId : '';
+      typeof body.barbershopId === 'string' ? body.barbershopId : '';
     const fulfillmentMethod =
-      typeof body?.fulfillmentMethod === 'string'
+      typeof body.fulfillmentMethod === 'string'
         ? body.fulfillmentMethod
         : 'pickup';
     const shipping =
-      body?.shipping && typeof body.shipping === 'object'
+      body.shipping && typeof body.shipping === 'object'
         ? (body.shipping as Record<string, unknown>)
         : {};
     const shippingAddress =
@@ -179,7 +179,7 @@ async function POST__unobserved(request: Request) {
       typeof shipping.postalCode === 'string' ? shipping.postalCode.trim() : '';
     const shippingCountry =
       typeof shipping.country === 'string' ? shipping.country.trim() : 'PT';
-    const items = Array.isArray(body?.items) ? body.items.slice(0, 30) : [];
+    const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
 
     if (
       customerName.length < 2 ||
@@ -192,7 +192,7 @@ async function POST__unobserved(request: Request) {
       notes.length > 2000 ||
       !shopId ||
       items.length === 0 ||
-      !Array.isArray(body?.items) ||
+      !Array.isArray(body.items) ||
       body.items.length > 30
     )
       return NextResponse.json(
@@ -211,7 +211,13 @@ async function POST__unobserved(request: Request) {
       );
     if (
       fulfillmentMethod === 'delivery' &&
-      (!shippingAddress || !shippingCity || !shippingPostalCode)
+      (!shippingAddress ||
+        shippingAddress.length > 300 ||
+        !shippingCity ||
+        shippingCity.length > 120 ||
+        !shippingPostalCode ||
+        shippingPostalCode.length > 20 ||
+        shippingCountry.length > 60)
     )
       return NextResponse.json(
         { error: 'Preenche a morada de entrega.' },
@@ -242,14 +248,24 @@ async function POST__unobserved(request: Request) {
         { status: 400 },
       );
 
-    const allowed = await consumePublicRateLimit(
-      request,
-      'marketplace-order-create',
-      `${shopId}:${customerEmail}`,
-      5,
-      300,
-    );
-    if (!allowed) {
+    const [customerAllowed, visitorAllowed] = await Promise.all([
+      consumePublicRateLimit(
+        request,
+        'marketplace-order-create',
+        `${shopId}:${customerEmail}`,
+        5,
+        300,
+      ),
+      // The email is typed by the visitor, so it cannot be the only limit.
+      consumePublicRateLimit(
+        request,
+        'marketplace-order-create-shop',
+        shopId,
+        15,
+        300,
+      ),
+    ]);
+    if (!customerAllowed || !visitorAllowed) {
       return NextResponse.json(
         {
           error:

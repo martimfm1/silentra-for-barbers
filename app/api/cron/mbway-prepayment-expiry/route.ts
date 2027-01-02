@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withApiObservability } from '@/lib/observability/api';
+import { hasValidCronSecret } from '@/lib/security/secret-comparison';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/transport';
 import { classifyEmailDelivery, recordAppointmentNotificationDelivery } from '@/lib/appointments/activity';
@@ -12,13 +13,9 @@ const MAX_EMAIL_ATTEMPTS = 5;
 const RETRY_WINDOW_DAYS = 7;
 
 function authorized(request: Request) {
-  const secret = (
-    process.env.BOOKING_OUTBOX_CRON_SECRET ?? process.env.CRON_SECRET
-  )?.trim();
-  return Boolean(
-    secret &&
-      (request.headers.get('authorization') === `Bearer ${secret}` ||
-        request.headers.get('x-cron-secret') === secret),
+  return hasValidCronSecret(
+    request,
+    process.env.BOOKING_OUTBOX_CRON_SECRET ?? process.env.CRON_SECRET,
   );
 }
 
